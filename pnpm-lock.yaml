@@ -202,7 +202,7 @@ catalogs:
       version: 0.11.1
     '@iconify/json':
       specifier: ^2.2.470
-      version: 2.2.556
+      version: 2.2.562
     '@resvg/resvg-wasm':
       specifier: ^2.6.2
       version: 2.6.2
@@ -345,7 +345,7 @@ importers:
         version: 2.1.1
       '@iconify/json':
         specifier: 'catalog:'
-        version: 2.2.556
+        version: 2.2.562
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.1)(vitest@5.1.2)
@@ -921,7 +921,7 @@ importers:
     devDependencies:
       '@iconify/json':
         specifier: 'catalog:'
-        version: 2.2.556
+        version: 2.2.562
 
   packages/dev/vite-plugin-inline-script:
     dependencies:
@@ -1073,7 +1073,7 @@ importers:
         version: link:../vite-plugin-substrate
       '@iconify/json':
         specifier: 'catalog:'
-        version: 2.2.556
+        version: 2.2.562
       '@vitest/browser':
         specifier: 'catalog:'
         version: 5.1.2(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.1)
@@ -1917,8 +1917,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@iconify/json@2.2.556':
-    resolution: {integrity: sha512-qSG9FGaQHdlt5qEwctDiFToYMmVCl5hN0BGju0aAyyRe75j9Nw49tmb1xLglkUi8GfInBrHj5PJ2W8Cko9yJ3Q==}
+  '@iconify/json@2.2.562':
+    resolution: {integrity: sha512-F8W7ybxpSLiAr43fiGnFUtzIIgaC5NvmdZEiuuLSSrnUjr3RU/rAtG64Pwa9RbgPaLLzrXNtPSvdrh7TXy6sDA==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -5716,7 +5716,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@iconify/json@2.2.556':
+  '@iconify/json@2.2.562':
     dependencies:
       '@iconify/types': 2.0.0
       pathe: 2.0.3
