@@ -1,6 +1,6 @@
 /**
- * Resolve a parsed detail row to a hyperlink. The row's `type` — assigned
- * by rxing's parser in the wasm layer, not guessed from the value's shape
+ * Resolve a detail row to a hyperlink. The row's `type` — taken from the
+ * field rxing's parser filled, not guessed from the value's shape
  * — decides the scheme: `link` → the URL itself, `email` → `mailto:`,
  * `phone` → `tel:`, `sms` → `sms:`. Everything else (plain `text`, `geo`)
  * renders as text. The one judgment left to the host is the `link` safety
@@ -8,7 +8,7 @@
  * sensitive, so a declared URL still has to clear {@link webLinkHref}.
  */
 
-import type { ParsedDetail, ParsedLinkDetail } from '@crate/qr-code';
+import type { Detail } from './scan-details';
 import type { ScanResult } from './worker/rpc';
 
 /** A parsed value resolved to an anchor target. */
@@ -72,7 +72,7 @@ const dialHref = (
  * surrounding whitespace never defeats a match or leaks into the `href`.
  */
 export const linkFor = (
-  type: ParsedDetail['type'],
+  type: Detail['type'],
   value: string,
 ): DetailLink | undefined => {
   const trimmed = value.trim();
@@ -100,17 +100,14 @@ export const linkFor = (
  * there's nothing safe to open. Gated to `url`-kind scans — a QR whose
  * whole purpose is a web link — so a URL buried in a contact or calendar
  * card never triggers an unprompted navigation. The candidate is the
- * parsed `link` row (rxing's `getURI()`, which may add a scheme the raw
- * payload omitted), falling back to the raw text, and it still has to
- * clear the same {@link linkFor} `link` safety check used to render it —
- * so a `javascript:`/`data:`/deceptive-userinfo payload is never launched.
+ * payload's parsed URI (rxing's `getURI()`, which may add a scheme the raw
+ * text omitted), and it still has to clear the same {@link linkFor} `link`
+ * safety check used to render it — so a
+ * `javascript:`/`data:`/deceptive-userinfo payload is never launched.
  */
 export const autoOpenHref = (result: ScanResult): string | undefined => {
-  if (result.kind !== 'url') return undefined;
-  const link = result.details.find(
-    (detail): detail is ParsedLinkDetail => detail.type === 'link',
-  );
-  return linkFor('link', link?.value ?? result.text)?.href;
+  if (result.payload.kind !== 'url') return undefined;
+  return linkFor('link', result.payload.url)?.href;
 };
 
 /**

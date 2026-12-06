@@ -1,9 +1,5 @@
 import { type Component, For, Match, Show, Switch } from 'solid-js';
-import type {
-  ParsedDateTimeDetail,
-  ParsedDetail,
-  ScanKind,
-} from '@crate/qr-code';
+import type { Payload } from '@crate/qr-code';
 import {
   Button,
   DataListItem,
@@ -15,23 +11,13 @@ import {
   Link,
 } from '@lib/ui';
 import IconRefresh from 'virtual:icons/mdi/refresh';
+import {
+  detailsFor,
+  KIND_LABELS,
+  type DateTimeDetail,
+  type Detail,
+} from '../scan-details';
 import { internalPath, linkFor } from '../scan-link';
-
-/** Friendly names for each recognized payload kind, used as the heading. */
-const KIND_LABELS: Record<ScanKind, string> = {
-  wifi: 'Wi-Fi',
-  url: 'Link',
-  email: 'Email',
-  sms: 'SMS',
-  geo: 'Location',
-  tel: 'Phone',
-  calendar: 'Event',
-  contact: 'Contact',
-  isbn: 'ISBN',
-  vin: 'VIN',
-  product: 'Product',
-  text: 'Text',
-};
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -46,18 +32,15 @@ const allDayFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 /** Render a timestamp row in the viewer's locale via `Intl`. */
-const formatTimestamp = (detail: ParsedDateTimeDetail): string =>
+const formatTimestamp = (detail: DateTimeDetail): string =>
   (detail.allDay ? allDayFormat : dateTimeFormat).format(detail.epochMillis);
 
 interface ScanResultProps {
   /** The raw payload decoded from the recognized code. */
   text: string;
 
-  /** Which payload shape rxing recognized — titles the result. */
-  kind: ScanKind;
-
-  /** Parsed payload as label/value rows; empty for opaque text. */
-  details: readonly ParsedDetail[];
+  /** What the code carries. Its kind titles the result. */
+  payload: Payload;
 
   /** Discards the result and reopens the camera. */
   onRetry: () => void;
@@ -69,15 +52,17 @@ interface ScanResultProps {
  * Opaque text (no parsed fields) shows the raw payload as its lone row.
  */
 export const ScanResult: Component<ScanResultProps> = (props) => {
-  const rows = (): ParsedDetail[] =>
-    props.details.length > 0
-      ? [...props.details]
+  const rows = (): Detail[] => {
+    const details = detailsFor(props.payload);
+    return details.length > 0
+      ? details
       : [{ type: 'text', label: 'Content', value: props.text }];
+  };
 
   return (
     <Flex as="div" direction="column" gap={5}>
       <Heading as="h1" size={6} weight="medium" selectable={false}>
-        {KIND_LABELS[props.kind]}
+        {KIND_LABELS[props.payload.kind]}
       </Heading>
 
       <DataListRoot orientation="vertical" size={2}>

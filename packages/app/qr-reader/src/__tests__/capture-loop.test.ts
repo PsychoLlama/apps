@@ -9,8 +9,7 @@ vi.mock('../decoder', () => ({ requestDecode: vi.fn() }));
 const result: ScanResult = {
   text: 'https://example.com',
   format: 'QR_CODE',
-  kind: 'url',
-  details: [],
+  payload: { kind: 'url', url: 'https://example.com' },
 };
 
 /** A bare `<video>` — `createImageBitmap` is stubbed, so it's never read. */

@@ -129,8 +129,7 @@ describe('$autoStartScan', () => {
     codeRecognized({
       text: 'hi',
       format: 'QR_CODE',
-      kind: 'text',
-      details: [],
+      payload: { kind: 'text' },
     });
     resolve(true);
     await autoStart;

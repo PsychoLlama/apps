@@ -48,8 +48,7 @@ const QrReader = () => {
                   {(result) => (
                     <ScanResult
                       text={result().text}
-                      kind={result().kind}
-                      details={result().details}
+                      payload={result().payload}
                       onRetry={start}
                     />
                   )}

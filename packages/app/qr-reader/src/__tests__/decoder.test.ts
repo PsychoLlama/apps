@@ -10,8 +10,7 @@ import type { DecoderApi, ScanResult } from '../worker/rpc';
 const result: ScanResult = {
   text: 'https://example.com',
   format: 'QR_CODE',
-  kind: 'url',
-  details: [],
+  payload: { kind: 'url', url: 'https://example.com' },
 };
 
 /**

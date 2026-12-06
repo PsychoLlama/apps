@@ -10,8 +10,7 @@ vi.mock('../../platform/device');
 const result: ScanResult = {
   text: 'https://example.com',
   format: 'QR_CODE',
-  kind: 'url',
-  details: [],
+  payload: { kind: 'url', url: 'https://example.com' },
 };
 
 const navigate = vi.fn() as unknown as Navigator;
