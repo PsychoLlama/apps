@@ -1,12 +1,12 @@
-import { Match, Show, Switch } from 'solid-js';
+import { Match, onCleanup, Show, Switch } from 'solid-js';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import { CameraSession } from '../components/camera-session';
 import { Landing } from '../components/landing';
 import { ReaderError } from '../components/reader-error';
 import { ReaderPage } from '../components/reader-page';
 import { ScanResult } from '../components/scan-result';
-import { $autoStartScan, $decoder } from '../effects';
-import { $camera, $scanRequested, wantsCamera } from '../state';
+import { $decoder } from '../effects';
+import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
 
 /**
  * QR Reader home. Drives a camera session: the landing page opens the feed,
@@ -23,12 +23,20 @@ const QrReader = () => {
   const camera = useValue($camera);
   const start = useAction($scanRequested);
 
-  // Neither the worker nor the Permissions API can run during SSG, so both
-  // start once the client mounts. They're independent: the feed is usable
-  // whether or not the decoder has landed, and vice versa. The worker is
-  // warm by the time the camera goes live, and outlives camera sessions.
+  const stop = useAction($scanStopped);
+
+  // The worker can't run during SSG, so it starts once the client mounts.
+  // It's independent of the camera: the feed is usable whether or not the
+  // decoder has landed, and vice versa. The worker is warm by the time the
+  // camera goes live, and outlives camera sessions.
   useClientValue($decoder);
-  useClientValue($autoStartScan);
+
+  // The session outlives this page, so leaving mid-scan (the back button,
+  // say) has to end it. Otherwise it would still want the camera on the
+  // next visit and reopen the feed unasked.
+  onCleanup(() => {
+    if (wantsCamera(camera())) stop();
+  });
 
   return (
     <>
