@@ -6,6 +6,7 @@ import {
   stopStream,
   type LiveCamera,
 } from '../../platform/camera';
+import { readAutoStart } from '../../platform/settings';
 import {
   $camera,
   $cameraOpened,
@@ -34,8 +35,11 @@ const namedError = (name: string): Error => {
   return error;
 };
 
+vi.mock('../../platform/settings');
+
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(readAutoStart).mockResolvedValue(true);
 });
 
 describe('$liveCamera', () => {
@@ -105,6 +109,17 @@ describe('$autoStartScan', () => {
     await effects.run($autoStartScan);
 
     expect(camera.status).toBe('requesting');
+  });
+
+  it('waits for a tap when the setting is off', async () => {
+    vi.mocked(readAutoStart).mockResolvedValue(false);
+    vi.mocked(cameraPermissionGranted).mockResolvedValue(true);
+    await using effects = createTestController();
+    const camera = await effects.run($camera);
+
+    await effects.run($autoStartScan);
+
+    expect(camera.status).toBe('idle');
   });
 
   it('leaves the landing pitch up when permission is not granted', async () => {

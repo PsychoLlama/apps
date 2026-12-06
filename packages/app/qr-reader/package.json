@@ -11,6 +11,7 @@
     "src/worker/index.ts"
   ],
   "exports": {
+    "./config": "./src/config.ts",
     "./constants": "./src/constants.ts",
     "./effects": "./src/effects/index.ts",
     "./state": "./src/state/index.ts"
