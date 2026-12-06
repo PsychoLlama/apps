@@ -12,3 +12,4 @@ export {
   type ReaderStatus,
   type TorchState,
 } from './camera';
+export { $clearAsked, $clearAskedChanged } from './history';
