@@ -11,6 +11,7 @@
     "src/worker/index.ts"
   ],
   "exports": {
+    "./config": "./src/config.ts",
     "./constants": "./src/constants.ts",
     "./effects": "./src/effects/index.ts",
     "./state": "./src/state/index.ts"
@@ -29,6 +30,7 @@
     "deploy:preview": "rm -f .wrangler/deploy/preview.ndjson && WRANGLER_OUTPUT_FILE_PATH=.wrangler/deploy/preview.ndjson wrangler versions upload --preview-alias \"pr-${PR_NUMBER:?}\""
   },
   "dependencies": {
+    "@app/settings": "workspace:*",
     "@crate/qr-code": "workspace:*",
     "@lib/assert": "workspace:*",
     "@lib/design": "workspace:*",

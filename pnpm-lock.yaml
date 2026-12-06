@@ -712,6 +712,9 @@ importers:
 
   packages/app/qr-reader:
     dependencies:
+      '@app/settings':
+        specifier: workspace:*
+        version: link:../settings
       '@crate/qr-code':
         specifier: workspace:*
         version: link:../../../crates/qr-code

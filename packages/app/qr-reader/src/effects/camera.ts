@@ -6,6 +6,7 @@ import {
   setTorch,
   stopStream,
 } from '../platform/camera';
+import { readAutoStart } from '../platform/settings';
 import {
   $camera,
   $cameraFailed,
@@ -43,11 +44,12 @@ export const $liveCamera = collect(
 );
 
 /**
- * Request the camera unprompted on a return visit where permission already
- * stands, skipping the landing pitch. Client-only: the Permissions API
- * can't run during pre-render.
+ * Request the camera unprompted when the app loads, skipping the landing
+ * page. Only where the auto-start setting is on and camera permission
+ * already stands, so it never raises a prompt nobody asked for.
+ * Client-only: neither check can run during pre-render.
  *
- * The probe resolves async, so the session is checked afterwards: a user
+ * Both checks resolve async, so the session is checked afterwards: a user
  * who started, cancelled, or scanned in the meantime has moved it on, and
  * reopening the camera under them would be an unasked-for surprise. Only a
  * still-pristine session auto-starts.
@@ -55,6 +57,7 @@ export const $liveCamera = collect(
 export const $autoStartScan = collect(
   [$camera, $scanRequested],
   async (camera, scanRequested) => {
+    if (!(await readAutoStart())) return;
     if (!(await cameraPermissionGranted())) return;
     if (camera.status !== 'idle' || camera.result) return;
 

@@ -5,6 +5,7 @@ import {
   type Option,
 } from '@lib/runtime-config';
 import { filter as consoleLogFilter } from '@lib/observability/config';
+import { autoStart } from './config';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -15,7 +16,10 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  *
  * Add an entry here whenever this app gains a `defineConfig`.
  */
-const KNOWN_OPTIONS: readonly Option<JsonValue>[] = [consoleLogFilter];
+const KNOWN_OPTIONS: readonly Option<JsonValue>[] = [
+  consoleLogFilter,
+  autoStart,
+];
 
 /**
  * Best-effort housekeeping, once per page load: drop overrides for options

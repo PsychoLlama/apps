@@ -1,5 +1,5 @@
 //! The decode (scan) surface: read the first barcode out of a canvas
-//! `ImageData` RGBA buffer and hand the host structured, typed details.
+//! `ImageData` RGBA buffer and hand the host a typed payload.
 //!
 //! Typical flow from the host: take a canvas `ImageData` and hand its
 //! RGBA bytes straight to [`decode`] — the RGBA → luma conversion the
@@ -11,71 +11,142 @@ use rxing::helpers;
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
-/// One row of a decoded code's parsed details, serialized to a plain JS
-/// object so it crosses the wasm boundary as structured-clone-safe data.
+/// What a decoded code carries, as rxing's result parser classified it.
+/// Serialized to a plain JS object so it crosses the wasm boundary as
+/// structured-clone-safe data.
 ///
-/// A tagged union on `type`. The tag is the *semantic kind of the value*,
-/// taken straight from the field rxing's parser populated — so it's a
-/// fact, not a guess the host has to re-derive by sniffing the string. It
-/// drives how the host resolves the value to a link: `link` → the URL
-/// itself, `email` → `mailto:`, `phone` → `tel:`, `sms` → `sms:`. `geo`
-/// is a hint only (coordinates render as plain text; no `geo:` link, whose
-/// support is patchy). `dateTime` crosses as a raw epoch so the host
-/// formats it with `Intl` in the viewer's locale and timezone rather than
-/// us baking a string here. `text` is the catch-all for opaque values.
+/// A tagged union on `kind`, one variant per payload shape, each with the
+/// fields that shape actually has. The host renders every kind its own
+/// way (a Wi-Fi network is not a contact is not an event), so the fields
+/// keep their names and types here rather than being flattened to
+/// display rows. Absent fields are omitted, and lists drop empty entries.
 #[derive(Serialize)]
 #[cfg_attr(test, derive(Debug, PartialEq))]
-#[serde(tag = "type", rename_all = "camelCase")]
-enum Detail {
-    /// A plain, unlinkable label/value row, e.g. a Wi-Fi password.
-    Text { label: String, value: String },
-    /// A web URL — the host links it (`http(s)` only, after its own safety
-    /// check), e.g. `{ label: "URL", value: "https://example.com" }`.
-    Link { label: String, value: String },
-    /// An email address — the host links it as `mailto:`.
-    Email { label: String, value: String },
-    /// A phone number — the host links it as `tel:` (opens the dialer).
-    Phone { label: String, value: String },
-    /// An SMS-capable number — the host links it as `sms:` (opens messaging).
-    Sms { label: String, value: String },
-    /// A geographic coordinate. A semantic hint only; the host renders the
-    /// value as plain text rather than a (poorly-supported) `geo:` link.
-    Geo { label: String, value: String },
-    /// A timestamp row carrying epoch millis (UTC) for the host to format.
-    /// `allDay` marks date-only events, rendered without a clock time.
-    #[serde(rename_all = "camelCase")]
-    DateTime {
-        label: String,
-        epoch_millis: i64,
-        all_day: bool,
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+enum Payload {
+    /// Credentials for joining a Wi-Fi network.
+    Wifi {
+        ssid: String,
+        /// `WPA`, `WEP`, `nopass`, … as written in the code.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        security: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        password: Option<String>,
+        hidden: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        identity: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        anonymous_identity: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        eap_method: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        phase2_method: Option<String>,
     },
+    /// A URI. Usually a web link, but any scheme rxing recognizes.
+    Url {
+        url: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+    },
+    /// A draft email.
+    Email {
+        to: Vec<String>,
+        cc: Vec<String>,
+        bcc: Vec<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        subject: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        body: Option<String>,
+    },
+    /// A draft text message.
+    Sms {
+        numbers: Vec<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        subject: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        body: Option<String>,
+    },
+    /// A geographic coordinate.
+    Geo {
+        latitude: f64,
+        longitude: f64,
+        /// Meters. Omitted when the code gives none.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        altitude: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        query: Option<String>,
+    },
+    /// A phone number to dial.
+    Tel {
+        number: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+    },
+    /// A calendar event.
+    Calendar {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        summary: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        start: Option<Timestamp>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        end: Option<Timestamp>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        location: Option<String>,
+        /// A bare address: rxing strips the `mailto:`.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        organizer: Option<String>,
+        attendees: Vec<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        description: Option<String>,
+    },
+    /// A contact card (vCard, MECARD, BIZCARD, …).
+    Contact {
+        names: Vec<String>,
+        nicknames: Vec<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        title: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        organization: Option<String>,
+        phones: Vec<String>,
+        emails: Vec<String>,
+        addresses: Vec<String>,
+        urls: Vec<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        birthday: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        note: Option<String>,
+    },
+    /// A book's ISBN.
+    Isbn { isbn: String },
+    /// A vehicle identification number.
+    Vin {
+        vin: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        country: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        model_year: Option<u32>,
+    },
+    /// A retail product code.
+    Product { product_id: String },
+    /// Opaque text, and anything rxing couldn't classify. The raw payload
+    /// is the whole story, so there are no fields.
+    Text,
 }
 
-// Constructors for the labeled-value variants (everything but `DateTime`),
-// so the `push*` helpers can take one as a `fn(&str, &str) -> Detail` and
-// stamp each row with the type rxing's field already implies.
-macro_rules! labeled_value_ctors {
-    ($($ctor:ident => $variant:ident),+ $(,)?) => {
-        impl Detail {
-            $(
-                fn $ctor(label: &str, value: &str) -> Self {
-                    Detail::$variant {
-                        label: label.to_owned(),
-                        value: value.to_owned(),
-                    }
-                }
-            )+
-        }
-    };
-}
-
-labeled_value_ctors! {
-    text => Text,
-    link => Link,
-    email => Email,
-    phone => Phone,
-    sms => Sms,
-    geo => Geo,
+/// A moment in a calendar event. Crosses as a raw epoch so the host
+/// formats it with `Intl` in the viewer's locale and timezone.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(Debug, PartialEq))]
+#[serde(rename_all = "camelCase")]
+struct Timestamp {
+    /// Epoch milliseconds, UTC.
+    epoch_millis: i64,
+    /// Date-only: format without a clock time.
+    all_day: bool,
 }
 
 /// A successfully decoded barcode.
@@ -83,8 +154,7 @@ labeled_value_ctors! {
 pub struct Scan {
     text: String,
     format: String,
-    kind: &'static str,
-    details: Vec<Detail>,
+    payload: Payload,
 }
 
 #[wasm_bindgen]
@@ -101,19 +171,11 @@ impl Scan {
         self.format.clone()
     }
 
-    /// The kind of payload rxing's result parser recognized, e.g.
-    /// `"wifi"`, `"url"`, `"contact"`, falling back to `"text"`. See the
-    /// `ScanKind` union in `index.d.ts` for the full set.
+    /// The parsed payload, a plain object tagged by `kind`. See the
+    /// `Payload` union in `index.d.ts` for every shape.
     #[wasm_bindgen(getter)]
-    pub fn kind(&self) -> String {
-        self.kind.to_owned()
-    }
-
-    /// The parsed payload as an ordered list of `Detail` rows, ready to
-    /// render as a description list. Empty for opaque text.
-    #[wasm_bindgen(getter)]
-    pub fn details(&self) -> JsValue {
-        serde_wasm_bindgen::to_value(&self.details).unwrap_or(JsValue::NULL)
+    pub fn payload(&self) -> JsValue {
+        serde_wasm_bindgen::to_value(&self.payload).unwrap_or(JsValue::NULL)
     }
 }
 
@@ -127,168 +189,111 @@ impl Scan {
 #[wasm_bindgen]
 pub fn decode(rgba: &[u8], width: u32, height: u32) -> Option<Scan> {
     let result = helpers::detect_in_luma(rgba_to_luma(rgba), width, height, None).ok()?;
-    let (kind, details) = parse_details(&parseRXingResult(&result));
     Some(Scan {
         text: result.getText().to_owned(),
         format: format!("{:?}", result.getBarcodeFormat()),
-        kind,
-        details,
+        payload: parse_payload(&parseRXingResult(&result)),
     })
 }
 
-/// Run rxing's result parser over a decoded code and flatten the typed
-/// record it returns into a `(kind, rows)` pair: a short discriminant and
-/// an ordered list of human-readable label/value rows. Empty/absent
-/// fields are dropped so the rows render cleanly as a description list.
-fn parse_details(parsed: &ParsedClientResult) -> (&'static str, Vec<Detail>) {
-    let mut rows = Vec::new();
-    let kind = match parsed {
-        ParsedClientResult::WiFiResult(w) => {
-            push(&mut rows, "Network", w.getSsid());
-            push(&mut rows, "Security", w.getNetworkEncryption());
-            push(&mut rows, "Password", w.getPassword());
-            if w.isHidden() {
-                rows.push(Detail::text("Hidden", "Yes"));
-            }
-            push(&mut rows, "Identity", w.getIdentity());
-            push(&mut rows, "Anonymous identity", w.getAnonymousIdentity());
-            push(&mut rows, "EAP method", w.getEapMethod());
-            push(&mut rows, "Phase 2 method", w.getPhase2Method());
-            "wifi"
-        }
-        ParsedClientResult::URIResult(u) => {
-            push_as(&mut rows, Detail::link, "URL", u.getURI());
-            push(&mut rows, "Title", u.getTitle());
-            "url"
-        }
-        ParsedClientResult::EmailResult(e) => {
-            push_each_as(&mut rows, Detail::email, "To", e.getTos());
-            push_each_as(&mut rows, Detail::email, "Cc", e.getCCs());
-            push_each_as(&mut rows, Detail::email, "Bcc", e.getBCCs());
-            push(&mut rows, "Subject", e.getSubject());
-            push(&mut rows, "Body", e.getBody());
-            "email"
-        }
-        ParsedClientResult::SMSResult(s) => {
-            push_each_as(&mut rows, Detail::sms, "Number", s.getNumbers());
-            push(&mut rows, "Subject", s.getSubject());
-            push(&mut rows, "Message", s.getBody());
-            "sms"
-        }
-        ParsedClientResult::GeoResult(g) => {
-            rows.push(Detail::geo("Latitude", &g.getLatitude().to_string()));
-            rows.push(Detail::geo("Longitude", &g.getLongitude().to_string()));
-            if g.getAltitude() != 0.0 {
-                rows.push(Detail::text("Altitude", &format!("{} m", g.getAltitude())));
-            }
-            push(&mut rows, "Query", g.getQuery());
-            "geo"
-        }
-        ParsedClientResult::TelResult(t) => {
-            push_as(&mut rows, Detail::phone, "Phone", t.getNumber());
-            push(&mut rows, "Title", t.getTitle());
-            "tel"
-        }
-        ParsedClientResult::CalendarEventResult(c) => {
-            push(&mut rows, "Summary", c.getSummary());
-            push_timestamp(
-                &mut rows,
-                "Starts",
-                c.getStartTimestamp(),
-                c.isStartAllDay(),
-            );
-            push_timestamp(&mut rows, "Ends", c.getEndTimestamp(), c.isEndAllDay());
-            push(&mut rows, "Location", c.getLocation());
-            // rxing strips the `mailto:` from `ORGANIZER`/`ATTENDEE`, so
-            // these arrive as bare addresses — type them so they link.
-            push_as(&mut rows, Detail::email, "Organizer", c.getOrganizer());
-            push_each_as(&mut rows, Detail::email, "Attendee", c.getAttendees());
-            push(&mut rows, "Description", c.getDescription());
-            "calendar"
-        }
-        ParsedClientResult::AddressBookResult(a) => {
-            push_each(&mut rows, "Name", a.getNames());
-            push_each(&mut rows, "Nickname", a.getNicknames());
-            push(&mut rows, "Title", a.getTitle());
-            push(&mut rows, "Organization", a.getOrg());
-            push_each_as(&mut rows, Detail::phone, "Phone", a.getPhoneNumbers());
-            push_each_as(&mut rows, Detail::email, "Email", a.getEmails());
-            push_each(&mut rows, "Address", a.getAddresses());
-            push_each_as(&mut rows, Detail::link, "URL", a.getURLs());
-            push(&mut rows, "Birthday", a.getBirthday());
-            push(&mut rows, "Note", a.getNote());
-            "contact"
-        }
-        ParsedClientResult::ISBNResult(i) => {
-            push(&mut rows, "ISBN", i.getISBN());
-            "isbn"
-        }
-        ParsedClientResult::VINResult(v) => {
-            push(&mut rows, "VIN", v.getVIN());
-            push(&mut rows, "Country", v.getCountryCode());
-            if v.getModelYear() != 0 {
-                rows.push(Detail::text("Model year", &v.getModelYear().to_string()));
-            }
-            "vin"
-        }
-        ParsedClientResult::ExpandedProductResult(p) => {
-            push(&mut rows, "Product ID", p.getProductID());
-            "product"
-        }
-        // Plain text and anything rxing couldn't classify carry no
-        // structured rows — the raw payload is shown on its own.
-        ParsedClientResult::TextResult(_) | ParsedClientResult::Other(_) => "text",
-    };
-    (kind, rows)
-}
-
-/// Push a single row of a given variant, skipping empties so absent fields
-/// don't render. `make` is the row constructor (`Detail::link`,
-/// `Detail::email`, …), letting the caller stamp the value's semantic type.
-fn push_as(rows: &mut Vec<Detail>, make: fn(&str, &str) -> Detail, label: &str, value: &str) {
-    if !value.is_empty() {
-        rows.push(make(label, value));
+/// Map the typed record rxing's result parser returns onto [`Payload`],
+/// dropping empty fields along the way.
+fn parse_payload(parsed: &ParsedClientResult) -> Payload {
+    match parsed {
+        ParsedClientResult::WiFiResult(w) => Payload::Wifi {
+            ssid: w.getSsid().to_owned(),
+            security: some(w.getNetworkEncryption()),
+            password: some(w.getPassword()),
+            hidden: w.isHidden(),
+            identity: some(w.getIdentity()),
+            anonymous_identity: some(w.getAnonymousIdentity()),
+            eap_method: some(w.getEapMethod()),
+            phase2_method: some(w.getPhase2Method()),
+        },
+        ParsedClientResult::URIResult(u) => Payload::Url {
+            url: u.getURI().to_owned(),
+            title: some(u.getTitle()),
+        },
+        ParsedClientResult::EmailResult(e) => Payload::Email {
+            to: each(e.getTos()),
+            cc: each(e.getCCs()),
+            bcc: each(e.getBCCs()),
+            subject: some(e.getSubject()),
+            body: some(e.getBody()),
+        },
+        ParsedClientResult::SMSResult(s) => Payload::Sms {
+            numbers: each(s.getNumbers()),
+            subject: some(s.getSubject()),
+            body: some(s.getBody()),
+        },
+        ParsedClientResult::GeoResult(g) => Payload::Geo {
+            latitude: g.getLatitude(),
+            longitude: g.getLongitude(),
+            altitude: Some(g.getAltitude()).filter(|altitude| *altitude != 0.0),
+            query: some(g.getQuery()),
+        },
+        ParsedClientResult::TelResult(t) => Payload::Tel {
+            number: t.getNumber().to_owned(),
+            title: some(t.getTitle()),
+        },
+        ParsedClientResult::CalendarEventResult(c) => Payload::Calendar {
+            summary: some(c.getSummary()),
+            start: timestamp(c.getStartTimestamp(), c.isStartAllDay()),
+            end: timestamp(c.getEndTimestamp(), c.isEndAllDay()),
+            location: some(c.getLocation()),
+            organizer: some(c.getOrganizer()),
+            attendees: each(c.getAttendees()),
+            description: some(c.getDescription()),
+        },
+        ParsedClientResult::AddressBookResult(a) => Payload::Contact {
+            names: each(a.getNames()),
+            nicknames: each(a.getNicknames()),
+            title: some(a.getTitle()),
+            organization: some(a.getOrg()),
+            phones: each(a.getPhoneNumbers()),
+            emails: each(a.getEmails()),
+            addresses: each(a.getAddresses()),
+            urls: each(a.getURLs()),
+            birthday: some(a.getBirthday()),
+            note: some(a.getNote()),
+        },
+        ParsedClientResult::ISBNResult(i) => Payload::Isbn {
+            isbn: i.getISBN().to_owned(),
+        },
+        ParsedClientResult::VINResult(v) => Payload::Vin {
+            vin: v.getVIN().to_owned(),
+            country: some(v.getCountryCode()),
+            model_year: Some(v.getModelYear()).filter(|year| *year != 0),
+        },
+        ParsedClientResult::ExpandedProductResult(p) => Payload::Product {
+            product_id: p.getProductID().to_owned(),
+        },
+        ParsedClientResult::TextResult(_) | ParsedClientResult::Other(_) => Payload::Text,
     }
 }
 
-/// Push one row per non-empty value, repeating the label (e.g. a contact
-/// with several phone numbers becomes several "Phone" rows).
-fn push_each_as(
-    rows: &mut Vec<Detail>,
-    make: fn(&str, &str) -> Detail,
-    label: &str,
-    values: &[String],
-) {
-    for value in values {
-        if !value.is_empty() {
-            rows.push(make(label, value));
-        }
-    }
+/// An optional field: rxing reports an absent one as an empty string.
+fn some(value: &str) -> Option<String> {
+    (!value.is_empty()).then(|| value.to_owned())
 }
 
-/// Push a plain `text` row, skipping empties. Shorthand for the common
-/// untyped case; see [`push_as`] for typed rows.
-fn push(rows: &mut Vec<Detail>, label: &str, value: &str) {
-    push_as(rows, Detail::text, label, value);
+/// A repeated field, minus its empty entries.
+fn each(values: &[String]) -> Vec<String> {
+    values
+        .iter()
+        .filter(|value| !value.is_empty())
+        .cloned()
+        .collect()
 }
 
-/// Push one plain `text` row per non-empty value; see [`push_each_as`].
-fn push_each(rows: &mut Vec<Detail>, label: &str, values: &[String]) {
-    push_each_as(rows, Detail::text, label, values);
-}
-
-/// Push a timestamp row, skipping unset times (`-1`) so absent dates
-/// don't render. rxing reports calendar times in epoch *seconds*; we scale
-/// to milliseconds here so the host gets the JS-native unit and can format
-/// it with `Intl` in the viewer's locale and timezone.
-fn push_timestamp(rows: &mut Vec<Detail>, label: &str, seconds: i64, all_day: bool) {
-    if seconds >= 0 {
-        rows.push(Detail::DateTime {
-            label: label.to_owned(),
-            epoch_millis: seconds * 1000,
-            all_day,
-        });
-    }
+/// A calendar time, or `None` when unset (`-1`). rxing reports epoch
+/// *seconds*; we scale to milliseconds so the host gets the JS-native
+/// unit.
+fn timestamp(seconds: i64, all_day: bool) -> Option<Timestamp> {
+    (seconds >= 0).then_some(Timestamp {
+        epoch_millis: seconds * 1000,
+        all_day,
+    })
 }
 
 /// Convert a canvas `ImageData.data` RGBA buffer into the 8-bit
@@ -317,12 +322,11 @@ mod tests {
     use super::*;
     use rxing::{BarcodeFormat, RXingResult};
 
-    /// Run a raw payload through rxing's result parser and our flattening,
-    /// exactly as [`decode`] does — minus the image-decode step. Lets us
-    /// assert the `(kind, rows)` mapping against real parser output.
-    fn parse(text: &str) -> (&'static str, Vec<Detail>) {
+    /// Run a raw payload through rxing's result parser and our mapping,
+    /// exactly as [`decode`] does — minus the image-decode step.
+    fn parse(text: &str) -> Payload {
         let result = RXingResult::new(text, Vec::new(), Vec::new(), BarcodeFormat::QR_CODE);
-        parse_details(&parseRXingResult(&result))
+        parse_payload(&parseRXingResult(&result))
     }
 
     #[test]
@@ -354,84 +358,142 @@ mod tests {
     }
 
     #[test]
-    fn parses_wifi_skipping_absent_fields() {
-        let (kind, rows) = parse("WIFI:T:WPA;S:mynet;P:secret;H:true;;");
-        assert_eq!(kind, "wifi");
-        // SSID/security/password/hidden are present; the EAP fields aren't,
-        // so they're dropped rather than rendered as empty rows.
+    fn parses_wifi_omitting_absent_fields() {
         assert_eq!(
-            rows,
-            vec![
-                Detail::text("Network", "mynet"),
-                Detail::text("Security", "WPA"),
-                Detail::text("Password", "secret"),
-                Detail::text("Hidden", "Yes"),
-            ]
+            parse("WIFI:T:WPA;S:mynet;P:secret;H:true;;"),
+            Payload::Wifi {
+                ssid: "mynet".to_owned(),
+                security: Some("WPA".to_owned()),
+                password: Some("secret".to_owned()),
+                hidden: true,
+                identity: None,
+                anonymous_identity: None,
+                eap_method: None,
+                phase2_method: None,
+            }
         );
     }
 
     #[test]
-    fn parses_url_as_a_typed_link() {
-        let (kind, rows) = parse("https://example.com");
-        assert_eq!(kind, "url");
-        assert_eq!(rows, vec![Detail::link("URL", "https://example.com")]);
+    fn parses_url() {
+        assert_eq!(
+            parse("https://example.com"),
+            Payload::Url {
+                url: "https://example.com".to_owned(),
+                title: None,
+            }
+        );
     }
 
     #[test]
-    fn parses_mailto_as_a_typed_email() {
-        let (kind, rows) = parse("mailto:hi@example.com");
-        assert_eq!(kind, "email");
-        assert_eq!(rows[0], Detail::email("To", "hi@example.com"));
+    fn parses_mailto_with_subject_and_body() {
+        assert_eq!(
+            parse("mailto:hi@example.com?subject=Hello&body=World"),
+            Payload::Email {
+                to: vec!["hi@example.com".to_owned()],
+                cc: vec![],
+                bcc: vec![],
+                subject: Some("Hello".to_owned()),
+                body: Some("World".to_owned()),
+            }
+        );
     }
 
     #[test]
-    fn parses_tel_as_a_typed_phone() {
-        let (kind, rows) = parse("tel:+15551234567");
-        assert_eq!(kind, "tel");
-        assert_eq!(rows[0], Detail::phone("Phone", "+15551234567"));
+    fn parses_tel() {
+        assert_eq!(
+            parse("tel:+15551234567"),
+            Payload::Tel {
+                number: "+15551234567".to_owned(),
+                title: None,
+            }
+        );
     }
 
     #[test]
-    fn parses_sms_as_a_typed_sms_row() {
-        let (kind, rows) = parse("smsto:+15551234567:");
-        assert_eq!(kind, "sms");
-        assert_eq!(rows[0], Detail::sms("Number", "+15551234567"));
+    fn parses_sms_with_a_message() {
+        assert_eq!(
+            parse("smsto:+15551234567:On my way"),
+            Payload::Sms {
+                numbers: vec!["+15551234567".to_owned()],
+                subject: None,
+                body: Some("On my way".to_owned()),
+            }
+        );
     }
 
     #[test]
     fn parses_geo_coordinates() {
-        let (kind, rows) = parse("geo:36.1,-115.2");
-        assert_eq!(kind, "geo");
-        assert_eq!(rows[0], Detail::geo("Latitude", "36.1"));
-        assert_eq!(rows[1], Detail::geo("Longitude", "-115.2"));
-    }
-
-    #[test]
-    fn opaque_text_carries_no_structured_rows() {
-        let (kind, rows) = parse("just some opaque text");
-        assert_eq!(kind, "text");
-        assert!(rows.is_empty());
-    }
-
-    #[test]
-    fn timestamp_rows_scale_seconds_to_millis() {
-        let mut rows = Vec::new();
-        push_timestamp(&mut rows, "Starts", 1_700_000_000, false);
         assert_eq!(
-            rows,
-            vec![Detail::DateTime {
-                label: "Starts".to_owned(),
-                epoch_millis: 1_700_000_000_000,
-                all_day: false,
-            }]
+            parse("geo:36.1,-115.2"),
+            Payload::Geo {
+                latitude: 36.1,
+                longitude: -115.2,
+                altitude: None,
+                query: None,
+            }
         );
     }
 
     #[test]
-    fn timestamp_rows_skip_unset_times() {
-        // rxing reports an absent calendar time as -1; it must not render.
-        let mut rows = Vec::new();
-        push_timestamp(&mut rows, "Ends", -1, false);
-        assert!(rows.is_empty());
+    fn parses_a_mecard_contact() {
+        let Payload::Contact {
+            names,
+            phones,
+            emails,
+            ..
+        } = parse("MECARD:N:Ada Lovelace;TEL:+15551234567;EMAIL:ada@example.com;;")
+        else {
+            panic!("expected a contact");
+        };
+        assert_eq!(names, vec!["Ada Lovelace"]);
+        assert_eq!(phones, vec!["+15551234567"]);
+        assert_eq!(emails, vec!["ada@example.com"]);
+    }
+
+    #[test]
+    fn parses_a_calendar_event() {
+        let Payload::Calendar {
+            summary,
+            start,
+            end,
+            ..
+        } = parse(
+            "BEGIN:VEVENT\nSUMMARY:Launch\nDTSTART:20240102T030405Z\nDTEND:20240102T040405Z\nEND:VEVENT",
+        )
+        else {
+            panic!("expected an event");
+        };
+        assert_eq!(summary.as_deref(), Some("Launch"));
+        assert_eq!(
+            start,
+            Some(Timestamp {
+                epoch_millis: 1_704_164_645_000,
+                all_day: false,
+            })
+        );
+        assert!(end.is_some());
+    }
+
+    #[test]
+    fn opaque_text_has_no_fields() {
+        assert_eq!(parse("just some opaque text"), Payload::Text);
+    }
+
+    #[test]
+    fn timestamps_scale_seconds_to_millis() {
+        assert_eq!(
+            timestamp(1_700_000_000, false),
+            Some(Timestamp {
+                epoch_millis: 1_700_000_000_000,
+                all_day: false,
+            })
+        );
+    }
+
+    #[test]
+    fn timestamps_skip_unset_times() {
+        // rxing reports an absent calendar time as -1.
+        assert_eq!(timestamp(-1, false), None);
     }
 }

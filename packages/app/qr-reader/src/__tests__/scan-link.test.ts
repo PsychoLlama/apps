@@ -6,6 +6,21 @@ import {
 } from '../scan-link';
 import type { ScanResult } from '../worker/rpc';
 
+/** A contact card whose only field is a website. */
+const contactScan = (url: string): ScanResult => ({
+  text: '',
+  format: 'QR_CODE',
+  payload: {
+    kind: 'contact',
+    names: [],
+    nicknames: [],
+    phones: [],
+    emails: [],
+    addresses: [],
+    urls: [url],
+  },
+});
+
 describe('linkFor', () => {
   describe('link rows', () => {
     it('links http and https URLs, opening a new tab', () => {
@@ -130,74 +145,38 @@ describe('linkFor', () => {
 });
 
 describe('autoOpenHref', () => {
-  const urlScan = (details: ScanResult['details'], text = ''): ScanResult => ({
+  const urlScan = (url: string, text = url): ScanResult => ({
     text,
     format: 'QR_CODE',
-    kind: 'url',
-    details,
+    payload: { kind: 'url', url },
   });
 
-  it('returns the parsed link row of a url scan', () => {
-    expect(
-      autoOpenHref(
-        urlScan([{ type: 'link', label: 'URL', value: 'https://example.com' }]),
-      ),
-    ).toBe('https://example.com');
+  it('returns the parsed URL of a url scan', () => {
+    expect(autoOpenHref(urlScan('https://example.com'))).toBe(
+      'https://example.com',
+    );
   });
 
-  it('prefers the parsed link over the raw text', () => {
+  it('uses the parsed URL, not the raw text', () => {
     // rxing normalizes a bare host into a schemed URI; the raw payload had
     // no scheme and would fail the safety check on its own.
-    expect(
-      autoOpenHref(
-        urlScan(
-          [{ type: 'link', label: 'URL', value: 'http://example.com' }],
-          'example.com',
-        ),
-      ),
-    ).toBe('http://example.com');
-  });
-
-  it('falls back to the raw text when there is no link row', () => {
-    expect(autoOpenHref(urlScan([], 'https://fallback.example'))).toBe(
-      'https://fallback.example',
+    expect(autoOpenHref(urlScan('http://example.com', 'example.com'))).toBe(
+      'http://example.com',
     );
   });
 
   it('refuses to launch a dangerous payload', () => {
+    expect(autoOpenHref(urlScan('javascript:alert(1)'))).toBeUndefined();
+    expect(autoOpenHref(urlScan('data:text/html,hi'))).toBeUndefined();
     expect(
-      autoOpenHref(
-        urlScan([{ type: 'link', label: 'URL', value: 'javascript:alert(1)' }]),
-      ),
-    ).toBeUndefined();
-    expect(
-      autoOpenHref(
-        urlScan([{ type: 'link', label: 'URL', value: 'data:text/html,hi' }]),
-      ),
-    ).toBeUndefined();
-    expect(
-      autoOpenHref(
-        urlScan([
-          {
-            type: 'link',
-            label: 'URL',
-            value: 'https://paypal.com@evil.example',
-          },
-        ]),
-      ),
+      autoOpenHref(urlScan('https://paypal.com@evil.example')),
     ).toBeUndefined();
   });
 
   it('only auto-opens url scans, never a link buried in another kind', () => {
     // A contact card can carry a website, but its purpose isn't to send
     // you there — leave it for the result surface to render.
-    const contactScan: ScanResult = {
-      text: '',
-      format: 'QR_CODE',
-      kind: 'contact',
-      details: [{ type: 'link', label: 'URL', value: 'https://example.com' }],
-    };
-    expect(autoOpenHref(contactScan)).toBeUndefined();
+    expect(autoOpenHref(contactScan('https://example.com'))).toBeUndefined();
   });
 });
 
@@ -234,8 +213,7 @@ describe('resolveScanTarget', () => {
   const urlScan = (value: string): ScanResult => ({
     text: '',
     format: 'QR_CODE',
-    kind: 'url',
-    details: [{ type: 'link', label: 'URL', value }],
+    payload: { kind: 'url', url: value },
   });
 
   it('routes a same-origin link in-app', () => {
@@ -256,13 +234,6 @@ describe('resolveScanTarget', () => {
     // Non-`url` kinds and unsafe payloads both bottom out through
     // `autoOpenHref`, so neither produces a target.
     expect(resolveScanTarget(urlScan('javascript:alert(1)'))).toBeUndefined();
-    expect(
-      resolveScanTarget({
-        text: '',
-        format: 'QR_CODE',
-        kind: 'contact',
-        details: [{ type: 'link', label: 'URL', value: `${origin}/x` }],
-      }),
-    ).toBeUndefined();
+    expect(resolveScanTarget(contactScan(`${origin}/x`))).toBeUndefined();
   });
 });

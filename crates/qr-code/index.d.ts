@@ -7,104 +7,193 @@
  */
 
 /**
- * The kind of payload rxing's result parser recognized. `'text'` is the
- * fallback for opaque payloads and anything unclassified.
+ * What a decoded code carries, as rxing's result parser classified it. A
+ * discriminated union on `kind`, one member per payload shape, each with
+ * the fields that shape has. Absent optional fields are omitted and lists
+ * hold no empty entries.
  */
-export type ScanKind =
-  | 'wifi'
-  | 'url'
-  | 'email'
-  | 'sms'
-  | 'geo'
-  | 'tel'
-  | 'calendar'
-  | 'contact'
-  | 'isbn'
-  | 'vin'
-  | 'product'
-  | 'text';
+export type Payload =
+  | WifiPayload
+  | UrlPayload
+  | EmailPayload
+  | SmsPayload
+  | GeoPayload
+  | TelPayload
+  | CalendarPayload
+  | ContactPayload
+  | IsbnPayload
+  | VinPayload
+  | ProductPayload
+  | TextPayload;
 
-/**
- * One row of a decoded code's parsed details, ready to render in a
- * description list. A discriminated union on `type`, where the tag is the
- * *semantic kind of the value* — taken from the field rxing's parser
- * populated, not sniffed from the string. It tells the host how to resolve
- * the value to a link: `link` → the URL, `email` → `mailto:`, `phone` →
- * `tel:`, `sms` → `sms:`. `geo` is a hint only (rendered as plain text;
- * no `geo:` link). `dateTime` arrives as a raw epoch so the host formats
- * it with `Intl` in the viewer's locale and timezone. `text` is the
- * catch-all for opaque, unlinkable values.
- */
-export type ParsedDetail =
-  | ParsedTextDetail
-  | ParsedLinkDetail
-  | ParsedEmailDetail
-  | ParsedPhoneDetail
-  | ParsedSmsDetail
-  | ParsedGeoDetail
-  | ParsedDateTimeDetail;
+/** Every {@link Payload} discriminant. */
+export type PayloadKind = Payload['kind'];
 
-/**
- * A label/value row whose value carries a semantic type. The shared shape
- * behind every variant but {@link ParsedDateTimeDetail}; the `type`
- * discriminant narrows it.
- */
-interface LabeledValueDetail {
-  /** Human-readable field name, e.g. `'Password'`. */
-  label: string;
+/** Credentials for joining a Wi-Fi network. */
+export interface WifiPayload {
+  kind: 'wifi';
 
-  /** The field's value. */
-  value: string;
-}
+  /** Network name. */
+  ssid: string;
 
-/** A plain, unlinkable value, e.g. `{ label: 'Network', value: 'home' }`. */
-export interface ParsedTextDetail extends LabeledValueDetail {
-  type: 'text';
-}
+  /** `WPA`, `WEP`, `nopass`, … as written in the code. */
+  security?: string;
 
-/** A web URL. The host links it (`http(s)` only, after its own check). */
-export interface ParsedLinkDetail extends LabeledValueDetail {
-  type: 'link';
-}
+  /** Absent on open networks. */
+  password?: string;
 
-/** An email address. The host links it as `mailto:`. */
-export interface ParsedEmailDetail extends LabeledValueDetail {
-  type: 'email';
-}
+  /** Whether the network doesn't broadcast its name. */
+  hidden: boolean;
 
-/** A phone number. The host links it as `tel:` (opens the dialer). */
-export interface ParsedPhoneDetail extends LabeledValueDetail {
-  type: 'phone';
-}
+  /** WPA2-Enterprise identity. */
+  identity?: string;
 
-/** An SMS-capable number. The host links it as `sms:` (opens messaging). */
-export interface ParsedSmsDetail extends LabeledValueDetail {
-  type: 'sms';
+  /** WPA2-Enterprise anonymous identity. */
+  anonymousIdentity?: string;
+
+  /** WPA2-Enterprise EAP method. */
+  eapMethod?: string;
+
+  /** WPA2-Enterprise phase 2 method. */
+  phase2Method?: string;
 }
 
 /**
- * A geographic coordinate. A semantic hint only — rendered as plain text,
- * not a (poorly-supported) `geo:` link.
+ * A URI. Usually a web link, but any scheme rxing recognizes, so the
+ * host must vet it before navigating.
  */
-export interface ParsedGeoDetail extends LabeledValueDetail {
-  type: 'geo';
+export interface UrlPayload {
+  kind: 'url';
+
+  /** The URI, with a scheme added when the code omitted one. */
+  url: string;
+
+  /** A display title, from bookmark-style codes. */
+  title?: string;
 }
 
-/**
- * A timestamp row (e.g. a calendar event's start/end). Carries the raw
- * epoch for the host to format; never pre-rendered to a string.
- */
-export interface ParsedDateTimeDetail {
-  type: 'dateTime';
+/** A draft email. */
+export interface EmailPayload {
+  kind: 'email';
+  to: readonly string[];
+  cc: readonly string[];
+  bcc: readonly string[];
+  subject?: string;
+  body?: string;
+}
 
-  /** Human-readable field name, e.g. `'Starts'`. */
-  label: string;
+/** A draft text message. */
+export interface SmsPayload {
+  kind: 'sms';
 
+  /** Recipients' phone numbers. */
+  numbers: readonly string[];
+  subject?: string;
+
+  /** The message text. */
+  body?: string;
+}
+
+/** A geographic coordinate. */
+export interface GeoPayload {
+  kind: 'geo';
+
+  /** Decimal degrees. */
+  latitude: number;
+
+  /** Decimal degrees. */
+  longitude: number;
+
+  /** Meters. */
+  altitude?: number;
+
+  /** The `geo:` URI's query string, e.g. a place name. */
+  query?: string;
+}
+
+/** A phone number to dial. */
+export interface TelPayload {
+  kind: 'tel';
+  number: string;
+  title?: string;
+}
+
+/** A moment in a calendar event, as a raw epoch for `Intl` to format. */
+export interface Timestamp {
   /** Epoch milliseconds, UTC. */
   epochMillis: number;
 
-  /** Date-only event — format without a clock time. */
+  /** Date-only: format without a clock time, in UTC. */
   allDay: boolean;
+}
+
+/** A calendar event. */
+export interface CalendarPayload {
+  kind: 'calendar';
+
+  /** The event's title. */
+  summary?: string;
+  start?: Timestamp;
+  end?: Timestamp;
+  location?: string;
+
+  /** The organizer's bare email address. */
+  organizer?: string;
+
+  /** Attendees' bare email addresses. */
+  attendees: readonly string[];
+  description?: string;
+}
+
+/** A contact card (vCard, MECARD, BIZCARD, …). */
+export interface ContactPayload {
+  kind: 'contact';
+  names: readonly string[];
+  nicknames: readonly string[];
+
+  /** Job title. */
+  title?: string;
+  organization?: string;
+  phones: readonly string[];
+  emails: readonly string[];
+
+  /** Postal addresses, each one free-form text. */
+  addresses: readonly string[];
+  urls: readonly string[];
+
+  /** As written in the card, typically `YYYYMMDD`. */
+  birthday?: string;
+  note?: string;
+}
+
+/** A book's ISBN. */
+export interface IsbnPayload {
+  kind: 'isbn';
+  isbn: string;
+}
+
+/** A vehicle identification number. */
+export interface VinPayload {
+  kind: 'vin';
+  vin: string;
+
+  /** ISO country code of the manufacturer. */
+  country?: string;
+  modelYear?: number;
+}
+
+/** A retail product code. */
+export interface ProductPayload {
+  kind: 'product';
+  productId: string;
+}
+
+/**
+ * Opaque text, and anything rxing couldn't classify. {@link Scan.text} is
+ * the whole story.
+ */
+export interface TextPayload {
+  kind: 'text';
 }
 
 /** A successfully decoded barcode. */
@@ -118,17 +207,8 @@ export class Scan {
   /** The symbology rxing matched, e.g. `"QR_CODE"`. */
   readonly format: string;
 
-  /**
-   * The kind of payload rxing's result parser recognized — drives how the
-   * host labels and presents {@link Scan.details}.
-   */
-  readonly kind: ScanKind;
-
-  /**
-   * The parsed payload as an ordered list of {@link ParsedDetail} rows.
-   * Empty for opaque text (`kind === 'text'`).
-   */
-  readonly details: ParsedDetail[];
+  /** The parsed payload, tagged by `kind`. */
+  readonly payload: Payload;
 }
 
 /**

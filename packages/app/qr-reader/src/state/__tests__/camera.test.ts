@@ -16,8 +16,7 @@ import type { ScanResult } from '../../worker/rpc';
 const result: ScanResult = {
   text: 'https://example.com',
   format: 'QR_CODE',
-  kind: 'url',
-  details: [],
+  payload: { kind: 'url', url: 'https://example.com' },
 };
 
 /** The session store and every command over it. */

@@ -12,11 +12,11 @@ import { createLogger, toError } from '@lib/observability';
  * so it never leaves the worker; what we surface is this
  * structured-clone-safe projection.
  *
- * `details` is the parsed payload (WiFi/URL/contact/…) flattened to
- * label/value rows; `kind` says which shape it took. Both are plain data,
- * so they cross the worker boundary alongside the raw `text`.
+ * `payload` is what the code carries (Wi-Fi, URL, contact, …), tagged by
+ * `kind`. It's plain data, so it crosses the worker boundary alongside the
+ * raw `text`.
  */
-export type ScanResult = Pick<Scan, 'text' | 'format' | 'kind' | 'details'>;
+export type ScanResult = Pick<Scan, 'text' | 'format' | 'payload'>;
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -49,12 +49,12 @@ const decodeFrame = (bitmap: ImageBitmap): ScanResult | null => {
 
   // Project the wasm handle to its plain fields before it crosses back to
   // the main thread — `Scan` owns `free()` and can't be structured-cloned.
-  // Destructuring reads every getter (`details` lands as plain `Detail`
-  // objects), so the handle's wasm memory is fully consumed and can be
+  // Destructuring reads every getter (`payload` lands as a plain object),
+  // so the handle's wasm memory is fully consumed and can be
   // freed straight away rather than left to the finalizer.
-  const { text, format, kind, details } = scan;
+  const { text, format, payload } = scan;
   scan.free();
-  return { text, format, kind, details };
+  return { text, format, payload };
 };
 
 /**

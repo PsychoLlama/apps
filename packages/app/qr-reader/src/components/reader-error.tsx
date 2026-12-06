@@ -1,15 +1,17 @@
 import { Show, type Component } from 'solid-js';
-import { Button, Flex, Heading, Text } from '@lib/ui';
-import IconRefresh from 'virtual:icons/mdi/refresh';
+import { Button } from '@lib/ui';
 import { type CameraErrorKind } from '../state';
+import { Message } from './message';
+import { ReaderPage } from './reader-page';
 
-/** User-facing copy for each failure mode. */
+/** What went wrong and what to do about it, for each failure mode. */
 const ERROR_MESSAGES: Record<CameraErrorKind, string> = {
   'permission-denied':
-    'Camera access was blocked. Allow the camera in your browser settings, then try again.',
-  'no-camera': 'No camera found. Connect a camera and try again.',
-  unsupported: "This browser can't reach the camera. Try another browser.",
-  unknown: 'Something went wrong starting the camera. Try again.',
+    "Camera access is blocked. Allow it in your browser's site settings, then try again.",
+  'no-camera': 'No camera was found. Connect one, then try again.',
+  unsupported:
+    "This browser can't use the camera. Open the app in another one.",
+  unknown: "The camera didn't start. Try again.",
 };
 
 interface ReaderErrorProps {
@@ -20,36 +22,26 @@ interface ReaderErrorProps {
   onRetry: () => void;
 }
 
-/** Failure surface — swaps in for the landing pitch when a request fails. */
+/** The home page when the camera couldn't be opened. */
 export const ReaderError: Component<ReaderErrorProps> = (props) => (
-  <Flex as="div" direction="column" align="center" gap={5}>
-    <Flex as="header" direction="column" align="center" gap={2}>
-      <Heading
-        as="h1"
-        size={6}
-        weight="medium"
-        align="center"
-        selectable={false}
-      >
-        Camera unavailable
-      </Heading>
-      <Text
-        as="p"
-        size={2}
-        color="lowContrast"
-        align="center"
-        selectable={false}
-      >
-        {ERROR_MESSAGES[props.kind]}
-      </Text>
-    </Flex>
-
-    {/* Retrying an unsupported browser is futile — only offer it when it might help. */}
-    <Show when={props.kind !== 'unsupported'}>
-      <Button testId="retry-scanning" size={3} onClick={() => props.onRetry()}>
-        <IconRefresh width="20" height="20" aria-hidden="true" />
-        Try again
-      </Button>
-    </Show>
-  </Flex>
+  <ReaderPage
+    align="centered"
+    action={
+      // Retrying an unsupported browser is futile, so only offer it when
+      // it might help.
+      <Show when={props.kind !== 'unsupported'}>
+        <Button
+          testId="retry-scanning"
+          size={3}
+          variant="soft"
+          color="neutral"
+          onClick={() => props.onRetry()}
+        >
+          Try again
+        </Button>
+      </Show>
+    }
+  >
+    <Message title="Camera unavailable">{ERROR_MESSAGES[props.kind]}</Message>
+  </ReaderPage>
 );

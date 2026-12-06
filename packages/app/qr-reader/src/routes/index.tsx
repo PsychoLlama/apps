@@ -1,13 +1,11 @@
-import { Match, Show, Switch } from 'solid-js';
-import { useAction, useClientValue, useValue } from '@lib/effects/solid';
-import { Frame, FrameBody, SiteHeader } from '@lib/shell';
-import { Container } from '@lib/ui';
+import { Match, onCleanup, Show, Switch } from 'solid-js';
+import { useAction, useValue } from '@lib/effects/solid';
 import { CameraSession } from '../components/camera-session';
 import { Landing } from '../components/landing';
 import { ReaderError } from '../components/reader-error';
+import { ReaderPage } from '../components/reader-page';
 import { ScanResult } from '../components/scan-result';
-import { $autoStartScan, $decoder } from '../effects';
-import { $camera, $scanRequested, wantsCamera } from '../state';
+import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
 
 /**
  * QR Reader home. Drives a camera session: the landing page opens the feed,
@@ -16,20 +14,21 @@ import { $camera, $scanRequested, wantsCamera } from '../state';
  * code the result surface replaces the feed, showing the raw payload with
  * a control to scan again.
  *
- * Holding the plans is the only lifecycle wiring here: the camera is held
- * while the session wants it, and the decoder worker for the whole page.
- * Releasing them stops the stream and terminates the worker.
+ * The camera is held only while the session wants it; releasing it stops
+ * the stream. The decoder worker and the auto-start are held by the app
+ * root, since both outlive this page.
  */
 const QrReader = () => {
   const camera = useValue($camera);
   const start = useAction($scanRequested);
+  const stop = useAction($scanStopped);
 
-  // Neither the worker nor the Permissions API can run during SSG, so both
-  // start once the client mounts. They're independent: the feed is usable
-  // whether or not the decoder has landed, and vice versa. The worker is
-  // warm by the time the camera goes live, and outlives camera sessions.
-  useClientValue($decoder);
-  useClientValue($autoStartScan);
+  // The session outlives this page, so leaving mid-scan (the back button,
+  // say) has to end it. Otherwise it would still want the camera on the
+  // next visit and reopen the feed unasked.
+  onCleanup(() => {
+    if (wantsCamera(camera())) stop();
+  });
 
   return (
     <>
@@ -38,35 +37,28 @@ const QrReader = () => {
       </Show>
 
       <Show when={camera().status !== 'streaming'}>
-        <Frame>
-          <SiteHeader />
-
-          <FrameBody>
-            <Container as="div" size={1}>
-              <Switch>
-                <Match when={camera().result}>
-                  {(result) => (
-                    <ScanResult
-                      text={result().text}
-                      kind={result().kind}
-                      details={result().details}
-                      onRetry={start}
-                    />
-                  )}
-                </Match>
-                <Match when={camera().status === 'error' && camera().error}>
-                  {(kind) => <ReaderError kind={kind()} onRetry={start} />}
-                </Match>
-                <Match when={true}>
-                  <Landing
-                    requesting={camera().status === 'requesting'}
-                    onStart={start}
-                  />
-                </Match>
-              </Switch>
-            </Container>
-          </FrameBody>
-        </Frame>
+        <Switch>
+          <Match when={camera().result}>
+            {(result) => (
+              <ReaderPage align="top">
+                <ScanResult
+                  text={result().text}
+                  payload={result().payload}
+                  onRetry={start}
+                />
+              </ReaderPage>
+            )}
+          </Match>
+          <Match when={camera().status === 'error' && camera().error}>
+            {(kind) => <ReaderError kind={kind()} onRetry={start} />}
+          </Match>
+          <Match when={true}>
+            <Landing
+              requesting={camera().status === 'requesting'}
+              onStart={start}
+            />
+          </Match>
+        </Switch>
       </Show>
     </>
   );

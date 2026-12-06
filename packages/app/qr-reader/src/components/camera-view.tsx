@@ -1,4 +1,4 @@
-import { onMount, Show, type Component } from 'solid-js';
+import { onCleanup, onMount, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAction } from '@lib/effects/solid';
 import { Flex, IconButton } from '@lib/ui';
@@ -48,6 +48,15 @@ export const CameraView: Component<CameraViewProps> = (props) => {
     // on a detached element, leaving the feed with no source and play()
     // rejecting. Setting it once the element is connected makes it stick.
     videoEl.srcObject = props.stream;
+
+    // Escape dismisses the feed, as it would any full-screen overlay.
+    // Listening on the document covers a session that auto-started, where
+    // nothing inside the feed has focus yet.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') props.onCancel();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    onCleanup(() => document.removeEventListener('keydown', onKeyDown));
   });
 
   return (
