@@ -18,17 +18,15 @@ export const Landing: Component<LandingProps> = (props) => (
     action={
       <Button
         testId="start-scanning"
-        size={4}
+        size={3}
         variant="soft"
         disabled={props.requesting}
         onClick={() => props.onStart()}
       >
-        {props.requesting ? 'Waiting for the camera…' : 'Start scanning'}
+        {props.requesting ? 'Opening camera…' : 'Open camera'}
       </Button>
     }
   >
-    <Message title="Scan a QR code">
-      Codes are read on this device. Nothing is uploaded.
-    </Message>
+    <Message title="Scan a QR code">Hold a code up to the camera.</Message>
   </ReaderPage>
 );

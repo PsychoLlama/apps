@@ -32,7 +32,7 @@ export const ReaderError: Component<ReaderErrorProps> = (props) => (
       <Show when={props.kind !== 'unsupported'}>
         <Button
           testId="retry-scanning"
-          size={4}
+          size={3}
           variant="soft"
           onClick={() => props.onRetry()}
         >
