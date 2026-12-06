@@ -20,6 +20,7 @@ export const Landing: Component<LandingProps> = (props) => (
         testId="start-scanning"
         size={3}
         variant="soft"
+        color="neutral"
         disabled={props.requesting}
         onClick={() => props.onStart()}
       >

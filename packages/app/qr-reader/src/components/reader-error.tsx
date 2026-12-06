@@ -34,6 +34,7 @@ export const ReaderError: Component<ReaderErrorProps> = (props) => (
           testId="retry-scanning"
           size={3}
           variant="soft"
+          color="neutral"
           onClick={() => props.onRetry()}
         >
           Try again
