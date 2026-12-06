@@ -12,6 +12,7 @@ import { PwaMeta } from '@lib/shell/pwa';
 import { AppProvider, type AppConfig } from '@lib/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
 import { AutoStart } from './components/auto-start';
+import { DecoderWorker } from './components/decoder-worker';
 import { name } from './constants';
 import { runStartupTasks } from './startup-tasks';
 
@@ -37,6 +38,7 @@ export default function App() {
                 <Branding svg={brandmarkSvg} touchIcon={touchIcon} />
                 <ThemeMeta />
                 <PwaMeta />
+                <DecoderWorker />
                 <AutoStart />
 
                 <ErrorBoundary
