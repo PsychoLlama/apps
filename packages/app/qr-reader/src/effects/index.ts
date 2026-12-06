@@ -1,4 +1,5 @@
 export { $autoStartScan, $liveCamera, $toggleTorch } from './camera';
 export { $decoder } from './decoder';
+export { $clearHistory, $history } from './history';
 export { $finishScan } from './scan';
 export { $autoStart, $setAutoStart } from './settings';
