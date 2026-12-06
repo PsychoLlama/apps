@@ -1,0 +1,73 @@
+import { deleteDB } from 'idb';
+import { clearHistory, readHistory, recordScan } from '../history-db';
+
+const scan = (text: string, scannedAt = 1_700_000_000_000) => ({
+  text,
+  format: 'QR_CODE',
+  scannedAt,
+});
+
+beforeEach(async () => {
+  await deleteDB('scan-history');
+});
+
+describe('recordScan', () => {
+  it('stores the scan and returns it with an id', async () => {
+    const entry = await recordScan(scan('hello'));
+
+    expect(entry).toMatchObject(scan('hello'));
+    expect(entry.id).toBeTypeOf('number');
+    expect(await readHistory()).toEqual([entry]);
+  });
+
+  it('gives later scans higher ids', async () => {
+    const first = await recordScan(scan('first'));
+    const second = await recordScan(scan('second'));
+
+    expect(second.id).toBeGreaterThan(first.id);
+  });
+
+  it('keeps repeat scans of the same code as separate entries', async () => {
+    await recordScan(scan('same'));
+    await recordScan(scan('same'));
+
+    expect(await readHistory()).toHaveLength(2);
+  });
+});
+
+describe('readHistory', () => {
+  it('is empty before anything is recorded', async () => {
+    expect(await readHistory()).toEqual([]);
+  });
+
+  it('lists scans newest first', async () => {
+    await recordScan(scan('first'));
+    await recordScan(scan('second'));
+    await recordScan(scan('third'));
+
+    expect((await readHistory()).map((entry) => entry.text)).toEqual([
+      'third',
+      'second',
+      'first',
+    ]);
+  });
+});
+
+describe('clearHistory', () => {
+  it('erases every scan', async () => {
+    await recordScan(scan('first'));
+    await recordScan(scan('second'));
+
+    await clearHistory();
+
+    expect(await readHistory()).toEqual([]);
+  });
+
+  it('never reuses the id of an erased scan', async () => {
+    const before = await recordScan(scan('before'));
+    await clearHistory();
+    const after = await recordScan(scan('after'));
+
+    expect(after.id).toBeGreaterThan(before.id);
+  });
+});
