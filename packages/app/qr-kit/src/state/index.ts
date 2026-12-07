@@ -11,4 +11,9 @@ export {
   type ReaderStatus,
   type TorchState,
 } from './camera';
-export { $clearAsked, $clearAskedChanged } from './history';
+export {
+  $clearAsked,
+  $clearAskedChanged,
+  $entryMenu,
+  $entryMenuToggled,
+} from './history';

@@ -5,7 +5,7 @@ import { defineConfig } from '@lib/runtime-config';
  * rather than waiting for a tap. Only takes effect once camera access has
  * been granted, so it never raises a permission prompt unasked.
  */
-export const autoStart = defineConfig('@app/qr-reader:auto-start', {
+export const autoStart = defineConfig('@app/qr-kit:auto-start', {
   development: { enabled: true },
   staging: { enabled: true },
   production: { enabled: true },
@@ -18,7 +18,7 @@ export const autoStart = defineConfig('@app/qr-reader:auto-start', {
  * browser tab, where leaving the page is more of a surprise.
  */
 export const openLinks = defineConfig<{ enabled: boolean | null }>(
-  '@app/qr-reader:open-links',
+  '@app/qr-kit:open-links',
   {
     development: { enabled: null },
     staging: { enabled: null },

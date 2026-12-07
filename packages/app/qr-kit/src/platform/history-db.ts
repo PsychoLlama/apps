@@ -106,6 +106,10 @@ export const readHistory = (): Promise<HistoryEntry[]> =>
     (await database.getAll(HISTORY_STORE)).reverse(),
   );
 
+/** Erase one recorded scan. A no-op if it's already gone. */
+export const deleteScan = (id: number): Promise<void> =>
+  withDatabase((database) => database.delete(HISTORY_STORE, id));
+
 /** Erase every recorded scan. */
 export const clearHistory = (): Promise<void> =>
   withDatabase((database) => database.clear(HISTORY_STORE));

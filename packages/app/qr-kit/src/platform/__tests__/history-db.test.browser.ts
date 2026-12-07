@@ -1,5 +1,10 @@
 import { deleteDB } from 'idb';
-import { clearHistory, readHistory, recordScan } from '../history-db';
+import {
+  clearHistory,
+  deleteScan,
+  readHistory,
+  recordScan,
+} from '../history-db';
 
 const scan = (text: string, scannedAt = 1_700_000_000_000) => ({
   text,
@@ -50,6 +55,26 @@ describe('readHistory', () => {
       'second',
       'first',
     ]);
+  });
+});
+
+describe('deleteScan', () => {
+  it('erases only the scan it names', async () => {
+    const first = await recordScan(scan('first'));
+    const second = await recordScan(scan('second'));
+
+    await deleteScan(first.id);
+
+    expect(await readHistory()).toEqual([second]);
+  });
+
+  it('does nothing for a scan that is already gone', async () => {
+    const entry = await recordScan(scan('only'));
+    await deleteScan(entry.id);
+
+    await deleteScan(entry.id);
+
+    expect(await readHistory()).toEqual([]);
   });
 });
 
