@@ -1,8 +1,8 @@
 import { Match, onCleanup, Show, Switch } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
-import { CameraSession } from '../components/camera-session';
-import { Landing } from '../components/landing';
-import { ReaderError } from '../components/reader-error';
+import { CameraSession } from '../components/scanner/camera-session';
+import { Landing } from '../components/scanner/landing';
+import { ReaderError } from '../components/scanner/reader-error';
 import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
 
 /**

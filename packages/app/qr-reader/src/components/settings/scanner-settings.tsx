@@ -7,7 +7,7 @@ import {
   $opensLinks,
   $setAutoStart,
   $setOpenLinks,
-} from '../effects';
+} from '../../effects';
 
 const headingId = 'settings-scanner-heading';
 

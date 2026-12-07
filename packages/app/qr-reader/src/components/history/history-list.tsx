@@ -1,7 +1,7 @@
 import { For, type Component } from 'solid-js';
 import { Flex, Link, Text } from '@lib/ui';
-import type { HistoryEntry } from '../platform/history-db';
-import { resultHref } from '../scan-url';
+import type { HistoryEntry } from '../../platform/history-db';
+import { resultHref } from '../../scan-url';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',

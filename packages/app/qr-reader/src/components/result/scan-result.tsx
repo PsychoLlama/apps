@@ -16,8 +16,8 @@ import {
   KIND_LABELS,
   type DateTimeDetail,
   type Detail,
-} from '../scan-details';
-import { internalPath, linkFor } from '../scan-link';
+} from '../../scan-details';
+import { internalPath, linkFor } from '../../scan-link';
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',

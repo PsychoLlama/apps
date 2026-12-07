@@ -3,11 +3,11 @@ import { useLocation, useNavigate } from '@solidjs/router';
 import { useAction, useMounted } from '@lib/effects/solid';
 import type { SiteHeaderCrumb } from '@lib/shell';
 import { LinkButton } from '@lib/ui';
-import { $loadResult } from '../effects';
-import { readResult } from '../scan-url';
-import { $scanRequested } from '../state';
-import { Message } from './message';
-import { ReaderPage } from './reader-page';
+import { $loadResult } from '../../effects';
+import { readResult } from '../../scan-url';
+import { $scanRequested } from '../../state';
+import { Message } from '../layout/message';
+import { ReaderPage } from '../layout/reader-page';
 import { ScanResult } from './scan-result';
 
 /** Where the page sits under the app's root, for the header. */

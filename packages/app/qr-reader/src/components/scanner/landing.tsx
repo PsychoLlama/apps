@@ -1,7 +1,7 @@
 import { type Component } from 'solid-js';
 import { Button } from '@lib/ui';
-import { Message } from './message';
-import { ReaderPage } from './reader-page';
+import { Message } from '../layout/message';
+import { ReaderPage } from '../layout/reader-page';
 
 interface LandingProps {
   /** Whether a camera request is in flight — disables the start control. */

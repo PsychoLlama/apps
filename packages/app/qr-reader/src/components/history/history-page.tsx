@@ -2,10 +2,10 @@ import { Show, type Component } from 'solid-js';
 import { useClientValue } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@lib/shell';
 import { Container, Flex, Heading, Text } from '@lib/ui';
-import { $history } from '../effects';
+import { $history } from '../../effects';
 import { ClearHistory } from './clear-history';
 import { HistoryList } from './history-list';
-import { ReaderHeader } from './reader-header';
+import { ReaderHeader } from '../layout/reader-header';
 
 /**
  * The scan history page: every code scanned on this device, newest
