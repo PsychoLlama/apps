@@ -120,7 +120,7 @@ export const railUpright = `(orientation: landscape) and (not ${breakpoint.md})`
  * collides: the window is height-bound there (`60svh`) and rises to meet
  * the rail. So there ({@link railUpright}) the rail stands up — unpins
  * from the bottom, hugs the right edge, and runs the full height, with
- * the slider upright beside the buttons, on the reticle's side of them.
+ * the slider upright beside the buttons, along the screen's edge.
  * `control-rail.ts` turns the slider itself to match.
  */
 export const controls = style({
@@ -140,7 +140,7 @@ export const controls = style({
       insetInline: 'auto',
       insetBlock: 0,
       right: `calc(${space[6]} + env(safe-area-inset-right))`,
-      flexDirection: 'row-reverse',
+      flexDirection: 'row',
       paddingInline: 0,
       paddingBlock: `calc(${space[6]} + env(safe-area-inset-bottom))`,
 
