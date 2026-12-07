@@ -8,7 +8,7 @@ const scan = (text: string, scannedAt = 1_700_000_000_000) => ({
 });
 
 beforeEach(async () => {
-  await deleteDB('scan-history');
+  await deleteDB('@app/qr');
 });
 
 describe('recordScan', () => {

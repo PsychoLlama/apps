@@ -12,11 +12,11 @@
 
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
-/** Database the history persists to. One per origin. */
-const DATABASE_NAME = 'scan-history';
+/** The app's database, named for its package. The history is one table. */
+const DATABASE_NAME = '@app/qr';
 
 /** Object store holding one record per scan, keyed by `id`. */
-const SCANS_STORE = 'scans';
+const HISTORY_STORE = 'history';
 
 /**
  * One scan, as persisted. Holds only what was read off the code. How a
@@ -45,7 +45,7 @@ export interface HistoryEntry {
 export type NewHistoryEntry = Omit<HistoryEntry, 'id'>;
 
 interface HistorySchema extends DBSchema {
-  [SCANS_STORE]: {
+  [HISTORY_STORE]: {
     key: number;
     value: HistoryEntry;
   };
@@ -62,7 +62,7 @@ type HistoryDatabase = IDBPDatabase<HistorySchema>;
 const MIGRATIONS: ReadonlyArray<(database: HistoryDatabase) => void> = [
   // v1: scans keyed by an ascending id, which doubles as their order.
   (database) => {
-    database.createObjectStore(SCANS_STORE, {
+    database.createObjectStore(HISTORY_STORE, {
       keyPath: 'id',
       autoIncrement: true,
     });
@@ -95,7 +95,7 @@ const withDatabase = async <Result>(
 export const recordScan = (scan: NewHistoryEntry): Promise<HistoryEntry> =>
   withDatabase(async (database) => {
     // The store fills in `id`; the cast covers its absence on the way in.
-    const id = await database.add(SCANS_STORE, scan as HistoryEntry);
+    const id = await database.add(HISTORY_STORE, scan as HistoryEntry);
 
     return { ...scan, id };
   });
@@ -103,9 +103,9 @@ export const recordScan = (scan: NewHistoryEntry): Promise<HistoryEntry> =>
 /** Every recorded scan, newest first. */
 export const readHistory = (): Promise<HistoryEntry[]> =>
   withDatabase(async (database) =>
-    (await database.getAll(SCANS_STORE)).reverse(),
+    (await database.getAll(HISTORY_STORE)).reverse(),
   );
 
 /** Erase every recorded scan. */
 export const clearHistory = (): Promise<void> =>
-  withDatabase((database) => database.clear(SCANS_STORE));
+  withDatabase((database) => database.clear(HISTORY_STORE));
