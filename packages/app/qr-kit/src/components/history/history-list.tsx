@@ -82,7 +82,8 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
                   selectable={false}
                   class={css.time}
                 >
-                  {ORIGIN_LABELS[entry.origin]} {timeFormat.format(entry.createdAt)}
+                  {ORIGIN_LABELS[entry.origin]}{' '}
+                  {timeFormat.format(entry.createdAt)}
                 </Text>
               </A>
             </ContextMenu>

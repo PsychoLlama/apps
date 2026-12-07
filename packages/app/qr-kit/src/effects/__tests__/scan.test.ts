@@ -81,7 +81,9 @@ describe('$finishScan', () => {
       navigate,
     );
 
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/result?from=scan#text=Locker+14');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/result?from=scan#text=Locker+14',
+    );
     expect(openExternalLink).not.toHaveBeenCalled();
   });
 
