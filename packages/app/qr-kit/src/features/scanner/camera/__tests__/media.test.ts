@@ -4,7 +4,9 @@ import {
   cameraPermissionGranted,
   classifyCameraError,
   openCamera,
+  readZoom,
   setTorch,
+  setZoom,
   stopStream,
   supportsTorch,
 } from '../media';
@@ -116,13 +118,21 @@ describe('stopStream', () => {
 });
 
 describe('openCamera', () => {
-  it('resolves with the live stream and its torch support', async () => {
+  it('resolves with the live stream and what its camera can do', async () => {
     const stream = streamWithVideoTrack({
-      getCapabilities: () => ({ torch: true }),
+      getCapabilities: () => ({
+        torch: true,
+        zoom: { min: 1, max: 4, step: 0.5 },
+      }),
+      getSettings: () => ({ zoom: 1 }),
     });
     vi.mocked(MediaDevices.getUserMedia).mockResolvedValueOnce(stream);
 
-    await expect(openCamera()).resolves.toEqual({ stream, torch: true });
+    await expect(openCamera()).resolves.toEqual({
+      stream,
+      torch: true,
+      zoom: { min: 1, max: 4, step: 0.5, level: 1 },
+    });
   });
 
   it('rejects when the browser has no camera API', async () => {
@@ -156,6 +166,59 @@ describe('supportsTorch', () => {
   });
 });
 
+describe('readZoom', () => {
+  /** A stream whose camera reports the given zoom range and level. */
+  const zoomable = (zoom: MediaSettingsRange, level?: number) =>
+    streamWithVideoTrack({
+      getCapabilities: () => ({ zoom }),
+      getSettings: () => ({ zoom: level }),
+    });
+
+  it('reads the range and the current level', () => {
+    expect(readZoom(zoomable({ min: 1, max: 5, step: 0.1 }, 2))).toEqual({
+      min: 1,
+      max: 5,
+      step: 0.1,
+      level: 2,
+    });
+  });
+
+  it('caps a range that runs past what the sensor can resolve', () => {
+    expect(readZoom(zoomable({ min: 1, max: 100, step: 0.1 }, 1))?.max).toBe(8);
+    expect(readZoom(zoomable({ min: 0.5, max: 100, step: 0.1 }, 1))?.max).toBe(
+      4,
+    );
+  });
+
+  it('assumes a step and a level the camera leaves out', () => {
+    expect(readZoom(zoomable({ min: 1, max: 5 }))).toMatchObject({
+      step: 0.1,
+      level: 1,
+    });
+    expect(readZoom(zoomable({ min: 1, max: 5, step: 0 }, 1))?.step).toBe(0.1);
+  });
+
+  it.each([
+    ['capabilities omit zoom', { getCapabilities: () => ({}) }],
+    ['the engine lacks getCapabilities', {}],
+    [
+      'the range has nowhere to go',
+      { getCapabilities: () => ({ zoom: { min: 1, max: 1, step: 0 } }) },
+    ],
+    [
+      'the range is missing a bound',
+      { getCapabilities: () => ({ zoom: { min: 1 } }) },
+    ],
+  ])('is null when %s', (_case, track) => {
+    expect(readZoom(streamWithVideoTrack(track))).toBeNull();
+  });
+
+  it('is null when there is no video track', () => {
+    const stream = { getVideoTracks: () => [] } as unknown as MediaStream;
+    expect(readZoom(stream)).toBeNull();
+  });
+});
+
 describe('setTorch', () => {
   it('applies the torch constraint and resolves with the requested state', async () => {
     const applyConstraints = vi.fn().mockResolvedValue(undefined);
@@ -178,5 +241,31 @@ describe('setTorch', () => {
     });
 
     await expect(setTorch(stream, true)).rejects.toThrow('nope');
+  });
+});
+
+describe('setZoom', () => {
+  it('applies the zoom constraint', async () => {
+    const applyConstraints = vi.fn().mockResolvedValue(undefined);
+    const stream = streamWithVideoTrack({ applyConstraints });
+
+    await setZoom(stream, 2.5);
+
+    expect(applyConstraints).toHaveBeenCalledWith({
+      advanced: [{ zoom: 2.5 }],
+    });
+  });
+
+  it('is a no-op when there is no video track', async () => {
+    const stream = { getVideoTracks: () => [] } as unknown as MediaStream;
+    await expect(setZoom(stream, 2)).resolves.toBeUndefined();
+  });
+
+  it('rejects when the hardware refuses the constraint', async () => {
+    const stream = streamWithVideoTrack({
+      applyConstraints: vi.fn().mockRejectedValue(new Error('nope')),
+    });
+
+    await expect(setZoom(stream, 2)).rejects.toThrow('nope');
   });
 });

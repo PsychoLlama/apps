@@ -101,47 +101,68 @@ export const corners = styleVariants({
 });
 
 /**
+ * Where the control rail stands up along the side: a phone-sized viewport
+ * in landscape. Split on the `md` token: every phone is narrower than `md`
+ * on its side and every tablet is at least that wide, so it cleanly
+ * divides the two. Negating it (`not (min-width)`) keeps the bottom rail
+ * as the default and scopes the upright one to the constrained case.
+ */
+export const railUpright = `(orientation: landscape) and (not ${breakpoint.md})`;
+
+/**
  * Overlay rail for the feed's controls, pinned to the bottom within
- * thumb reach. Sits above the video and clears the home-bar / notch via
- * the safe-area inset.
- *
- * A centered flex: the controls are equal-size icon buttons, so simply
- * centering the cluster keeps it on the viewport's optical axis — no
- * flanking tracks needed. Adding the planned upload-from-photos control
- * just grows the centered row symmetrically.
+ * thumb reach: the buttons, and under them the zoom slider running the
+ * width of the screen. Sits above the video and clears the home-bar /
+ * notch via the safe-area insets.
  *
  * Bottom is the default everywhere — even landscape, where a tablet has
  * the height to clear the reticle. Only a phone-sized landscape viewport
  * collides: the window is height-bound there (`60svh`) and rises to meet
- * the rail. So below the `md` breakpoint the rail stands up — unpins from
- * the bottom, hugs the right edge, and flows its buttons as a column.
- * `justifyContent`/`alignItems` already center, so the cluster just
- * re-centers on the vertical axis, clear of the window.
- *
- * Split on the `md` token: every phone is narrower than `md` in landscape
- * and every tablet is at least that wide, so it cleanly divides the two.
- * Negating it (`not (min-width)`) keeps bottom as the default and scopes
- * the column to the constrained case — no revert branch restating base.
+ * the rail. So there ({@link railUpright}) the rail stands up — unpins
+ * from the bottom, hugs the right edge, and runs the full height, with
+ * the slider upright beside the buttons, along the screen's edge.
+ * `control-rail.ts` turns the slider itself to match.
  */
 export const controls = style({
   position: 'absolute',
   insetInline: 0,
   bottom: `calc(${space[6]} + env(safe-area-inset-bottom))`,
-  justifyContent: 'center',
+  flexDirection: 'column',
   alignItems: 'center',
-  columnGap: space[5],
+  rowGap: space[5],
+  paddingInline: `calc(${space[6]} + max(env(safe-area-inset-left), env(safe-area-inset-right)))`,
   '@media': {
-    [`(orientation: landscape) and (not ${breakpoint.md})`]: {
+    [railUpright]: {
       // `insetBlock: 0` anchors top *and* bottom (full height, so the
-      // centered cluster lands at the optical middle) and overrides the
+      // centered buttons land at the optical middle) and overrides the
       // portrait `bottom` offset; `insetInline: 'auto'` releases the
       // horizontal stretch so `right` can pin it to the edge.
       insetInline: 'auto',
       insetBlock: 0,
       right: `calc(${space[6]} + env(safe-area-inset-right))`,
-      flexDirection: 'column',
+      flexDirection: 'row',
+      paddingInline: 0,
+      paddingBlock: `calc(${space[6]} + env(safe-area-inset-bottom))`,
 
-      // Gap follows the axis: zero the inline gap, space the column rows.
+      // Gap follows the axis: zero the row gap, space the columns.
+      rowGap: 0,
+      columnGap: space[5],
+    },
+  },
+});
+
+/**
+ * The rail's buttons: equal-size icon buttons, so simply centering the
+ * cluster keeps it on the viewport's optical axis however many there are.
+ * A row along the bottom, a column where the rail stands up.
+ */
+export const buttons = style({
+  justifyContent: 'center',
+  alignItems: 'center',
+  columnGap: space[5],
+  '@media': {
+    [railUpright]: {
+      flexDirection: 'column',
       columnGap: 0,
       rowGap: space[5],
     },

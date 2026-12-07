@@ -1,12 +1,14 @@
 import { onCleanup, onMount, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction } from '@lib/effects/solid';
-import { Flex, IconButton } from '@lib/ui';
+import { useAction, useClientValue } from '@lib/effects/solid';
+import { Flex, IconButton, Slider } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';
 import IconFlashlightOff from 'virtual:icons/mdi/flashlight-off';
 import { $finishScan } from '../finish-scan';
 import * as css from './camera-view.css';
+import { $railUpright } from './control-rail';
+import type { CameraZoom } from './media';
 import { DecodeLoop } from '../capture/decode-loop';
 import { createLogger, toError } from '@lib/observability';
 
@@ -27,6 +29,12 @@ interface CameraViewProps {
 
   /** Toggle the torch on or off. */
   onToggleTorch: () => void;
+
+  /** The camera's zoom range and level. `null` hides the control. */
+  zoom: CameraZoom | null;
+
+  /** Zoom the camera to a level inside its range. */
+  onZoom: (level: number) => void;
 }
 
 /**
@@ -39,6 +47,7 @@ interface CameraViewProps {
 export const CameraView: Component<CameraViewProps> = (props) => {
   const finishScan = useAction($finishScan);
   const navigate = useNavigate();
+  const railUpright = useClientValue($railUpright);
 
   // Assigned by the ref, before anything below reads it.
   let videoEl!: HTMLVideoElement;
@@ -123,38 +132,62 @@ export const CameraView: Component<CameraViewProps> = (props) => {
       />
 
       <Flex as="div" testId="reader-controls" class={css.controls}>
-        <IconButton
-          testId="cancel-scanning"
-          aria-label="Cancel"
-          size={3}
-          variant="outline"
-          color="neutral"
-          radius="full"
-          onClick={() => props.onCancel()}
-        >
-          <IconClose width="24" height="24" aria-hidden="true" />
-        </IconButton>
-
-        <Show when={props.torchSupported}>
+        <Flex as="div" class={css.buttons}>
           <IconButton
-            testId="toggle-torch"
-            aria-label="Toggle flash"
-            aria-pressed={props.torchOn}
+            testId="cancel-scanning"
+            aria-label="Cancel"
             size={3}
             variant="outline"
-            color={props.torchOn ? 'accent' : 'neutral'}
+            color="neutral"
             radius="full"
-            onClick={() => props.onToggleTorch()}
+            onClick={() => props.onCancel()}
           >
-            <Show
-              when={props.torchOn}
-              fallback={
-                <IconFlashlightOff width="24" height="24" aria-hidden="true" />
-              }
-            >
-              <IconFlashlight width="24" height="24" aria-hidden="true" />
-            </Show>
+            <IconClose width="24" height="24" aria-hidden="true" />
           </IconButton>
+
+          <Show when={props.torchSupported}>
+            <IconButton
+              testId="toggle-torch"
+              aria-label="Toggle flash"
+              aria-pressed={props.torchOn}
+              size={3}
+              variant="outline"
+              color={props.torchOn ? 'accent' : 'neutral'}
+              radius="full"
+              onClick={() => props.onToggleTorch()}
+            >
+              <Show
+                when={props.torchOn}
+                fallback={
+                  <IconFlashlightOff
+                    width="24"
+                    height="24"
+                    aria-hidden="true"
+                  />
+                }
+              >
+                <IconFlashlight width="24" height="24" aria-hidden="true" />
+              </Show>
+            </IconButton>
+          </Show>
+        </Flex>
+
+        <Show when={props.zoom}>
+          {(zoom) => (
+            <Slider
+              testId="zoom"
+              aria-label="Zoom"
+              size={3}
+              orientation={railUpright() ? 'vertical' : 'horizontal'}
+              min={zoom().min}
+              max={zoom().max}
+              step={zoom().step}
+              value={[zoom().level]}
+              onValueChange={([level]) => {
+                if (level !== undefined) props.onZoom(level);
+              }}
+            />
+          )}
         </Show>
       </Flex>
     </Flex>
