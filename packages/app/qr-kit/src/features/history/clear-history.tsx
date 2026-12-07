@@ -1,8 +1,7 @@
 import { type Component } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
 import { AlertDialog, Button } from '@lib/ui';
-import { $clearHistory } from './history';
-import { $clearAsked, $clearAskedChanged } from './history-state';
+import { $clearAsked, $clearAskedChanged, $clearHistory } from './history';
 
 /**
  * The button that erases the history, and the question it asks first.
