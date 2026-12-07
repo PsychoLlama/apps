@@ -4,7 +4,6 @@ import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@lib/shell';
 import { Button, Callout, Container, Flex, Heading, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
-import IconQrcode from 'virtual:icons/mdi/qrcode';
 import { visibleFields } from '../../generate/forms';
 import { $generateCode } from '../../effects';
 import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
@@ -86,14 +85,12 @@ export const GeneratePage: Component = () => {
               </Callout>
             </Show>
 
-            <Flex as="footer" direction="column" align="start">
+            <Flex as="footer" direction="column" class={css.submit}>
               <Button
                 testId="generate-code"
                 type="submit"
-                size={3}
                 disabled={generate.pending}
               >
-                <IconQrcode width="20" height="20" aria-hidden="true" />
                 Generate
               </Button>
             </Flex>

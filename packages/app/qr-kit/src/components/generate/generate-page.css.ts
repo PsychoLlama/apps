@@ -37,3 +37,14 @@ export const fields = style({
 export const wide = style({
   gridColumn: '1 / -1',
 });
+
+/**
+ * Holds the submit button. It spans the form on a phone, where a full
+ * row is the easier target, and hugs its label with more room.
+ */
+export const submit = style({
+  alignItems: 'stretch',
+  '@media': {
+    [breakpoint.sm]: { alignItems: 'flex-start' },
+  },
+});
