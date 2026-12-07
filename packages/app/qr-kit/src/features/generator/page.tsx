@@ -7,7 +7,7 @@ import IconAlert from 'virtual:icons/mdi/alert-outline';
 import { visibleFields } from './forms';
 import { $generateCode } from '../../effects';
 import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
-import { ReaderHeader } from '../../components/layout/reader-header';
+import { ReaderHeader } from '../../layout/reader-header';
 import { FormField } from './form-field';
 import * as css from './page.css';
 import { KindPicker } from './kind-picker';
