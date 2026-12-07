@@ -6,7 +6,7 @@ import { readOpenLinks } from '../platform/settings';
 import { resolveScanTarget } from '../scan-link';
 import { resultHref } from '../scan-url';
 import { $scanStopped } from '../state';
-import type { ScanResult } from '../worker/rpc';
+import type { ScanResult } from '../decoder-worker/rpc';
 import { $recordCode } from './history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);

@@ -9,7 +9,7 @@
  */
 
 import type { Detail } from './scan-details';
-import type { ScanResult } from './worker/rpc';
+import type { ScanResult } from './decoder-worker/rpc';
 
 /** A parsed value resolved to an anchor target. */
 export interface DetailLink {

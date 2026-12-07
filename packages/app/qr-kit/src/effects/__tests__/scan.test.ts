@@ -4,7 +4,7 @@ import { openExternalLink, vibrate } from '../../platform/device';
 import { recordCode } from '../../platform/history-db';
 import { readOpenLinks } from '../../platform/settings';
 import { $camera, $cameraOpened } from '../../state';
-import type { ScanResult } from '../../worker/rpc';
+import type { ScanResult } from '../../decoder-worker/rpc';
 import { $finishScan } from '../scan';
 
 vi.mock('../../platform/device');
