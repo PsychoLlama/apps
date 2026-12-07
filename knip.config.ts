@@ -122,9 +122,9 @@ const config: KnipConfig = {
         'src/app.tsx!',
         'src/entry-{client,server}.tsx!',
 
-        // Imported as `./worker/index?worker`; the query suffix hides the
+        // Imported with a `?worker` query; the query suffix hides the
         // specifier from knip's resolver.
-        'src/worker/index.ts!',
+        'src/decoder-worker/index.ts!',
 
         // Its own bundle, built and registered separately from the app.
         'src/service-worker/index.ts!',

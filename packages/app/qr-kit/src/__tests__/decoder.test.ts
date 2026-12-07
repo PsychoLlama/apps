@@ -11,7 +11,7 @@ import {
   type DecoderConnection,
 } from '../decoder';
 import type { HostApi } from '../host-api';
-import type { DecoderApi, ScanResult } from '../worker/rpc';
+import type { DecoderApi, ScanResult } from '../decoder-worker/rpc';
 
 const result: ScanResult = {
   text: 'https://example.com',

@@ -12,7 +12,7 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
 // The worker global scope is a `MessageEndpoint` as-is — `postMessage(message,
 // transfer)` plus `add/removeEventListener`. This file is typed for the worker
-// (see `src/worker/tsconfig.json`), so `self` reads as a
+// (see `src/decoder-worker/tsconfig.json`), so `self` reads as a
 // `DedicatedWorkerGlobalScope` and satisfies the interface with no cast.
 const transport = new MessagePortTransport<RpcMessage, RpcMessage>(self);
 

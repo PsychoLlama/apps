@@ -4,7 +4,7 @@ import {
   linkFor,
   resolveScanTarget,
 } from '../scan-link';
-import type { ScanResult } from '../worker/rpc';
+import type { ScanResult } from '../decoder-worker/rpc';
 
 /** A contact card whose only field is a website. */
 const contactScan = (url: string): ScanResult => ({

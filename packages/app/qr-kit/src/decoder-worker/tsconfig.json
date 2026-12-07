@@ -5,7 +5,7 @@
   // `DedicatedWorkerGlobalScope`, so it satisfies `MessageEndpoint` directly —
   // no cast. Nested here so the editor and ESLint's project service resolve
   // worker files to this config automatically; the package `tsconfig.json`
-  // excludes `src/worker` so they don't double-check under the DOM lib.
+  // excludes `src/decoder-worker` so they don't double-check under the DOM lib.
   "extends": "../../../../../tsconfig.json",
   "compilerOptions": {
     "lib": ["ESNext", "WebWorker", "ES2025.Intl"],
