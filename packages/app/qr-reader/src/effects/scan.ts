@@ -1,7 +1,9 @@
 import { collect } from '@lib/effects';
-import { createLogger } from '@lib/observability';
+import { createLogger, toError } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
-import { launchScanTarget, vibrate } from '../platform/device';
+import { openExternalLink, vibrate } from '../platform/device';
+import { readOpenLinks } from '../platform/settings';
+import { resolveScanTarget } from '../scan-link';
 import { resultHref } from '../scan-url';
 import { $scanStopped } from '../state';
 import type { ScanResult } from '../worker/rpc';
@@ -21,12 +23,18 @@ const SCAN_HAPTIC_MS = 40;
  * 3. End the session, which releases the camera. Holding it open behind
  *    the result would leave the hardware (and its recording indicator)
  *    running with no visible stop control.
- * 4. Auto-launch the code's link, where that's safe and wanted. A link
- *    into our own origin is where the scan was headed, so it takes the
- *    place of the result page.
- * 5. Otherwise, go to the code's result page.
+ * 4. Go where the code leads. A link into our own origin, when links
+ *    open on their own, is where the scan was headed: it takes the place
+ *    of the result page. Everything else goes to the result page, and a
+ *    link that opens on its own then opens from there, so Back returns
+ *    to the result.
  *
- * Takes the router's navigator from the caller.
+ * Only a code that is a web link, and a safe one, ever opens (see
+ * `resolveScanTarget`).
+ *
+ * Takes the router's navigator from the caller. Never rejects: a setting
+ * that can't be read counts as off, which leaves the link on the result
+ * page to tap.
  *
  * Logs the `format` (e.g. `"QR_CODE"`), never the decoded payload: the
  * contents stay off every diagnostic surface. The history keeps them, on
@@ -34,13 +42,30 @@ const SCAN_HAPTIC_MS = 40;
  */
 export const $finishScan = collect(
   [$scanStopped, $recordScan],
-  (scanStopped, recordScan) => (result: ScanResult, navigate: Navigator) => {
-    vibrate(SCAN_HAPTIC_MS);
-    void recordScan(result);
+  (scanStopped, recordScan) =>
+    async (result: ScanResult, navigate: Navigator): Promise<void> => {
+      vibrate(SCAN_HAPTIC_MS);
+      void recordScan(result);
 
-    logger.info('Recognized a code.', { format: result.format });
-    scanStopped();
+      logger.info('Recognized a code.', { format: result.format });
+      scanStopped();
 
-    if (!launchScanTarget(result, navigate)) navigate(resultHref(result));
-  },
+      const opensLinks = await readOpenLinks().catch((error: unknown) => {
+        logger.error('Failed to read the open-links setting.', {
+          error: toError(error),
+        });
+
+        return false;
+      });
+
+      const target = opensLinks ? resolveScanTarget(result) : undefined;
+      if (target?.kind === 'internal') {
+        navigate(target.path);
+        return;
+      }
+
+      const resultPage = resultHref(result);
+      navigate(resultPage);
+      if (target) await openExternalLink(target.href, resultPage);
+    },
 );

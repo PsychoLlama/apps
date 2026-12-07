@@ -1,7 +1,3 @@
-import type { Navigator } from '@solidjs/router';
-import { resolveScanTarget } from '../scan-link';
-import type { ScanResult } from '../worker/rpc';
-
 /**
  * Fire a haptic pulse as tactile confirmation of a recognized code.
  * Guards on the Vibration API, which desktop browsers and iOS Safari
@@ -14,55 +10,56 @@ export const vibrate = (pattern: VibratePattern): void => {
 };
 
 /**
- * Whether the app is running inside an installed PWA window rather than a
- * browser tab. Gates the scanned-link auto-open: only in standalone does
- * `window.open` hand the link to the real browser without replacing the
- * app, and only there is auto-navigating sensible — in a tab the user is
- * already browsing, we leave the result surface's link for them to tap.
+ * Whether the app is running as an installed app, in its own window, and
+ * not in a browser tab.
  *
- * Tests the installable `display-mode`s the manifest can resolve to. The
- * media feature is Baseline-wide since 2020; iOS reports it from Safari
- * 15.4 on, so an older iOS home-screen app simply doesn't auto-open and
- * falls back to the rendered link — a benign miss, never a wrong navigation.
+ * Tests the installable `display-mode`s the manifest can resolve to. iOS
+ * reports it from Safari 15.4 on; an older home-screen app reads as a
+ * tab, which is the cautious answer.
  */
-const inStandalonePWA = (): boolean =>
+export const inInstalledApp = (): boolean =>
   ['standalone', 'minimal-ui', 'fullscreen'].some(
     (mode) => window.matchMedia(`(display-mode: ${mode})`).matches,
   );
 
+/** How often, and how many times, to look for the router's navigation. */
+const SETTLE_POLL_MS = 10;
+const SETTLE_POLLS = 100;
+
 /**
- * Auto-launch a recognized link, but only inside an installed PWA. A
- * `url`-kind scan whose payload clears the {@link resolveScanTarget} safety
- * check launches so the common case — point, scan, go — needs no extra tap.
- * A link back into our own origin routes in-app through the router (no
- * reload, no new tab, session intact); anything else opens a new browser
- * tab, handing off to the real browser without replacing the app.
- *
- * In a plain browser tab we skip the auto-launch — the user is already
- * browsing — and leave the result surface's link for them to tap. Anything
- * unsafe or non-link is never launched. Even in a PWA a popup blocker may
- * swallow the new tab (it fires outside a fresh user gesture); that's fine,
- * the link is still there.
- *
- * Returns whether it navigated the app itself. When it did, the caller
- * has nowhere left to send the user; a link opened in a new tab leaves
- * the app where it was.
+ * Resolve once the address bar shows `address` (a path, with any query
+ * and fragment). The router commits a navigation a beat after it's
+ * asked. Gives up quietly after a second.
  */
-export const launchScanTarget = (
-  result: ScanResult,
-  navigate: Navigator,
-): boolean => {
-  if (!inStandalonePWA()) return false;
+const addressSettled = async (address: string): Promise<void> => {
+  const { href } = new URL(address, window.location.href);
 
-  const target = resolveScanTarget(result);
-  if (target?.kind === 'internal') {
-    navigate(target.path);
-    return true;
+  for (let poll = 0; poll < SETTLE_POLLS; poll += 1) {
+    if (window.location.href === href) return;
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_POLL_MS));
+  }
+};
+
+/**
+ * Open a scanned link that leads off our origin, once the app has
+ * arrived at `from`, the page it was just sent to.
+ *
+ * The installed app hands the link to the browser in a new tab and stays
+ * put. A browser tab follows it in place: a tab opened with no click
+ * behind it is a popup, and popups get blocked. Waiting for `from` is
+ * what makes Back return there, and not to the page before it.
+ *
+ * The caller vouches for the address (see `resolveScanTarget`).
+ */
+export const openExternalLink = async (
+  href: string,
+  from: string,
+): Promise<void> => {
+  if (inInstalledApp()) {
+    window.open(href, '_blank', 'noopener,noreferrer');
+    return;
   }
 
-  if (target?.kind === 'external') {
-    window.open(target.href, '_blank', 'noopener,noreferrer');
-  }
-
-  return false;
+  await addressSettled(from);
+  window.location.assign(href);
 };

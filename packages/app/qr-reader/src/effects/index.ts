@@ -2,4 +2,9 @@ export { $autoStartScan, $liveCamera, $toggleTorch } from './camera';
 export { $decoder, $loadResult } from './decoder';
 export { $clearHistory, $history } from './history';
 export { $finishScan } from './scan';
-export { $autoStart, $setAutoStart } from './settings';
+export {
+  $autoStart,
+  $opensLinks,
+  $setAutoStart,
+  $setOpenLinks,
+} from './settings';
