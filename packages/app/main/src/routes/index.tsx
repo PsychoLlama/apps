@@ -41,7 +41,7 @@ const APPS: ReadonlyArray<AppEntry> = [
     Icon: IconPalette,
   },
   {
-    name: 'QR Reader',
+    name: 'QR Kit',
     href: 'https://qr.psychollama.io/',
     description:
       'Scan QR codes with your camera. Decoding runs entirely on your device.',

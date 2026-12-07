@@ -710,7 +710,7 @@ importers:
         specifier: 'catalog:'
         version: 4.171.0(@types/node@26.1.2)(vitest@5.1.2)
 
-  packages/app/qr-reader:
+  packages/app/qr-kit:
     dependencies:
       '@app/settings':
         specifier: workspace:*

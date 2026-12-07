@@ -1,9 +1,9 @@
 {
-  "name": "@app/qr-reader",
+  "name": "@app/qr-kit",
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "QR Reader. Scans QR codes with the device camera.",
+  "description": "QR Kit. Scans QR codes with the device camera.",
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts",

@@ -1,5 +1,5 @@
 /** Display name: the shell's root crumb and the installed app's name. */
-export const name = 'QR Reader';
+export const name = 'QR Kit';
 
 /** One-line summary for the web app manifest. */
 export const description =

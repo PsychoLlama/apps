@@ -115,7 +115,7 @@ const config: KnipConfig = {
       ignoreDependencies: ['@vanilla-extract/dynamic'],
       vite: false,
     },
-    'packages/app/qr-reader': {
+    'packages/app/qr-kit': {
       // Same shape as the icon editor, plus the decoder and service workers.
       entry: [
         'src/routes/**/*.tsx!',

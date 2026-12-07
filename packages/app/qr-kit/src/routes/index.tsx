@@ -6,7 +6,7 @@ import { ReaderError } from '../components/scanner/reader-error';
 import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
 
 /**
- * QR Reader home. Drives a camera session: the landing page opens the feed,
+ * QR Kit home. Drives a camera session: the landing page opens the feed,
  * which then takes over the viewport full-bleed with a cancel control.
  * Errors swap the landing copy for a recovery message. A recognized code
  * leaves for its result page.
@@ -15,7 +15,7 @@ import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
  * the stream. The decoder worker and the auto-start are held by the app
  * root, since both outlive this page.
  */
-const QrReader = () => {
+const Home = () => {
   const camera = useValue($camera);
   const start = useAction($scanRequested);
   const stop = useAction($scanStopped);
@@ -50,4 +50,4 @@ const QrReader = () => {
   );
 };
 
-export default QrReader;
+export default Home;
