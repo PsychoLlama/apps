@@ -7,7 +7,7 @@
 //! intermediate luma buffer across the wasm boundary.
 
 use rxing::client::result::{ParsedClientResult, parseRXingResult};
-use rxing::helpers;
+use rxing::{BarcodeFormat, RXingResult, helpers};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -196,6 +196,31 @@ pub fn decode(rgba: &[u8], width: u32, height: u32) -> Option<Scan> {
     })
 }
 
+/// Classify a code from its text alone, with no image to decode: the same
+/// [`Payload`] [`decode`] would attach to a scan that read `text`. For
+/// showing a code that was scanned earlier, e.g. from the scan history.
+///
+/// `format` is a symbology name as [`Scan::format`] reports it (e.g.
+/// `"QR_CODE"`, `"EAN_13"`). It matters for product codes, where the same
+/// digits read as an ISBN or a product only under the right symbology. An
+/// unrecognized name is treated as a QR code.
+#[wasm_bindgen]
+pub fn parse(text: &str, format: &str) -> JsValue {
+    serde_wasm_bindgen::to_value(&classify(text, format)).unwrap_or(JsValue::NULL)
+}
+
+/// Run `text` through rxing's result parser as though a `format` code had
+/// just been read.
+fn classify(text: &str, format: &str) -> Payload {
+    let format = match BarcodeFormat::from(format) {
+        BarcodeFormat::UNSUPORTED_FORMAT => BarcodeFormat::QR_CODE,
+        known => known,
+    };
+    let result = RXingResult::new(text, Vec::new(), Vec::new(), format);
+
+    parse_payload(&parseRXingResult(&result))
+}
+
 /// Map the typed record rxing's result parser returns onto [`Payload`],
 /// dropping empty fields along the way.
 fn parse_payload(parsed: &ParsedClientResult) -> Payload {
@@ -320,13 +345,32 @@ fn rgba_to_luma(rgba: &[u8]) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rxing::{BarcodeFormat, RXingResult};
 
-    /// Run a raw payload through rxing's result parser and our mapping,
-    /// exactly as [`decode`] does — minus the image-decode step.
+    /// Classify a QR code's text, exactly as [`decode`] does — minus the
+    /// image-decode step.
     fn parse(text: &str) -> Payload {
-        let result = RXingResult::new(text, Vec::new(), Vec::new(), BarcodeFormat::QR_CODE);
-        parse_payload(&parseRXingResult(&result))
+        classify(text, "QR_CODE")
+    }
+
+    #[test]
+    fn reads_the_symbology_from_its_name() {
+        // The same digits are a book only as an EAN-13.
+        let isbn = "9780306406157";
+        assert_eq!(
+            classify(isbn, "EAN_13"),
+            Payload::Isbn {
+                isbn: isbn.to_owned()
+            }
+        );
+        assert_ne!(classify(isbn, "QR_CODE"), classify(isbn, "EAN_13"));
+    }
+
+    #[test]
+    fn treats_an_unknown_symbology_as_a_qr_code() {
+        assert_eq!(
+            classify("https://example.com", "NOT_A_FORMAT"),
+            classify("https://example.com", "QR_CODE"),
+        );
     }
 
     #[test]
