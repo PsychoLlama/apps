@@ -32,19 +32,23 @@ export const area = style({
 });
 
 /**
- * The link, which is the whole entry. `min-width: 0` lets a long title
- * truncate instead of widening the row.
+ * The link, which is the whole entry: the kind's badge, the title, then
+ * the time. The title's column is the one that gives, and `min-width: 0`
+ * lets it truncate instead of widening the row.
  *
- * Stacked on a phone. With room, the title and the rest share a line.
+ * On a phone the time drops to a second line. With room, all three share
+ * one, the time at the far end.
  *
  * A long press opens our menu, so the browser's own link preview and
  * text selection stay out of its way.
  */
 export const entry = style({
   minWidth: 0,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space[1],
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr)',
+  alignItems: 'center',
+  columnGap: space[3],
+  rowGap: space[1],
   paddingBlock: space[3],
   WebkitTouchCallout: 'none',
   userSelect: 'none',
@@ -54,15 +58,15 @@ export const entry = style({
   },
   '@media': {
     [breakpoint.sm]: {
-      flexDirection: 'row',
-      alignItems: 'baseline',
-      justifyContent: 'space-between',
-      gap: space[5],
+      gridTemplateColumns: 'auto minmax(0, 1fr) auto',
     },
   },
 });
 
-/** What kind of code it was, and when. Keeps its width; the title gives way. */
-export const meta = style({
-  flex: 'none',
+/** When it was scanned. Its own line on a phone. */
+export const time = style({
+  gridColumn: '1 / -1',
+  '@media': {
+    [breakpoint.sm]: { gridColumn: 'auto' },
+  },
 });
