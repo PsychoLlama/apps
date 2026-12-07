@@ -13,7 +13,7 @@ import {
   $cameraOpened,
   $scanRequested,
   $torchToggled,
-} from '../../../state';
+} from './camera';
 
 /**
  * Open the camera for as long as the plan is held, yielding the live

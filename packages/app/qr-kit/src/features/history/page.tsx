@@ -2,7 +2,7 @@ import { Show, type Component } from 'solid-js';
 import { useAction, useClientValue } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@lib/shell';
 import { Flex, Heading, Text } from '@lib/ui';
-import { $deleteCode, $history } from '../../effects';
+import { $deleteCode, $history } from './history';
 import { ClearHistory } from './clear-history';
 import { HistoryList } from './history-list';
 import { ReaderHeader } from '../../layout/reader-header';

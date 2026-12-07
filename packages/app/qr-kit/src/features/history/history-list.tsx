@@ -2,11 +2,11 @@ import { For, type Component } from 'solid-js';
 import { A } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Badge, ContextMenu, ContextMenuItem, Flex, Text } from '@lib/ui';
-import type { HistoryItem } from '../../effects';
+import type { HistoryItem } from './history';
 import type { HistoryOrigin } from './history-db';
 import { KIND_LABELS, summaryFor } from '../viewer/details';
 import { resultHref } from '../viewer/address';
-import { $entryMenu, $entryMenuToggled } from '../../state';
+import { $entryMenu, $entryMenuToggled } from './history-state';
 import * as css from './history-list.css';
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {

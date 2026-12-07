@@ -3,7 +3,7 @@ import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from '../device';
 import { recordCode } from '../../history/history-db';
 import { readOpenLinks } from '../../preferences/storage';
-import { $camera, $cameraOpened } from '../../../state';
+import { $camera, $cameraOpened } from '../camera/camera';
 import type { ScanResult } from '../../../decoder-worker/rpc';
 import { $finishScan } from '../finish-scan';
 

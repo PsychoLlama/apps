@@ -1,8 +1,8 @@
 import { type Component } from 'solid-js';
 import { useLocation } from '@solidjs/router';
 import { useClientValue, useValue } from '@lib/effects/solid';
-import { $autoStartScan } from '../../effects';
-import { $camera } from '../../state';
+import { $autoStartScan } from './camera/plans';
+import { $camera } from './camera/camera';
 
 /**
  * Holds the camera session for the life of the app. Mount it once at the

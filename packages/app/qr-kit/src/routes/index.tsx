@@ -3,7 +3,12 @@ import { useAction, useValue } from '@lib/effects/solid';
 import { CameraSession } from '../features/scanner/camera/camera-session';
 import { Landing } from '../features/scanner/landing';
 import { ReaderError } from '../features/scanner/reader-error';
-import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
+import {
+  $camera,
+  $scanRequested,
+  $scanStopped,
+  wantsCamera,
+} from '../features/scanner/camera/camera';
 
 /**
  * QR Kit home. Drives a camera session: the landing page opens the feed,

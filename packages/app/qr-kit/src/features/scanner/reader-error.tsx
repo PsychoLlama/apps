@@ -1,6 +1,6 @@
 import { Show, type Component } from 'solid-js';
 import { Button } from '@lib/ui';
-import { type CameraErrorKind } from '../../state';
+import { type CameraErrorKind } from './camera/camera';
 import { Message } from '../../layout/message';
 import { ReaderPage } from '../../layout/reader-page';
 

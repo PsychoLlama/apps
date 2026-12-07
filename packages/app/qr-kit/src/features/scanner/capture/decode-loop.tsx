@@ -1,7 +1,7 @@
 import { createEffect, onCleanup, type Component } from 'solid-js';
 import { useClientValue } from '@lib/effects/solid';
 import { startCaptureLoop } from './capture-loop';
-import { $decoder } from '../../../effects';
+import { $decoder } from '../../decoder/decoder';
 import type { ScanResult } from '../../../decoder-worker/rpc';
 
 interface DecodeLoopProps {
