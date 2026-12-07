@@ -1,8 +1,8 @@
 import { Show, type Component } from 'solid-js';
 import { Button } from '@lib/ui';
 import { type CameraErrorKind } from '../../state';
-import { Message } from '../layout/message';
-import { ReaderPage } from '../layout/reader-page';
+import { Message } from '../../components/layout/message';
+import { ReaderPage } from '../../components/layout/reader-page';
 
 /** What went wrong and what to do about it, for each failure mode. */
 const ERROR_MESSAGES: Record<CameraErrorKind, string> = {

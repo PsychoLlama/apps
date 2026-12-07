@@ -12,7 +12,7 @@ import { PwaMeta } from '@lib/shell/pwa';
 import { AppProvider, type AppConfig } from '@lib/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
 import { DraftSession } from './features/generator/draft-session';
-import { ScannerSession } from './components/scanner/scanner-session';
+import { ScannerSession } from './features/scanner/scanner-session';
 import { DecoderWorker } from './features/decoder/decoder-worker';
 import { name } from './constants';
 import { runStartupTasks } from './features/preferences/prune-overrides';

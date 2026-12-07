@@ -5,18 +5,18 @@ import {
   setTorch,
   stopStream,
   type LiveCamera,
-} from '../../platform/camera';
-import { readAutoStart } from '../../features/preferences/storage';
+} from '../media';
+import { readAutoStart } from '../../../preferences/storage';
 import {
   $camera,
   $cameraFailed,
   $cameraOpened,
   $scanRequested,
-} from '../../state';
-import { $autoStartScan, $liveCamera, $toggleTorch } from '../camera';
+} from '../../../../state';
+import { $autoStartScan, $liveCamera, $toggleTorch } from '../plans';
 
 // `classifyCameraError` stays real: the failure path depends on it.
-vi.mock(import('../../platform/camera'), async (importOriginal) => ({
+vi.mock(import('../media'), async (importOriginal) => ({
   ...(await importOriginal()),
   cameraPermissionGranted: vi.fn(),
   openCamera: vi.fn(),
@@ -35,7 +35,7 @@ const namedError = (name: string): Error => {
   return error;
 };
 
-vi.mock('../../features/preferences/storage');
+vi.mock('../../../preferences/storage');
 
 beforeEach(() => {
   vi.resetAllMocks();

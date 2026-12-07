@@ -10,7 +10,7 @@ export {
   type CameraState,
   type ReaderStatus,
   type TorchState,
-} from './camera';
+} from '../features/scanner/camera/camera';
 export {
   $draft,
   $draftFieldChanged,

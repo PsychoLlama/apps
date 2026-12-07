@@ -1,10 +1,10 @@
 import { createFrameSampler, startCaptureLoop } from '../capture-loop';
-import { requestDecode, type DecoderConnection } from '../features/decoder/connection';
-import type { ScanResult } from '../decoder-worker/rpc';
+import { requestDecode, type DecoderConnection } from '../../../decoder/connection';
+import type { ScanResult } from '../../../../decoder-worker/rpc';
 
 // Stub the worker round-trip — we drive decode verdicts by hand and never
 // want the real `?worker` module pulled in.
-vi.mock('../features/decoder/connection', () => ({ requestDecode: vi.fn() }));
+vi.mock('../../../decoder/connection', () => ({ requestDecode: vi.fn() }));
 
 const result: ScanResult = {
   text: 'https://example.com',

@@ -1,6 +1,6 @@
 import MediaDevices, { supportsMediaDevices } from 'media-devices';
 import { createLogger, toError } from '@lib/observability';
-import type { CameraErrorKind } from '../state/camera';
+import type { CameraErrorKind } from './camera';
 
 /**
  * `torch` is a constrainable property from the MediaStream Image Capture

@@ -1,15 +1,15 @@
 import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
-import { openExternalLink, vibrate } from '../../platform/device';
-import { recordCode } from '../../features/history/history-db';
-import { readOpenLinks } from '../../features/preferences/storage';
-import { $camera, $cameraOpened } from '../../state';
-import type { ScanResult } from '../../decoder-worker/rpc';
-import { $finishScan } from '../scan';
+import { openExternalLink, vibrate } from '../device';
+import { recordCode } from '../../history/history-db';
+import { readOpenLinks } from '../../preferences/storage';
+import { $camera, $cameraOpened } from '../../../state';
+import type { ScanResult } from '../../../decoder-worker/rpc';
+import { $finishScan } from '../finish-scan';
 
-vi.mock('../../platform/device');
-vi.mock('../../features/history/history-db');
-vi.mock('../../features/preferences/storage');
+vi.mock('../device');
+vi.mock('../../history/history-db');
+vi.mock('../../preferences/storage');
 
 const result: ScanResult = {
   text: 'https://example.com',

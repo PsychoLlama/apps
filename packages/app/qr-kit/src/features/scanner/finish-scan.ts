@@ -1,13 +1,13 @@
 import { collect } from '@lib/effects';
 import { createLogger, toError } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
-import { openExternalLink, vibrate } from '../platform/device';
-import { readOpenLinks } from '../features/preferences/storage';
-import { resolveScanTarget } from '../features/viewer/links';
-import { resultHref } from '../features/viewer/address';
-import { $scanStopped } from '../state';
-import type { ScanResult } from '../decoder-worker/rpc';
-import { $recordCode } from '../features/history/history';
+import { openExternalLink, vibrate } from './device';
+import { readOpenLinks } from '../preferences/storage';
+import { resolveScanTarget } from '../viewer/links';
+import { resultHref } from '../viewer/address';
+import { $scanStopped } from '../../state';
+import type { ScanResult } from '../../decoder-worker/rpc';
+import { $recordCode } from '../history/history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
