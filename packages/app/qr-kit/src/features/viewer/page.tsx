@@ -8,8 +8,8 @@ import IconRefresh from 'virtual:icons/mdi/refresh';
 import { $loadResult } from '../../effects';
 import { readResult, readSource, type ResultSource } from './address';
 import { $scanRequested } from '../../state';
-import { Message } from '../../components/layout/message';
-import { ReaderPage } from '../../components/layout/reader-page';
+import { Message } from '../../layout/message';
+import { ReaderPage } from '../../layout/reader-page';
 import { ScanResult } from './scan-result';
 
 /** The page itself, last in the header's trail. */
