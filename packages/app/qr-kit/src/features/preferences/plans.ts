@@ -1,12 +1,12 @@
 import { pipe, reactive } from '@lib/effects';
 import type { Accessor } from 'solid-js';
 import { observeOption } from '@lib/runtime-config/effects';
-import { autoStart, openLinks } from '../config';
+import { autoStart, openLinks } from '../../config';
 import {
   resolveOpenLinks,
   writeAutoStart,
   writeOpenLinks,
-} from '../platform/settings';
+} from './storage';
 
 /**
  * The auto-start setting as a live accessor, with any saved choice

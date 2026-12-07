@@ -9,7 +9,7 @@ import {
 import { Frame, FrameBody } from '@lib/shell';
 import { Callout, Container, Flex, Heading, NoScript, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
-import { ReaderHeader } from '../layout/reader-header';
+import { ReaderHeader } from '../../components/layout/reader-header';
 import { ScannerSettings } from './scanner-settings';
 
 /**
