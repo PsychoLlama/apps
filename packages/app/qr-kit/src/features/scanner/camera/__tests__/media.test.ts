@@ -7,7 +7,7 @@ import {
   setTorch,
   stopStream,
   supportsTorch,
-} from '../camera';
+} from '../media';
 
 vi.mock('media-devices', () => ({
   default: { getUserMedia: vi.fn() },

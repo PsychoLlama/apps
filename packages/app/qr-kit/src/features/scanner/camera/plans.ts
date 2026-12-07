@@ -5,15 +5,15 @@ import {
   openCamera,
   setTorch,
   stopStream,
-} from '../platform/camera';
-import { readAutoStart } from '../features/preferences/storage';
+} from './media';
+import { readAutoStart } from '../../preferences/storage';
 import {
   $camera,
   $cameraFailed,
   $cameraOpened,
   $scanRequested,
   $torchToggled,
-} from '../state';
+} from '../../../state';
 
 /**
  * Open the camera for as long as the plan is held, yielding the live

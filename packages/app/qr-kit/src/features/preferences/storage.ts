@@ -4,7 +4,7 @@ import {
   updateConfig,
 } from '@lib/runtime-config';
 import { autoStart, openLinks } from '../../config';
-import { inInstalledApp } from '../../platform/device';
+import { inInstalledApp } from '../scanner/device';
 
 /** Read whether the camera should open on its own when the app loads. */
 export const readAutoStart = async (): Promise<boolean> =>
