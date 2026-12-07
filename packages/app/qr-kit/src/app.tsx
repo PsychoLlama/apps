@@ -11,7 +11,7 @@ import { ThemeMeta } from '@lib/theme/meta';
 import { PwaMeta } from '@lib/shell/pwa';
 import { AppProvider, type AppConfig } from '@lib/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
-import { DraftSession } from './components/generate/draft-session';
+import { DraftSession } from './features/generator/draft-session';
 import { ScannerSession } from './components/scanner/scanner-session';
 import { DecoderWorker } from './features/decoder/decoder-worker';
 import { name } from './constants';

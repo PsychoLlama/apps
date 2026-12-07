@@ -9,9 +9,9 @@ import IconSms from 'virtual:icons/mdi/message-text-outline';
 import IconPhone from 'virtual:icons/mdi/phone-outline';
 import IconText from 'virtual:icons/mdi/text';
 import IconWifi from 'virtual:icons/mdi/wifi';
-import { CODE_KINDS, type CodeKind } from '../../generate/forms';
-import { KIND_LABELS } from '../../features/viewer/details';
-import * as css from './generate-page.css';
+import { CODE_KINDS, type CodeKind } from './forms';
+import { KIND_LABELS } from '../viewer/details';
+import * as css from './page.css';
 
 const KIND_ICONS: Record<
   CodeKind,

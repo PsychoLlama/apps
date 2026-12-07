@@ -4,12 +4,12 @@ import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@lib/shell';
 import { Button, Callout, Container, Flex, Heading, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
-import { visibleFields } from '../../generate/forms';
+import { visibleFields } from './forms';
 import { $generateCode } from '../../effects';
 import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
-import { ReaderHeader } from '../layout/reader-header';
+import { ReaderHeader } from '../../components/layout/reader-header';
 import { FormField } from './form-field';
-import * as css from './generate-page.css';
+import * as css from './page.css';
 import { KindPicker } from './kind-picker';
 
 const headingId = 'generate-heading';
