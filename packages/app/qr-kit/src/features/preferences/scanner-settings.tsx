@@ -2,7 +2,8 @@ import { type Component } from 'solid-js';
 import { SettingsSection } from '@app/settings/components';
 import { useAction, useClientValue } from '@lib/effects/solid';
 import { CheckboxCardsItem, CheckboxCardsRoot } from '@lib/ui';
-import { $autoStart, $opensLinks, $setAutoStart, $setOpenLinks } from './plans';
+import { $autoStart, $setAutoStart } from './auto-start';
+import { $opensLinks, $setOpenLinks } from './open-links';
 
 const headingId = 'settings-scanner-heading';
 

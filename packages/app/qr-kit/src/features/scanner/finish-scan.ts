@@ -2,7 +2,7 @@ import { collect } from '@lib/effects';
 import { createLogger, toError } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from './device';
-import { readOpenLinks } from '../preferences/storage';
+import { readOpenLinks } from '../preferences/open-links';
 import { resolveScanTarget } from '../viewer/links';
 import { resultHref } from '../viewer/address';
 import { $scanStopped } from './camera/camera';

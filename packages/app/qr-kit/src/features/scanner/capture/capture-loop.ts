@@ -1,4 +1,7 @@
-import { requestDecode, type DecoderConnection } from '../../decoder/connection';
+import {
+  requestDecode,
+  type DecoderConnection,
+} from '../../decoder/connection';
 import type { ScanResult } from '../../../decoder-worker/rpc';
 import { onVideoFrame } from './video-frames';
 
