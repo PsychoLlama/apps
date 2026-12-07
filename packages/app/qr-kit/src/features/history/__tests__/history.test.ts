@@ -3,13 +3,13 @@ import {
   createDecoder,
   requestParse,
   type DecoderConnection,
-} from '../../features/decoder/connection';
+} from '../../decoder/connection';
 import {
   clearHistory,
   deleteCode,
   readHistory,
   type HistoryEntry,
-} from '../../platform/history-db';
+} from '../history-db';
 import {
   $clearHistory,
   $deleteCode,
@@ -18,12 +18,12 @@ import {
 } from '../history';
 
 // Never spawn the real `?worker` module.
-vi.mock('../../features/decoder/connection', () => ({
+vi.mock('../../decoder/connection', () => ({
   createDecoder: vi.fn(),
   terminateDecoder: vi.fn(),
   requestParse: vi.fn(),
 }));
-vi.mock('../../platform/history-db');
+vi.mock('../history-db');
 
 const entry = (id: number): HistoryEntry => ({
   id,

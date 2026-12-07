@@ -7,7 +7,7 @@ import { resolveScanTarget } from '../features/viewer/links';
 import { resultHref } from '../features/viewer/address';
 import { $scanStopped } from '../state';
 import type { ScanResult } from '../decoder-worker/rpc';
-import { $recordCode } from './history';
+import { $recordCode } from '../features/history/history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 

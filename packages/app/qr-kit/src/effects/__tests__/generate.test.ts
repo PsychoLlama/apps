@@ -6,7 +6,7 @@ import {
   requestEncode,
   type DecoderConnection,
 } from '../../features/decoder/connection';
-import { recordCode } from '../../platform/history-db';
+import { recordCode } from '../../features/history/history-db';
 import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
 import { $generateCode } from '../generate';
 
@@ -17,7 +17,7 @@ vi.mock('../../features/decoder/connection', () => ({
   requestCompose: vi.fn(),
   requestEncode: vi.fn(),
 }));
-vi.mock('../../platform/history-db');
+vi.mock('../../features/history/history-db');
 
 const navigate = vi.fn() as unknown as Navigator;
 

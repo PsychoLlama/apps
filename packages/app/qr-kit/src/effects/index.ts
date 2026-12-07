@@ -6,7 +6,7 @@ export {
   $deleteCode,
   $history,
   type HistoryItem,
-} from './history';
+} from '../features/history/history';
 export { $finishScan } from './scan';
 export {
   $autoStart,
