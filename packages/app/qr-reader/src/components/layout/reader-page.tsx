@@ -1,10 +1,13 @@
 import { children, Show, type Component, type JSX } from 'solid-js';
-import { Frame, FrameBody } from '@lib/shell';
+import { Frame, FrameBody, type SiteHeaderCrumb } from '@lib/shell';
 import { Flex } from '@lib/ui';
 import { ReaderHeader } from './reader-header';
 import * as css from './reader-page.css';
 
 interface ReaderPageProps {
+  /** Breadcrumb past the app's root. Leave out on the home page. */
+  trail?: SiteHeaderCrumb[];
+
   /**
    * Where the content sits when it's shorter than the screen: `centered`
    * for a brief message, `top` for content that reads top-down.
@@ -22,15 +25,15 @@ interface ReaderPageProps {
 }
 
 /**
- * The layout the reader's home pages share: the header, one capped column
- * of content, and at most one primary action.
+ * The layout the reader's home and result pages share: the header, one
+ * capped column of content, and at most one primary action.
  */
 export const ReaderPage: Component<ReaderPageProps> = (props) => {
   const action = children(() => props.action);
 
   return (
     <Frame>
-      <ReaderHeader />
+      <ReaderHeader trail={props.trail} />
 
       <FrameBody>
         <Flex as="div" direction="column" class={css.column[props.align]}>

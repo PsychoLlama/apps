@@ -4,6 +4,8 @@ import {
   type SendOptions,
 } from '@lib/messaging/message-port';
 import DecoderWorker from './worker/index?worker';
+import type { Payload } from '@crate/qr-code';
+import type { ScanRef } from './scan-url';
 import type { DecoderApi, ScanResult } from './worker/rpc';
 import { createHostHandlers, type HostApi } from './host-api';
 
@@ -73,3 +75,13 @@ export const requestDecode = (
   bitmap: ImageBitmap,
 ): Promise<ScanResult | null> =>
   connection.rpc.request('decode', { bitmap }, { transfer: [bitmap] });
+
+/**
+ * Ask the worker what a code's text carries, with no frame to decode.
+ * Rejects if the parser fails.
+ */
+export const requestParse = (
+  connection: DecoderConnection,
+  scan: ScanRef,
+): Promise<Payload> =>
+  connection.rpc.request('parse', { text: scan.text, format: scan.format });

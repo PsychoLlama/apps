@@ -5,7 +5,7 @@ import { Flex, IconButton } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';
 import IconFlashlightOff from 'virtual:icons/mdi/flashlight-off';
-import { $finishScan } from '../effects';
+import { $finishScan } from '../../effects';
 import * as css from './camera-view.css';
 import { DecodeLoop } from './decode-loop';
 import { createLogger, toError } from '@lib/observability';
@@ -33,8 +33,8 @@ interface CameraViewProps {
  * Full-viewport live camera feed with an overlaid cancel control. Runs
  * the decode loop once the decoder is live: each sampled frame is grabbed
  * as an `ImageBitmap` and handed to the decoder worker, one in flight at a
- * time. On the first hit it finalizes the scan — recording the result and
- * releasing the camera — which swaps the result surface in for the feed.
+ * time. On the first hit it finalizes the scan, which releases the camera
+ * and leaves for the code's result page.
  */
 export const CameraView: Component<CameraViewProps> = (props) => {
   const finishScan = useAction($finishScan);

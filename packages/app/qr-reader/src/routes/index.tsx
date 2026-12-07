@@ -1,18 +1,15 @@
 import { Match, onCleanup, Show, Switch } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
-import { CameraSession } from '../components/camera-session';
-import { Landing } from '../components/landing';
-import { ReaderError } from '../components/reader-error';
-import { ReaderPage } from '../components/reader-page';
-import { ScanResult } from '../components/scan-result';
+import { CameraSession } from '../components/scanner/camera-session';
+import { Landing } from '../components/scanner/landing';
+import { ReaderError } from '../components/scanner/reader-error';
 import { $camera, $scanRequested, $scanStopped, wantsCamera } from '../state';
 
 /**
  * QR Reader home. Drives a camera session: the landing page opens the feed,
  * which then takes over the viewport full-bleed with a cancel control.
- * Errors swap the landing copy for a recovery message. On a recognized
- * code the result surface replaces the feed, showing the raw payload with
- * a control to scan again.
+ * Errors swap the landing copy for a recovery message. A recognized code
+ * leaves for its result page.
  *
  * The camera is held only while the session wants it; releasing it stops
  * the stream. The decoder worker and the auto-start are held by the app
@@ -38,17 +35,6 @@ const QrReader = () => {
 
       <Show when={camera().status !== 'streaming'}>
         <Switch>
-          <Match when={camera().result}>
-            {(result) => (
-              <ReaderPage align="top">
-                <ScanResult
-                  text={result().text}
-                  payload={result().payload}
-                  onRetry={start}
-                />
-              </ReaderPage>
-            )}
-          </Match>
           <Match when={camera().status === 'error' && camera().error}>
             {(kind) => <ReaderError kind={kind()} onRetry={start} />}
           </Match>

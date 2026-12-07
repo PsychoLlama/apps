@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js';
+import { Show, type JSX } from 'solid-js';
 import { Flex, Heading, Text } from '@lib/ui';
 
 /** Props for {@link SettingsSection}. */
@@ -12,8 +12,11 @@ export interface SettingsSectionProps {
    */
   headingId: string;
 
-  /** One-line summary under the heading. */
-  description: string;
+  /**
+   * One-line summary under the heading. Leave out when the control says
+   * it all.
+   */
+  description?: string;
 
   /** Inline control beside the heading, usually a `ResetButton`. */
   action?: JSX.Element;
@@ -24,7 +27,7 @@ export interface SettingsSectionProps {
 
 /**
  * Shared layout for a top-level settings section: a heading with an
- * inline action, a muted description, then the control.
+ * inline action, an optional muted description, then the control.
  */
 export const SettingsSection = (props: SettingsSectionProps) => (
   <Flex as="section" direction="column" gap={3}>
@@ -41,9 +44,11 @@ export const SettingsSection = (props: SettingsSectionProps) => (
         </Heading>
         {props.action}
       </Flex>
-      <Text as="p" size={2} color="lowContrast" selectable={false}>
-        {props.description}
-      </Text>
+      <Show when={props.description}>
+        <Text as="p" size={2} color="lowContrast" selectable={false}>
+          {props.description}
+        </Text>
+      </Show>
     </Flex>
 
     {props.children}

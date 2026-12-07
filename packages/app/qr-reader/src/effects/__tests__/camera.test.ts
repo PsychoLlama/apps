@@ -9,8 +9,8 @@ import {
 import { readAutoStart } from '../../platform/settings';
 import {
   $camera,
+  $cameraFailed,
   $cameraOpened,
-  $codeRecognized,
   $scanRequested,
 } from '../../state';
 import { $autoStartScan, $liveCamera, $toggleTorch } from '../camera';
@@ -137,19 +137,15 @@ describe('$autoStartScan', () => {
     vi.mocked(cameraPermissionGranted).mockReturnValue(promise);
     await using effects = createTestController();
     const camera = await effects.run($camera);
-    const codeRecognized = await effects.run($codeRecognized);
+    const cameraFailed = await effects.run($cameraFailed);
     const autoStart = effects.run($autoStartScan);
 
-    // A scan landed while the probe was in flight.
-    codeRecognized({
-      text: 'hi',
-      format: 'QR_CODE',
-      payload: { kind: 'text' },
-    });
+    // A request failed while the probe was in flight.
+    cameraFailed('no-camera');
     resolve(true);
     await autoStart;
 
-    expect(camera.status).toBe('idle');
+    expect(camera.status).toBe('error');
   });
 
   it('leaves a session the user already started alone', async () => {

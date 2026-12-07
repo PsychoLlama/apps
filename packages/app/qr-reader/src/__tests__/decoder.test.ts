@@ -3,7 +3,11 @@ import {
   MessagePortTransport,
   type SendOptions,
 } from '@lib/messaging/message-port';
-import { requestDecode, type DecoderConnection } from '../decoder';
+import {
+  requestDecode,
+  requestParse,
+  type DecoderConnection,
+} from '../decoder';
 import type { HostApi } from '../host-api';
 import type { DecoderApi, ScanResult } from '../worker/rpc';
 
@@ -25,6 +29,9 @@ const setup = (
 ) => {
   const channel = new MessageChannel();
   const handler = vi.fn(decode);
+  const parse = vi.fn<
+    RpcHandlers<DecoderApi, SendOptions>['requests']['parse']
+  >(() => result.payload);
 
   const host = RPC.from<HostApi, DecoderApi, SendOptions>(
     new MessagePortTransport<RpcMessage, RpcMessage>(channel.port1),
@@ -32,7 +39,7 @@ const setup = (
   );
   RPC.from<DecoderApi, HostApi, SendOptions>(
     new MessagePortTransport<RpcMessage, RpcMessage>(channel.port2),
-    { requests: { decode: handler } },
+    { requests: { decode: handler, parse } },
   );
 
   // `MessagePort` endpoints stay dormant until started — without this the
@@ -42,7 +49,7 @@ const setup = (
 
   // `requestDecode` only ever touches `rpc`; the worker handle is inert here.
   const connection: DecoderConnection = { worker: {} as Worker, rpc: host };
-  return { connection, decode: handler };
+  return { connection, decode: handler, parse };
 };
 
 describe('requestDecode', () => {
@@ -68,5 +75,23 @@ describe('requestDecode', () => {
     await expect(
       requestDecode(connection, new ArrayBuffer(8) as unknown as ImageBitmap),
     ).resolves.toBeNull();
+  });
+});
+
+describe('requestParse', () => {
+  it('asks the worker what a code carries', async () => {
+    const { connection, parse } = setup(() => null);
+
+    await expect(
+      requestParse(connection, {
+        text: 'https://example.com',
+        format: 'QR_CODE',
+      }),
+    ).resolves.toEqual(result.payload);
+
+    expect(parse.mock.calls[0]?.[0]).toEqual({
+      text: 'https://example.com',
+      format: 'QR_CODE',
+    });
   });
 });

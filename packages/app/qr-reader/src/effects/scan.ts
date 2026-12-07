@@ -1,9 +1,13 @@
 import { collect } from '@lib/effects';
-import { createLogger } from '@lib/observability';
+import { createLogger, toError } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
-import { launchScanTarget, vibrate } from '../platform/device';
-import { $codeRecognized } from '../state';
+import { openExternalLink, vibrate } from '../platform/device';
+import { readOpenLinks } from '../platform/settings';
+import { resolveScanTarget } from '../scan-link';
+import { resultHref } from '../scan-url';
+import { $scanStopped } from '../state';
 import type { ScanResult } from '../worker/rpc';
+import { $recordScan } from './history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -14,26 +18,54 @@ const SCAN_HAPTIC_MS = 40;
  * Finalize a scan on the first hit:
  *
  * 1. Buzz, as tactile confirmation.
- * 2. Auto-launch the code's link, where that's safe and wanted.
- * 3. Park the session on the result, which swaps the result surface in.
- *    Leaving `streaming` releases the camera: holding it open behind the
- *    result would leave the hardware (and its recording indicator) running
- *    with no visible stop control. "Scan again" reopens it from scratch.
+ * 2. Add the code to the scan history. Not awaited: the result shows
+ *    whether or not the write lands.
+ * 3. End the session, which releases the camera. Holding it open behind
+ *    the result would leave the hardware (and its recording indicator)
+ *    running with no visible stop control.
+ * 4. Go where the code leads. A link into our own origin, when links
+ *    open on their own, is where the scan was headed: it takes the place
+ *    of the result page. Everything else goes to the result page, and a
+ *    link that opens on its own then opens from there, so Back returns
+ *    to the result.
  *
- * Takes the router's navigator from the caller, so a link back into our
- * own origin routes in-app without the view reacting to the stored result.
+ * Only a code that is a web link, and a safe one, ever opens (see
+ * `resolveScanTarget`).
  *
- * Logs the `format` (e.g. `"QR_CODE"`), never the decoded payload: in
- * keeping with the app's "nothing leaves your device" promise, the contents
- * stay off every diagnostic surface.
+ * Takes the router's navigator from the caller. Never rejects: a setting
+ * that can't be read counts as off, which leaves the link on the result
+ * page to tap.
+ *
+ * Logs the `format` (e.g. `"QR_CODE"`), never the decoded payload: the
+ * contents stay off every diagnostic surface. The history keeps them, on
+ * this device only.
  */
 export const $finishScan = collect(
-  [$codeRecognized],
-  (codeRecognized) => (result: ScanResult, navigate: Navigator) => {
-    vibrate(SCAN_HAPTIC_MS);
-    launchScanTarget(result, navigate);
+  [$scanStopped, $recordScan],
+  (scanStopped, recordScan) =>
+    async (result: ScanResult, navigate: Navigator): Promise<void> => {
+      vibrate(SCAN_HAPTIC_MS);
+      void recordScan(result);
 
-    logger.info('Recognized a code.', { format: result.format });
-    codeRecognized(result);
-  },
+      logger.info('Recognized a code.', { format: result.format });
+      scanStopped();
+
+      const opensLinks = await readOpenLinks().catch((error: unknown) => {
+        logger.error('Failed to read the open-links setting.', {
+          error: toError(error),
+        });
+
+        return false;
+      });
+
+      const target = opensLinks ? resolveScanTarget(result) : undefined;
+      if (target?.kind === 'internal') {
+        navigate(target.path);
+        return;
+      }
+
+      const resultPage = resultHref(result);
+      navigate(resultPage);
+      if (target) await openExternalLink(target.href, resultPage);
+    },
 );

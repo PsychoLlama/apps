@@ -1,11 +1,15 @@
 import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
-import { launchScanTarget, vibrate } from '../../platform/device';
+import { openExternalLink, vibrate } from '../../platform/device';
+import { recordScan } from '../../platform/history-db';
+import { readOpenLinks } from '../../platform/settings';
 import { $camera, $cameraOpened } from '../../state';
 import type { ScanResult } from '../../worker/rpc';
 import { $finishScan } from '../scan';
 
 vi.mock('../../platform/device');
+vi.mock('../../platform/history-db');
+vi.mock('../../platform/settings');
 
 const result: ScanResult = {
   text: 'https://example.com',
@@ -17,20 +21,103 @@ const navigate = vi.fn() as unknown as Navigator;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(readOpenLinks).mockResolvedValue(false);
 });
 
+const RESULT_PAGE = '/result#text=https%3A%2F%2Fexample.com';
+
 describe('$finishScan', () => {
-  it('buzzes, launches the link, and parks on the result', async () => {
+  it('buzzes, ends the session, and goes to the result page', async () => {
     await using effects = createTestController();
     const camera = await effects.run($camera);
     const cameraOpened = await effects.run($cameraOpened);
     const finishScan = await effects.run($finishScan);
     cameraOpened(true);
 
-    finishScan(result, navigate);
+    await finishScan(result, navigate);
 
     expect(vibrate).toHaveBeenCalledOnce();
-    expect(launchScanTarget).toHaveBeenCalledWith(result, navigate);
-    expect(camera).toMatchObject({ status: 'idle', result });
+    expect(camera.status).toBe('idle');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(RESULT_PAGE);
+    expect(openExternalLink).not.toHaveBeenCalled();
+  });
+
+  it('opens a link from the result page when links open on their own', async () => {
+    vi.mocked(readOpenLinks).mockResolvedValue(true);
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    await finishScan(result, navigate);
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(RESULT_PAGE);
+    expect(openExternalLink).toHaveBeenCalledExactlyOnceWith(
+      'https://example.com',
+      RESULT_PAGE,
+    );
+  });
+
+  it('routes a link into our own pages in place of the result', async () => {
+    vi.mocked(readOpenLinks).mockResolvedValue(true);
+    const href = `${window.location.origin}/history`;
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    await finishScan(
+      { text: href, format: 'QR_CODE', payload: { kind: 'url', url: href } },
+      navigate,
+    );
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/history');
+    expect(openExternalLink).not.toHaveBeenCalled();
+  });
+
+  it('never opens a code that is not a link', async () => {
+    vi.mocked(readOpenLinks).mockResolvedValue(true);
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    await finishScan(
+      { text: 'Locker 14', format: 'QR_CODE', payload: { kind: 'text' } },
+      navigate,
+    );
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/result#text=Locker+14');
+    expect(openExternalLink).not.toHaveBeenCalled();
+  });
+
+  it('leaves the link alone when the setting cannot be read', async () => {
+    vi.mocked(readOpenLinks).mockRejectedValue(new Error('blocked'));
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    await finishScan(result, navigate);
+
+    expect(openExternalLink).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(RESULT_PAGE);
+  });
+
+  it('records the code in the history', async () => {
+    vi.useFakeTimers({ now: 1_700_000_000_000 });
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    await finishScan(result, navigate);
+
+    expect(recordScan).toHaveBeenCalledWith({
+      text: 'https://example.com',
+      format: 'QR_CODE',
+      scannedAt: 1_700_000_000_000,
+    });
+    vi.useRealTimers();
+  });
+
+  it('still goes to the result when the history write fails', async () => {
+    vi.mocked(recordScan).mockRejectedValue(new Error('quota'));
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    await finishScan(result, navigate);
+
+    expect(navigate).toHaveBeenCalledOnce();
   });
 });

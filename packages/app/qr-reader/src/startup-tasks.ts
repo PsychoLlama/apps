@@ -5,7 +5,7 @@ import {
   type Option,
 } from '@lib/runtime-config';
 import { filter as consoleLogFilter } from '@lib/observability/config';
-import { autoStart } from './config';
+import { autoStart, openLinks } from './config';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -19,6 +19,7 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 const KNOWN_OPTIONS: readonly Option<JsonValue>[] = [
   consoleLogFilter,
   autoStart,
+  openLinks,
 ];
 
 /**

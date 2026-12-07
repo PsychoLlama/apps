@@ -1,4 +1,9 @@
-import { decode as decodeImage, type Scan } from '@crate/qr-code';
+import {
+  decode as decodeImage,
+  parse as parseText,
+  type Payload,
+  type Scan,
+} from '@crate/qr-code';
 import { assert } from '@lib/assert';
 import { defineContract } from '@lib/messaging/rpc';
 import type { SendOptions } from '@lib/messaging/message-port';
@@ -83,8 +88,19 @@ const decode = ({ bitmap }: { bitmap: ImageBitmap }): ScanResult | null => {
 };
 
 /**
+ * Classify a code from its text alone — the payload a scan that read
+ * `text` off a `format` code would carry. For showing a code scanned
+ * earlier, where there's no frame to decode.
+ *
+ * Unlike a frame, a failure here isn't folded away: there's no next frame
+ * to try, so it rejects and the caller decides what to show.
+ */
+const parse = ({ text, format }: { text: string; format: string }): Payload =>
+  parseText(text, format);
+
+/**
  * The worker's RPC implementation — the single source of truth for both the
- * `decode` handler and the {@link DecoderApi} contract derived from it. The
+ * handlers and the {@link DecoderApi} contract derived from them. The
  * worker entry wires this onto its RPC; the host calls it.
  *
  * Built through {@link defineContract} so the derived contract stays
@@ -92,13 +108,14 @@ const decode = ({ bitmap }: { bitmap: ImageBitmap }): ScanResult | null => {
  * bag — the options argument never leaks into the API.
  */
 export const api = defineContract<SendOptions>()({
-  requests: { decode },
+  requests: { decode, parse },
 });
 
 /**
- * The decoder worker's RPC surface — a single `decode` request returning a
- * {@link ScanResult} or `null` — derived straight from the {@link api}
- * implementation so the contract can't drift from the handler that fulfills
- * it.
+ * The decoder worker's RPC surface — `decode`, returning a
+ * {@link ScanResult} or `null` for a frame, and `parse`, returning the
+ * payload for a code's text — derived straight from the {@link api}
+ * implementation so the contract can't drift from the handlers that
+ * fulfill it.
  */
 export type DecoderApi = typeof api;

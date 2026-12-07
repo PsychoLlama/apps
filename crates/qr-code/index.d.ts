@@ -228,6 +228,17 @@ export function decode(
 ): Scan | undefined;
 
 /**
+ * Classify a code from its text alone, with no image to decode: the same
+ * {@link Payload} {@link decode} would attach to a scan that read `text`.
+ * For showing a code that was scanned earlier.
+ *
+ * `format` is a symbology name as {@link Scan.format} reports it. It
+ * matters for product codes, where the same digits read as an ISBN only
+ * under the right symbology. An unrecognized name is treated as a QR code.
+ */
+export function parse(text: string, format: string): Payload;
+
+/**
  * A generated QR code as its raw module grid. Carries no pixels — just
  * which cells are dark — so the host renders the SVG with its own tokens.
  */

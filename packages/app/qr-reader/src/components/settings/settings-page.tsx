@@ -9,8 +9,8 @@ import {
 import { Frame, FrameBody } from '@lib/shell';
 import { Callout, Container, Flex, Heading, NoScript, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
-import { CameraSettings } from './camera-settings';
-import { ReaderHeader } from './reader-header';
+import { ReaderHeader } from '../layout/reader-header';
+import { ScannerSettings } from './scanner-settings';
 
 /**
  * The settings page. The reader's own settings come first, then the
@@ -36,10 +36,10 @@ export const SettingsPage: Component = () => (
             </Callout>
           </NoScript>
 
-          <CameraSettings />
+          <ScannerSettings />
           <AppearanceSettings />
-          <ThemeSettings />
           <MotionSettings />
+          <ThemeSettings />
 
           <Flex as="section" direction="column" gap={5}>
             <Heading as="h2" size={5} weight="medium" selectable={false}>

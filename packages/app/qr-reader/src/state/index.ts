@@ -2,7 +2,6 @@ export {
   $camera,
   $cameraFailed,
   $cameraOpened,
-  $codeRecognized,
   $scanRequested,
   $scanStopped,
   $torchToggled,
@@ -12,3 +11,4 @@ export {
   type ReaderStatus,
   type TorchState,
 } from './camera';
+export { $clearAsked, $clearAskedChanged } from './history';

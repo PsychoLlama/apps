@@ -1,6 +1,6 @@
 import { type Component } from 'solid-js';
 import { useClientValue } from '@lib/effects/solid';
-import { $decoder } from '../effects';
+import { $decoder } from '../../effects';
 
 /**
  * Keeps the decoder worker alive for the life of the app. Mount it once

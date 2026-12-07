@@ -5,19 +5,11 @@ import {
   $camera,
   $cameraFailed,
   $cameraOpened,
-  $codeRecognized,
   $scanRequested,
   $scanStopped,
   $torchToggled,
   wantsCamera,
 } from '../camera';
-import type { ScanResult } from '../../worker/rpc';
-
-const result: ScanResult = {
-  text: 'https://example.com',
-  format: 'QR_CODE',
-  payload: { kind: 'url', url: 'https://example.com' },
-};
 
 /** The session store and every command over it. */
 const setup = async (effects: ReturnType<typeof createTestController>) => ({
@@ -27,7 +19,6 @@ const setup = async (effects: ReturnType<typeof createTestController>) => ({
   cameraFailed: await effects.run($cameraFailed),
   torchToggled: await effects.run($torchToggled),
   scanStopped: await effects.run($scanStopped),
-  codeRecognized: await effects.run($codeRecognized),
 });
 
 describe('$camera', () => {
@@ -39,7 +30,6 @@ describe('$camera', () => {
       status: 'idle',
       error: null,
       torch: { supported: false, on: false },
-      result: null,
     });
   });
 });
@@ -73,16 +63,6 @@ describe('$scanRequested', () => {
     scanRequested();
 
     expect(camera).toMatchObject({ status: 'requesting', error: null });
-  });
-
-  it('clears a prior result so "scan again" starts clean', async () => {
-    await using effects = createTestController();
-    const { camera, scanRequested, codeRecognized } = await setup(effects);
-    codeRecognized(result);
-
-    scanRequested();
-
-    expect(camera).toMatchObject({ status: 'requesting', result: null });
   });
 
   it('leaves a live feed alone', async () => {
@@ -144,7 +124,6 @@ describe('$cameraFailed', () => {
       status: 'error',
       error: 'permission-denied',
       torch: { supported: false, on: false },
-      result: null,
     });
   });
 });
@@ -163,24 +142,6 @@ describe('$scanStopped', () => {
       status: 'idle',
       error: null,
       torch: { supported: false, on: false },
-      result: null,
     });
-  });
-});
-
-describe('$codeRecognized', () => {
-  it('parks on the result and returns to idle', async () => {
-    await using effects = createTestController();
-    const { camera, cameraOpened, codeRecognized } = await setup(effects);
-    cameraOpened(true);
-
-    codeRecognized(result);
-
-    expect(camera).toMatchObject({
-      status: 'idle',
-      torch: { supported: false, on: false },
-      result,
-    });
-    expect(wantsCamera(camera)).toBe(false);
   });
 });
