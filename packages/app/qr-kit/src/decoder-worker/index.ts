@@ -5,7 +5,7 @@ import {
   type SendOptions,
 } from '@lib/messaging/message-port';
 import { createLogger, toError } from '@lib/observability';
-import type { HostApi } from '../host-api';
+import type { HostApi } from '../features/decoder/host-api';
 import { api, type DecoderApi } from './rpc';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);

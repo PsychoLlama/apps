@@ -5,13 +5,13 @@ import {
   requestCompose,
   requestEncode,
   type DecoderConnection,
-} from '../../decoder';
+} from '../../features/decoder/connection';
 import { recordCode } from '../../platform/history-db';
 import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
 import { $generateCode } from '../generate';
 
 // Never spawn the real `?worker` module.
-vi.mock('../../decoder', () => ({
+vi.mock('../../features/decoder/connection', () => ({
   createDecoder: vi.fn(),
   terminateDecoder: vi.fn(),
   requestCompose: vi.fn(),

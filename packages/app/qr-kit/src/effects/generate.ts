@@ -2,10 +2,10 @@ import { collect } from '@lib/effects';
 import { createLogger } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
 import { formContent } from '../generate/forms';
-import { requestCompose, requestEncode } from '../decoder';
+import { requestCompose, requestEncode } from '../features/decoder/connection';
 import { QR_FORMAT, resultHref } from '../scan-url';
 import { $draft, $draftRefused } from '../state';
-import { $decoder } from './decoder';
+import { $decoder } from '../features/decoder/decoder';
 import { $recordCode } from './history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);

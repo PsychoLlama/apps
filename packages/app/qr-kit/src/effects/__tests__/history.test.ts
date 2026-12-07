@@ -3,7 +3,7 @@ import {
   createDecoder,
   requestParse,
   type DecoderConnection,
-} from '../../decoder';
+} from '../../features/decoder/connection';
 import {
   clearHistory,
   deleteCode,
@@ -18,7 +18,7 @@ import {
 } from '../history';
 
 // Never spawn the real `?worker` module.
-vi.mock('../../decoder', () => ({
+vi.mock('../../features/decoder/connection', () => ({
   createDecoder: vi.fn(),
   terminateDecoder: vi.fn(),
   requestParse: vi.fn(),

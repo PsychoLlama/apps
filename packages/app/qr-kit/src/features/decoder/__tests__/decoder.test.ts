@@ -5,11 +5,11 @@ import {
   requestParse,
   terminateDecoder,
   type DecoderConnection,
-} from '../../decoder';
+} from '../connection';
 import { $decoder, $loadResult } from '../decoder';
 
 // Never spawn the real `?worker` module.
-vi.mock('../../decoder', () => ({
+vi.mock('../connection', () => ({
   createDecoder: vi.fn(),
   terminateDecoder: vi.fn(),
   requestParse: vi.fn(),
