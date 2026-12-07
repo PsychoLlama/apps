@@ -5,7 +5,7 @@ import type { SiteHeaderCrumb } from '@lib/shell';
 import { Button, LinkButton } from '@lib/ui';
 import IconPencil from 'virtual:icons/mdi/pencil-outline';
 import IconRefresh from 'virtual:icons/mdi/refresh';
-import { $loadResult } from '../decoder/decoder';
+import { $loadResult } from './load-result';
 import { readResult, readSource, type ResultSource } from './address';
 import { $scanRequested } from '../scanner/camera/camera';
 import { Message } from '../../layout/message';
