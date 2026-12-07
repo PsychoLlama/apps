@@ -7,7 +7,7 @@ import {
   type DecoderConnection,
 } from '../../decoder/connection';
 import { recordCode } from '../../history/history-db';
-import { $draft, $draftFieldChanged, $draftKindChanged } from '../../../state';
+import { $draft, $draftFieldChanged, $draftKindChanged } from '../draft';
 import { $generateCode } from '../generate-code';
 
 // Never spawn the real `?worker` module.

@@ -12,7 +12,7 @@ import {
   $cameraFailed,
   $cameraOpened,
   $scanRequested,
-} from '../../../../state';
+} from '../camera';
 import { $autoStartScan, $liveCamera, $toggleTorch } from '../plans';
 
 // `classifyCameraError` stays real: the failure path depends on it.

@@ -5,7 +5,7 @@ import { openExternalLink, vibrate } from './device';
 import { readOpenLinks } from '../preferences/storage';
 import { resolveScanTarget } from '../viewer/links';
 import { resultHref } from '../viewer/address';
-import { $scanStopped } from '../../state';
+import { $scanStopped } from './camera/camera';
 import type { ScanResult } from '../../decoder-worker/rpc';
 import { $recordCode } from '../history/history';
 

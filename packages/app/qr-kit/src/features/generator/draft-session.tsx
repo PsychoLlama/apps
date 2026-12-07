@@ -1,6 +1,6 @@
 import { type Component } from 'solid-js';
 import { useValue } from '@lib/effects/solid';
-import { $draft } from '../../state';
+import { $draft } from './draft';
 
 /**
  * Holds the generator's form for the life of the app. Mount it once at

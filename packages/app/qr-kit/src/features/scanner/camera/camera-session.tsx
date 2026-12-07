@@ -1,7 +1,7 @@
 import { Show, type Component } from 'solid-js';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
-import { $liveCamera, $toggleTorch } from '../../../effects';
-import { $camera, $scanStopped } from '../../../state';
+import { $liveCamera, $toggleTorch } from './plans';
+import { $camera, $scanStopped } from './camera';
 import { CameraView } from './camera-view';
 
 /**

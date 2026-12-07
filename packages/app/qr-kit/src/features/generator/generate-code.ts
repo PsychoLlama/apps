@@ -4,7 +4,7 @@ import type { Navigator } from '@solidjs/router';
 import { formContent } from './forms';
 import { requestCompose, requestEncode } from '../decoder/connection';
 import { QR_FORMAT, resultHref } from '../viewer/address';
-import { $draft, $draftRefused } from '../../state';
+import { $draft, $draftRefused } from './draft';
 import { $decoder } from '../decoder/decoder';
 import { $recordCode } from '../history/history';
 

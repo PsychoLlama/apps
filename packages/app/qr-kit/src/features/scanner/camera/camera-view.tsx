@@ -5,7 +5,7 @@ import { Flex, IconButton } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';
 import IconFlashlightOff from 'virtual:icons/mdi/flashlight-off';
-import { $finishScan } from '../../../effects';
+import { $finishScan } from '../finish-scan';
 import * as css from './camera-view.css';
 import { DecodeLoop } from '../capture/decode-loop';
 import { createLogger, toError } from '@lib/observability';
