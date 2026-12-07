@@ -50,16 +50,16 @@ export const $liveCamera = collect(
  * Client-only: neither check can run during pre-render.
  *
  * Both checks resolve async, so the session is checked afterwards: a user
- * who started, cancelled, or scanned in the meantime has moved it on, and
+ * who started or hit an error in the meantime has moved it on, and
  * reopening the camera under them would be an unasked-for surprise. Only a
- * still-pristine session auto-starts.
+ * still-idle session auto-starts.
  */
 export const $autoStartScan = collect(
   [$camera, $scanRequested],
   async (camera, scanRequested) => {
     if (!(await readAutoStart())) return;
     if (!(await cameraPermissionGranted())) return;
-    if (camera.status !== 'idle' || camera.result) return;
+    if (camera.status !== 'idle') return;
 
     scanRequested();
   },

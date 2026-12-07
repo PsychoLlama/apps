@@ -2,7 +2,6 @@ export {
   $camera,
   $cameraFailed,
   $cameraOpened,
-  $codeRecognized,
   $scanRequested,
   $scanStopped,
   $torchToggled,

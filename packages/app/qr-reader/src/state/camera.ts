@@ -1,11 +1,9 @@
 import { defineCommand, defineStore } from '@lib/state';
-import type { ScanResult } from '../worker/rpc';
 
 /**
  * Lifecycle of the camera session backing the reader.
  *
- * - `idle` — no stream; the landing page invites the user to start, or the
- *   result surface shows what the last session recognized.
+ * - `idle` — no stream; the landing page invites the user to start.
  * - `requesting` — `getUserMedia` is in flight, awaiting the permission
  *   prompt and hardware spin-up.
  * - `streaming` — a live stream is attached and rendered full-viewport.
@@ -51,12 +49,6 @@ export interface CameraState {
 
   /** Torch availability and state for the live stream. */
   torch: TorchState;
-
-  /**
-   * The most recently recognized code, or `null` before the first hit.
-   * Set once per session — the capture loop stops after recording.
-   */
-  result: ScanResult | null;
 }
 
 /** A fresh torch state. Each session gets its own — the store mutates it. */
@@ -67,7 +59,6 @@ export const $camera = defineStore<CameraState>(() => ({
   status: 'idle',
   error: null,
   torch: idleTorch(),
-  result: null,
 }));
 
 /**
@@ -78,8 +69,8 @@ export const wantsCamera = (camera: { readonly status: ReaderStatus }) =>
   camera.status === 'requesting' || camera.status === 'streaming';
 
 /**
- * A camera request got under way. Clears the prior error and result so
- * "scan again" and "try again" both start from a clean slate. Ignored while
+ * A camera request got under way. Clears the prior error so "try again"
+ * starts from a clean slate. Ignored while
  * the camera is already wanted, so a second tap can't restart a live feed.
  */
 export const $scanRequested = defineCommand([$camera], (camera) => () => {
@@ -87,7 +78,6 @@ export const $scanRequested = defineCommand([$camera], (camera) => () => {
 
   camera.status = 'requesting';
   camera.error = null;
-  camera.result = null;
 });
 
 /**
@@ -110,7 +100,6 @@ export const $cameraFailed = defineCommand(
     camera.status = 'error';
     camera.error = kind;
     camera.torch = idleTorch();
-    camera.result = null;
   },
 );
 
@@ -127,25 +116,13 @@ export const $torchToggled = defineCommand(
 );
 
 /**
- * The feed was dismissed. Back to the landing state, with no result to park
- * on; the camera is released along with the session's want of it.
+ * The scan ended, because the feed was dismissed or a code was
+ * recognized. Back to the landing state; the camera is released along
+ * with the session's want of it. A recognized code isn't kept here: it
+ * goes to the result page by its address.
  */
 export const $scanStopped = defineCommand([$camera], (camera) => () => {
   camera.status = 'idle';
   camera.error = null;
   camera.torch = idleTorch();
-  camera.result = null;
 });
-
-/**
- * A code was recognized. The session returns to idle *keeping* the result,
- * which swaps the result surface in for the feed and releases the camera.
- */
-export const $codeRecognized = defineCommand(
-  [$camera],
-  (camera) => (result: ScanResult) => {
-    camera.status = 'idle';
-    camera.torch = idleTorch();
-    camera.result = result;
-  },
-);

@@ -43,17 +43,26 @@ const inStandalonePWA = (): boolean =>
  * unsafe or non-link is never launched. Even in a PWA a popup blocker may
  * swallow the new tab (it fires outside a fresh user gesture); that's fine,
  * the link is still there.
+ *
+ * Returns whether it navigated the app itself. When it did, the caller
+ * has nowhere left to send the user; a link opened in a new tab leaves
+ * the app where it was.
  */
 export const launchScanTarget = (
   result: ScanResult,
   navigate: Navigator,
-): void => {
-  if (!inStandalonePWA()) return;
+): boolean => {
+  if (!inStandalonePWA()) return false;
 
   const target = resolveScanTarget(result);
   if (target?.kind === 'internal') {
     navigate(target.path);
-  } else if (target?.kind === 'external') {
+    return true;
+  }
+
+  if (target?.kind === 'external') {
     window.open(target.href, '_blank', 'noopener,noreferrer');
   }
+
+  return false;
 };

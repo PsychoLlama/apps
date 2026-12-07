@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 
 describe('$finishScan', () => {
-  it('buzzes, launches the link, and parks on the result', async () => {
+  it('buzzes, ends the session, and goes to the result page', async () => {
     await using effects = createTestController();
     const camera = await effects.run($camera);
     const cameraOpened = await effects.run($cameraOpened);
@@ -32,8 +32,21 @@ describe('$finishScan', () => {
     finishScan(result, navigate);
 
     expect(vibrate).toHaveBeenCalledOnce();
+    expect(camera.status).toBe('idle');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/result#text=https%3A%2F%2Fexample.com',
+    );
+  });
+
+  it('stays out of the way of a link that took over navigation', async () => {
+    vi.mocked(launchScanTarget).mockReturnValue(true);
+    await using effects = createTestController();
+    const finishScan = await effects.run($finishScan);
+
+    finishScan(result, navigate);
+
     expect(launchScanTarget).toHaveBeenCalledWith(result, navigate);
-    expect(camera).toMatchObject({ status: 'idle', result });
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('records the code in the history', async () => {
@@ -51,14 +64,13 @@ describe('$finishScan', () => {
     vi.useRealTimers();
   });
 
-  it('still parks on the result when the history write fails', async () => {
+  it('still goes to the result when the history write fails', async () => {
     vi.mocked(recordScan).mockRejectedValue(new Error('quota'));
     await using effects = createTestController();
-    const camera = await effects.run($camera);
     const finishScan = await effects.run($finishScan);
 
     finishScan(result, navigate);
 
-    expect(camera).toMatchObject({ status: 'idle', result });
+    expect(navigate).toHaveBeenCalledOnce();
   });
 });
