@@ -1,3 +1,5 @@
+import { inInstalledApp } from '../preferences/open-links';
+
 /**
  * Fire a haptic pulse as tactile confirmation of a recognized code.
  * Guards on the Vibration API, which desktop browsers and iOS Safari
@@ -8,19 +10,6 @@ export const vibrate = (pattern: VibratePattern): void => {
     navigator.vibrate(pattern);
   }
 };
-
-/**
- * Whether the app is running as an installed app, in its own window, and
- * not in a browser tab.
- *
- * Tests the installable `display-mode`s the manifest can resolve to. iOS
- * reports it from Safari 15.4 on; an older home-screen app reads as a
- * tab, which is the cautious answer.
- */
-export const inInstalledApp = (): boolean =>
-  ['standalone', 'minimal-ui', 'fullscreen'].some(
-    (mode) => window.matchMedia(`(display-mode: ${mode})`).matches,
-  );
 
 /** How often, and how many times, to look for the router's navigation. */
 const SETTLE_POLL_MS = 10;

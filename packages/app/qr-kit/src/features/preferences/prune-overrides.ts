@@ -26,7 +26,7 @@ const KNOWN_OPTIONS: readonly Option<JsonValue>[] = [
  * Best-effort housekeeping, once per page load: drop overrides for options
  * that no longer exist. Runs unawaited from the app root's `onMount`.
  */
-export const runStartupTasks = (): void => {
+export const pruneStaleOverrides = (): void => {
   pruneOverrides(KNOWN_OPTIONS).catch((error: unknown) => {
     logger.error('Failed to prune stale config overrides.', {
       error: toError(error),

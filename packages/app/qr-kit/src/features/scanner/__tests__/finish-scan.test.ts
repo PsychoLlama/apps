@@ -2,14 +2,14 @@ import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from '../device';
 import { recordCode } from '../../history/history-db';
-import { readOpenLinks } from '../../preferences/storage';
+import { readOpenLinks } from '../../preferences/open-links';
 import { $camera, $cameraOpened } from '../camera/camera';
 import type { ScanResult } from '../../../decoder-worker/rpc';
 import { $finishScan } from '../finish-scan';
 
 vi.mock('../device');
 vi.mock('../../history/history-db');
-vi.mock('../../preferences/storage');
+vi.mock('../../preferences/open-links');
 
 const result: ScanResult = {
   text: 'https://example.com',

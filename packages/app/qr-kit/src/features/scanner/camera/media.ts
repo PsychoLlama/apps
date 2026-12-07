@@ -1,6 +1,5 @@
 import MediaDevices, { supportsMediaDevices } from 'media-devices';
 import { createLogger, toError } from '@lib/observability';
-import type { CameraErrorKind } from './camera';
 
 /**
  * `torch` is a constrainable property from the MediaStream Image Capture
@@ -16,6 +15,20 @@ declare global {
     torch?: boolean;
   }
 }
+
+/**
+ * Why a camera request failed, normalized from the browser's grab-bag
+ * of `DOMException` names into the handful of cases the UI speaks to.
+ */
+export type CameraErrorKind =
+  /** The user blocked the prompt, or permission is otherwise denied. */
+  | 'permission-denied'
+  /** No camera is attached, or none satisfies the constraints. */
+  | 'no-camera'
+  /** The browser/context can't reach `mediaDevices` at all. */
+  | 'unsupported'
+  /** Anything we don't specifically recognize. */
+  | 'unknown';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
