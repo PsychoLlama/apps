@@ -1,4 +1,4 @@
-import { HistoryPage } from '../components/history/history-page';
+import { HistoryPage } from '../features/history/page';
 
 /** Scan history: the codes scanned on this device. */
 const History = () => <HistoryPage />;

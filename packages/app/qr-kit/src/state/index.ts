@@ -23,4 +23,4 @@ export {
   $clearAskedChanged,
   $entryMenu,
   $entryMenuToggled,
-} from './history';
+} from '../features/history/history-state';

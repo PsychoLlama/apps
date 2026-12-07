@@ -3,9 +3,9 @@ import { A } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Badge, ContextMenu, ContextMenuItem, Flex, Text } from '@lib/ui';
 import type { HistoryItem } from '../../effects';
-import type { HistoryOrigin } from '../../platform/history-db';
-import { KIND_LABELS, summaryFor } from '../../features/viewer/details';
-import { resultHref } from '../../features/viewer/address';
+import type { HistoryOrigin } from './history-db';
+import { KIND_LABELS, summaryFor } from '../viewer/details';
+import { resultHref } from '../viewer/address';
 import { $entryMenu, $entryMenuToggled } from '../../state';
 import * as css from './history-list.css';
 

@@ -6,7 +6,7 @@ import { requestCompose, requestEncode } from '../features/decoder/connection';
 import { QR_FORMAT, resultHref } from '../features/viewer/address';
 import { $draft, $draftRefused } from '../state';
 import { $decoder } from '../features/decoder/decoder';
-import { $recordCode } from './history';
+import { $recordCode } from '../features/history/history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
