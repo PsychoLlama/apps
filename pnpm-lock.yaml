@@ -172,7 +172,7 @@ catalogs:
       version: 10.0.1
     '@eslint/json':
       specifier: ^2.1.1
-      version: 2.1.1
+      version: 2.1.2
     '@floating-ui/dom':
       specifier: ^1.8.0
       version: 1.8.0
@@ -342,7 +342,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
       '@eslint/json':
         specifier: 'catalog:'
-        version: 2.1.1
+        version: 2.1.2
       '@iconify/json':
         specifier: 'catalog:'
         version: 2.2.563
@@ -881,7 +881,7 @@ importers:
         version: link:../vitest-config
       '@eslint/json':
         specifier: 'catalog:'
-        version: 2.1.1
+        version: 2.1.2
       '@typescript-eslint/rule-tester':
         specifier: 'catalog:'
         version: 8.71.2(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
@@ -1831,8 +1831,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint/json@2.1.1':
-    resolution: {integrity: sha512-ffVzPZALaJzxuo46ggBtJ9c8YBWKLMh/R35aFBHk/dRobmFNortJlHJfBWbHGuydoFeVZbvPy0PLX2wvCI9T9w==}
+  '@eslint/json@2.1.2':
+    resolution: {integrity: sha512-PwlV4KEEAD+Yni9wBIFb7/Pv/Hl0QoncfgkrDV5QixenlOFSzuNA9OCq4TXwbQxaII6ouMWSdAxvpvA/frW7OA==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
   '@eslint/object-schema@3.0.5':
@@ -5587,7 +5587,7 @@ snapshots:
     optionalDependencies:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
 
-  '@eslint/json@2.1.1':
+  '@eslint/json@2.1.2':
     dependencies:
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3
