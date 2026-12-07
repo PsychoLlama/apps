@@ -38,8 +38,8 @@ export const SettingsPage: Component = () => (
 
           <ScannerSettings />
           <AppearanceSettings />
-          <ThemeSettings />
           <MotionSettings />
+          <ThemeSettings />
 
           <Flex as="section" direction="column" gap={5}>
             <Heading as="h2" size={5} weight="medium" selectable={false}>
