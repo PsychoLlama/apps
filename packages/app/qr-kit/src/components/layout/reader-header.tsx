@@ -2,6 +2,7 @@ import { type Component } from 'solid-js';
 import { SiteHeader, type SiteHeaderCrumb } from '@lib/shell';
 import IconCog from 'virtual:icons/mdi/cog-outline';
 import IconHistory from 'virtual:icons/mdi/history';
+import IconQrcodePlus from 'virtual:icons/mdi/qrcode-plus';
 import { HeaderLink } from './header-link';
 
 interface ReaderHeaderProps {
@@ -10,14 +11,20 @@ interface ReaderHeaderProps {
 }
 
 /**
- * The reader's header: the breadcrumb, plus the ways into the scan
- * history and settings.
+ * The app's header: the breadcrumb, plus the ways into the generator,
+ * the history, and settings.
  */
 export const ReaderHeader: Component<ReaderHeaderProps> = (props) => (
   <SiteHeader
     trail={props.trail}
     actions={
       <>
+        <HeaderLink
+          testId="generate"
+          href="/generate"
+          label="Generate"
+          icon={IconQrcodePlus}
+        />
         <HeaderLink
           testId="history"
           href="/history"

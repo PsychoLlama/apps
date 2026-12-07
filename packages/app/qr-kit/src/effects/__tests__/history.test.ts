@@ -6,13 +6,13 @@ import {
 } from '../../decoder';
 import {
   clearHistory,
-  deleteScan,
+  deleteCode,
   readHistory,
   type HistoryEntry,
 } from '../../platform/history-db';
 import {
   $clearHistory,
-  $deleteScan,
+  $deleteCode,
   $history,
   type HistoryItem,
 } from '../history';
@@ -27,7 +27,8 @@ vi.mock('../../platform/history-db');
 
 const entry = (id: number): HistoryEntry => ({
   id,
-  scannedAt: 1_700_000_000_000 + id,
+  origin: 'scanned',
+  createdAt: 1_700_000_000_000 + id,
   text: `scan ${id}`,
   format: 'QR_CODE',
 });
@@ -122,25 +123,25 @@ describe('$clearHistory', () => {
   });
 });
 
-describe('$deleteScan', () => {
+describe('$deleteCode', () => {
   it('erases one scan and drops it from the list', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(3), entry(2), entry(1)]);
     await using effects = createTestController();
     const history = await effects.run($history);
-    const remove = await effects.run($deleteScan);
+    const remove = await effects.run($deleteCode);
 
     await remove(2);
 
-    expect(deleteScan).toHaveBeenCalledExactlyOnceWith(2);
+    expect(deleteCode).toHaveBeenCalledExactlyOnceWith(2);
     expect(history()).toEqual([item(3), item(1)]);
   });
 
   it('leaves the list alone when the database refuses', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
-    vi.mocked(deleteScan).mockRejectedValue(new Error('blocked'));
+    vi.mocked(deleteCode).mockRejectedValue(new Error('blocked'));
     await using effects = createTestController();
     const history = await effects.run($history);
-    const remove = await effects.run($deleteScan);
+    const remove = await effects.run($deleteCode);
 
     await expect(remove(1)).rejects.toThrow();
 

@@ -1,7 +1,7 @@
 import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from '../../platform/device';
-import { recordScan } from '../../platform/history-db';
+import { recordCode } from '../../platform/history-db';
 import { readOpenLinks } from '../../platform/settings';
 import { $camera, $cameraOpened } from '../../state';
 import type { ScanResult } from '../../worker/rpc';
@@ -24,7 +24,7 @@ beforeEach(() => {
   vi.mocked(readOpenLinks).mockResolvedValue(false);
 });
 
-const RESULT_PAGE = '/result#text=https%3A%2F%2Fexample.com';
+const RESULT_PAGE = '/result?from=scan#text=https%3A%2F%2Fexample.com';
 
 describe('$finishScan', () => {
   it('buzzes, ends the session, and goes to the result page', async () => {
@@ -81,7 +81,9 @@ describe('$finishScan', () => {
       navigate,
     );
 
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/result#text=Locker+14');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      '/result?from=scan#text=Locker+14',
+    );
     expect(openExternalLink).not.toHaveBeenCalled();
   });
 
@@ -103,16 +105,17 @@ describe('$finishScan', () => {
 
     await finishScan(result, navigate);
 
-    expect(recordScan).toHaveBeenCalledWith({
+    expect(recordCode).toHaveBeenCalledWith({
+      origin: 'scanned',
       text: 'https://example.com',
       format: 'QR_CODE',
-      scannedAt: 1_700_000_000_000,
+      createdAt: 1_700_000_000_000,
     });
     vi.useRealTimers();
   });
 
   it('still goes to the result when the history write fails', async () => {
-    vi.mocked(recordScan).mockRejectedValue(new Error('quota'));
+    vi.mocked(recordCode).mockRejectedValue(new Error('quota'));
     await using effects = createTestController();
     const finishScan = await effects.run($finishScan);
 

@@ -7,7 +7,7 @@ import { resolveScanTarget } from '../scan-link';
 import { resultHref } from '../scan-url';
 import { $scanStopped } from '../state';
 import type { ScanResult } from '../worker/rpc';
-import { $recordScan } from './history';
+import { $recordCode } from './history';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -41,11 +41,15 @@ const SCAN_HAPTIC_MS = 40;
  * this device only.
  */
 export const $finishScan = collect(
-  [$scanStopped, $recordScan],
-  (scanStopped, recordScan) =>
+  [$scanStopped, $recordCode],
+  (scanStopped, recordCode) =>
     async (result: ScanResult, navigate: Navigator): Promise<void> => {
       vibrate(SCAN_HAPTIC_MS);
-      void recordScan(result);
+      void recordCode({
+        origin: 'scanned',
+        text: result.text,
+        format: result.format,
+      });
 
       logger.info('Recognized a code.', { format: result.format });
       scanStopped();
@@ -64,7 +68,7 @@ export const $finishScan = collect(
         return;
       }
 
-      const resultPage = resultHref(result);
+      const resultPage = resultHref(result, 'scan');
       navigate(resultPage);
       if (target) await openExternalLink(target.href, resultPage);
     },

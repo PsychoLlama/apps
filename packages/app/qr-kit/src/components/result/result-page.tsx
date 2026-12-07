@@ -2,22 +2,31 @@ import { createEffect, createMemo, Show, type Component } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
 import { useAction, useMounted } from '@lib/effects/solid';
 import type { SiteHeaderCrumb } from '@lib/shell';
-import { LinkButton } from '@lib/ui';
+import { Button, LinkButton } from '@lib/ui';
+import IconPencil from 'virtual:icons/mdi/pencil-outline';
+import IconRefresh from 'virtual:icons/mdi/refresh';
 import { $loadResult } from '../../effects';
-import { readResult } from '../../scan-url';
+import { readResult, readSource, type ResultSource } from '../../scan-url';
 import { $scanRequested } from '../../state';
 import { Message } from '../layout/message';
 import { ReaderPage } from '../layout/reader-page';
 import { ScanResult } from './scan-result';
 
-/** Where the page sits under the app's root, for the header. */
-const TRAIL: SiteHeaderCrumb[] = [{ label: 'Result' }];
+/** The page itself, last in the header's trail. */
+const RESULT: SiteHeaderCrumb = { label: 'Result' };
+
+/** The crumb back to each page a result can be reached from. */
+const SOURCE_CRUMBS: Record<ResultSource, SiteHeaderCrumb> = {
+  scan: { label: 'Scan', href: '/' },
+  history: { label: 'History', href: '/history' },
+  generate: { label: 'Generate', href: '/generate' },
+};
 
 /**
- * The result page: what one scanned code says. The scan comes from the
- * address (see `scan-url.ts`), so the page shows the same thing whether
- * it was reached from the scanner, the history, a bookmark, or a link
- * someone shared.
+ * The result page: what one code says, and the code itself to scan off
+ * the screen. The scan comes from the address (see `scan-url.ts`), so
+ * the page shows the same thing whether it was reached from the scanner,
+ * the generator, the history, a bookmark, or a link someone shared.
  *
  * Nothing here opens a link on its own. The address is anyone's to write,
  * and a page that followed its contents would turn our domain into a
@@ -52,6 +61,16 @@ export const ResultPage: Component = () => {
       : undefined;
   };
 
+  // The way here, when the address names one, then the page itself. The
+  // query string is known at pre-render, but only as it was built: empty.
+  const source = () => (mounted() ? readSource(location.search) : null);
+
+  const trail = (): SiteHeaderCrumb[] => {
+    const from = source();
+
+    return from ? [SOURCE_CRUMBS[from], RESULT] : [RESULT];
+  };
+
   // Ask for the camera, then go home, where the standing request opens
   // the scanner without another tap.
   const scanAgain = () => {
@@ -65,7 +84,7 @@ export const ResultPage: Component = () => {
         when={scan()}
         fallback={
           <ReaderPage
-            trail={TRAIL}
+            trail={trail()}
             align="centered"
             action={
               <LinkButton
@@ -85,13 +104,34 @@ export const ResultPage: Component = () => {
           </ReaderPage>
         }
       >
-        <ReaderPage trail={TRAIL} align="top">
+        <ReaderPage trail={trail()} align="top">
           <Show when={result()}>
             {(loaded) => (
               <ScanResult
                 text={loaded().text}
                 payload={loaded().payload}
-                onRetry={scanAgain}
+                code={loaded().code}
+                action={
+                  <Show
+                    when={source() === 'generate'}
+                    fallback={
+                      <Button testId="scan-again" size={3} onClick={scanAgain}>
+                        <IconRefresh
+                          width="20"
+                          height="20"
+                          aria-hidden="true"
+                        />
+                        Scan again
+                      </Button>
+                    }
+                  >
+                    {/* The form still holds what was typed. */}
+                    <LinkButton testId="edit-code" href="/generate" size={3}>
+                      <IconPencil width="20" height="20" aria-hidden="true" />
+                      Edit
+                    </LinkButton>
+                  </Show>
+                }
               />
             )}
           </Show>

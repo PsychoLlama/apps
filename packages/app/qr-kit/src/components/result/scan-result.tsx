@@ -1,7 +1,6 @@
-import { type Component, For, Match, Show, Switch } from 'solid-js';
+import { type Component, For, type JSX, Match, Show, Switch } from 'solid-js';
 import type { Payload } from '@crate/qr-code';
 import {
-  Button,
   DataListItem,
   DataListLabel,
   DataListRoot,
@@ -10,14 +9,15 @@ import {
   Heading,
   Link,
 } from '@lib/ui';
-import IconRefresh from 'virtual:icons/mdi/refresh';
 import {
   detailsFor,
   KIND_LABELS,
   type DateTimeDetail,
   type Detail,
 } from '../../scan-details';
+import type { QrGrid } from '../../worker/rpc';
 import { internalPath, linkFor } from '../../scan-link';
+import { QrImage } from './qr-image';
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -42,13 +42,16 @@ interface ScanResultProps {
   /** What the code carries. Its kind titles the result. */
   payload: Payload;
 
-  /** Discards the result and reopens the camera. */
-  onRetry: () => void;
+  /** The code as a QR code to scan off the screen, when it has one. */
+  code: QrGrid | null;
+
+  /** What to do next, under the details. */
+  action: JSX.Element;
 }
 
 /**
- * Recognized-code surface. The kind titles the screen; the parsed fields
- * follow as a description list, with each URL/email/phone value linked.
+ * Recognized-code surface. The kind titles the screen, over the code
+ * itself; the parsed fields follow as a description list, with each URL/email/phone value linked.
  * Opaque text (no parsed fields) shows the raw payload as its lone row.
  */
 export const ScanResult: Component<ScanResultProps> = (props) => {
@@ -64,6 +67,8 @@ export const ScanResult: Component<ScanResultProps> = (props) => {
       <Heading as="h1" size={6} weight="medium" selectable={false}>
         {KIND_LABELS[props.payload.kind]}
       </Heading>
+
+      <Show when={props.code}>{(code) => <QrImage code={code()} />}</Show>
 
       <DataListRoot orientation="vertical" size={2}>
         <For each={rows()}>
@@ -121,10 +126,7 @@ export const ScanResult: Component<ScanResultProps> = (props) => {
         </For>
       </DataListRoot>
 
-      <Button testId="scan-again" size={3} onClick={() => props.onRetry()}>
-        <IconRefresh width="20" height="20" aria-hidden="true" />
-        Scan again
-      </Button>
+      {props.action}
     </Flex>
   );
 };

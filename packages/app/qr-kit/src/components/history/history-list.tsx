@@ -3,6 +3,7 @@ import { A } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Badge, ContextMenu, ContextMenuItem, Flex, Text } from '@lib/ui';
 import type { HistoryItem } from '../../effects';
+import type { HistoryOrigin } from '../../platform/history-db';
 import { KIND_LABELS, summaryFor } from '../../scan-details';
 import { resultHref } from '../../scan-url';
 import { $entryMenu, $entryMenuToggled } from '../../state';
@@ -14,16 +15,22 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 interface HistoryListProps {
-  /** The scans to list, in the order given. */
+  /** The codes to list, in the order given. */
   entries: readonly HistoryItem[];
 
-  /** Remove one scan from the history. */
+  /** Remove one code from the history. */
   onDelete: (id: number) => void;
 }
 
+/** How each origin reads next to an entry's time. */
+const ORIGIN_LABELS: Record<HistoryOrigin, string> = {
+  scanned: 'Scanned',
+  generated: 'Generated',
+};
+
 /**
- * Past scans, one per row: a badge for the kind of code, one line that
- * names it, and when it was scanned. The line says what the code was,
+ * Past codes, one per row: a badge for the kind of code, one line that
+ * names it, and whether it was scanned or generated, and when. The line says what the code was,
  * not what it spelled: a Wi-Fi code shows its network's name, a contact
  * its name. The details, a password included, wait on the result page.
  *
@@ -58,7 +65,7 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
               }
             >
               <A
-                href={resultHref(entry)}
+                href={resultHref(entry, 'history')}
                 class={css.entry}
                 data-testid="history-entry"
               >
@@ -75,7 +82,8 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
                   selectable={false}
                   class={css.time}
                 >
-                  {timeFormat.format(entry.scannedAt)}
+                  {ORIGIN_LABELS[entry.origin]}{' '}
+                  {timeFormat.format(entry.createdAt)}
                 </Text>
               </A>
             </ContextMenu>

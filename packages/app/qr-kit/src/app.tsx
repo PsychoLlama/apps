@@ -11,6 +11,7 @@ import { ThemeMeta } from '@lib/theme/meta';
 import { PwaMeta } from '@lib/shell/pwa';
 import { AppProvider, type AppConfig } from '@lib/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
+import { DraftSession } from './components/generate/draft-session';
 import { ScannerSession } from './components/scanner/scanner-session';
 import { DecoderWorker } from './components/scanner/decoder-worker';
 import { name } from './constants';
@@ -40,6 +41,7 @@ export default function App() {
                 <PwaMeta />
                 <DecoderWorker />
                 <ScannerSession />
+                <DraftSession />
 
                 <ErrorBoundary
                   fallback={(error: unknown, reset) => (

@@ -259,6 +259,144 @@ export class QrCode {
  */
 export function encode(text: string): QrCode;
 
+/**
+ * What a generated code should say. A discriminated union on `kind`, one
+ * member per kind of QR code {@link compose} can write. Optional fields
+ * may be left out or blank; either way they're left out of the code.
+ *
+ * Narrower than {@link Payload} on purpose. A payload is whatever a
+ * scan turned up; content is what a form can ask for.
+ */
+export type Content =
+  | UrlContent
+  | TextContent
+  | WifiContent
+  | ContactContent
+  | EmailContent
+  | SmsContent
+  | TelContent
+  | GeoContent
+  | CalendarContent;
+
+/** Every {@link Content} discriminant. */
+export type ContentKind = Content['kind'];
+
+/** A web link. */
+export interface UrlContent {
+  kind: 'url';
+
+  /** The address. Given no scheme, it gets `https://`. */
+  url: string;
+}
+
+/** Plain text, written exactly as given. */
+export interface TextContent {
+  kind: 'text';
+  text: string;
+}
+
+/** Credentials for joining a Wi-Fi network. */
+export interface WifiContent {
+  kind: 'wifi';
+
+  /** Network name. */
+  ssid: string;
+
+  /** How the network is secured. `nopass` is an open network. */
+  security: 'WPA' | 'WEP' | 'nopass';
+
+  /** Ignored on an open network. */
+  password?: string;
+
+  /** Whether the network doesn't broadcast its name. */
+  hidden?: boolean;
+}
+
+/** A contact card, written as a vCard. */
+export interface ContactContent {
+  kind: 'contact';
+  firstName: string;
+  lastName?: string;
+  phone?: string;
+  email?: string;
+  organization?: string;
+
+  /** Job title. */
+  title?: string;
+  website?: string;
+
+  /** A postal address, free-form. */
+  address?: string;
+  note?: string;
+}
+
+/** A draft email. */
+export interface EmailContent {
+  kind: 'email';
+  to: string;
+  subject?: string;
+  body?: string;
+}
+
+/** A draft text message. */
+export interface SmsContent {
+  kind: 'sms';
+
+  /** The recipient's phone number, however it's punctuated. */
+  number: string;
+
+  /** The message text. */
+  body?: string;
+}
+
+/** A phone number to dial. */
+export interface TelContent {
+  kind: 'tel';
+
+  /** The number, however it's punctuated. */
+  number: string;
+}
+
+/** A geographic coordinate. */
+export interface GeoContent {
+  kind: 'geo';
+
+  /** Decimal degrees, -90 to 90. */
+  latitude: number;
+
+  /** Decimal degrees, -180 to 180. */
+  longitude: number;
+
+  /** A name to search for at the coordinate. */
+  place?: string;
+}
+
+/** A calendar event. */
+export interface CalendarContent {
+  kind: 'calendar';
+
+  /** The event's title. */
+  summary: string;
+
+  /** Epoch milliseconds. */
+  start: number;
+
+  /** Epoch milliseconds. */
+  end?: number;
+  location?: string;
+  description?: string;
+}
+
+/**
+ * Spell the text of the QR code that carries `content`: the syntax,
+ * escaping, and date formats of its kind. Pass the result to
+ * {@link encode} to draw it.
+ *
+ * Throws when the content is malformed or can't be written, such as a
+ * coordinate off the globe.
+ */
+export function compose(content: Content): string;
+
 /** Bytes or a compiled module to instantiate the wasm from. */
 export type InitInput =
   RequestInfo | URL | Response | BufferSource | WebAssembly.Module;

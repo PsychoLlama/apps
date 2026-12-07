@@ -28,8 +28,8 @@ export const ClearHistory: Component = () => {
         testId="clear-history-confirm"
         open={asked()}
         onOpenChange={() => ask(false)}
-        title="Clear scan history?"
-        description="Every saved scan is erased from this device. This can't be undone."
+        title="Clear history?"
+        description="Every saved code is erased from this device. This can't be undone."
         actionText="Clear all"
         color="danger"
         onAction={() => void clear()}

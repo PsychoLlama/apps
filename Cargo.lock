@@ -2257,10 +2257,12 @@ dependencies = [
 name = "qr-code"
 version = "0.0.0"
 dependencies = [
+ "chrono",
  "console_error_panic_hook",
  "rxing",
  "serde",
  "serde-wasm-bindgen",
+ "urlencoding",
  "wasm-bindgen",
 ]
 

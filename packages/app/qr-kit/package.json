@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "QR Kit. Scans QR codes with the device camera.",
+  "description": "QR Kit. Scans QR codes with the device camera, and generates them.",
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts",

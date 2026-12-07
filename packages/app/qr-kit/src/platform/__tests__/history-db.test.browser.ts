@@ -1,24 +1,25 @@
 import { deleteDB } from 'idb';
 import {
   clearHistory,
-  deleteScan,
+  deleteCode,
   readHistory,
-  recordScan,
+  recordCode,
 } from '../history-db';
 
-const scan = (text: string, scannedAt = 1_700_000_000_000) => ({
+const scan = (text: string, createdAt = 1_700_000_000_000) => ({
+  origin: 'scanned' as const,
   text,
   format: 'QR_CODE',
-  scannedAt,
+  createdAt,
 });
 
 beforeEach(async () => {
-  await deleteDB('@app/qr');
+  await deleteDB('qr');
 });
 
-describe('recordScan', () => {
+describe('recordCode', () => {
   it('stores the scan and returns it with an id', async () => {
-    const entry = await recordScan(scan('hello'));
+    const entry = await recordCode(scan('hello'));
 
     expect(entry).toMatchObject(scan('hello'));
     expect(entry.id).toBeTypeOf('number');
@@ -26,17 +27,23 @@ describe('recordScan', () => {
   });
 
   it('gives later scans higher ids', async () => {
-    const first = await recordScan(scan('first'));
-    const second = await recordScan(scan('second'));
+    const first = await recordCode(scan('first'));
+    const second = await recordCode(scan('second'));
 
     expect(second.id).toBeGreaterThan(first.id);
   });
 
   it('keeps repeat scans of the same code as separate entries', async () => {
-    await recordScan(scan('same'));
-    await recordScan(scan('same'));
+    await recordCode(scan('same'));
+    await recordCode(scan('same'));
 
     expect(await readHistory()).toHaveLength(2);
+  });
+
+  it('keeps where the code came from', async () => {
+    await recordCode({ ...scan('made here'), origin: 'generated' });
+
+    expect((await readHistory())[0]?.origin).toBe('generated');
   });
 });
 
@@ -46,9 +53,9 @@ describe('readHistory', () => {
   });
 
   it('lists scans newest first', async () => {
-    await recordScan(scan('first'));
-    await recordScan(scan('second'));
-    await recordScan(scan('third'));
+    await recordCode(scan('first'));
+    await recordCode(scan('second'));
+    await recordCode(scan('third'));
 
     expect((await readHistory()).map((entry) => entry.text)).toEqual([
       'third',
@@ -58,21 +65,21 @@ describe('readHistory', () => {
   });
 });
 
-describe('deleteScan', () => {
+describe('deleteCode', () => {
   it('erases only the scan it names', async () => {
-    const first = await recordScan(scan('first'));
-    const second = await recordScan(scan('second'));
+    const first = await recordCode(scan('first'));
+    const second = await recordCode(scan('second'));
 
-    await deleteScan(first.id);
+    await deleteCode(first.id);
 
     expect(await readHistory()).toEqual([second]);
   });
 
   it('does nothing for a scan that is already gone', async () => {
-    const entry = await recordScan(scan('only'));
-    await deleteScan(entry.id);
+    const entry = await recordCode(scan('only'));
+    await deleteCode(entry.id);
 
-    await deleteScan(entry.id);
+    await deleteCode(entry.id);
 
     expect(await readHistory()).toEqual([]);
   });
@@ -80,8 +87,8 @@ describe('deleteScan', () => {
 
 describe('clearHistory', () => {
   it('erases every scan', async () => {
-    await recordScan(scan('first'));
-    await recordScan(scan('second'));
+    await recordCode(scan('first'));
+    await recordCode(scan('second'));
 
     await clearHistory();
 
@@ -89,9 +96,9 @@ describe('clearHistory', () => {
   });
 
   it('never reuses the id of an erased scan', async () => {
-    const before = await recordScan(scan('before'));
+    const before = await recordCode(scan('before'));
     await clearHistory();
-    const after = await recordScan(scan('after'));
+    const after = await recordCode(scan('after'));
 
     expect(after.id).toBeGreaterThan(before.id);
   });
