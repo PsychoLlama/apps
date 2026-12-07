@@ -3,7 +3,7 @@ import { createLogger } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
 import { formContent } from '../generate/forms';
 import { requestCompose, requestEncode } from '../features/decoder/connection';
-import { QR_FORMAT, resultHref } from '../scan-url';
+import { QR_FORMAT, resultHref } from '../features/viewer/address';
 import { $draft, $draftRefused } from '../state';
 import { $decoder } from '../features/decoder/decoder';
 import { $recordCode } from './history';

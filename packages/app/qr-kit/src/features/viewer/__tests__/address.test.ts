@@ -1,4 +1,4 @@
-import { readResult, readSource, resultHref } from '../scan-url';
+import { readResult, readSource, resultHref } from '../address';
 
 // What the browser hands back as `location.hash` for an address.
 const hashOf = (href: string): string => new URL(href, 'https://qr.test').hash;
