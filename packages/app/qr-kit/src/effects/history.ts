@@ -3,6 +3,7 @@ import { createLogger, toError } from '@lib/observability';
 import { createCell, defineCommand } from '@lib/state';
 import {
   clearHistory,
+  deleteScan,
   readHistory,
   recordScan,
   type HistoryEntry,
@@ -15,10 +16,11 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  * Every recorded scan, newest first, read from the database when the plan
  * is first held. Client-only, since it reads IndexedDB.
  *
- * It doesn't follow the database afterwards. The one change that can
- * happen while it's on screen is a clear, which {@link $clearHistory}
- * applies here itself. Scans are recorded from the scanner, where nothing
- * holds this, so the next hold reads them fresh.
+ * It doesn't follow the database afterwards. The changes that can
+ * happen while it's on screen are a clear and a delete, which
+ * {@link $clearHistory} and {@link $deleteScan} apply here themselves.
+ * Scans are recorded from the scanner, where nothing holds this, so the
+ * next hold reads them fresh.
  */
 export const $history = pipe([
   async () => {
@@ -32,6 +34,15 @@ export const $history = pipe([
 const $historyCleared = defineCommand([$history], ([, setEntries]) => () => {
   setEntries([]);
 });
+
+/** One scan was erased. */
+const $scanDeleted = defineCommand(
+  [$history],
+  ([, setEntries]) =>
+    (id: number) => {
+      setEntries((entries) => entries.filter((entry) => entry.id !== id));
+    },
+);
 
 /**
  * Add a recognized code to the history, stamped with the current time.
@@ -65,4 +76,17 @@ export const $clearHistory = collect(
     await clearHistory();
     historyCleared();
   },
+);
+
+/**
+ * Erase one scan, then drop it from the list on screen. Rejects, and
+ * leaves the list alone, if the database refuses.
+ */
+export const $deleteScan = collect(
+  [$scanDeleted],
+  (scanDeleted) =>
+    async (id: number): Promise<void> => {
+      await deleteScan(id);
+      scanDeleted(id);
+    },
 );

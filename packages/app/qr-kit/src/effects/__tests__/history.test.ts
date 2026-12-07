@@ -1,10 +1,11 @@
 import { createTestController } from '@lib/effects/testing';
 import {
   clearHistory,
+  deleteScan,
   readHistory,
   type HistoryEntry,
 } from '../../platform/history-db';
-import { $clearHistory, $history } from '../history';
+import { $clearHistory, $deleteScan, $history } from '../history';
 
 vi.mock('../../platform/history-db');
 
@@ -65,6 +66,32 @@ describe('$clearHistory', () => {
     const clear = await effects.run($clearHistory);
 
     await expect(clear()).rejects.toThrow();
+
+    expect(history()).toEqual([entry(1)]);
+  });
+});
+
+describe('$deleteScan', () => {
+  it('erases one scan and drops it from the list', async () => {
+    vi.mocked(readHistory).mockResolvedValue([entry(3), entry(2), entry(1)]);
+    await using effects = createTestController();
+    const history = await effects.run($history);
+    const remove = await effects.run($deleteScan);
+
+    await remove(2);
+
+    expect(deleteScan).toHaveBeenCalledExactlyOnceWith(2);
+    expect(history()).toEqual([entry(3), entry(1)]);
+  });
+
+  it('leaves the list alone when the database refuses', async () => {
+    vi.mocked(readHistory).mockResolvedValue([entry(1)]);
+    vi.mocked(deleteScan).mockRejectedValue(new Error('blocked'));
+    await using effects = createTestController();
+    const history = await effects.run($history);
+    const remove = await effects.run($deleteScan);
+
+    await expect(remove(1)).rejects.toThrow();
 
     expect(history()).toEqual([entry(1)]);
   });
