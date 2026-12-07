@@ -11,7 +11,7 @@ export const list = style({
   marginInline: `calc(-1 * ${inset})`,
 });
 
-/** One scan: its link, then its delete button. */
+/** One scan. */
 export const row = style({
   paddingInline: inset,
   borderBottom: `1px solid ${neutral.alpha[4]}`,
@@ -21,19 +21,33 @@ export const row = style({
 });
 
 /**
- * The link, which is the whole entry. It takes all the room the delete
- * button leaves, and `min-width: 0` lets long contents truncate instead
- * of pushing the button off the row.
+ * The area the row's menu opens over. It would hug the link, and is
+ * stretched instead so the whole row answers. Doubled to outrank the
+ * width it's given.
+ */
+export const area = style({
+  selectors: {
+    '&&': { width: 'auto' },
+  },
+});
+
+/**
+ * The link, which is the whole entry. `min-width: 0` lets a long title
+ * truncate instead of widening the row.
  *
- * Stacked on a phone. With room, the contents and the time share a line.
+ * Stacked on a phone. With room, the title and the rest share a line.
+ *
+ * A long press opens our menu, so the browser's own link preview and
+ * text selection stay out of its way.
  */
 export const entry = style({
-  flex: '1 1 0',
   minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
   gap: space[1],
   paddingBlock: space[3],
+  WebkitTouchCallout: 'none',
+  userSelect: 'none',
   ':focus-visible': {
     outline: `2px solid ${accent.solid[8]}`,
     outlineOffset: `calc(-1 * ${space[1]})`,
@@ -48,7 +62,7 @@ export const entry = style({
   },
 });
 
-/** The time keeps its full width; the contents give way. */
-export const time = style({
+/** What kind of code it was, and when. Keeps its width; the title gives way. */
+export const meta = style({
   flex: 'none',
 });

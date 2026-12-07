@@ -1,12 +1,28 @@
 import { createTestController } from '@lib/effects/testing';
 import {
+  createDecoder,
+  requestParse,
+  type DecoderConnection,
+} from '../../decoder';
+import {
   clearHistory,
   deleteScan,
   readHistory,
   type HistoryEntry,
 } from '../../platform/history-db';
-import { $clearHistory, $deleteScan, $history } from '../history';
+import {
+  $clearHistory,
+  $deleteScan,
+  $history,
+  type HistoryItem,
+} from '../history';
 
+// Never spawn the real `?worker` module.
+vi.mock('../../decoder', () => ({
+  createDecoder: vi.fn(),
+  terminateDecoder: vi.fn(),
+  requestParse: vi.fn(),
+}));
 vi.mock('../../platform/history-db');
 
 const entry = (id: number): HistoryEntry => ({
@@ -16,8 +32,16 @@ const entry = (id: number): HistoryEntry => ({
   format: 'QR_CODE',
 });
 
+/** An entry as the list holds it, classified as plain text. */
+const item = (id: number): HistoryItem => ({
+  ...entry(id),
+  payload: { kind: 'text' },
+});
+
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(createDecoder).mockResolvedValue({} as DecoderConnection);
+  vi.mocked(requestParse).mockResolvedValue({ kind: 'text' });
 });
 
 describe('$history', () => {
@@ -27,7 +51,7 @@ describe('$history', () => {
 
     const history = await effects.run($history);
 
-    expect(history()).toEqual([entry(2), entry(1)]);
+    expect(history()).toEqual([item(2), item(1)]);
   });
 
   it('reads again on the next hold', async () => {
@@ -41,7 +65,34 @@ describe('$history', () => {
     await using effects = createTestController();
     const history = await effects.run($history);
 
-    expect(history()).toEqual([entry(2), entry(1)]);
+    expect(history()).toEqual([item(2), item(1)]);
+  });
+});
+
+describe('$history classification', () => {
+  it('attaches what each scan carries', async () => {
+    const payload = {
+      kind: 'wifi',
+      ssid: 'Corner Cafe',
+      hidden: false,
+    } as const;
+    vi.mocked(readHistory).mockResolvedValue([entry(1)]);
+    vi.mocked(requestParse).mockResolvedValue(payload);
+    await using effects = createTestController();
+
+    const history = await effects.run($history);
+
+    expect(history()).toEqual([{ ...entry(1), payload }]);
+  });
+
+  it('keeps a scan the parser fails on, as plain text', async () => {
+    vi.mocked(readHistory).mockResolvedValue([entry(1)]);
+    vi.mocked(requestParse).mockRejectedValue(new Error('parser'));
+    await using effects = createTestController();
+
+    const history = await effects.run($history);
+
+    expect(history()).toEqual([item(1)]);
   });
 });
 
@@ -67,7 +118,7 @@ describe('$clearHistory', () => {
 
     await expect(clear()).rejects.toThrow();
 
-    expect(history()).toEqual([entry(1)]);
+    expect(history()).toEqual([item(1)]);
   });
 });
 
@@ -81,7 +132,7 @@ describe('$deleteScan', () => {
     await remove(2);
 
     expect(deleteScan).toHaveBeenCalledExactlyOnceWith(2);
-    expect(history()).toEqual([entry(3), entry(1)]);
+    expect(history()).toEqual([item(3), item(1)]);
   });
 
   it('leaves the list alone when the database refuses', async () => {
@@ -93,6 +144,6 @@ describe('$deleteScan', () => {
 
     await expect(remove(1)).rejects.toThrow();
 
-    expect(history()).toEqual([entry(1)]);
+    expect(history()).toEqual([item(1)]);
   });
 });

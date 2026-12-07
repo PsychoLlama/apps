@@ -1,4 +1,4 @@
-import { detailsFor } from '../scan-details';
+import { detailsFor, summaryFor } from '../scan-details';
 
 describe('detailsFor', () => {
   it('lists a Wi-Fi network, skipping what the code left out', () => {
@@ -98,5 +98,64 @@ describe('detailsFor', () => {
 
   it('has no rows for opaque text', () => {
     expect(detailsFor({ kind: 'text' })).toEqual([]);
+  });
+});
+
+describe('summaryFor', () => {
+  it('names a Wi-Fi code by its network, never its password', () => {
+    const summary = summaryFor({
+      text: 'WIFI:T:WPA;S:Corner Cafe;P:latte-art;;',
+      payload: {
+        kind: 'wifi',
+        ssid: 'Corner Cafe',
+        password: 'latte-art',
+        hidden: false,
+      },
+    });
+
+    expect(summary).toBe('Corner Cafe');
+  });
+
+  it("prefers a link's title to its address", () => {
+    const url = 'https://example.com';
+
+    expect(summaryFor({ text: url, payload: { kind: 'url', url } })).toBe(url);
+    expect(
+      summaryFor({ text: url, payload: { kind: 'url', url, title: 'Menu' } }),
+    ).toBe('Menu');
+  });
+
+  it('names a contact by the first thing it has', () => {
+    const contact = {
+      kind: 'contact',
+      names: [],
+      nicknames: [],
+      phones: ['+15550100'],
+      emails: ['ada@example.com'],
+      addresses: [],
+      urls: [],
+    } as const;
+
+    expect(summaryFor({ text: 'raw', payload: contact })).toBe(
+      'ada@example.com',
+    );
+    expect(
+      summaryFor({ text: 'raw', payload: { ...contact, names: ['Ada'] } }),
+    ).toBe('Ada');
+  });
+
+  it('shows plain text as it is', () => {
+    expect(summaryFor({ text: 'Locker 14', payload: { kind: 'text' } })).toBe(
+      'Locker 14',
+    );
+  });
+
+  it('falls back to the text when nothing names the payload', () => {
+    expect(
+      summaryFor({
+        text: 'BEGIN:VEVENT',
+        payload: { kind: 'calendar', attendees: [] },
+      }),
+    ).toBe('BEGIN:VEVENT');
   });
 });

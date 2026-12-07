@@ -1,6 +1,7 @@
 /**
- * Flattens a scan's typed payload into the label/value rows the result
- * page lists. Every kind of code reads as the same description list; the
+ * Turns a scan's typed payload into what the app shows of it: the
+ * label/value rows the result page lists, and the one line the history
+ * shows. Every kind of code reads as the same description list; the
  * row's `type` says how its value links.
  */
 
@@ -157,3 +158,54 @@ export const detailsFor = (payload: Payload): Detail[] => {
       return [];
   }
 };
+
+// The first candidate with anything in it.
+const firstOf = (...candidates: (string | undefined)[]): string | undefined =>
+  candidates.find((candidate) => candidate?.trim());
+
+// What names a payload, or nothing when the code left all of that out.
+const nameOf = (payload: Payload): string | undefined => {
+  switch (payload.kind) {
+    case 'wifi':
+      return payload.ssid;
+    case 'url':
+      return firstOf(payload.title, payload.url);
+    case 'email':
+      return firstOf(payload.to.join(', '), payload.subject);
+    case 'sms':
+      return payload.numbers.join(', ');
+    case 'geo':
+      return firstOf(
+        payload.query,
+        `${payload.latitude}, ${payload.longitude}`,
+      );
+    case 'tel':
+      return firstOf(payload.title, payload.number);
+    case 'calendar':
+      return firstOf(payload.summary, payload.location);
+    case 'contact':
+      return firstOf(
+        payload.names[0],
+        payload.organization,
+        payload.emails[0],
+        payload.phones[0],
+      );
+    case 'isbn':
+      return payload.isbn;
+    case 'vin':
+      return payload.vin;
+    case 'product':
+      return payload.productId;
+    case 'text':
+      return undefined;
+  }
+};
+
+/**
+ * One line that names a scan, for a list: a network's name, a contact's
+ * name, a link's address. Never a secret such as a Wi-Fi password, which
+ * stays on the result page. Falls back to the raw text when the payload
+ * has nothing to name it by.
+ */
+export const summaryFor = (scan: { text: string; payload: Payload }): string =>
+  firstOf(nameOf(scan.payload)) ?? scan.text;

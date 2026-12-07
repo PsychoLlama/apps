@@ -21,7 +21,7 @@ export const ClearHistory: Component = () => {
         color="neutral"
         onClick={() => ask(true)}
       >
-        Clear
+        Clear all
       </Button>
 
       <AlertDialog
@@ -30,7 +30,7 @@ export const ClearHistory: Component = () => {
         onOpenChange={() => ask(false)}
         title="Clear scan history?"
         description="Every saved scan is erased from this device. This can't be undone."
-        actionText="Clear"
+        actionText="Clear all"
         color="danger"
         onAction={() => void clear()}
       />
