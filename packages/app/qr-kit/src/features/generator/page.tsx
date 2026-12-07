@@ -26,7 +26,7 @@ const headingId = 'generate-heading';
  * back finds it as it was left. The browser checks the required fields
  * before the form submits.
  */
-export const GeneratePage: Component = () => {
+export const GeneratorPage: Component = () => {
   const draft = useValue($draft);
   const pickKind = useAction($draftKindChanged);
   const edit = useAction($draftFieldChanged);

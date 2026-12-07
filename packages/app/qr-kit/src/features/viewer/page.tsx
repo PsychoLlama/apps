@@ -24,7 +24,7 @@ const SOURCE_CRUMBS: Record<ResultSource, SiteHeaderCrumb> = {
 
 /**
  * The result page: what one code says, and the code itself to scan off
- * the screen. The scan comes from the address (see `scan-url.ts`), so
+ * the screen. The scan comes from the address (see `address.ts`), so
  * the page shows the same thing whether it was reached from the scanner,
  * the generator, the history, a bookmark, or a link someone shared.
  *
@@ -32,7 +32,7 @@ const SOURCE_CRUMBS: Record<ResultSource, SiteHeaderCrumb> = {
  * and a page that followed its contents would turn our domain into a
  * redirect to wherever a stranger pointed it.
  */
-export const ResultPage: Component = () => {
+export const ViewerPage: Component = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const mounted = useMounted();

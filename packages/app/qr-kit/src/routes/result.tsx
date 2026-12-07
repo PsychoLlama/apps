@@ -1,6 +1,4 @@
-import { ResultPage } from '../features/viewer/page';
+import { ViewerPage } from '../features/viewer/page';
 
 /** One scanned code's result, read from the address. */
-const Result = () => <ResultPage />;
-
-export default Result;
+export default ViewerPage;
