@@ -1,7 +1,9 @@
 import {
   decode as decodeImage,
+  compose as composeText,
   encode as encodeText,
   parse as parseText,
+  type Content,
   type Payload,
   type Scan,
 } from '@crate/qr-code';
@@ -112,6 +114,16 @@ const parse = ({ text, format }: { text: string; format: string }): Payload =>
   parseText(text, format);
 
 /**
+ * Spell the text of the QR code that carries `content`: a Wi-Fi code's
+ * syntax, a contact's vCard. The first half of generating a code;
+ * {@link encode} draws the result.
+ *
+ * Rejects when the content can't be written.
+ */
+const compose = ({ content }: { content: Content }): string =>
+  composeText(content);
+
+/**
  * Generate the QR code that says `text`, as its grid of modules.
  *
  * Rejects when the text can't be a QR code: it's empty, or longer than
@@ -137,14 +149,14 @@ const encode = ({ text }: { text: string }): QrGrid => {
  * bag — the options argument never leaks into the API.
  */
 export const api = defineContract<SendOptions>()({
-  requests: { decode, parse, encode },
+  requests: { decode, parse, compose, encode },
 });
 
 /**
  * The decoder worker's RPC surface — `decode`, returning a
  * {@link ScanResult} or `null` for a frame, `parse`, returning the
- * payload for a code's text, and `encode`, returning the QR code for a
- * text — derived straight from the {@link api}
+ * payload for a code's text, `compose`, returning the text for a code's
+ * content, and `encode`, returning the QR code for a text — derived straight from the {@link api}
  * implementation so the contract can't drift from the handlers that
  * fulfill it.
  */

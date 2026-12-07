@@ -1,28 +1,16 @@
 /**
  * The forms behind the generator: for each kind of QR code, the fields
- * to fill in and how their values spell the code's text. The spellings
- * are the ones phone cameras recognize, and the same ones the scanner
- * reads back.
+ * to fill in and the content their values add up to. How that content
+ * is spelled as a code's text is `@crate/qr-code`'s business.
  *
  * Product codes, ISBNs, and VINs are missing on purpose. Those are read
  * off other barcodes, and the same digits in a QR code are only text.
  */
 
-import type { PayloadKind } from '@crate/qr-code';
+import type { Content, ContentKind } from '@crate/qr-code';
 
 /** The kinds of code the generator makes. */
-export type CodeKind = Extract<
-  PayloadKind,
-  | 'url'
-  | 'text'
-  | 'wifi'
-  | 'contact'
-  | 'email'
-  | 'sms'
-  | 'tel'
-  | 'geo'
-  | 'calendar'
->;
+export type CodeKind = ContentKind;
 
 /**
  * What's typed into one form, by field name. Every value is a string,
@@ -97,50 +85,16 @@ export interface CodeForm<Name extends string = string> {
   /** The fields, in reading order. */
   fields: readonly Field<Name>[];
 
-  /** Spell the code's text from the fields' values. */
-  encode: (values: Readonly<Record<Name, string>>) => string;
+  /** The content the fields' values add up to. */
+  content: (values: Readonly<Record<Name, string>>) => Content;
 }
 
-// Infers the field names from `fields`, which types `encode`'s values.
+// Infers the field names from `fields`, which types `content`'s values.
 const defineForm = <Name extends string>(form: CodeForm<Name>): CodeForm =>
   form;
 
-// Backslash-escape the characters a format reserves.
-const escape = (value: string, reserved: RegExp): string =>
-  value.replace(reserved, '\\$&');
-
-// Wi-Fi codes reserve their separators and the quote.
-const wifiText = (value: string): string => escape(value, /[\\;,:"]/g);
-
-// vCard and iCalendar reserve their separators, and fold line breaks.
-const cardText = (value: string): string =>
-  escape(value.trim(), /[\\;,]/g).replace(/\r?\n/g, '\\n');
-
-// A `PROPERTY:value` line, or nothing when the value is blank.
-const cardLine = (property: string, value: string): string[] =>
-  value.trim() ? [`${property}:${cardText(value)}`] : [];
-
-// A `key=value` query string from the pairs that have a value.
-const query = (pairs: Record<string, string>): string => {
-  const filled = Object.entries(pairs)
-    .filter(([, value]) => value.trim())
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`);
-
-  return filled.length > 0 ? `?${filled.join('&')}` : '';
-};
-
-// A number as dialed: its digits and symbols, without the spaces,
-// dashes, dots, and brackets it's written with.
-const dialed = (value: string): string => value.replace(/[\s().-]/g, '');
-
-// A local date and time (`2026-12-07T15:00`) as iCalendar's UTC form
-// (`20261207T200000Z`). Blank or unreadable input is nothing.
-const utcStamp = (local: string): string | undefined => {
-  const date = new Date(local);
-  if (!local || Number.isNaN(date.getTime())) return undefined;
-
-  return date.toISOString().replace(/[-:]|\.\d{3}/g, '');
-};
+// A local date and time (`2026-12-07T15:00`) as epoch milliseconds.
+const moment = (local: string): number => new Date(local).getTime();
 
 const url = defineForm({
   fields: [
@@ -152,15 +106,7 @@ const url = defineForm({
       placeholder: 'https://example.com',
     },
   ],
-
-  // An address without a scheme is taken for a web page.
-  encode: (values) => {
-    const address = values.url.trim();
-
-    return /^[a-z][a-z\d+.-]*:\/\//i.test(address)
-      ? address
-      : `https://${address}`;
-  },
+  content: (values) => ({ kind: 'url', url: values.url }),
 });
 
 const text = defineForm({
@@ -173,8 +119,14 @@ const text = defineForm({
       capitalize: 'sentences',
     },
   ],
-  encode: (values) => values.text,
+  content: (values) => ({ kind: 'text', text: values.text }),
 });
+
+const WIFI_SECURITY = [
+  { value: 'WPA', label: 'WPA' },
+  { value: 'WEP', label: 'WEP' },
+  { value: 'nopass', label: 'None' },
+] as const;
 
 const wifi = defineForm({
   fields: [
@@ -183,11 +135,7 @@ const wifi = defineForm({
       name: 'security',
       label: 'Security',
       input: 'choice',
-      options: [
-        { value: 'WPA', label: 'WPA' },
-        { value: 'WEP', label: 'WEP' },
-        { value: 'nopass', label: 'None' },
-      ],
+      options: WIFI_SECURITY,
     },
     {
       name: 'password',
@@ -198,16 +146,15 @@ const wifi = defineForm({
     },
     { name: 'hidden', label: 'Hidden network', input: 'toggle' },
   ],
-  encode: (values) => {
-    const secured = values.security !== 'nopass';
-
-    return [
-      `WIFI:T:${values.security};S:${wifiText(values.ssid)};`,
-      secured ? `P:${wifiText(values.password)};` : '',
-      values.hidden ? 'H:true;' : '',
-      ';',
-    ].join('');
-  },
+  content: (values) => ({
+    kind: 'wifi',
+    ssid: values.ssid,
+    security:
+      WIFI_SECURITY.find((option) => option.value === values.security)?.value ??
+      'WPA',
+    password: values.password,
+    hidden: values.hidden === 'true',
+  }),
 });
 
 const contact = defineForm({
@@ -248,30 +195,7 @@ const contact = defineForm({
       capitalize: 'sentences',
     },
   ],
-
-  // vCard 3.0, the version readers agree on. The address goes in the
-  // street component whole: it's free-form here, and readers show the
-  // components joined.
-  encode: (values) => {
-    const first = cardText(values.firstName);
-    const last = cardText(values.lastName);
-    const address = cardText(values.address);
-
-    return [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      `N:${last};${first}`,
-      `FN:${[first, last].filter(Boolean).join(' ')}`,
-      ...cardLine('ORG', values.organization),
-      ...cardLine('TITLE', values.title),
-      ...cardLine('TEL', values.phone),
-      ...cardLine('EMAIL', values.email),
-      ...cardLine('URL', values.website),
-      ...(address ? [`ADR:;;${address};;;;`] : []),
-      ...cardLine('NOTE', values.note),
-      'END:VCARD',
-    ].join('\n');
-  },
+  content: (values) => ({ kind: 'contact', ...values }),
 });
 
 const email = defineForm({
@@ -290,11 +214,7 @@ const email = defineForm({
       capitalize: 'sentences',
     },
   ],
-  encode: (values) =>
-    `mailto:${values.to.trim()}${query({
-      subject: values.subject,
-      body: values.body,
-    })}`,
+  content: (values) => ({ kind: 'email', ...values }),
 });
 
 const sms = defineForm({
@@ -307,18 +227,14 @@ const sms = defineForm({
       capitalize: 'sentences',
     },
   ],
-  encode: (values) =>
-    [
-      `SMSTO:${dialed(values.number)}`,
-      ...(values.body ? [values.body] : []),
-    ].join(':'),
+  content: (values) => ({ kind: 'sms', ...values }),
 });
 
 const tel = defineForm({
   fields: [
     { name: 'number', label: 'Phone number', input: 'tel', required: true },
   ],
-  encode: (values) => `tel:${dialed(values.number)}`,
+  content: (values) => ({ kind: 'tel', number: values.number }),
 });
 
 const geo = defineForm({
@@ -342,16 +258,18 @@ const geo = defineForm({
       max: 180,
     },
     {
-      name: 'query',
+      name: 'place',
       label: 'Place name',
       input: 'text',
       capitalize: 'words',
     },
   ],
-  encode: (values) =>
-    `geo:${values.latitude.trim()},${values.longitude.trim()}${query({
-      q: values.query,
-    })}`,
+  content: (values) => ({
+    kind: 'geo',
+    latitude: Number(values.latitude),
+    longitude: Number(values.longitude),
+    place: values.place,
+  }),
 });
 
 const calendar = defineForm({
@@ -378,26 +296,14 @@ const calendar = defineForm({
       capitalize: 'sentences',
     },
   ],
-
-  // Times are written in UTC, so the event lands at the same moment
-  // whatever time zone it's scanned in.
-  encode: (values) => {
-    const start = utcStamp(values.start);
-    const end = utcStamp(values.end);
-
-    return [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'BEGIN:VEVENT',
-      ...cardLine('SUMMARY', values.summary),
-      ...(start ? [`DTSTART:${start}`] : []),
-      ...(end ? [`DTEND:${end}`] : []),
-      ...cardLine('LOCATION', values.location),
-      ...cardLine('DESCRIPTION', values.description),
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\n');
-  },
+  content: (values) => ({
+    kind: 'calendar',
+    summary: values.summary,
+    start: moment(values.start),
+    end: values.end ? moment(values.end) : undefined,
+    location: values.location,
+    description: values.description,
+  }),
 });
 
 /** Every kind's form. Listed in the order the generator offers them. */
@@ -434,8 +340,8 @@ export const visibleFields = (
   CODE_FORMS[kind].fields.filter((field) => field.when?.(values) ?? true);
 
 /**
- * Spell the text of a code of the given kind from its form's values.
+ * The content a form's values add up to, for a code of the given kind.
  * Fields missing from `values` count as blank.
  */
-export const encodeForm = (kind: CodeKind, values: FormValues): string =>
-  CODE_FORMS[kind].encode({ ...emptyValues(kind), ...values });
+export const formContent = (kind: CodeKind, values: FormValues): Content =>
+  CODE_FORMS[kind].content({ ...emptyValues(kind), ...values });

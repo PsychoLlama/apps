@@ -4,7 +4,7 @@ import {
   type SendOptions,
 } from '@lib/messaging/message-port';
 import DecoderWorker from './worker/index?worker';
-import type { Payload } from '@crate/qr-code';
+import type { Content, Payload } from '@crate/qr-code';
 import type { ScanRef } from './scan-url';
 import type { DecoderApi, QrGrid, ScanResult } from './worker/rpc';
 import { createHostHandlers, type HostApi } from './host-api';
@@ -85,6 +85,15 @@ export const requestParse = (
   scan: ScanRef,
 ): Promise<Payload> =>
   connection.rpc.request('parse', { text: scan.text, format: scan.format });
+
+/**
+ * Ask the worker to spell the text of the code that carries `content`.
+ * Rejects when the content can't be written.
+ */
+export const requestCompose = (
+  connection: DecoderConnection,
+  content: Content,
+): Promise<string> => connection.rpc.request('compose', { content });
 
 /**
  * Ask the worker for the QR code that says `text`. Rejects when the text

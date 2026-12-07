@@ -23,63 +23,65 @@ beforeEach(() => {
   vi.mocked(createDecoder).mockResolvedValue(connection);
 });
 
-describe('$decoder', () => {
-  it('yields the live connection', async () => {
-    await using effects = createTestController();
+describe('decoder effects', () => {
+  describe('$decoder', () => {
+    it('yields the live connection', async () => {
+      await using effects = createTestController();
 
-    await expect(effects.run($decoder)).resolves.toBe(connection);
-  });
+      await expect(effects.run($decoder)).resolves.toBe(connection);
+    });
 
-  it('terminates the worker on release', async () => {
-    await using effects = createTestController();
+    it('terminates the worker on release', async () => {
+      await using effects = createTestController();
 
-    {
-      await using compute = effects.use($decoder);
-      await compute();
-      expect(terminateDecoder).not.toHaveBeenCalled();
-    }
+      {
+        await using compute = effects.use($decoder);
+        await compute();
+        expect(terminateDecoder).not.toHaveBeenCalled();
+      }
 
-    expect(terminateDecoder).toHaveBeenCalledWith(connection);
-  });
-});
-
-describe('$loadResult', () => {
-  const grid = { size: 1, modules: Uint8Array.of(1) };
-
-  beforeEach(() => {
-    vi.mocked(requestParse).mockResolvedValue({ kind: 'text' });
-    vi.mocked(requestEncode).mockResolvedValue(grid);
-  });
-
-  it('attaches what the code carries and its picture', async () => {
-    await using effects = createTestController();
-    const load = await effects.run($loadResult);
-
-    await expect(load({ text: 'hi', format: 'QR_CODE' })).resolves.toEqual({
-      text: 'hi',
-      format: 'QR_CODE',
-      payload: { kind: 'text' },
-      code: grid,
+      expect(terminateDecoder).toHaveBeenCalledWith(connection);
     });
   });
 
-  it('draws nothing for another symbology', async () => {
-    await using effects = createTestController();
-    const load = await effects.run($loadResult);
+  describe('$loadResult', () => {
+    const grid = { size: 1, modules: Uint8Array.of(1) };
 
-    const result = await load({ text: '9780306406157', format: 'EAN_13' });
+    beforeEach(() => {
+      vi.mocked(requestParse).mockResolvedValue({ kind: 'text' });
+      vi.mocked(requestEncode).mockResolvedValue(grid);
+    });
 
-    expect(result.code).toBeNull();
-    expect(requestEncode).not.toHaveBeenCalled();
-  });
+    it('attaches what the code carries and its picture', async () => {
+      await using effects = createTestController();
+      const load = await effects.run($loadResult);
 
-  it('still loads when the code cannot be drawn', async () => {
-    vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
-    await using effects = createTestController();
-    const load = await effects.run($loadResult);
+      await expect(load({ text: 'hi', format: 'QR_CODE' })).resolves.toEqual({
+        text: 'hi',
+        format: 'QR_CODE',
+        payload: { kind: 'text' },
+        code: grid,
+      });
+    });
 
-    const result = await load({ text: 'hi', format: 'QR_CODE' });
+    it('draws nothing for another symbology', async () => {
+      await using effects = createTestController();
+      const load = await effects.run($loadResult);
 
-    expect(result).toMatchObject({ payload: { kind: 'text' }, code: null });
+      const result = await load({ text: '9780306406157', format: 'EAN_13' });
+
+      expect(result.code).toBeNull();
+      expect(requestEncode).not.toHaveBeenCalled();
+    });
+
+    it('still loads when the code cannot be drawn', async () => {
+      vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
+      await using effects = createTestController();
+      const load = await effects.run($loadResult);
+
+      const result = await load({ text: 'hi', format: 'QR_CODE' });
+
+      expect(result).toMatchObject({ payload: { kind: 'text' }, code: null });
+    });
   });
 });

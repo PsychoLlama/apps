@@ -2,6 +2,7 @@ import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
 import {
   createDecoder,
+  requestCompose,
   requestEncode,
   type DecoderConnection,
 } from '../../decoder';
@@ -13,6 +14,7 @@ import { $generateCode } from '../generate';
 vi.mock('../../decoder', () => ({
   createDecoder: vi.fn(),
   terminateDecoder: vi.fn(),
+  requestCompose: vi.fn(),
   requestEncode: vi.fn(),
 }));
 vi.mock('../../platform/history-db');
@@ -22,6 +24,7 @@ const navigate = vi.fn() as unknown as Navigator;
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(createDecoder).mockResolvedValue({} as DecoderConnection);
+  vi.mocked(requestCompose).mockResolvedValue('https://example.com');
   vi.mocked(requestEncode).mockResolvedValue({
     size: 1,
     modules: Uint8Array.of(1),
@@ -29,11 +32,9 @@ beforeEach(() => {
 });
 
 describe('$generateCode', () => {
-  it('goes to the result page for what the form spells', async () => {
+  it('goes to the result page for what the worker spelled', async () => {
     await using effects = createTestController();
-    const edit = await effects.run($draftFieldChanged);
     const generate = await effects.run($generateCode);
-    edit('url', 'example.com');
 
     await generate(navigate);
 
@@ -42,7 +43,7 @@ describe('$generateCode', () => {
     );
   });
 
-  it('spells the form of the kind that is picked', async () => {
+  it('spells the content of the form that is showing', async () => {
     await using effects = createTestController();
     const pickKind = await effects.run($draftKindChanged);
     const edit = await effects.run($draftFieldChanged);
@@ -53,18 +54,28 @@ describe('$generateCode', () => {
 
     await generate(navigate);
 
+    expect(requestCompose).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+      kind: 'tel',
+      number: '555 0100',
+    });
+  });
+
+  it('draws what was spelled, to check that it fits', async () => {
+    await using effects = createTestController();
+    const generate = await effects.run($generateCode);
+
+    await generate(navigate);
+
     expect(requestEncode).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
-      'tel:5550100',
+      'https://example.com',
     );
   });
 
   it('records the code in the history as generated', async () => {
     vi.useFakeTimers({ now: 1_700_000_000_000 });
     await using effects = createTestController();
-    const edit = await effects.run($draftFieldChanged);
     const generate = await effects.run($generateCode);
-    edit('url', 'https://example.com');
 
     await generate(navigate);
 

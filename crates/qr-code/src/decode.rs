@@ -27,7 +27,7 @@ use wasm_bindgen::prelude::*;
     rename_all = "camelCase",
     rename_all_fields = "camelCase"
 )]
-enum Payload {
+pub(crate) enum Payload {
     /// Credentials for joining a Wi-Fi network.
     Wifi {
         ssid: String,
@@ -142,11 +142,11 @@ enum Payload {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[serde(rename_all = "camelCase")]
-struct Timestamp {
+pub(crate) struct Timestamp {
     /// Epoch milliseconds, UTC.
-    epoch_millis: i64,
+    pub(crate) epoch_millis: i64,
     /// Date-only: format without a clock time.
-    all_day: bool,
+    pub(crate) all_day: bool,
 }
 
 /// A successfully decoded barcode.
@@ -211,7 +211,7 @@ pub fn parse(text: &str, format: &str) -> JsValue {
 
 /// Run `text` through rxing's result parser as though a `format` code had
 /// just been read.
-fn classify(text: &str, format: &str) -> Payload {
+pub(crate) fn classify(text: &str, format: &str) -> Payload {
     let format = match BarcodeFormat::from(format) {
         BarcodeFormat::UNSUPORTED_FORMAT => BarcodeFormat::QR_CODE,
         known => known,

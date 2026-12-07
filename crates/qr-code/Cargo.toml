@@ -29,6 +29,12 @@ console_error_panic_hook = { version = "0.1", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde-wasm-bindgen = "0.6"
 
+# What `compose` writes with: percent-encoding for URI queries, and
+# UTC formatting for event times. Both are already in the graph by way
+# of rxing, so naming them adds no code to the blob.
+urlencoding = "2"
+chrono = { version = "0.4", default-features = false }
+
 # `decoders` + `qrcode` is the minimal reader set; `encoding_rs` gives
 # real charset decoding of QR payloads. `client_support` adds the result
 # parsers that turn decoded text into typed records (WiFi, URL, vCard,

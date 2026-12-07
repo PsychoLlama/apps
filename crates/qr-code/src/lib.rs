@@ -10,6 +10,7 @@
 
 use wasm_bindgen::prelude::*;
 
+mod compose;
 mod decode;
 mod encode;
 
