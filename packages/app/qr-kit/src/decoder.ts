@@ -5,9 +5,8 @@ import {
 } from '@lib/messaging/message-port';
 import DecoderWorker from './worker/index?worker';
 import type { Payload } from '@crate/qr-code';
-import type { QrGrid } from './qr-grid';
 import type { ScanRef } from './scan-url';
-import type { DecoderApi, ScanResult } from './worker/rpc';
+import type { DecoderApi, QrGrid, ScanResult } from './worker/rpc';
 import { createHostHandlers, type HostApi } from './host-api';
 
 /**

@@ -1,4 +1,4 @@
-import { gridPath } from '../qr-grid';
+import { gridPath } from '../grid-path';
 
 const grid = (size: number, cells: number[]) => ({
   size,

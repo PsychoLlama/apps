@@ -5,7 +5,7 @@ import { Frame, FrameBody } from '@lib/shell';
 import { Button, Callout, Container, Flex, Heading, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import IconQrcode from 'virtual:icons/mdi/qrcode';
-import { visibleFields } from '../../code-forms';
+import { visibleFields } from '../../generate/forms';
 import { $generateCode } from '../../effects';
 import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
 import { ReaderHeader } from '../layout/reader-header';

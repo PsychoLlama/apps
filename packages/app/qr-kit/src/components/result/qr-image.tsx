@@ -1,5 +1,6 @@
 import { type Component } from 'solid-js';
-import { gridPath, type QrGrid } from '../../qr-grid';
+import type { QrGrid } from '../../worker/rpc';
+import { gridPath } from './grid-path';
 import * as css from './qr-image.css';
 
 interface QrImageProps {

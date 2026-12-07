@@ -1,19 +1,4 @@
-/**
- * A generated QR code, as the grid of modules the worker hands back, and
- * the SVG path that draws it.
- */
-
-/**
- * A QR code's modules. Plain data, so it crosses the worker boundary,
- * where the wasm handle it's read from can't.
- */
-export interface QrGrid {
-  /** Modules per side, quiet zone included. The grid is `size × size`. */
-  size: number;
-
-  /** Row-major grid, one byte per module: 1 = dark, 0 = light. */
-  modules: Uint8Array;
-}
+import type { QrGrid } from '../../worker/rpc';
 
 /**
  * The SVG path data covering a grid's dark modules, in a coordinate

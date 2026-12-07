@@ -15,7 +15,7 @@ import {
   type DateTimeDetail,
   type Detail,
 } from '../../scan-details';
-import type { QrGrid } from '../../qr-grid';
+import type { QrGrid } from '../../worker/rpc';
 import { internalPath, linkFor } from '../../scan-link';
 import { QrImage } from './qr-image';
 

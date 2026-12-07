@@ -9,7 +9,6 @@ import { assert } from '@lib/assert';
 import { defineContract } from '@lib/messaging/rpc';
 import type { SendOptions } from '@lib/messaging/message-port';
 import { createLogger, toError } from '@lib/observability';
-import type { QrGrid } from '../qr-grid';
 
 /**
  * A decoded barcode — the worker's output, mirrored into host state on
@@ -24,6 +23,18 @@ import type { QrGrid } from '../qr-grid';
  * raw `text`.
  */
 export type ScanResult = Pick<Scan, 'text' | 'format' | 'payload'>;
+
+/**
+ * A generated QR code's modules. Like {@link ScanResult}, the plain-data
+ * projection of a wasm handle that can't leave the worker.
+ */
+export interface QrGrid {
+  /** Modules per side, quiet zone included. The grid is `size × size`. */
+  size: number;
+
+  /** Row-major grid, one byte per module: 1 = dark, 0 = light. */
+  modules: Uint8Array;
+}
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 

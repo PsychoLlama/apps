@@ -1,5 +1,5 @@
 import { defineCommand, defineStore } from '@lib/state';
-import { CODE_KINDS, emptyValues, type CodeKind } from '../code-forms';
+import { CODE_KINDS, emptyValues, type CodeKind } from '../generate/forms';
 
 /**
  * The generator's form as it stands. Lives in memory only: it survives a

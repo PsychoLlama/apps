@@ -1,7 +1,7 @@
 import { collect } from '@lib/effects';
 import { createLogger } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
-import { encodeForm } from '../code-forms';
+import { encodeForm } from '../generate/forms';
 import { requestEncode } from '../decoder';
 import { QR_FORMAT, resultHref } from '../scan-url';
 import { $draft, $draftRefused } from '../state';

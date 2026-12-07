@@ -1,9 +1,4 @@
-import {
-  CODE_KINDS,
-  emptyValues,
-  encodeForm,
-  visibleFields,
-} from '../code-forms';
+import { CODE_KINDS, emptyValues, encodeForm, visibleFields } from '../forms';
 
 describe('url', () => {
   it('keeps an address that names its scheme', () => {

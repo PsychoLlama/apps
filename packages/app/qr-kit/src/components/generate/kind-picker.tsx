@@ -9,7 +9,7 @@ import IconSms from 'virtual:icons/mdi/message-text-outline';
 import IconPhone from 'virtual:icons/mdi/phone-outline';
 import IconText from 'virtual:icons/mdi/text';
 import IconWifi from 'virtual:icons/mdi/wifi';
-import { CODE_KINDS, type CodeKind } from '../../code-forms';
+import { CODE_KINDS, type CodeKind } from '../../generate/forms';
 import { KIND_LABELS } from '../../scan-details';
 import * as css from './generate-page.css';
 
