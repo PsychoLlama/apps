@@ -7,8 +7,12 @@ import {
   type DecoderConnection,
 } from '../../decoder/connection';
 import { recordCode } from '../../history/history-db';
-import { $draft, $draftFieldChanged, $draftKindChanged } from '../draft';
-import { $generateCode } from '../generate-code';
+import {
+  $draft,
+  $draftFieldChanged,
+  $draftKindChanged,
+  $generateCode,
+} from '../draft';
 
 // Never spawn the real `?worker` module.
 vi.mock('../../decoder/connection', () => ({
