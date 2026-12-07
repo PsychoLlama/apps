@@ -5,18 +5,18 @@ import type { Payload } from '@crate/qr-code';
 import { requestParse, type DecoderConnection } from '../decoder';
 import {
   clearHistory,
-  deleteScan,
+  deleteCode,
   readHistory,
-  recordScan,
+  recordCode,
   type HistoryEntry,
+  type NewHistoryEntry,
 } from '../platform/history-db';
-import type { ScanResult } from '../worker/rpc';
 import { $decoder } from './decoder';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
 /**
- * A recorded scan with what it carries worked out. The payload is derived
+ * A recorded code with what it carries worked out. The payload is derived
  * from the stored text on every read and never stored itself.
  */
 export interface HistoryItem extends HistoryEntry {
@@ -41,15 +41,15 @@ const classify = async (
 };
 
 /**
- * Every recorded scan, newest first, read from the database and
+ * Every recorded code, newest first, read from the database and
  * classified when the plan is first held. Client-only, since it reads
  * IndexedDB.
  *
  * It doesn't follow the database afterwards. The changes that can
  * happen while it's on screen are a clear and a delete, which
- * {@link $clearHistory} and {@link $deleteScan} apply here themselves.
- * Scans are recorded from the scanner, where nothing holds this, so the
- * next hold reads them fresh.
+ * {@link $clearHistory} and {@link $deleteCode} apply here themselves.
+ * Codes are recorded from the scanner and the generator, where nothing
+ * holds this, so the next hold reads them fresh.
  */
 export const $history = pipe([
   $decoder,
@@ -78,21 +78,22 @@ const $scanDeleted = defineCommand(
 );
 
 /**
- * Add a recognized code to the history, stamped with the current time.
- * Never rejects: history is a convenience, and a scan must still show its
+ * Add a code to the history, stamped with the current time. Never
+ * rejects: history is a convenience, and a code must still show its
  * result when storage is full, blocked, or broken. Failures are logged.
  */
-export const $recordScan = pipe([
+export const $recordCode = pipe([
   () =>
-    async (result: Pick<ScanResult, 'text' | 'format'>): Promise<void> => {
+    async (code: Omit<NewHistoryEntry, 'createdAt'>): Promise<void> => {
       try {
-        await recordScan({
-          text: result.text,
-          format: result.format,
-          scannedAt: Date.now(),
+        await recordCode({
+          origin: code.origin,
+          text: code.text,
+          format: code.format,
+          createdAt: Date.now(),
         });
       } catch (error) {
-        logger.error('Failed to record a scan in the history.', {
+        logger.error('Failed to record a code in the history.', {
           error: toError(error),
         });
       }
@@ -115,11 +116,11 @@ export const $clearHistory = collect(
  * Erase one scan, then drop it from the list on screen. Rejects, and
  * leaves the list alone, if the database refuses.
  */
-export const $deleteScan = collect(
+export const $deleteCode = collect(
   [$scanDeleted],
   (scanDeleted) =>
     async (id: number): Promise<void> => {
-      await deleteScan(id);
+      await deleteCode(id);
       scanDeleted(id);
     },
 );

@@ -18,21 +18,58 @@ export interface ScanRef {
   format: string;
 }
 
+/**
+ * The page that led to a result. It only shapes the header's trail and
+ * the page's next step, never what the result says.
+ */
+export type ResultSource = 'scan' | 'history' | 'generate';
+
+const SOURCES: readonly string[] = [
+  'scan',
+  'history',
+  'generate',
+] satisfies ResultSource[];
+
+/** The query parameter naming a result's {@link ResultSource}. */
+const SOURCE_PARAM = 'from';
+
 /** The result page's route. */
 const RESULT_PATH = '/result';
 
-/** The symbology assumed when the address names none. */
-const DEFAULT_FORMAT = 'QR_CODE';
+/**
+ * A QR code's symbology name. Assumed when an address names none, and
+ * the only one the app generates.
+ */
+export const QR_FORMAT = 'QR_CODE';
 
 /**
  * The address of a scan's result page. The format is left out when it's
  * the default, which keeps the common address down to the text.
+ *
+ * `source` names the page linking there. Unlike the scan, it rides in
+ * the query string: it says nothing about the code, and the pre-render
+ * has no use for it either way.
  */
-export const resultHref = (scan: ScanRef): string => {
+export const resultHref = (scan: ScanRef, source?: ResultSource): string => {
   const params = new URLSearchParams({ text: scan.text });
-  if (scan.format !== DEFAULT_FORMAT) params.set('format', scan.format);
+  if (scan.format !== QR_FORMAT) params.set('format', scan.format);
 
-  return `${RESULT_PATH}#${params.toString()}`;
+  const query = source ? `?${SOURCE_PARAM}=${source}` : '';
+
+  return `${RESULT_PATH}${query}#${params.toString()}`;
+};
+
+/**
+ * Read the page that led to a result out of the address's query string
+ * (`location.search`). `null` when it names none, or one we don't know:
+ * a bookmark, a shared link, an address typed by hand.
+ */
+export const readSource = (search: string): ResultSource | null => {
+  const source = new URLSearchParams(search).get(SOURCE_PARAM);
+
+  return source !== null && SOURCES.includes(source)
+    ? (source as ResultSource)
+    : null;
 };
 
 /**
@@ -45,5 +82,5 @@ export const readResult = (hash: string): ScanRef | null => {
   const text = params.get('text');
   if (!text) return null;
 
-  return { text, format: params.get('format') || DEFAULT_FORMAT };
+  return { text, format: params.get('format') || QR_FORMAT };
 };

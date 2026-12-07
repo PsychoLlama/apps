@@ -11,7 +11,7 @@ export const list = style({
   marginInline: `calc(-1 * ${inset})`,
 });
 
-/** One scan. */
+/** One code. */
 export const row = style({
   paddingInline: inset,
   borderBottom: `1px solid ${neutral.alpha[4]}`,
@@ -63,7 +63,7 @@ export const entry = style({
   },
 });
 
-/** When it was scanned. Its own line on a phone. */
+/** Where it came from, and when. Its own line on a phone. */
 export const time = style({
   gridColumn: '1 / -1',
   '@media': {

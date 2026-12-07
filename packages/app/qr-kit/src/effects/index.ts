@@ -2,7 +2,7 @@ export { $autoStartScan, $liveCamera, $toggleTorch } from './camera';
 export { $decoder, $loadResult } from './decoder';
 export {
   $clearHistory,
-  $deleteScan,
+  $deleteCode,
   $history,
   type HistoryItem,
 } from './history';

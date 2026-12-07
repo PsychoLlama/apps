@@ -12,36 +12,42 @@
 
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
-/** The app's database, named for its package. The history is one table. */
-const DATABASE_NAME = '@app/qr';
+/** The app's database. The history is one table. */
+const DATABASE_NAME = 'qr';
 
-/** Object store holding one record per scan, keyed by `id`. */
+/** Object store holding one record per code, keyed by `id`. */
 const HISTORY_STORE = 'history';
 
+/** How a code came to be in the history: read by the camera, or made here. */
+export type HistoryOrigin = 'scanned' | 'generated';
+
 /**
- * One scan, as persisted. Holds only what was read off the code. How a
- * code is interpreted (link, Wi-Fi, contact, …) is derived from `text`
- * and deliberately not stored, so a change to the parser never leaves
- * stale interpretations on disk.
+ * One code, as persisted. Holds only what the code says and where it
+ * came from. How a code is interpreted (link, Wi-Fi, contact, …) is
+ * derived from `text` and deliberately not stored, so a change to the
+ * parser never leaves stale interpretations on disk.
  */
 export interface HistoryEntry {
   /**
-   * Assigned by the database, ascending in the order scans were
+   * Assigned by the database, ascending in the order codes were
    * recorded. Stable for the life of the entry.
    */
   id: number;
 
-  /** When the code was scanned. Epoch milliseconds. */
-  scannedAt: number;
+  /** Whether the code was scanned or generated. */
+  origin: HistoryOrigin;
 
-  /** The code's decoded contents, exactly as read. */
+  /** When the code was scanned or generated. Epoch milliseconds. */
+  createdAt: number;
+
+  /** The code's contents, exactly as read or written. */
   text: string;
 
-  /** The symbology the decoder matched, e.g. `"QR_CODE"`. */
+  /** The code's symbology, e.g. `"QR_CODE"`. */
   format: string;
 }
 
-/** What a caller supplies to record a scan; the database assigns the id. */
+/** What a caller supplies to record a code; the database assigns the id. */
 export type NewHistoryEntry = Omit<HistoryEntry, 'id'>;
 
 interface HistorySchema extends DBSchema {
@@ -60,7 +66,7 @@ type HistoryDatabase = IDBPDatabase<HistorySchema>;
  * Never edit, reorder, or remove one that has shipped.
  */
 const MIGRATIONS: ReadonlyArray<(database: HistoryDatabase) => void> = [
-  // v1: scans keyed by an ascending id, which doubles as their order.
+  // v1: codes keyed by an ascending id, which doubles as their order.
   (database) => {
     database.createObjectStore(HISTORY_STORE, {
       keyPath: 'id',
@@ -91,25 +97,25 @@ const withDatabase = async <Result>(
   }
 };
 
-/** Record a scan. Resolves to the entry as stored, id included. */
-export const recordScan = (scan: NewHistoryEntry): Promise<HistoryEntry> =>
+/** Record a code. Resolves to the entry as stored, id included. */
+export const recordCode = (code: NewHistoryEntry): Promise<HistoryEntry> =>
   withDatabase(async (database) => {
     // The store fills in `id`; the cast covers its absence on the way in.
-    const id = await database.add(HISTORY_STORE, scan as HistoryEntry);
+    const id = await database.add(HISTORY_STORE, code as HistoryEntry);
 
-    return { ...scan, id };
+    return { ...code, id };
   });
 
-/** Every recorded scan, newest first. */
+/** Every recorded code, newest first. */
 export const readHistory = (): Promise<HistoryEntry[]> =>
   withDatabase(async (database) =>
     (await database.getAll(HISTORY_STORE)).reverse(),
   );
 
-/** Erase one recorded scan. A no-op if it's already gone. */
-export const deleteScan = (id: number): Promise<void> =>
+/** Erase one recorded code. A no-op if it's already gone. */
+export const deleteCode = (id: number): Promise<void> =>
   withDatabase((database) => database.delete(HISTORY_STORE, id));
 
-/** Erase every recorded scan. */
+/** Erase every recorded code. */
 export const clearHistory = (): Promise<void> =>
   withDatabase((database) => database.clear(HISTORY_STORE));

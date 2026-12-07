@@ -2,14 +2,14 @@ import { Show, type Component } from 'solid-js';
 import { useAction, useClientValue } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@lib/shell';
 import { Flex, Heading, Text } from '@lib/ui';
-import { $deleteScan, $history } from '../../effects';
+import { $deleteCode, $history } from '../../effects';
 import { ClearHistory } from './clear-history';
 import { HistoryList } from './history-list';
 import { ReaderHeader } from '../layout/reader-header';
 
 /**
- * The scan history page: every code scanned on this device, newest
- * first, with a way to erase one or all of them. The list uses the
+ * The history page: every code scanned or generated on this device,
+ * newest first, with a way to erase one or all of them. The list uses the
  * page's full width.
  */
 export const HistoryPage: Component = () => {
@@ -17,7 +17,7 @@ export const HistoryPage: Component = () => {
   // the client mounts. Nothing shows until then: an empty-state message
   // would flash at everyone who does have history.
   const history = useClientValue($history);
-  const deleteScan = useAction($deleteScan);
+  const deleteCode = useAction($deleteCode);
 
   return (
     <Frame>
@@ -47,11 +47,11 @@ export const HistoryPage: Component = () => {
                     selectable={false}
                     testId="history-empty"
                   >
-                    Codes you scan are saved here, on this device.
+                    Codes you scan or generate are saved here, on this device.
                   </Text>
                 }
               >
-                <HistoryList entries={entries()} onDelete={deleteScan} />
+                <HistoryList entries={entries()} onDelete={deleteCode} />
               </Show>
             )}
           </Show>

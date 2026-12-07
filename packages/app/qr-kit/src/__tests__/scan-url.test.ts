@@ -1,4 +1,4 @@
-import { readResult, resultHref } from '../scan-url';
+import { readResult, readSource, resultHref } from '../scan-url';
 
 // What the browser hands back as `location.hash` for an address.
 const hashOf = (href: string): string => new URL(href, 'https://qr.test').hash;
@@ -25,6 +25,31 @@ describe('resultHref', () => {
     expect(resultHref({ text: '9780306406157', format: 'EAN_13' })).toBe(
       '/result#text=9780306406157&format=EAN_13',
     );
+  });
+
+  it('names the page it was reached from in the query string', () => {
+    expect(resultHref({ text: 'hi', format: 'QR_CODE' }, 'history')).toBe(
+      '/result?from=history#text=hi',
+    );
+  });
+});
+
+describe('readSource', () => {
+  it.each(['scan', 'history', 'generate'] as const)('reads %s', (source) => {
+    const url = new URL(
+      resultHref({ text: 'hi', format: 'QR_CODE' }, source),
+      'https://qr.test',
+    );
+
+    expect(readSource(url.search)).toBe(source);
+  });
+
+  it('is null when no source is named', () => {
+    expect(readSource('')).toBeNull();
+  });
+
+  it('is null for a source it does not know', () => {
+    expect(readSource('?from=elsewhere')).toBeNull();
   });
 });
 
