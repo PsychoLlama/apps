@@ -15,7 +15,7 @@ import { DraftSession } from './components/generate/draft-session';
 import { ScannerSession } from './components/scanner/scanner-session';
 import { DecoderWorker } from './features/decoder/decoder-worker';
 import { name } from './constants';
-import { runStartupTasks } from './startup-tasks';
+import { runStartupTasks } from './features/preferences/prune-overrides';
 
 // Sources:
 // - Favicon: https://icon-editor.psychollama.io/?icon=mdi%3Aqrcode&pad=5

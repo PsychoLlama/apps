@@ -5,7 +5,7 @@ import {
   type Option,
 } from '@lib/runtime-config';
 import { filter as consoleLogFilter } from '@lib/observability/config';
-import { autoStart, openLinks } from './config';
+import { autoStart, openLinks } from '../../config';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 

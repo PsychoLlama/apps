@@ -6,7 +6,7 @@ import {
   stopStream,
   type LiveCamera,
 } from '../../platform/camera';
-import { readAutoStart } from '../../platform/settings';
+import { readAutoStart } from '../../features/preferences/storage';
 import {
   $camera,
   $cameraFailed,
@@ -35,7 +35,7 @@ const namedError = (name: string): Error => {
   return error;
 };
 
-vi.mock('../../platform/settings');
+vi.mock('../../features/preferences/storage');
 
 beforeEach(() => {
   vi.resetAllMocks();

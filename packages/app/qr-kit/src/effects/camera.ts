@@ -6,7 +6,7 @@ import {
   setTorch,
   stopStream,
 } from '../platform/camera';
-import { readAutoStart } from '../platform/settings';
+import { readAutoStart } from '../features/preferences/storage';
 import {
   $camera,
   $cameraFailed,

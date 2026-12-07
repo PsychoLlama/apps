@@ -13,4 +13,4 @@ export {
   $opensLinks,
   $setAutoStart,
   $setOpenLinks,
-} from './settings';
+} from '../features/preferences/plans';
