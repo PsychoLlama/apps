@@ -1,5 +1,6 @@
 import {
   decode as decodeImage,
+  encode as encodeText,
   parse as parseText,
   type Payload,
   type Scan,
@@ -8,6 +9,7 @@ import { assert } from '@lib/assert';
 import { defineContract } from '@lib/messaging/rpc';
 import type { SendOptions } from '@lib/messaging/message-port';
 import { createLogger, toError } from '@lib/observability';
+import type { QrGrid } from '../qr-grid';
 
 /**
  * A decoded barcode — the worker's output, mirrored into host state on
@@ -99,6 +101,22 @@ const parse = ({ text, format }: { text: string; format: string }): Payload =>
   parseText(text, format);
 
 /**
+ * Generate the QR code that says `text`, as its grid of modules.
+ *
+ * Rejects when the text can't be a QR code: it's empty, or longer than
+ * the largest code holds.
+ */
+const encode = ({ text }: { text: string }): QrGrid => {
+  const code = encodeText(text);
+
+  // As with a scan, read the plain fields off the wasm handle, then free
+  // it. `modules` is a copy, so it outlives the handle.
+  const { size, modules } = code;
+  code.free();
+  return { size, modules };
+};
+
+/**
  * The worker's RPC implementation — the single source of truth for both the
  * handlers and the {@link DecoderApi} contract derived from them. The
  * worker entry wires this onto its RPC; the host calls it.
@@ -108,13 +126,14 @@ const parse = ({ text, format }: { text: string; format: string }): Payload =>
  * bag — the options argument never leaks into the API.
  */
 export const api = defineContract<SendOptions>()({
-  requests: { decode, parse },
+  requests: { decode, parse, encode },
 });
 
 /**
  * The decoder worker's RPC surface — `decode`, returning a
- * {@link ScanResult} or `null` for a frame, and `parse`, returning the
- * payload for a code's text — derived straight from the {@link api}
+ * {@link ScanResult} or `null` for a frame, `parse`, returning the
+ * payload for a code's text, and `encode`, returning the QR code for a
+ * text — derived straight from the {@link api}
  * implementation so the contract can't drift from the handlers that
  * fulfill it.
  */

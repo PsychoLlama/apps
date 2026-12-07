@@ -5,6 +5,7 @@ import {
 } from '@lib/messaging/message-port';
 import {
   requestDecode,
+  requestEncode,
   requestParse,
   type DecoderConnection,
 } from '../decoder';
@@ -16,6 +17,8 @@ const result: ScanResult = {
   format: 'QR_CODE',
   payload: { kind: 'url', url: 'https://example.com' },
 };
+
+const grid = { size: 1, modules: Uint8Array.of(1) };
 
 /**
  * Wire a real host↔worker RPC pair over a `MessageChannel`, serving `decode`
@@ -32,6 +35,9 @@ const setup = (
   const parse = vi.fn<
     RpcHandlers<DecoderApi, SendOptions>['requests']['parse']
   >(() => result.payload);
+  const encode = vi.fn<
+    RpcHandlers<DecoderApi, SendOptions>['requests']['encode']
+  >(() => grid);
 
   const host = RPC.from<HostApi, DecoderApi, SendOptions>(
     new MessagePortTransport<RpcMessage, RpcMessage>(channel.port1),
@@ -39,7 +45,7 @@ const setup = (
   );
   RPC.from<DecoderApi, HostApi, SendOptions>(
     new MessagePortTransport<RpcMessage, RpcMessage>(channel.port2),
-    { requests: { decode: handler, parse } },
+    { requests: { decode: handler, parse, encode } },
   );
 
   // `MessagePort` endpoints stay dormant until started — without this the
@@ -49,7 +55,7 @@ const setup = (
 
   // `requestDecode` only ever touches `rpc`; the worker handle is inert here.
   const connection: DecoderConnection = { worker: {} as Worker, rpc: host };
-  return { connection, decode: handler, parse };
+  return { connection, decode: handler, parse, encode };
 };
 
 describe('requestDecode', () => {
@@ -93,5 +99,20 @@ describe('requestParse', () => {
       text: 'https://example.com',
       format: 'QR_CODE',
     });
+  });
+});
+
+describe('requestEncode', () => {
+  it('asks the worker for the code that says a text', async () => {
+    const { connection, encode } = setup(() => null);
+
+    const code = await requestEncode(connection, 'hello');
+
+    // The channel clones the bytes into another realm's `Uint8Array`,
+    // which never equals ours by type.
+    expect(code.size).toBe(grid.size);
+    expect(Array.from(code.modules)).toEqual(Array.from(grid.modules));
+
+    expect(encode.mock.calls[0]?.[0]).toEqual({ text: 'hello' });
   });
 });
