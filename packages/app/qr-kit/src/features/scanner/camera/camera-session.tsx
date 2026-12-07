@@ -1,6 +1,12 @@
 import { Show, type Component } from 'solid-js';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
-import { $camera, $liveCamera, $scanStopped, $toggleTorch } from './camera';
+import {
+  $camera,
+  $liveCamera,
+  $scanStopped,
+  $setZoom,
+  $toggleTorch,
+} from './camera';
 import { CameraView } from './camera-view';
 
 /**
@@ -13,6 +19,7 @@ export const CameraSession: Component = () => {
   const stream = useClientValue($liveCamera);
   const stopScan = useAction($scanStopped);
   const toggleTorch = useAction($toggleTorch);
+  const setZoom = useAction($setZoom);
 
   return (
     // A failed request yields no stream, and lands as `error` on the
@@ -25,6 +32,8 @@ export const CameraSession: Component = () => {
           torchSupported={camera().torch.supported}
           torchOn={camera().torch.on}
           onToggleTorch={() => toggleTorch(!camera().torch.on)}
+          zoom={camera().zoom}
+          onZoom={setZoom}
         />
       )}
     </Show>

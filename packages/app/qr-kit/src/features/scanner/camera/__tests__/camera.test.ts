@@ -8,15 +8,19 @@ import {
   $liveCamera,
   $scanRequested,
   $scanStopped,
+  $setZoom,
   $toggleTorch,
   $torchToggled,
+  $zoomChanged,
   wantsCamera,
 } from '../camera';
 import {
   cameraPermissionGranted,
   openCamera,
   setTorch,
+  setZoom,
   stopStream,
+  type CameraZoom,
   type LiveCamera,
 } from '../media';
 
@@ -26,13 +30,16 @@ vi.mock(import('../media'), async (importOriginal) => ({
   cameraPermissionGranted: vi.fn(),
   openCamera: vi.fn(),
   setTorch: vi.fn(),
+  setZoom: vi.fn(),
   stopStream: vi.fn(),
 }));
 
 /** A stand-in stream. The effects only hand it onward. */
 const stream = {} as MediaStream;
 
-const live: LiveCamera = { stream, torch: true };
+const zoom: CameraZoom = { min: 1, max: 8, step: 0.1, level: 1 };
+
+const live: LiveCamera = { stream, torch: true, zoom };
 
 const namedError = (name: string): Error => {
   const error = new Error(name);
@@ -57,6 +64,7 @@ describe('$liveCamera', () => {
     expect(camera).toMatchObject({
       status: 'streaming',
       torch: { supported: true, on: false },
+      zoom,
     });
   });
 
@@ -164,7 +172,7 @@ describe('$autoStartScan', () => {
 
     // The user tapped start, and the feed opened, while the probe ran.
     scanRequested();
-    cameraOpened(false);
+    cameraOpened({ torch: false, zoom: null });
     resolve(true);
     await autoStart;
 
@@ -208,6 +216,67 @@ describe('$toggleTorch', () => {
   });
 });
 
+describe('$setZoom', () => {
+  it('moves the level at once and zooms the camera', async () => {
+    vi.mocked(openCamera).mockResolvedValue(live);
+    vi.mocked(setZoom).mockResolvedValue();
+    await using effects = createTestController();
+    const camera = await effects.run($camera);
+    const zoomTo = await effects.run($setZoom);
+
+    const zoomed = zoomTo(3);
+
+    expect(camera.zoom?.level).toBe(3);
+    await zoomed;
+    expect(setZoom).toHaveBeenCalledWith(stream, 3);
+  });
+
+  it('skips the levels a drag overtook while the camera was busy', async () => {
+    const first = Promise.withResolvers<void>();
+    vi.mocked(openCamera).mockResolvedValue(live);
+    vi.mocked(setZoom).mockReturnValueOnce(first.promise).mockResolvedValue();
+    await using effects = createTestController();
+    const camera = await effects.run($camera);
+    const zoomTo = await effects.run($setZoom);
+
+    const zoomed = zoomTo(2);
+    void zoomTo(3);
+    void zoomTo(4);
+    first.resolve();
+    await zoomed;
+
+    expect(vi.mocked(setZoom).mock.calls).toEqual([
+      [stream, 2],
+      [stream, 4],
+    ]);
+    expect(camera.zoom?.level).toBe(4);
+  });
+
+  it('swallows a refused change and takes the next one', async () => {
+    vi.mocked(openCamera).mockResolvedValue(live);
+    vi.mocked(setZoom)
+      .mockRejectedValueOnce(new Error('nope'))
+      .mockResolvedValue();
+    await using effects = createTestController();
+    const zoomTo = await effects.run($setZoom);
+
+    await expect(zoomTo(2)).resolves.toBeUndefined();
+    await zoomTo(3);
+
+    expect(setZoom).toHaveBeenLastCalledWith(stream, 3);
+  });
+
+  it('does nothing without a live stream', async () => {
+    vi.mocked(openCamera).mockRejectedValue(namedError('NotFoundError'));
+    await using effects = createTestController();
+    const zoomTo = await effects.run($setZoom);
+
+    await zoomTo(2);
+
+    expect(setZoom).not.toHaveBeenCalled();
+  });
+});
+
 /** The session store and every command over it. */
 const setup = async (effects: ReturnType<typeof createTestController>) => ({
   camera: await effects.run($camera),
@@ -215,6 +284,7 @@ const setup = async (effects: ReturnType<typeof createTestController>) => ({
   cameraOpened: await effects.run($cameraOpened),
   cameraFailed: await effects.run($cameraFailed),
   torchToggled: await effects.run($torchToggled),
+  zoomChanged: await effects.run($zoomChanged),
   scanStopped: await effects.run($scanStopped),
 });
 
@@ -227,6 +297,7 @@ describe('$camera', () => {
       status: 'idle',
       error: null,
       torch: { supported: false, on: false },
+      zoom: null,
     });
   });
 });
@@ -266,7 +337,7 @@ describe('$scanRequested', () => {
     await using effects = createTestController();
     const { camera, scanRequested, cameraOpened } = await setup(effects);
     scanRequested();
-    cameraOpened(true);
+    cameraOpened({ torch: true, zoom });
 
     scanRequested();
 
@@ -279,7 +350,7 @@ describe('$cameraOpened', () => {
     await using effects = createTestController();
     const { camera, cameraOpened } = await setup(effects);
 
-    cameraOpened(true);
+    cameraOpened({ torch: true, zoom });
 
     expect(camera).toMatchObject({
       status: 'streaming',
@@ -291,9 +362,32 @@ describe('$cameraOpened', () => {
     await using effects = createTestController();
     const { camera, cameraOpened } = await setup(effects);
 
-    cameraOpened(false);
+    cameraOpened({ torch: false, zoom: null });
 
     expect(camera.torch.supported).toBe(false);
+  });
+
+  it("records the zoom range, leaving the caller's copy alone", async () => {
+    await using effects = createTestController();
+    const { camera, cameraOpened, zoomChanged } = await setup(effects);
+
+    cameraOpened({ torch: false, zoom });
+    zoomChanged(4);
+
+    expect(camera.zoom).toEqual({ ...zoom, level: 4 });
+    expect(zoom.level).toBe(1);
+  });
+});
+
+describe('$zoomChanged', () => {
+  it('does nothing on a camera with no zoom', async () => {
+    await using effects = createTestController();
+    const { camera, cameraOpened, zoomChanged } = await setup(effects);
+    cameraOpened({ torch: false, zoom: null });
+
+    zoomChanged(4);
+
+    expect(camera.zoom).toBeNull();
   });
 });
 
@@ -301,7 +395,7 @@ describe('$torchToggled', () => {
   it('records the confirmed torch state', async () => {
     await using effects = createTestController();
     const { camera, cameraOpened, torchToggled } = await setup(effects);
-    cameraOpened(true);
+    cameraOpened({ torch: true, zoom });
 
     torchToggled(true);
 
@@ -313,7 +407,7 @@ describe('$cameraFailed', () => {
   it('records the failure and resets the torch', async () => {
     await using effects = createTestController();
     const { camera, cameraOpened, cameraFailed } = await setup(effects);
-    cameraOpened(true);
+    cameraOpened({ torch: true, zoom });
 
     cameraFailed('permission-denied');
 
@@ -321,6 +415,7 @@ describe('$cameraFailed', () => {
       status: 'error',
       error: 'permission-denied',
       torch: { supported: false, on: false },
+      zoom: null,
     });
   });
 });
@@ -330,7 +425,7 @@ describe('$scanStopped', () => {
     await using effects = createTestController();
     const { camera, cameraOpened, torchToggled, scanStopped } =
       await setup(effects);
-    cameraOpened(true);
+    cameraOpened({ torch: true, zoom });
     torchToggled(true);
 
     scanStopped();
@@ -339,6 +434,7 @@ describe('$scanStopped', () => {
       status: 'idle',
       error: null,
       torch: { supported: false, on: false },
+      zoom: null,
     });
   });
 });

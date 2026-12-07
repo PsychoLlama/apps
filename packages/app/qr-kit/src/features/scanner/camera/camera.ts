@@ -6,8 +6,11 @@ import {
   classifyCameraError,
   openCamera,
   setTorch,
+  setZoom,
   stopStream,
   type CameraErrorKind,
+  type CameraZoom,
+  type LiveCamera,
 } from './media';
 
 /**
@@ -45,6 +48,12 @@ export interface CameraState {
 
   /** Torch availability and state for the live stream. */
   torch: TorchState;
+
+  /**
+   * Zoom range and level for the live stream, or `null` when its camera
+   * can't be zoomed. The UI hides the control then.
+   */
+  zoom: CameraZoom | null;
 }
 
 /** A fresh torch state. Each session gets its own — the store mutates it. */
@@ -55,6 +64,7 @@ export const $camera = defineStore<CameraState>(() => ({
   status: 'idle',
   error: null,
   torch: idleTorch(),
+  zoom: null,
 }));
 
 /**
@@ -77,15 +87,18 @@ export const $scanRequested = defineCommand([$camera], (camera) => () => {
 });
 
 /**
- * The camera opened; the feed is live, and `torch` says whether its camera
- * has one to control.
+ * The camera opened; the feed is live. `live` says what its camera has to
+ * control: a torch, a zoom range.
  */
 export const $cameraOpened = defineCommand(
   [$camera],
-  (camera) => (torch: boolean) => {
+  (camera) => (live: Pick<LiveCamera, 'torch' | 'zoom'>) => {
     camera.status = 'streaming';
     camera.error = null;
-    camera.torch = { supported: torch, on: false };
+    camera.torch = { supported: live.torch, on: false };
+
+    // A copy: the store mutates its level.
+    camera.zoom = live.zoom && { ...live.zoom };
   },
 );
 
@@ -96,6 +109,7 @@ export const $cameraFailed = defineCommand(
     camera.status = 'error';
     camera.error = kind;
     camera.torch = idleTorch();
+    camera.zoom = null;
   },
 );
 
@@ -112,6 +126,18 @@ export const $torchToggled = defineCommand(
 );
 
 /**
+ * The zoom level the user asked for. Committed as they drag, ahead of the
+ * hardware, so the slider tracks the finger. Ignored on a camera with no
+ * zoom.
+ */
+export const $zoomChanged = defineCommand(
+  [$camera],
+  (camera) => (level: number) => {
+    if (camera.zoom) camera.zoom.level = level;
+  },
+);
+
+/**
  * The scan ended, because the feed was dismissed or a code was
  * recognized. Back to the landing state; the camera is released along
  * with the session's want of it. A recognized code isn't kept here: it
@@ -121,6 +147,7 @@ export const $scanStopped = defineCommand([$camera], (camera) => () => {
   camera.status = 'idle';
   camera.error = null;
   camera.torch = idleTorch();
+  camera.zoom = null;
 });
 
 /**
@@ -138,7 +165,7 @@ export const $liveCamera = collect(
   async (cameraOpened, cameraFailed) => {
     try {
       const live = await openCamera();
-      cameraOpened(live.torch);
+      cameraOpened(live);
 
       return resource<MediaStream | null, void>(live.stream, () =>
         stopStream(live.stream),
@@ -189,5 +216,40 @@ export const $toggleTorch = collect(
     } catch {
       // Logged by `media.ts`. Nothing changed, so nothing to commit.
     }
+  },
+);
+
+/**
+ * Zoom the live stream's camera. The level lands on `$camera` at once and
+ * the hardware follows: a drag asks for levels faster than a camera
+ * applies them, so only the newest waits its turn and the ones it
+ * overtook are dropped. Failures are swallowed, as with the torch.
+ */
+export const $setZoom = collect(
+  [$liveCamera, $zoomChanged],
+  (stream, zoomChanged) => {
+    let wanted: number | null = null;
+    let applying = false;
+
+    return async (level: number) => {
+      if (!stream) return;
+
+      zoomChanged(level);
+      wanted = level;
+      if (applying) return;
+
+      applying = true;
+      try {
+        while (wanted !== null) {
+          const next = wanted;
+          wanted = null;
+          await setZoom(stream, next);
+        }
+      } catch {
+        // Logged by `media.ts`. The next change tries again.
+      } finally {
+        applying = false;
+      }
+    };
   },
 );

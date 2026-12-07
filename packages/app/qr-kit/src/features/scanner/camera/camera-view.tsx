@@ -1,12 +1,13 @@
 import { onCleanup, onMount, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAction } from '@lib/effects/solid';
-import { Flex, IconButton } from '@lib/ui';
+import { Flex, IconButton, Slider } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';
 import IconFlashlightOff from 'virtual:icons/mdi/flashlight-off';
 import { $finishScan } from '../finish-scan';
 import * as css from './camera-view.css';
+import type { CameraZoom } from './media';
 import { DecodeLoop } from '../capture/decode-loop';
 import { createLogger, toError } from '@lib/observability';
 
@@ -27,6 +28,12 @@ interface CameraViewProps {
 
   /** Toggle the torch on or off. */
   onToggleTorch: () => void;
+
+  /** The camera's zoom range and level. `null` hides the control. */
+  zoom: CameraZoom | null;
+
+  /** Zoom the camera to a level inside its range. */
+  onZoom: (level: number) => void;
 }
 
 /**
@@ -121,6 +128,24 @@ export const CameraView: Component<CameraViewProps> = (props) => {
         video={videoEl}
         onHit={(result) => finishScan(result, navigate)}
       />
+
+      <Show when={props.zoom}>
+        {(zoom) => (
+          <Slider
+            testId="zoom"
+            aria-label="Zoom"
+            class={css.zoom}
+            size={3}
+            min={zoom().min}
+            max={zoom().max}
+            step={zoom().step}
+            value={[zoom().level]}
+            onValueChange={([level]) => {
+              if (level !== undefined) props.onZoom(level);
+            }}
+          />
+        )}
+      </Show>
 
       <Flex as="div" testId="reader-controls" class={css.controls}>
         <IconButton

@@ -32,7 +32,7 @@ describe('$finishScan', () => {
     const camera = await effects.run($camera);
     const cameraOpened = await effects.run($cameraOpened);
     const finishScan = await effects.run($finishScan);
-    cameraOpened(true);
+    cameraOpened({ torch: true, zoom: null });
 
     await finishScan(result, navigate);
 

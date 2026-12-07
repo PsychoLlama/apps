@@ -21,6 +21,18 @@ export const video = style({
   objectFit: 'cover',
 });
 
+/** Edge length of the scan window: a square that fits either orientation. */
+const windowSize = 'min(70svw, 60svh)';
+
+/**
+ * The scan window's center, within the *safe* area rather than the raw
+ * viewport (see {@link reticle}).
+ */
+const windowCenter = {
+  x: 'calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2)',
+  y: 'calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2)',
+};
+
 /**
  * Centered scan-region window. Sized to a square that fits portrait or
  * landscape, it dims everything outside itself with a single oversized
@@ -36,8 +48,8 @@ export const reticle = style({
   // would drift the window toward the intruded edge. Shifting the
   // center point by half the difference of the opposing insets pulls it
   // back to the optical center. Collapses to 50% when insets are 0.
-  top: 'calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2)',
-  left: 'calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2)',
+  top: windowCenter.y,
+  left: windowCenter.x,
   transform: 'translate(-50%, -50%)',
 
   // Small-viewport units (`svw`/`svh`), not `vw`/`vh`: the legacy units
@@ -45,7 +57,7 @@ export const reticle = style({
   // so the window could overshoot while the URL bar is showing. `dvh`
   // would track chrome live and make the window resize as the bar
   // slides; `svh` picks the smallest visible area and stays put.
-  width: 'min(70svw, 60svh)',
+  width: windowSize,
   aspectRatio: '1',
   boxShadow: `0 0 0 100vmax ${black.step7}`,
 
@@ -98,6 +110,19 @@ export const corners = styleVariants({
     corner,
     { bottom: outset, right: outset, borderBottom: arm, borderRight: arm },
   ],
+});
+
+/**
+ * The zoom slider: as wide as the scan window and tucked just beneath it,
+ * which holds in either orientation. Even a phone on its side leaves room
+ * there, where the control rail (standing up along the edge) has none.
+ */
+export const zoom = style({
+  position: 'absolute',
+  top: `calc(${windowCenter.y} + ${windowSize} / 2 + ${space[4]})`,
+  left: windowCenter.x,
+  transform: 'translateX(-50%)',
+  width: windowSize,
 });
 
 /**
