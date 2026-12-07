@@ -1,6 +1,7 @@
 import { createEffect, createMemo, Show, type Component } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
 import { useAction, useMounted } from '@lib/effects/solid';
+import type { SiteHeaderCrumb } from '@lib/shell';
 import { LinkButton } from '@lib/ui';
 import { $loadResult } from '../effects';
 import { readResult } from '../scan-url';
@@ -8,6 +9,9 @@ import { $scanRequested } from '../state';
 import { Message } from './message';
 import { ReaderPage } from './reader-page';
 import { ScanResult } from './scan-result';
+
+/** Where the page sits under the app's root, for the header. */
+const TRAIL: SiteHeaderCrumb[] = [{ label: 'Result' }];
 
 /**
  * The result page: what one scanned code says. The scan comes from the
@@ -61,6 +65,7 @@ export const ResultPage: Component = () => {
         when={scan()}
         fallback={
           <ReaderPage
+            trail={TRAIL}
             align="centered"
             action={
               <LinkButton
@@ -80,7 +85,7 @@ export const ResultPage: Component = () => {
           </ReaderPage>
         }
       >
-        <ReaderPage align="top">
+        <ReaderPage trail={TRAIL} align="top">
           <Show when={result()}>
             {(loaded) => (
               <ScanResult
