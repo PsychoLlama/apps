@@ -6,9 +6,9 @@ import {
   requestParse,
   terminateDecoder,
   type DecoderConnection,
-} from '../decoder';
-import type { QrGrid, ScanResult } from '../decoder-worker/rpc';
-import { QR_FORMAT, type ScanRef } from '../scan-url';
+} from './connection';
+import type { QrGrid, ScanResult } from '../../decoder-worker/rpc';
+import { QR_FORMAT, type ScanRef } from '../../scan-url';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 

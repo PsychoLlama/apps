@@ -9,9 +9,9 @@ import {
   requestEncode,
   requestParse,
   type DecoderConnection,
-} from '../decoder';
+} from '../connection';
 import type { HostApi } from '../host-api';
-import type { DecoderApi, ScanResult } from '../decoder-worker/rpc';
+import type { DecoderApi, ScanResult } from '../../../decoder-worker/rpc';
 
 const result: ScanResult = {
   text: 'https://example.com',

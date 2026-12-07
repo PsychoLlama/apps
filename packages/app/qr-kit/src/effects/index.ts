@@ -1,5 +1,5 @@
 export { $autoStartScan, $liveCamera, $toggleTorch } from './camera';
-export { $decoder, $loadResult } from './decoder';
+export { $decoder, $loadResult } from '../features/decoder/decoder';
 export { $generateCode } from './generate';
 export {
   $clearHistory,

@@ -2,7 +2,7 @@ import { collect, pipe, reactive } from '@lib/effects';
 import { createLogger, toError } from '@lib/observability';
 import { createCell, defineCommand } from '@lib/state';
 import type { Payload } from '@crate/qr-code';
-import { requestParse, type DecoderConnection } from '../decoder';
+import { requestParse, type DecoderConnection } from '../features/decoder/connection';
 import {
   clearHistory,
   deleteCode,
@@ -11,7 +11,7 @@ import {
   type HistoryEntry,
   type NewHistoryEntry,
 } from '../platform/history-db';
-import { $decoder } from './decoder';
+import { $decoder } from '../features/decoder/decoder';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
