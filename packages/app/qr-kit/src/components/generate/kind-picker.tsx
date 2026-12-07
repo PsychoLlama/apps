@@ -10,7 +10,7 @@ import IconPhone from 'virtual:icons/mdi/phone-outline';
 import IconText from 'virtual:icons/mdi/text';
 import IconWifi from 'virtual:icons/mdi/wifi';
 import { CODE_KINDS, type CodeKind } from '../../generate/forms';
-import { KIND_LABELS } from '../../scan-details';
+import { KIND_LABELS } from '../../features/viewer/details';
 import * as css from './generate-page.css';
 
 const KIND_ICONS: Record<

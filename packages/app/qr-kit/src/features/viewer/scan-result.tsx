@@ -14,10 +14,10 @@ import {
   KIND_LABELS,
   type DateTimeDetail,
   type Detail,
-} from '../../scan-details';
+} from './details';
 import type { QrGrid } from '../../decoder-worker/rpc';
-import { internalPath, linkFor } from '../../scan-link';
-import { QrImage } from './qr-image';
+import { internalPath, linkFor } from './links';
+import { QrImage } from './qr-image/qr-image';
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',

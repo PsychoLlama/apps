@@ -1,5 +1,5 @@
 import { type Component } from 'solid-js';
-import type { QrGrid } from '../../decoder-worker/rpc';
+import type { QrGrid } from '../../../decoder-worker/rpc';
 import { gridPath } from './grid-path';
 import * as css from './qr-image.css';
 

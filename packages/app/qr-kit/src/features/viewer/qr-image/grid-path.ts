@@ -1,4 +1,4 @@
-import type { QrGrid } from '../../decoder-worker/rpc';
+import type { QrGrid } from '../../../decoder-worker/rpc';
 
 /**
  * The SVG path data covering a grid's dark modules, in a coordinate

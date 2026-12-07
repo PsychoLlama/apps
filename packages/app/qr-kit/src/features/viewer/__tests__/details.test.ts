@@ -1,4 +1,4 @@
-import { detailsFor, summaryFor } from '../scan-details';
+import { detailsFor, summaryFor } from '../details';
 
 describe('detailsFor', () => {
   it('lists a Wi-Fi network, skipping what the code left out', () => {

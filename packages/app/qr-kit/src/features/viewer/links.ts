@@ -8,8 +8,8 @@
  * sensitive, so a declared URL still has to clear {@link webLinkHref}.
  */
 
-import type { Detail } from './scan-details';
-import type { ScanResult } from './decoder-worker/rpc';
+import type { Detail } from './details';
+import type { ScanResult } from '../../decoder-worker/rpc';
 
 /** A parsed value resolved to an anchor target. */
 export interface DetailLink {

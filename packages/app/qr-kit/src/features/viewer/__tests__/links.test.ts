@@ -3,8 +3,8 @@ import {
   internalPath,
   linkFor,
   resolveScanTarget,
-} from '../scan-link';
-import type { ScanResult } from '../decoder-worker/rpc';
+} from '../links';
+import type { ScanResult } from '../../../decoder-worker/rpc';
 
 /** A contact card whose only field is a website. */
 const contactScan = (url: string): ScanResult => ({
