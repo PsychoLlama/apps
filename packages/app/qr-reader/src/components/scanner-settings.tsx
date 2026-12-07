@@ -45,11 +45,7 @@ export const ScannerSettings: Component = () => {
   };
 
   return (
-    <SettingsSection
-      title="Scanner"
-      headingId={headingId}
-      description="What happens without you asking."
-    >
+    <SettingsSection title="Scanner" headingId={headingId}>
       <CheckboxCardsRoot
         testId="scanner-settings"
         name="scanner"
@@ -61,10 +57,10 @@ export const ScannerSettings: Component = () => {
         aria-labelledby={headingId}
       >
         <CheckboxCardsItem testId="auto-start" value="auto-start">
-          Open the camera when the app starts
+          Launch the camera automatically.
         </CheckboxCardsItem>
         <CheckboxCardsItem testId="open-links" value="open-links">
-          Open links as soon as they're scanned
+          Open scanned links automatically.
         </CheckboxCardsItem>
       </CheckboxCardsRoot>
     </SettingsSection>
