@@ -129,7 +129,15 @@ export const FormField: Component<FormFieldProps> = (props) => {
                 testId={id()}
                 id={id()}
                 name={field().name}
-                type={field().input as InputType}
+                // An address gets the URL keyboard without the browser's
+                // URL check, which turns away one typed without its
+                // scheme. A link's form adds the scheme itself.
+                type={
+                  field().input === 'url'
+                    ? 'text'
+                    : (field().input as InputType)
+                }
+                inputmode={field().input === 'url' ? 'url' : undefined}
                 value={props.value}
                 required={field().required}
                 placeholder={field().placeholder}
