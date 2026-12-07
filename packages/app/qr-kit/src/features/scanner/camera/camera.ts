@@ -20,6 +20,7 @@ import {
  * - `error` — the request failed; `error` carries the reason.
  */
 export type ReaderStatus = 'idle' | 'requesting' | 'streaming' | 'error';
+
 /**
  * Torch (camera flash) control for the live stream. Populated when a
  * stream goes live; only Android Chromium exposes a controllable torch
@@ -143,7 +144,7 @@ export const $liveCamera = collect(
         stopStream(live.stream),
       );
     } catch (error) {
-      // Reported by the platform, which has the context to describe it.
+      // Reported by `media.ts`, which has the context to describe it.
       cameraFailed(classifyCameraError(error));
       return resource<MediaStream | null, void>(null, () => {});
     }
@@ -186,7 +187,7 @@ export const $toggleTorch = collect(
     try {
       torchToggled(await setTorch(stream, on));
     } catch {
-      // Logged by the platform. Nothing changed, so nothing to commit.
+      // Logged by `media.ts`. Nothing changed, so nothing to commit.
     }
   },
 );

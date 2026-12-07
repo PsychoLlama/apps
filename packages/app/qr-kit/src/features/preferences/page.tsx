@@ -17,7 +17,7 @@ import { ScannerSettings } from './scanner-settings';
  * look-and-feel controls it shares with the rest of the suite, then
  * diagnostics.
  */
-export const SettingsPage: Component = () => (
+export const PreferencesPage: Component = () => (
   <Frame>
     <ReaderHeader trail={[{ label: 'Settings' }]} />
 
