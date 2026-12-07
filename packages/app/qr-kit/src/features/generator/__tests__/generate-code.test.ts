@@ -5,19 +5,19 @@ import {
   requestCompose,
   requestEncode,
   type DecoderConnection,
-} from '../../features/decoder/connection';
-import { recordCode } from '../../features/history/history-db';
-import { $draft, $draftFieldChanged, $draftKindChanged } from '../../state';
-import { $generateCode } from '../generate';
+} from '../../decoder/connection';
+import { recordCode } from '../../history/history-db';
+import { $draft, $draftFieldChanged, $draftKindChanged } from '../../../state';
+import { $generateCode } from '../generate-code';
 
 // Never spawn the real `?worker` module.
-vi.mock('../../features/decoder/connection', () => ({
+vi.mock('../../decoder/connection', () => ({
   createDecoder: vi.fn(),
   terminateDecoder: vi.fn(),
   requestCompose: vi.fn(),
   requestEncode: vi.fn(),
 }));
-vi.mock('../../features/history/history-db');
+vi.mock('../../history/history-db');
 
 const navigate = vi.fn() as unknown as Navigator;
 

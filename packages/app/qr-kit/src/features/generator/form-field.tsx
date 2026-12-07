@@ -8,8 +8,8 @@ import {
   TextArea,
   TextField,
 } from '@lib/ui';
-import type { Field, InputField, InputType } from '../../generate/forms';
-import * as css from './generate-page.css';
+import type { Field, InputField, InputType } from './forms';
+import * as css from './page.css';
 
 interface FormFieldProps {
   /** The field to show. */
