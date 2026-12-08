@@ -309,12 +309,22 @@ export class Engine {
    * with, once.
    */
   invite(groupId: string): string {
+    logger.debug('Invitation made.', { groupId });
     return this.#open().invite(groupId);
   }
 
   /** Use another device's invitation, resolving with the group's id. */
-  join(code: string): Promise<string> {
-    return this.#open().join(code);
+  async join(code: string): Promise<string> {
+    logger.debug('Joining a group.');
+
+    try {
+      const groupId = await this.#open().join(code);
+      logger.debug('Joined a group.', { groupId });
+      return groupId;
+    } catch (error) {
+      logger.error('Failed to join a group.', { error: toError(error) });
+      throw error;
+    }
   }
 
   /** The open device. The page only offers these once it has opened. */
@@ -426,6 +436,7 @@ export class Engine {
       const device = await this.#deps.openDevice(
         STORE,
         (homeRelay) => {
+          logger.debug('Home relay changed.', { homeRelay: homeRelay ?? null });
           this.#events.relayChanged({ homeRelay: homeRelay ?? null });
         },
 
