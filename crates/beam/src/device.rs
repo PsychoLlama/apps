@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use iroh::endpoint::presets;
-use iroh::{SecretKey, Watcher};
+use iroh::{RelayMap, RelayMode, RelayUrl, SecretKey, Watcher};
 use n0_future::StreamExt;
 use n0_future::task::{AbortOnDropHandle, spawn};
 use wasm_bindgen::prelude::*;
@@ -66,6 +66,7 @@ impl Device {
         let (mut database, steps) = open_database(&store).await.map_err(refused)?;
 
         let endpoint = iroh::Endpoint::builder(presets::N0)
+            .relay_mode(RelayMode::Custom(relays()))
             .secret_key(SecretKey::from_bytes(&database.device_secret()))
             .alpns(vec![net::SYNC.to_vec(), net::LINK.to_vec()])
             .bind()
@@ -640,6 +641,27 @@ fn refused(error: OpenError) -> JsValue {
 /// An error as the host sees it: a JS `Error` carrying the message.
 fn to_js(error: impl std::fmt::Display) -> JsError {
     JsError::new(&error.to_string())
+}
+
+/// iroh's relays, under hostnames a browser will dial.
+///
+/// iroh names its relays as rooted domains, with a trailing dot, so a
+/// resolver's search list can't redirect them. Safari on iOS won't load
+/// a host spelled that way, and a device there never finds a relay. No
+/// browser has a search list to guard against, so the dot comes off.
+fn relays() -> RelayMap {
+    let urls: Vec<RelayUrl> = RelayMode::Default.relay_map().urls();
+
+    urls.into_iter()
+        .map(|url| {
+            let unrooted = url.host_str().and_then(|host| {
+                let dialed = host.strip_suffix('.')?;
+                url.as_str().replacen(host, dialed, 1).parse().ok()
+            });
+
+            unrooted.unwrap_or(url)
+        })
+        .collect()
 }
 
 /// Report relay connection changes to the host for as long as the device
