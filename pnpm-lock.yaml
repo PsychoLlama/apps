@@ -292,7 +292,7 @@ catalogs:
       version: 13.1.0
     tinyexec:
       specifier: ^1.1.2
-      version: 1.4.0
+      version: 1.5.0
     turbo:
       specifier: ^2.5.8
       version: 2.11.13
@@ -1097,7 +1097,7 @@ importers:
         version: 0.2.2
       tinyexec:
         specifier: 'catalog:'
-        version: 1.4.0
+        version: 1.5.0
     devDependencies:
       '@dev/vitest-config':
         specifier: workspace:*
@@ -4829,8 +4829,8 @@ packages:
     resolution: {integrity: sha512-SQ52jEncXxbMCzJuY2A/jGIbbAu6NYsBWW7grz2pNE+EnzQdoGaoBfpk4qC/opE7qiUcGmGgaGIz5EoHdS1O9w==}
     engines: {node: '>=20.0.0'}
 
-  tinyexec@1.4.0:
-    resolution: {integrity: sha512-PV6lIcJQh57aFeJDwx16JNHmgFRh5xguzallrDW1qe8nAghYgr5MKz2K5k7wEyV/ygZhdnIAP8+HZSarHPBCsg==}
+  tinyexec@1.5.0:
+    resolution: {integrity: sha512-3ceVRkbEofk74zXCqiwhSlbxt62E8qveDnmC7Fn1d9FZ1cIgk1/fcZWzq+vBpWg+GRpQ8jbzDCFS/ZasEbkp6w==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -5271,12 +5271,12 @@ snapshots:
   '@antfu/install-pkg@1.1.0':
     dependencies:
       package-manager-detector: 1.8.0
-      tinyexec: 1.4.0
+      tinyexec: 1.5.0
 
   '@antfu/install-pkg@2.0.1':
     dependencies:
       package-manager-detector: 1.8.0
-      tinyexec: 1.4.0
+      tinyexec: 1.5.0
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -7415,7 +7415,7 @@ snapshots:
       fd-package-json: 2.0.0
       package-manager-detector: 1.8.0
       parse-standard-args: 0.3.0
-      tinyexec: 1.4.0
+      tinyexec: 1.5.0
       zod: 4.6.7
     transitivePeerDependencies:
       - '@clack/prompts'
@@ -8644,7 +8644,7 @@ snapshots:
 
   tinybench@6.2.4: {}
 
-  tinyexec@1.4.0: {}
+  tinyexec@1.5.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -8918,7 +8918,7 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.4
-      tinyexec: 1.4.0
+      tinyexec: 1.5.0
       tinyglobby: 0.2.17
       vite: 8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       why-is-node-running: 3.2.1
