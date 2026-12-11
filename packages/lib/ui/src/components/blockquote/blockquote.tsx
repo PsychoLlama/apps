@@ -13,10 +13,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/blockquote
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -68,10 +68,11 @@ export interface BlockquoteProps
 
 /** Block-level quotation set off by a colored leading rail. */
 const Blockquote: ParentComponent<BlockquoteProps> = (rawProps) => {
-  const props = mergeProps({ color: 'accent' as const }, rawProps);
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { color: 'accent' });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'weight',
     'color',
@@ -81,26 +82,30 @@ const Blockquote: ParentComponent<BlockquoteProps> = (rawProps) => {
     ...wrapPropKeys,
     ...selectablePropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      local.size && css.size[local.size],
-      local.weight && css.weight[local.weight],
-      css.color[local.color],
-      !local.truncate && resolveWrapClass(local),
-      resolveTruncateClass(local),
-      resolveSelectableClass(local),
+      props.size && css.size[props.size],
+      props.weight && css.weight[props.weight],
+      css.color[props.color],
+      !props.truncate && resolveWrapClass(props),
+      resolveTruncateClass(props),
+      resolveSelectableClass(props),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <blockquote class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <blockquote
+      class={className()}
+      data-testid={props.testId}
+      {...skeletonProps}
+    >
+      {props.children}
     </blockquote>
   );
 };
