@@ -12,7 +12,7 @@ export const generateAssets = async (
   publicDir: string,
   exclude: Array<string>,
 ): Promise<OfflineManifest['assets']> => {
-  // Nitro may hand over the dir with a trailing slash. Without one, every
+  // The dir may arrive with a trailing slash. Without one, every
   // file is a plain prefix away from its `/`-led key.
   const root = resolve(publicDir);
   const files = await listFiles(root, exclude);

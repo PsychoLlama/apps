@@ -38,39 +38,6 @@ export default defineConfig({
       serviceWorker: {
         path: 'src/service-worker/index.ts',
       },
-      nitro: (config) => {
-        // One shell for every `/group/:id`. Groups exist only in the
-        // client's database, and the page's first paint is independent
-        // of which one it is. See `docs/dynamic-prerendered-shells.md`.
-        config.prerender.routes = ['/group/[id]', '/group/[id]/settings'];
-        config.hooks = {
-          'prerender:generate'(route) {
-            // Move the shell under `/_dynamic/`, so the rewrite target
-            // can't match its source and Cloudflare's loop check doesn't
-            // reject the rule.
-            if (route.route === '/group/[id]') {
-              route.fileName = '/_dynamic/group/[id].html';
-            }
-
-            if (route.route === '/group/[id]/settings') {
-              route.fileName = '/_dynamic/group/[id]/settings.html';
-            }
-          },
-        };
-      },
-      redirects: {
-        rules: [
-          // Serve the group shell for every group id. A 200 rewrite keeps
-          // the id in the URL for the client router. The target is
-          // extensionless, percent-encoded, and can't match its source.
-          [
-            '/group/:id/settings',
-            encodeURI('/_dynamic/group/[id]/settings'),
-            200,
-          ],
-          ['/group/:id', encodeURI('/_dynamic/group/[id]'), 200],
-        ],
-      },
     }),
   ],
 });

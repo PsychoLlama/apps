@@ -1,6 +1,6 @@
 import { relative, resolve } from 'node:path';
-import type { NitroModule } from 'nitro/types';
-import { normalizePath, type Plugin } from 'vite';
+import { normalizePath, type BuildEnvironment, type Plugin } from 'vite';
+import { assert } from '@lib/assert';
 import {
   getRedirectsApi,
   type RedirectsApi,
@@ -10,7 +10,7 @@ import {
   SERVICE_WORKER_FILE_NAME,
   SERVICE_WORKER_FILE_PATH,
 } from './constants.ts';
-import { offlineManifest } from './nitro-module/offline-manifest.ts';
+import { writeOfflineManifest } from './offline-manifest/offline-manifest.ts';
 
 /** Options for {@link serviceWorker}. */
 export interface ServiceWorkerConfig {
@@ -30,12 +30,12 @@ export interface ServiceWorkerConfig {
  * `/service-worker.js`. Register it as a module worker
  * (`type: 'module'`).
  *
- * Under Nitro, it also injects an offline manifest into the built worker,
- * unless `offline` is off.
+ * Builds also inject an offline manifest into the built worker, unless
+ * `offline` is off. Register this plugin after any that add files to the
+ * client build's output, like a prerenderer: the manifest lists what is
+ * there when its turn comes.
  */
-export const serviceWorker = (
-  config: ServiceWorkerConfig,
-): Plugin & { nitro?: NitroModule } => {
+export const serviceWorker = (config: ServiceWorkerConfig): Plugin => {
   const offline = config.offline ?? true;
   let entry: string;
   let devUrl: string;
@@ -43,12 +43,6 @@ export const serviceWorker = (
 
   return {
     name: '@dev/vite-plugin-service-worker',
-
-    // Nitro installs modules from every Vite plugin that carries one. The
-    // manifest needs the final public dir, which only Nitro knows.
-    nitro: offline
-      ? offlineManifest(() => redirects?.getCompiledRules() ?? [])
-      : undefined,
 
     // The worker ships with the browser bundle. Server environments never
     // see it.
@@ -63,7 +57,7 @@ export const serviceWorker = (
           SERVICE_WORKER_FILE_PATH,
         ),
 
-        // Builds leave a sentinel for the Nitro module to swap the manifest
+        // Builds leave a sentinel for `buildApp` to swap the manifest
         // into. Dev, and apps that don't serve offline, have no manifest.
         'import.meta.env.OFFLINE_MANIFEST':
           offline && command === 'build'
@@ -99,5 +93,27 @@ export const serviceWorker = (
         fileName: SERVICE_WORKER_FILE_NAME,
       });
     },
+
+    buildApp: {
+      /**
+       * After every environment is built, and after earlier plugins'
+       * `post` hooks have added their files.
+       */
+      order: 'post',
+      async handler(builder) {
+        if (!offline) return;
+
+        const client = Object.values(builder.environments).find(isClient);
+        assert(client, 'The offline manifest needs a client build.');
+
+        await writeOfflineManifest(
+          resolve(client.config.root, client.config.build.outDir),
+          redirects?.getCompiledRules() ?? [],
+        );
+      },
+    },
   };
 };
+
+const isClient = (environment: BuildEnvironment) =>
+  environment.config.consumer === 'client';
