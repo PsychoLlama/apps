@@ -22,16 +22,19 @@ Example: `@app/beam` serves `/group/:id` from `/_dynamic/group/[id].html`.
 One prerendered shell, served for every value via a **200 rewrite** (not a
 redirect — keeps the value in the URL for the client router).
 
-Three coupled pieces, all in the deployed app's `vite.config.ts`:
+It's automatic. Any page route with a param gets all three pieces from
+`@dev/vite-plugin-prerender`, with nothing to configure:
 
-1. **Prerender the shell** — nitro `prerender.routes`: add a manual entry
-   `<route>/[<param>]`. `[<param>]` is a sentinel value; only fixed-path
-   routes prerender on their own.
-2. **Move the emitted HTML** — `hooks['prerender:generate']`: rename
-   `<route>/[<param>]` → `/_dynamic<route>/[<param>].html`.
-3. **Rewrite** — substrate's `redirects.rules`:
-   `['<route>/:<param>', encodeURI('/_dynamic<route>/[<param>]'), 200]`.
-   The source keeps Cloudflare's `:<param>` placeholder syntax.
+1. **Render the shell** at `<route>/[<param>]`. `[<param>]` is a sentinel
+   value: the page renders with the param set to its own name in brackets.
+2. **Write the HTML** to `/_dynamic<route>/[<param>].html`.
+3. **Rewrite** `<route>/:<param>` to `/_dynamic<route>/%5B<param>%5D` with a
+   200, through the redirects plugin, so the service worker replays it
+   offline too.
+
+The one thing the plugin can't check is the premise: the page's first paint
+must not depend on the param. A page that renders the value during SSR
+ships `[<param>]` in its HTML and hydrates against it.
 
 ## The circular-redirect pitfall
 

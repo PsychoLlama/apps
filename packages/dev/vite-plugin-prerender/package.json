@@ -1,0 +1,22 @@
+{
+  "name": "@dev/vite-plugin-prerender",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Vite plugin that prerenders an app's file routes to static HTML for Cloudflare.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test:unit": "vitest run --config vitest.unit.config.ts"
+  },
+  "dependencies": {
+    "@lib/assert": "workspace:*",
+    "filesystem-routing": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": "catalog:"
+  }
+}
