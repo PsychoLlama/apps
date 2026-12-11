@@ -2,11 +2,11 @@ import {
   createEffect,
   createMemo,
   onCleanup,
-  splitProps,
   type JSX,
   type ParentComponent,
 } from 'solid-js';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   useTabsContext,
@@ -31,11 +31,12 @@ export interface TabsTriggerProps
 }
 
 /** A single tab control. Renders `<button role="tab">`. */
-export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
+export const TabsTrigger: ParentComponent<TabsTriggerProps> = (props) => {
   const ctx = useTabsContext();
   const listCtx = useTabsListContext();
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'value',
     'disabled',
     'class',
@@ -43,10 +44,10 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
     'onMouseDown',
     'onKeyDown',
     'onFocus',
-  ]);
+  );
 
-  const isActive = () => ctx.value() === local.value;
-  const isDisabled = () => local.disabled === true;
+  const isActive = () => ctx.value() === props.value;
+  const isDisabled = () => props.disabled === true;
 
   // Active wins; otherwise the first enabled trigger gets the roving
   // `tabindex=0` so Tab into the list never lands on a disabled control.
@@ -61,7 +62,7 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
     if (active && !active.disabled()) return false;
     if (isDisabled()) return false;
     const firstEnabled = firstEnabledTrigger(listCtx.triggers);
-    return firstEnabled === local.value;
+    return firstEnabled === props.value;
   });
 
   let buttonRef: HTMLButtonElement | undefined;
@@ -75,13 +76,13 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
       el: buttonRef,
       disabled: isDisabled,
     };
-    onCleanup(listCtx.registerTrigger(local.value, record));
+    onCleanup(listCtx.registerTrigger(props.value, record));
   });
 
   const onMouseDown: JSX.EventHandler<HTMLButtonElement, MouseEvent> = (
     event,
   ) => {
-    if (typeof local.onMouseDown === 'function') local.onMouseDown(event);
+    if (typeof props.onMouseDown === 'function') props.onMouseDown(event);
     if (event.defaultPrevented) return;
     if (isDisabled()) return;
 
@@ -89,39 +90,39 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
     // ctrl-click (macOS context menu) preventDefault to avoid stealing
     // focus, which would otherwise activate the tab in `automatic` mode.
     if (event.button === 0 && !event.ctrlKey) {
-      ctx.setValue(local.value);
+      ctx.setValue(props.value);
     } else {
       event.preventDefault();
     }
   };
 
   const onFocus: JSX.EventHandler<HTMLButtonElement, FocusEvent> = (event) => {
-    if (typeof local.onFocus === 'function') local.onFocus(event);
+    if (typeof props.onFocus === 'function') props.onFocus(event);
     if (event.defaultPrevented) return;
     if (isDisabled()) return;
     if (ctx.activationMode() === 'automatic' && !isActive()) {
-      ctx.setValue(local.value);
+      ctx.setValue(props.value);
     }
   };
 
   const onKeyDown: JSX.EventHandler<HTMLButtonElement, KeyboardEvent> = (
     event,
   ) => {
-    if (typeof local.onKeyDown === 'function') local.onKeyDown(event);
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
     if (event.defaultPrevented) return;
 
     if (event.key === ' ' || event.key === 'Enter') {
       if (isDisabled()) return;
       event.preventDefault();
-      ctx.setValue(local.value);
+      ctx.setValue(props.value);
       return;
     }
 
     let target: string | undefined;
     if (event.key === 'ArrowRight') {
-      target = neighbor(listCtx, local.value, 1);
+      target = neighbor(listCtx, props.value, 1);
     } else if (event.key === 'ArrowLeft') {
-      target = neighbor(listCtx, local.value, -1);
+      target = neighbor(listCtx, props.value, -1);
     } else if (event.key === 'Home' || event.key === 'PageUp') {
       target = firstEnabledTrigger(listCtx.triggers);
     } else if (event.key === 'End' || event.key === 'PageDown') {
@@ -136,7 +137,7 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
     record?.el.focus();
   };
 
-  const className = () => clx(shared.trigger, local.class);
+  const className = () => clx(shared.trigger, props.class);
 
   return (
     <button
@@ -146,21 +147,21 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (rawProps) => {
       ref={(el) => {
         buttonRef = el;
       }}
-      id={ctx.triggerId(local.value)}
-      aria-controls={ctx.contentId(local.value)}
+      id={ctx.triggerId(props.value)}
+      aria-controls={ctx.contentId(props.value)}
       aria-selected={isActive()}
       tabIndex={isFocusableTarget() ? 0 : -1}
-      disabled={local.disabled}
+      disabled={props.disabled}
       class={className()}
       data-state={isActive() ? 'active' : 'inactive'}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       onMouseDown={onMouseDown}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
     >
-      <span class={shared.triggerInner}>{local.children}</span>
+      <span class={shared.triggerInner}>{props.children}</span>
       <span class={shared.triggerInnerHidden} aria-hidden="true">
-        {local.children}
+        {props.children}
       </span>
     </button>
   );

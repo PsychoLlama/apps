@@ -1,11 +1,6 @@
-import {
-  createSignal,
-  mergeProps,
-  splitProps,
-  type JSX,
-  type ParentComponent,
-} from 'solid-js';
+import { createSignal, type JSX, type ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   TabsListContext,
@@ -47,19 +42,17 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
   // Subscribes to context just to enforce the "must be inside <TabsRoot>"
   // invariant; doesn't actually need the value.
   useTabsContext();
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      color: 'accent' as const,
-      highContrast: false,
-      justify: 'start' as const,
-      wrap: 'nowrap' as const,
-      loop: true,
-    },
-    rawProps,
-  );
-  const [tid, withoutTid] = splitProps(props, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    color: 'accent',
+    highContrast: false,
+    justify: 'start',
+    wrap: 'nowrap',
+    loop: true,
+  });
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'size',
     'color',
     'highContrast',
@@ -68,18 +61,18 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
     'loop',
     'class',
     'children',
-  ]);
+  );
 
-  const contrast = () => (local.highContrast ? 'high' : 'normal');
+  const contrast = () => (props.highContrast ? 'high' : 'normal');
 
   const className = () =>
     clx(
       shared.list,
-      shared.size[local.size],
-      shared.justify[local.justify],
-      shared.wrap[local.wrap],
-      shared.color[local.color][contrast()],
-      local.class,
+      shared.size[props.size],
+      shared.justify[props.justify],
+      shared.wrap[props.wrap],
+      shared.color[props.color][contrast()],
+      props.class,
     );
 
   const triggers = new Map<string, TabsTriggerRecord>();
@@ -87,7 +80,7 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
   const bump = () => setVersion((current) => current + 1);
 
   const listCtx: TabsListContextValue = {
-    loop: () => local.loop,
+    loop: () => props.loop,
     triggers,
     version,
     registerTrigger: (value, record) => {
@@ -109,9 +102,9 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
         role="tablist"
         aria-orientation="horizontal"
         class={className()}
-        data-testid={tid.testId}
+        data-testid={props.testId}
       >
-        {local.children}
+        {props.children}
       </div>
     </TabsListContext.Provider>
   );

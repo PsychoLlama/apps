@@ -1,5 +1,6 @@
-import { splitProps, type JSX, type ParentComponent } from 'solid-js';
+import { type JSX, type ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import { useTabsContext } from './context';
 import * as css from './tabs.css';
@@ -19,28 +20,27 @@ export interface TabsContentProps
  * `hidden` while inactive. Children only render while active so consumer
  * effects don't run in the background.
  */
-export const TabsContent: ParentComponent<TabsContentProps> = (rawProps) => {
+export const TabsContent: ParentComponent<TabsContentProps> = (props) => {
   const ctx = useTabsContext();
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['value', 'class', 'children']);
+  const rest = omit(props, ...testIdPropKeys, 'value', 'class', 'children');
 
-  const isActive = () => ctx.value() === local.value;
+  const isActive = () => ctx.value() === props.value;
 
-  const className = () => clx(css.content, local.class);
+  const className = () => clx(css.content, props.class);
 
   return (
     <div
       {...rest}
       role="tabpanel"
-      id={ctx.contentId(local.value)}
-      aria-labelledby={ctx.triggerId(local.value)}
+      id={ctx.contentId(props.value)}
+      aria-labelledby={ctx.triggerId(props.value)}
       tabIndex={0}
       hidden={!isActive()}
       class={className()}
       data-state={isActive() ? 'active' : 'inactive'}
-      data-testid={tid.testId}
+      data-testid={props.testId}
     >
-      {isActive() && local.children}
+      {isActive() && props.children}
     </div>
   );
 };
