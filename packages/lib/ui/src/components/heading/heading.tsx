@@ -1,8 +1,8 @@
 import { Dynamic } from 'solid-js/web';
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   type HtmlHeadingTag,
   type PolymorphicProps,
@@ -83,11 +83,9 @@ function Heading(
     TestIdProps &
     JSX.HTMLAttributes<HTMLHeadingElement>,
 ) {
-  const props = mergeProps(
-    { size: 6 as const, weight: 'bold' as const },
-    rawProps,
-  );
-  const [local, rest] = splitProps(props, [
+  const props = defaults(rawProps, { size: 6, weight: 'bold' });
+  const rest = omit(
+    props,
     'as',
     'size',
     'weight',
@@ -102,33 +100,33 @@ function Heading(
     ...selectablePropKeys,
     ...skeletonPropKeys,
     ...testIdPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
       css.base,
-      css.size[local.size],
-      css.weight[local.weight],
-      local.align && css.align[local.align],
-      local.color && css.color[local.color],
-      resolveTrimClass(local),
-      !local.truncate && resolveWrapClass(local),
-      resolveTruncateClass(local),
-      resolveSelectableClass(local),
+      css.size[props.size],
+      css.weight[props.weight],
+      props.align && css.align[props.align],
+      props.color && css.color[props.color],
+      resolveTrimClass(props),
+      !props.truncate && resolveWrapClass(props),
+      resolveTruncateClass(props),
+      resolveSelectableClass(props),
       skeletonClass(),
-      resolveMarginClasses(local),
-      local.class,
+      resolveMarginClasses(props),
+      props.class,
     );
 
   return (
     <Dynamic
-      component={local.as}
+      component={props.as}
       class={className()}
-      data-testid={local.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 }
