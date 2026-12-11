@@ -1,7 +1,6 @@
 import { onMount, Show, untrack } from 'solid-js';
 import { isServer } from 'solid-js/web';
 import { useLocation } from '@solidjs/router';
-import { HttpStatusCode } from '@solidjs/start';
 import { createLogger, toError } from '@lib/observability';
 import {
   Button,
@@ -76,21 +75,13 @@ export default function ErrorBoundaryFallback(
     });
   });
 
-  // Nothing mounts on the server, where this is a failed prerender: the
-  // build names the route, and this says why. Not through the logger,
-  // which stays quiet there unless `DEBUG` asks.
-  if (isServer) {
-    // eslint-disable-next-line no-console
-    console.error(
-      `Uncaught render error at ${location.pathname}:`,
-      untrack(() => props.error),
-    );
-  }
+  // The server only renders to prerender, and a page that errors must
+  // never ship. Rethrowing past the boundary makes the server log the
+  // error and answer 500, which fails the build.
+  if (isServer) throw toError(untrack(() => props.error));
 
   return (
     <Frame>
-      {/* Fails the prerender, so a page that errors never ships. */}
-      <HttpStatusCode code={500} />
       <SiteHeader title="Error" />
 
       <FrameBody as="section">
