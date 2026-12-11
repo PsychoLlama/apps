@@ -7,10 +7,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/callout
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import IconInformation from 'virtual:icons/mdi/information-outline';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -52,19 +52,17 @@ export interface CalloutProps
 
 /** Informational container with an optional icon. Multiple children stack vertically alongside the icon. */
 const Callout: ParentComponent<CalloutProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'soft' as const,
-      color: 'accent' as const,
-      highContrast: false,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [skel, withoutSkel] = splitProps(withoutTid, [...skeletonPropKeys]);
-  const [local, rest] = splitProps(withoutSkel, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'soft',
+    color: 'accent',
+    highContrast: false,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
+    ...skeletonPropKeys,
     'size',
     'variant',
     'color',
@@ -72,39 +70,39 @@ const Callout: ParentComponent<CalloutProps> = (rawProps) => {
     'icon',
     'class',
     'children',
-  ]);
+  );
 
-  const contrast = () => (local.highContrast ? 'high' : 'normal');
+  const contrast = () => (props.highContrast ? 'high' : 'normal');
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
-      css.size[local.size],
-      css.variantColor[local.variant][local.color][contrast()],
-      local.class,
+      resolveMarginClasses(props),
+      css.size[props.size],
+      css.variantColor[props.variant][props.color][contrast()],
+      props.class,
     );
 
   return (
     <Flex
       as="div"
       align="start"
-      gap={rootGap[local.size]}
+      gap={rootGap[props.size]}
       class={className()}
       role="note"
-      testId={tid.testId}
-      skeleton={skel.skeleton}
+      testId={props.testId}
+      skeleton={props.skeleton}
       {...rest}
     >
-      <Flex as="div" align="center" class={css.iconSize[local.size]}>
-        {local.icon ?? <IconInformation />}
+      <Flex as="div" align="center" class={css.iconSize[props.size]}>
+        {props.icon ?? <IconInformation />}
       </Flex>
       <Flex
         as="div"
         direction="column"
-        gap={contentGap[local.size]}
+        gap={contentGap[props.size]}
         class={css.content}
       >
-        {local.children}
+        {props.children}
       </Flex>
     </Flex>
   );
