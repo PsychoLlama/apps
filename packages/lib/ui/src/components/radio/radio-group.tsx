@@ -24,10 +24,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/radio-group
  */
 
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import { type MarginProps } from '../../props/margin';
 import {
   type SelectableProps,
@@ -258,10 +258,12 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (props) => {
   // every change) sidesteps the spread path and imperatively writes
   // `.checked` to match the controlled prop.
   let inputRef: HTMLInputElement | undefined;
-  createEffect(() => {
-    ctx.reconcileTick();
-    if (inputRef) inputRef.checked = isChecked();
-  });
+  createEffect(
+    () => [ctx.reconcileTick(), isChecked()] as const,
+    ([, checked]) => {
+      if (inputRef) inputRef.checked = checked;
+    },
+  );
 
   const onChange: JSX.ChangeEventHandler<HTMLInputElement, Event> = (event) => {
     // The change event on `<input>` is not cancelable, so a consumer
