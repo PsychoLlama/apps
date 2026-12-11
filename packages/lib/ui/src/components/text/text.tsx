@@ -1,8 +1,8 @@
 import { Dynamic } from 'solid-js/web';
-import { splitProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import {
   type HtmlTextTag,
   type PolymorphicProps,
@@ -85,7 +85,8 @@ function Text(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'as',
     'size',
     'weight',
@@ -100,33 +101,33 @@ function Text(
     ...selectablePropKeys,
     ...skeletonPropKeys,
     ...testIdPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
       css.base,
-      local.size && css.size[local.size],
-      local.weight && css.weight[local.weight],
-      local.align && css.align[local.align],
-      local.color && css.color[local.color],
-      resolveTrimClass(local),
-      !local.truncate && resolveWrapClass(local),
-      resolveTruncateClass(local),
-      resolveSelectableClass(local),
+      props.size && css.size[props.size],
+      props.weight && css.weight[props.weight],
+      props.align && css.align[props.align],
+      props.color && css.color[props.color],
+      resolveTrimClass(props),
+      !props.truncate && resolveWrapClass(props),
+      resolveTruncateClass(props),
+      resolveSelectableClass(props),
       skeletonClass(),
-      resolveMarginClasses(local),
-      local.class,
+      resolveMarginClasses(props),
+      props.class,
     );
 
   return (
     <Dynamic
-      component={local.as}
+      component={props.as}
       class={className()}
-      data-testid={local.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 }
