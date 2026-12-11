@@ -13,10 +13,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/container
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   boxPropKeys,
   resolveBoxClasses,
@@ -71,31 +71,27 @@ function Container(
     BoxBaseProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = mergeProps(
-    { size: 4 as const, align: 'center' as const },
-    rawProps,
-  );
-  const [local, boxAndRest] = splitProps(props, containerOwnPropKeys);
-  const [box, rest] = splitProps(boxAndRest, boxPropKeys);
-  const [skeletonClass, skeletonProps] = useSkeleton(box, rest);
+  const props = defaults(rawProps, { size: 4, align: 'center' });
+  const rest = omit(props, ...containerOwnPropKeys, ...boxPropKeys);
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveBoxClasses(box),
+      resolveBoxClasses(props),
       css.base,
-      css.align[local.align],
+      css.align[props.align],
       skeletonClass(),
-      box.class,
+      props.class,
     );
 
   return (
     <Dynamic
-      component={box.as}
+      component={props.as}
       class={className()}
-      data-testid={box.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      <div class={clx(css.inner, css.size[local.size])}>{box.children}</div>
+      <div class={clx(css.inner, css.size[props.size])}>{props.children}</div>
     </Dynamic>
   );
 }
