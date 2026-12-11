@@ -36,9 +36,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import { mergeProps, Show, splitProps } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -171,20 +172,18 @@ export interface CheckboxProps
  * inline children are supplied.
  */
 const Checkbox: Component<CheckboxProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      color: 'accent' as const,
-      value: 'on',
-      required: false,
-      selectable: false,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    color: 'accent',
+    value: 'on',
+    required: false,
+    selectable: false,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'color',
@@ -197,16 +196,16 @@ const Checkbox: Component<CheckboxProps> = (rawProps) => {
     'disabled',
     ...selectablePropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const onChange: JSX.ChangeEventHandler<HTMLInputElement, Event> = (event) => {
     // Indeterminate → true mirrors Radix's CheckboxTrigger semantics
     // and the browser's own indeterminate behavior on click. Once a
     // user interacts with the checkbox, the tri-state collapses to
     // a binary toggle.
-    const next = local.checked === 'indeterminate' ? true : !local.checked;
-    local.onCheckedChange(next);
+    const next = props.checked === 'indeterminate' ? true : !props.checked;
+    props.onCheckedChange(next);
 
     // The change event is not cancelable, so a consumer ignoring
     // `onCheckedChange` is the only mechanism for suppressing the
@@ -215,15 +214,15 @@ const Checkbox: Component<CheckboxProps> = (rawProps) => {
     // the native mutation and would otherwise leave the checkbox
     // diverged from the prop.
     if (event.currentTarget) {
-      event.currentTarget.checked = local.checked === true;
-      event.currentTarget.indeterminate = local.checked === 'indeterminate';
+      event.currentTarget.checked = props.checked === true;
+      event.currentTarget.indeterminate = props.checked === 'indeterminate';
     }
   };
 
   const onKeyDown: JSX.EventHandler<HTMLInputElement, KeyboardEvent> = (
     event,
   ) => {
-    if (typeof local.onKeyDown === 'function') local.onKeyDown(event);
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
     if (event.defaultPrevented) return;
 
     // WAI-ARIA: Enter does not activate checkboxes — only Space does.
@@ -237,27 +236,27 @@ const Checkbox: Component<CheckboxProps> = (rawProps) => {
   // wrap the input in a `<label>`, the label is what the consumer sees
   // as the component's outer box, so positioning props belong there;
   // otherwise the input itself is the root.
-  const hasLabel = () => local.children !== undefined;
+  const hasLabel = () => props.children !== undefined;
 
   const inputClassName = () =>
     clx(
-      !hasLabel() && resolveMarginClasses(margin),
+      !hasLabel() && resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.color[local.color],
-      css.variant[local.variant],
+      css.size[props.size],
+      css.color[props.color],
+      css.variant[props.variant],
       skeletonClass(),
-      !hasLabel() && local.class,
+      !hasLabel() && props.class,
     );
 
   const labelClassName = () =>
-    clx(resolveMarginClasses(margin), css.item, local.class);
+    clx(resolveMarginClasses(props), css.item, props.class);
 
   const renderInput = () => (
     <input
       {...skeletonProps}
       type="checkbox"
-      checked={local.checked === true}
+      checked={props.checked === true}
       // `indeterminate` is a DOM property without a matching HTML
       // attribute, so the standard JSX binding can't reach it. Solid's
       // `prop:` namespace bypasses attribute reflection and assigns the
@@ -266,34 +265,34 @@ const Checkbox: Component<CheckboxProps> = (rawProps) => {
       // an imperative effect (which would be orphaned for components
       // built outside an active reactive root, e.g. story galleries
       // that pre-evaluate their JSX cells at module load).
-      prop:indeterminate={local.checked === 'indeterminate'}
-      disabled={local.disabled}
+      prop:indeterminate={props.checked === 'indeterminate'}
+      disabled={props.disabled}
       class={inputClassName()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       onChange={onChange}
       onKeyDown={onKeyDown}
       // The wrapping label takes its own `style`, so only forward to
       // the input when there's no label.
-      style={local.children === undefined ? local.style : undefined}
+      style={props.children === undefined ? props.style : undefined}
     />
   );
 
   return (
-    <Show when={local.children !== undefined} fallback={renderInput()}>
+    <Show when={props.children !== undefined} fallback={renderInput()}>
       <Text
         as="label"
-        size={local.size}
+        size={props.size}
         // Label selection is opt-in (`selectable`, default false). The
         // indicator stays out of any selection regardless via
         // `user-select: none` on the input itself (see `checkbox.css`),
         // so dragging across the box never starts a selection — only the
         // label text does, and only when `selectable` is set.
-        selectable={local.selectable}
+        selectable={props.selectable}
         class={labelClassName()}
-        style={local.style}
+        style={props.style}
       >
         {renderInput()}
-        <span class={css.itemInner}>{local.children}</span>
+        <span class={css.itemInner}>{props.children}</span>
       </Text>
     </Show>
   );
