@@ -48,13 +48,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/dropdown-menu
  */
 
-import {
-  createEffect,
-  createSignal,
-  createUniqueId,
-  on,
-  type JSX,
-} from 'solid-js';
+import { createSignal, createUniqueId, type JSX } from 'solid-js';
 import {
   FloatingRoot,
   type FloatingAlignment,
@@ -72,7 +66,7 @@ import { NO_SCROLL } from '../_internal/menu/navigation';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { useDismissal, type DismissalReason } from '../_internal/use-dismissal';
 import { type DropdownMenuColor } from './parts';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 
 /** Edge of the trigger the menu binds to. */
 export type DropdownMenuSide = FloatingSide;
@@ -276,17 +270,15 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
   });
 
   createEffect(
-    on(
-      () => props.open,
-      (open, wasOpen) => {
-        if (open) returnFocus = true;
-        else {
-          // An open the trigger didn't ask for lands on the surface.
-          entry = 'surface';
-          if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
-        }
-      },
-    ),
+    () => props.open,
+    (open, wasOpen) => {
+      if (open) returnFocus = true;
+      else {
+        // An open the trigger didn't ask for lands on the surface.
+        entry = 'surface';
+        if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
+      }
+    },
   );
 
   return (
