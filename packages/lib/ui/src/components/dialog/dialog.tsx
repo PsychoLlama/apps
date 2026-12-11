@@ -131,33 +131,32 @@ export interface DialogProps
   children?: JSX.Element;
 }
 
-/** What a dialog fills in unless told otherwise. */
-const DEFAULTS = { size: 3, align: 'center', dismissal: 'any' } as const;
-
-/** Props the dialog consumes itself, kept off the panel. */
-const OWN_KEYS = [
-  ...testIdPropKeys,
-  'open',
-  'onOpenChange',
-  'title',
-  'description',
-  'size',
-  'align',
-  'dismissal',
-  'role',
-  'maxWidth',
-  'class',
-  'children',
-] as const;
-
 /**
  * Modal dialog. Renders a `<dialog>` in place — no portal — and
  * promotes it to the top layer while open, so it paints above the page
  * regardless of where it sits in the tree.
  */
 const Dialog: ParentComponent<DialogProps> = (rawProps) => {
-  const props = defaults(rawProps, DEFAULTS);
-  const rest = omit(props, ...OWN_KEYS);
+  const props = defaults(rawProps, {
+    size: 3,
+    align: 'center',
+    dismissal: 'any',
+  });
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
+    'open',
+    'onOpenChange',
+    'title',
+    'description',
+    'size',
+    'align',
+    'dismissal',
+    'role',
+    'maxWidth',
+    'class',
+    'children',
+  );
 
   // Two routes, one prop: the keyboard route without the pointer one is
   // the only combination worth naming, so the states are ordered rather
