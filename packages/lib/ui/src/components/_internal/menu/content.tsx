@@ -9,17 +9,10 @@
  * @see https://github.com/radix-ui/primitives/blob/main/packages/react/menu/src/menu.tsx
  */
 
-import {
-  Show,
-  createEffect,
-  createSignal,
-  on,
-  onCleanup,
-  type JSX,
-} from 'solid-js';
+import { Show, createSignal, onCleanup, type JSX } from 'solid-js';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { createEffect, omit } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
@@ -158,12 +151,13 @@ export const MenuContent = (props: MenuContentProps) => {
   // Into the menu once it's on the page, as on `Popover`. A surface left
   // over from an earlier open is detached, and skipped.
   createEffect(
-    on([() => props.open, surfaceElement], ([open, element]) => {
+    () => [props.open, surfaceElement()] as const,
+    ([open, element]) => {
       if (!open || !element?.isConnected) return;
 
       const first = props.entry() === 'item' ? enabledItems(element)[0] : null;
       (first ?? element).focus(NO_SCROLL);
-    }),
+    },
   );
 
   // --- Typeahead ---
