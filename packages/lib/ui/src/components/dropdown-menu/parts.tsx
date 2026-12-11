@@ -7,7 +7,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/dropdown-menu
  */
 
-import { mergeProps, type JSX } from 'solid-js';
+import { type JSX } from 'solid-js';
 import IconChevronDown from 'virtual:icons/mdi/chevron-down';
 import {
   MenuCheckboxItem,
@@ -28,6 +28,7 @@ import {
   type MenuRadioItemProps,
   type MenuSeparatorProps,
 } from '../_internal/menu/parts';
+import { defaults } from '@lib/solid-compat';
 
 /** Palette a menu highlights its items in. */
 export type DropdownMenuColor = MenuColor;
@@ -90,7 +91,7 @@ export type DropdownMenuTriggerIconProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 export const DropdownMenuTriggerIcon = (
   rawProps: DropdownMenuTriggerIconProps,
 ) => {
-  const props = mergeProps({ 'aria-hidden': true } as const, rawProps);
+  const props = defaults(rawProps, { 'aria-hidden': true });
 
   return <IconChevronDown {...props} />;
 };

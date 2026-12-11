@@ -52,9 +52,7 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
-  mergeProps,
   on,
-  splitProps,
   type JSX,
 } from 'solid-js';
 import {
@@ -74,6 +72,7 @@ import { NO_SCROLL } from '../_internal/menu/navigation';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { useDismissal, type DismissalReason } from '../_internal/use-dismissal';
 import { type DropdownMenuColor } from './parts';
+import { defaults, omit } from '@lib/solid-compat';
 
 /** Edge of the trigger the menu binds to. */
 export type DropdownMenuSide = FloatingSide;
@@ -205,14 +204,15 @@ const DEFAULTS = {
  * an item closes it.
  */
 const DropdownMenu = (rawProps: DropdownMenuProps) => {
-  const props = mergeProps(DEFAULTS, rawProps);
-  const [local, rest] = splitProps(props, [
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(
+    props,
     'open',
     'onOpenChange',
     'display',
     'content',
     'children',
-  ]);
+  );
 
   const [root, setRoot] = createSignal<HTMLElement>();
   const [trigger, setTrigger] = createSignal<HTMLElement>();
@@ -225,17 +225,17 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
 
   const toggle = (by: MenuEntry) => {
     entry = by;
-    local.onOpenChange(!local.open);
+    props.onOpenChange(!props.open);
   };
 
   const triggerProps: DropdownMenuTriggerProps = {
     id: triggerId,
     'aria-haspopup': 'menu',
     get 'aria-expanded'() {
-      return local.open;
+      return props.open;
     },
     get 'aria-controls'() {
-      return local.open ? contentId : undefined;
+      return props.open ? contentId : undefined;
     },
     onPointerDown: (event) => {
       // The primary button only, and not a macOS ctrl-click, which is a
@@ -245,14 +245,14 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
         return;
 
       // Keeps focus off the trigger, so the surface takes it unopposed.
-      if (!local.open) event.preventDefault();
+      if (!props.open) event.preventDefault();
       toggle('surface');
     },
     onKeyDown: (event) => {
       if (event.key === 'Enter' || event.key === ' ') toggle('item');
       else if (event.key === 'ArrowDown') {
         entry = 'item';
-        local.onOpenChange(true);
+        props.onOpenChange(true);
       } else return;
 
       // No page scroll, and no keydown reaching the item that takes
@@ -267,17 +267,17 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
   let returnFocus = true;
 
   useDismissal({
-    open: () => local.open,
+    open: () => props.open,
     root,
     dismiss: (reason: DismissalReason) => {
       if (reason === 'outside') returnFocus = false;
-      local.onOpenChange(false);
+      props.onOpenChange(false);
     },
   });
 
   createEffect(
     on(
-      () => local.open,
+      () => props.open,
       (open, wasOpen) => {
         if (open) returnFocus = true;
         else {
@@ -290,18 +290,18 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
   );
 
   return (
-    <FloatingRoot ref={setRoot} display={local.display}>
-      {local.children(triggerProps)}
+    <FloatingRoot ref={setRoot} display={props.display}>
+      {props.children(triggerProps)}
 
       <MenuContent
         {...rest}
-        open={local.open}
-        onClose={() => local.onOpenChange(false)}
+        open={props.open}
+        onClose={() => props.onOpenChange(false)}
         entry={() => entry}
         aria-labelledby={triggerId}
         id={contentId}
       >
-        {local.content}
+        {props.content}
       </MenuContent>
     </FloatingRoot>
   );
