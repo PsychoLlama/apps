@@ -7,10 +7,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/inset
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -62,13 +62,15 @@ function Inset(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = mergeProps(
-    { side: 'all' as const, clip: 'border-box' as const, pad: true },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    side: 'all',
+    clip: 'border-box',
+    pad: true,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'as',
     'side',
     'clip',
@@ -76,28 +78,28 @@ function Inset(
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      css.side[local.side],
-      css.clip[local.clip],
-      local.pad === false && css.padOff,
+      css.side[props.side],
+      css.clip[props.clip],
+      props.pad === false && css.padOff,
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
     <Dynamic
-      component={local.as}
+      component={props.as}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 }
