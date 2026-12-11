@@ -1,7 +1,7 @@
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -35,46 +35,48 @@ export type ButtonProps =
       JSX.ButtonHTMLAttributes<HTMLButtonElement>)
   | ({ as: 'summary' } & ButtonOwnProps & JSX.HTMLAttributes<HTMLElement>);
 
+/** What a button fills in unless told otherwise. */
+const DEFAULTS = { as: 'button', ...buttonStyleDefaults } as const;
+
+/** Props the button consumes itself, kept off the host element. */
+const OWN_KEYS = [
+  ...marginPropKeys,
+  ...testIdPropKeys,
+  ...buttonStylePropKeys,
+  ...skeletonPropKeys,
+  'as',
+  'class',
+  'children',
+] as const;
+
 /** Interactive button for triggering actions. */
 const Button: ParentComponent<ButtonProps> = (rawProps) => {
-  const props = mergeProps(
-    { as: 'button' as const },
-    buttonStyleDefaults,
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
-    ...buttonStylePropKeys,
-    ...skeletonPropKeys,
-    'as',
-    'class',
-    'children',
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(props, ...OWN_KEYS);
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       resolveButtonStyleClasses(
-        local.size,
-        local.variant,
-        local.color,
-        local.radius,
+        props.size,
+        props.variant,
+        props.color,
+        props.radius,
       ),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
     <Dynamic
-      component={local.as}
-      type={local.as === 'button' ? 'button' : undefined}
+      component={props.as}
+      type={props.as === 'button' ? 'button' : undefined}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 };
