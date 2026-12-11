@@ -1350,6 +1350,10 @@ importers:
         version: 1.9.20
 
   packages/lib/solid-compat:
+    dependencies:
+      '@lib/assert':
+        specifier: workspace:*
+        version: link:../assert
     devDependencies:
       '@dev/vitest-config':
         specifier: workspace:*

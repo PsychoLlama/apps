@@ -3,6 +3,7 @@
  * off Solid 1. Each layer names the API it replaces; delete this package
  * once the migration ends.
  */
+export { createEffect, type EffectOptions } from './create-effect.ts';
 export { defaults, type WithDefaults } from './defaults.ts';
 export { omit } from './omit.ts';
 export { FileRoutes, type FileRoutesProps } from './file-routes.tsx';
