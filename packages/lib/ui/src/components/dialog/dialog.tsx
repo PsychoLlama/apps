@@ -53,10 +53,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/dialog
  */
 
-import { Show, createEffect, createSignal, createUniqueId } from 'solid-js';
+import { Show, createSignal, createUniqueId } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import Heading from '../heading/heading';
 import Text from '../text/text';
 import { createPresence } from '../_internal/presence';
@@ -190,22 +190,24 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
   // has to be in the DOM before `showModal()` makes the element render.
   const [restored, setRestored] = createSignal(false);
 
-  createEffect(() => {
-    resyncTick();
-    const overlay = overlayRef;
-    if (!overlay) return;
+  createEffect(
+    () => [resyncTick(), presence.mounted()] as const,
+    ([, mounted]) => {
+      const overlay = overlayRef;
+      if (!overlay) return;
 
-    if (presence.mounted()) {
-      // `showModal()` throws on an already-open dialog, which is exactly
-      // what a reopen mid-exit looks like: presence cancels the unmount
-      // and re-runs this while `[open]` still stands.
-      if (!overlay.open) overlay.showModal();
-    } else {
-      // Fully unmounted, so the next open is a real one and animates.
-      setRestored(false);
-      if (overlay.open) overlay.close();
-    }
-  });
+      if (mounted) {
+        // `showModal()` throws on an already-open dialog, which is exactly
+        // what a reopen mid-exit looks like: presence cancels the unmount
+        // and re-runs this while `[open]` still stands.
+        if (!overlay.open) overlay.showModal();
+      } else {
+        // Fully unmounted, so the next open is a real one and animates.
+        setRestored(false);
+        if (overlay.open) overlay.close();
+      }
+    },
+  );
 
   const isInsidePanel = (target: EventTarget | null) =>
     target instanceof Node && panelRef?.contains(target) === true;

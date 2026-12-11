@@ -1,9 +1,10 @@
-import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js';
+import { createSignal, type Accessor } from 'solid-js';
 import {
   settleExitMotion,
   snapshotOpenMotion,
   type OpenMotion,
 } from './exit-motion';
+import { createEffect } from '@lib/solid-compat';
 
 /**
  * Presence: keep a closing surface mounted until its CSS exit motion
@@ -73,38 +74,40 @@ export const createPresence = (config: PresenceConfig): Presence => {
   // can't be exit motion.
   let openMotion: OpenMotion = new Set();
 
-  createEffect(() => {
-    const element = config.element();
+  createEffect(
+    () => [config.element(), config.open()] as const,
+    ([element, open]) => {
+      if (open) {
+        setMounted(true);
+        openMotion = element ? snapshotOpenMotion(element) : new Set();
+        return;
+      }
 
-    if (config.open()) {
-      setMounted(true);
-      openMotion = element ? snapshotOpenMotion(element) : new Set();
-      return;
-    }
+      if (!element) {
+        setMounted(false);
+        return;
+      }
 
-    if (!element) {
-      setMounted(false);
-      return;
-    }
+      // The `data-state` flip has rendered by the time effects run.
+      const settled = settleExitMotion(element, openMotion);
 
-    // The `data-state` flip has rendered by the time effects run.
-    const settled = settleExitMotion(element, openMotion);
+      if (!settled) {
+        setMounted(false);
+        return;
+      }
 
-    if (!settled) {
-      setMounted(false);
-      return;
-    }
+      let cancelled = false;
 
-    let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
+      // Reopening flips `cancelled` before the exit settles.
+      void settled.then(() => {
+        if (!cancelled) setMounted(false);
+      });
 
-    // Reopening flips `cancelled` before the exit settles.
-    void settled.then(() => {
-      if (!cancelled) setMounted(false);
-    });
-  });
+      return () => {
+        cancelled = true;
+      };
+    },
+  );
 
   return {
     mounted,

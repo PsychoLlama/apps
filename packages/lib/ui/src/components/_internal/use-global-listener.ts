@@ -1,4 +1,5 @@
-import { createEffect, onCleanup, type Accessor } from 'solid-js';
+import { type Accessor } from 'solid-js';
+import { createEffect } from '@lib/solid-compat';
 
 /**
  * What a global listener can attach to: the objects a component reaches
@@ -41,8 +42,7 @@ export const useGlobalListener = <Type extends keyof GlobalListenerEvents>(
   opts: AddEventListenerOptions,
   listener: (event: GlobalListenerEvents[Type]) => void,
 ): void => {
-  createEffect(() => {
-    const node = target();
+  createEffect(target, (node) => {
     if (node === undefined) return;
 
     // Widened to `EventListener` for the DOM's signature, and narrowed
@@ -52,6 +52,6 @@ export const useGlobalListener = <Type extends keyof GlobalListenerEvents>(
     };
 
     node.addEventListener(evt, handle, opts);
-    onCleanup(() => node.removeEventListener(evt, handle, opts));
+    return () => node.removeEventListener(evt, handle, opts);
   });
 };

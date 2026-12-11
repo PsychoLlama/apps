@@ -1,9 +1,10 @@
-import { createEffect, onCleanup, type Accessor } from 'solid-js';
+import { type Accessor } from 'solid-js';
 import {
   autoUpdate,
   type FloatingElement,
   type ReferenceElement,
 } from '@floating-ui/dom';
+import { createEffect } from '@lib/solid-compat';
 
 /**
  * Inputs to {@link useAutoUpdate}.
@@ -49,12 +50,12 @@ export interface AutoUpdateInputs {
  * ```
  */
 export const useAutoUpdate = (inputs: AutoUpdateInputs): void => {
-  createEffect(() => {
-    const anchor = inputs.anchor();
-    const subject = inputs.subject();
+  createEffect(
+    () => [inputs.anchor(), inputs.subject()] as const,
+    ([anchor, subject]) => {
+      if (!anchor || !subject) return undefined;
 
-    if (!anchor || !subject) return;
-
-    onCleanup(autoUpdate(anchor, subject, () => inputs.onUpdate()));
-  });
+      return autoUpdate(anchor, subject, () => inputs.onUpdate());
+    },
+  );
 };

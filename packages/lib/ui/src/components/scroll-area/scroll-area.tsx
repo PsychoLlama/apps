@@ -61,11 +61,11 @@
  * @see https://www.radix-ui.com/primitives/docs/components/scroll-area
  */
 
-import { batch, createEffect, createSignal, onCleanup, Show } from 'solid-js';
+import { batch, createSignal, onCleanup, Show } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -371,87 +371,89 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
 
   // Hover visibility — pointerenter shows, pointerleave starts a hide
   // timer pinned to `scrollHideDelay`.
-  createEffect(() => {
-    if (props.type !== 'hover') return;
-    const root = rootEl();
-    if (!root) return;
-    const onEnter = () => {
-      cancelHoverHide();
-      setHoverVisible(true);
-    };
-    const onLeave = () => {
-      // Skip the hide timer while a drag is in progress so the
-      // pointer wandering off the root doesn't fade out the
-      // scrollbar the user is still holding.
-      if (isDragging()) return;
-      scheduleHoverHide();
-    };
-    root.addEventListener('pointerenter', onEnter);
-    root.addEventListener('pointerleave', onLeave);
-    onCleanup(() => {
-      cancelHoverHide();
-      root.removeEventListener('pointerenter', onEnter);
-      root.removeEventListener('pointerleave', onLeave);
-    });
-  });
+  createEffect(
+    () => (props.type === 'hover' ? rootEl() : undefined),
+    (root) => {
+      if (!root) return undefined;
+      const onEnter = () => {
+        cancelHoverHide();
+        setHoverVisible(true);
+      };
+      const onLeave = () => {
+        // Skip the hide timer while a drag is in progress so the
+        // pointer wandering off the root doesn't fade out the
+        // scrollbar the user is still holding.
+        if (isDragging()) return;
+        scheduleHoverHide();
+      };
+      root.addEventListener('pointerenter', onEnter);
+      root.addEventListener('pointerleave', onLeave);
+      return () => {
+        cancelHoverHide();
+        root.removeEventListener('pointerenter', onEnter);
+        root.removeEventListener('pointerleave', onLeave);
+      };
+    },
+  );
 
   // Scroll-state machine: visibility tracks scroll activity, with a
   // debounced SCROLL_END that kicks the state into `idle`. Each axis
   // is dispatched independently so a vertical scroll never lights up
   // the horizontal bar.
-  createEffect(() => {
-    if (props.type !== 'scroll') return;
-
-    // eslint-disable-next-line solid/reactivity -- false positive: the listener is torn down when the effect re-runs
-    const viewport = viewportEl();
-    if (!viewport) return;
-    let scrollEndTimerX = 0;
-    let scrollEndTimerY = 0;
-    let prevLeft = viewport.scrollLeft;
-    let prevTop = viewport.scrollTop;
-    const onScroll = () => {
-      const left = viewport.scrollLeft;
-      const top = viewport.scrollTop;
-      if (left !== prevLeft) {
-        scrollX.send('SCROLL');
+  createEffect(
+    () => (props.type === 'scroll' ? viewportEl() : undefined),
+    (viewport) => {
+      if (!viewport) return undefined;
+      let scrollEndTimerX = 0;
+      let scrollEndTimerY = 0;
+      let prevLeft = viewport.scrollLeft;
+      let prevTop = viewport.scrollTop;
+      const onScroll = () => {
+        const left = viewport.scrollLeft;
+        const top = viewport.scrollTop;
+        if (left !== prevLeft) {
+          scrollX.send('SCROLL');
+          window.clearTimeout(scrollEndTimerX);
+          scrollEndTimerX = window.setTimeout(
+            () => scrollX.send('SCROLL_END'),
+            100,
+          );
+        }
+        if (top !== prevTop) {
+          scrollY.send('SCROLL');
+          window.clearTimeout(scrollEndTimerY);
+          scrollEndTimerY = window.setTimeout(
+            () => scrollY.send('SCROLL_END'),
+            100,
+          );
+        }
+        prevLeft = left;
+        prevTop = top;
+      };
+      viewport.addEventListener('scroll', onScroll);
+      return () => {
         window.clearTimeout(scrollEndTimerX);
-        scrollEndTimerX = window.setTimeout(
-          () => scrollX.send('SCROLL_END'),
-          100,
-        );
-      }
-      if (top !== prevTop) {
-        scrollY.send('SCROLL');
         window.clearTimeout(scrollEndTimerY);
-        scrollEndTimerY = window.setTimeout(
-          () => scrollY.send('SCROLL_END'),
-          100,
-        );
-      }
-      prevLeft = left;
-      prevTop = top;
-    };
-    viewport.addEventListener('scroll', onScroll);
-    onCleanup(() => {
-      window.clearTimeout(scrollEndTimerX);
-      window.clearTimeout(scrollEndTimerY);
-      viewport.removeEventListener('scroll', onScroll);
-    });
-  });
+        viewport.removeEventListener('scroll', onScroll);
+      };
+    },
+  );
 
   // While an axis sits in `idle`, queue a HIDE event so the scrollbar
   // fades out after `scrollHideDelay`. One effect per axis so each
   // axis's idle window is timed independently.
   const trackHideTimer = (axis: typeof scrollX) => {
-    createEffect(() => {
-      if (props.type !== 'scroll') return;
-      if (axis.state() !== 'idle') return;
-      const timer = window.setTimeout(
-        () => axis.send('HIDE'),
-        scrollHideDelay(),
-      );
-      onCleanup(() => window.clearTimeout(timer));
-    });
+    createEffect(
+      () =>
+        props.type === 'scroll' && axis.state() === 'idle'
+          ? scrollHideDelay()
+          : undefined,
+      (delay) => {
+        if (delay === undefined) return undefined;
+        const timer = window.setTimeout(() => axis.send('HIDE'), delay);
+        return () => window.clearTimeout(timer);
+      },
+    );
   };
   trackHideTimer(scrollX);
   trackHideTimer(scrollY);
@@ -528,96 +530,101 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   // Observe viewport, content, and the scrollbar tracks. Any shape
   // change reschedules `measureSizes` on the next frame to amortize
   // multiple observations into a single layout read.
-  createEffect(() => {
-    const viewport = viewportEl();
-    const content = contentEl();
-    const scrollbarX = scrollbarXEl();
-    const scrollbarY = scrollbarYEl();
-    if (!viewport) return;
-    let rAF = 0;
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(rAF);
-      rAF = requestAnimationFrame(measureSizes);
-    });
-    observer.observe(viewport);
-    if (content) observer.observe(content);
-    if (scrollbarX) observer.observe(scrollbarX);
-    if (scrollbarY) observer.observe(scrollbarY);
-    onCleanup(() => {
-      cancelAnimationFrame(rAF);
-      observer.disconnect();
-    });
-  });
+  createEffect(
+    () => [viewportEl(), contentEl(), scrollbarXEl(), scrollbarYEl()] as const,
+    ([viewport, content, scrollbarX, scrollbarY]) => {
+      if (!viewport) return undefined;
+      let rAF = 0;
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(rAF);
+        rAF = requestAnimationFrame(measureSizes);
+      });
+      observer.observe(viewport);
+      if (content) observer.observe(content);
+      if (scrollbarX) observer.observe(scrollbarX);
+      if (scrollbarY) observer.observe(scrollbarY);
+      return () => {
+        cancelAnimationFrame(rAF);
+        observer.disconnect();
+      };
+    },
+  );
 
   // Re-measure when the size/radius variant changes — the scrollbar's
   // padding and rendered width depend on the active CSS variant.
-  createEffect(() => {
-    void props.size;
-    void props.radius;
-    queueMicrotask(measureSizes);
-  });
+  createEffect(
+    () => [props.size, props.radius] as const,
+    () => {
+      queueMicrotask(measureSizes);
+    },
+  );
 
   // Update thumb position from viewport scroll. Use rAF to avoid
   // scroll-linked layout work, mirroring Radix's "unlinked scroll
-  // listener" trick.
-  createEffect(() => {
-    // eslint-disable-next-line solid/reactivity -- false positive: the listener is torn down when the effect re-runs
-    const viewport = viewportEl();
-    if (!viewport) return;
-    let rAF = 0;
-    const update = () => {
-      // Read both axes' scroll positions before writing either
-      // thumb's transform — interleaving (read X, write X, read Y,
-      // write Y) forces a second layout flush.
-      const xOffset =
-        thumbXEl && enableX()
-          ? getThumbOffsetFromScroll(viewport.scrollLeft, sizesX())
-          : null;
-      const yOffset =
-        thumbYEl && enableY()
-          ? getThumbOffsetFromScroll(viewport.scrollTop, sizesY())
-          : null;
+  // listener" trick. Only the viewport is used below; the rest is
+  // what the first `update()` reads, named so a change to any of it
+  // still re-runs this.
+  createEffect(
+    () => [viewportEl(), enableX(), enableY(), sizesX(), sizesY()] as const,
+    ([viewport]) => {
+      if (!viewport) return undefined;
+      let rAF = 0;
+      const update = () => {
+        // Read both axes' scroll positions before writing either
+        // thumb's transform — interleaving (read X, write X, read Y,
+        // write Y) forces a second layout flush.
+        const xOffset =
+          thumbXEl && enableX()
+            ? getThumbOffsetFromScroll(viewport.scrollLeft, sizesX())
+            : null;
+        const yOffset =
+          thumbYEl && enableY()
+            ? getThumbOffsetFromScroll(viewport.scrollTop, sizesY())
+            : null;
+        if (thumbXEl && xOffset !== null) {
+          thumbXEl.style.transform = `translate3d(${xOffset}px, 0, 0)`;
+        }
+        if (thumbYEl && yOffset !== null) {
+          thumbYEl.style.transform = `translate3d(0, ${yOffset}px, 0)`;
+        }
+      };
+      const onScroll = () => {
+        cancelAnimationFrame(rAF);
+        rAF = requestAnimationFrame(update);
+      };
+      viewport.addEventListener('scroll', onScroll);
+      update();
+      return () => {
+        cancelAnimationFrame(rAF);
+        viewport.removeEventListener('scroll', onScroll);
+      };
+    },
+  );
+
+  // Re-prime thumb transforms when sizes change (resize, layout
+  // shifts, mount). The scroll effect only fires on scroll events.
+  createEffect(
+    () => [viewportEl(), sizesX(), sizesY()] as const,
+    ([viewport, horizontal, vertical]) => {
+      if (!viewport) return;
+
+      // Read both scroll positions before writing either transform —
+      // interleaving forces a second sync layout flush each time
+      // sizes change.
+      const xOffset = thumbXEl
+        ? getThumbOffsetFromScroll(viewport.scrollLeft, horizontal)
+        : null;
+      const yOffset = thumbYEl
+        ? getThumbOffsetFromScroll(viewport.scrollTop, vertical)
+        : null;
       if (thumbXEl && xOffset !== null) {
         thumbXEl.style.transform = `translate3d(${xOffset}px, 0, 0)`;
       }
       if (thumbYEl && yOffset !== null) {
         thumbYEl.style.transform = `translate3d(0, ${yOffset}px, 0)`;
       }
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(rAF);
-      rAF = requestAnimationFrame(update);
-    };
-    viewport.addEventListener('scroll', onScroll);
-    update();
-    onCleanup(() => {
-      cancelAnimationFrame(rAF);
-      viewport.removeEventListener('scroll', onScroll);
-    });
-  });
-
-  // Re-prime thumb transforms when sizes change (resize, layout
-  // shifts, mount). The scroll effect only fires on scroll events.
-  createEffect(() => {
-    const viewport = viewportEl();
-    if (!viewport) return;
-
-    // Read both scroll positions before writing either transform —
-    // interleaving forces a second sync layout flush each time
-    // sizes change.
-    const xOffset = thumbXEl
-      ? getThumbOffsetFromScroll(viewport.scrollLeft, sizesX())
-      : null;
-    const yOffset = thumbYEl
-      ? getThumbOffsetFromScroll(viewport.scrollTop, sizesY())
-      : null;
-    if (thumbXEl && xOffset !== null) {
-      thumbXEl.style.transform = `translate3d(${xOffset}px, 0, 0)`;
-    }
-    if (thumbYEl && yOffset !== null) {
-      thumbYEl.style.transform = `translate3d(0, ${yOffset}px, 0)`;
-    }
-  });
+    },
+  );
 
   // Wheel-on-scrollbar: bind non-passive listeners on each scrollbar
   // element so we can forward the delta to the viewport and
@@ -627,32 +634,34 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   // scroll-blocking listener, since the handler only intercepts events
   // that bubble through the track.
   const bindScrollbarWheel = (axis: 'x' | 'y') => {
-    createEffect(() => {
-      const scrollbar = axis === 'x' ? scrollbarXEl() : scrollbarYEl();
-      if (!scrollbar) return;
-      const handler = (event: WheelEvent) => {
-        const viewport = viewportEl();
-        if (!viewport) return;
-        if (axis === 'x') {
-          // A vertical mouse wheel reports motion in `deltaY` even
-          // when the user wheels over a horizontal scrollbar. Fall
-          // back to `deltaY` so the gesture still moves the viewport.
-          const sizes = sizesX();
-          const next = viewport.scrollLeft + (event.deltaX || event.deltaY);
-          viewport.scrollLeft = next;
-          const max = sizes.content - sizes.viewport;
-          if (next > 0 && next < max) event.preventDefault();
-        } else {
-          const sizes = sizesY();
-          const next = viewport.scrollTop + event.deltaY;
-          viewport.scrollTop = next;
-          const max = sizes.content - sizes.viewport;
-          if (next > 0 && next < max) event.preventDefault();
-        }
-      };
-      scrollbar.addEventListener('wheel', handler, { passive: false });
-      onCleanup(() => scrollbar.removeEventListener('wheel', handler));
-    });
+    createEffect(
+      () => (axis === 'x' ? scrollbarXEl() : scrollbarYEl()),
+      (scrollbar) => {
+        if (!scrollbar) return undefined;
+        const handler = (event: WheelEvent) => {
+          const viewport = viewportEl();
+          if (!viewport) return;
+          if (axis === 'x') {
+            // A vertical mouse wheel reports motion in `deltaY` even
+            // when the user wheels over a horizontal scrollbar. Fall
+            // back to `deltaY` so the gesture still moves the viewport.
+            const sizes = sizesX();
+            const next = viewport.scrollLeft + (event.deltaX || event.deltaY);
+            viewport.scrollLeft = next;
+            const max = sizes.content - sizes.viewport;
+            if (next > 0 && next < max) event.preventDefault();
+          } else {
+            const sizes = sizesY();
+            const next = viewport.scrollTop + event.deltaY;
+            viewport.scrollTop = next;
+            const max = sizes.content - sizes.viewport;
+            if (next > 0 && next < max) event.preventDefault();
+          }
+        };
+        scrollbar.addEventListener('wheel', handler, { passive: false });
+        return () => scrollbar.removeEventListener('wheel', handler);
+      },
+    );
   };
   bindScrollbarWheel('x');
   bindScrollbarWheel('y');

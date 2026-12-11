@@ -45,9 +45,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { createEffect, createSignal, on, onCleanup, type JSX } from 'solid-js';
+import { createSignal, onCleanup, type JSX } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import {
   FloatingRoot,
   type FloatingElement,
@@ -249,9 +249,12 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
   let longPressTimer: ReturnType<typeof setTimeout> | undefined;
   const clearLongPress = () => clearTimeout(longPressTimer);
   onCleanup(clearLongPress);
-  createEffect(() => {
-    if (props.disabled) clearLongPress();
-  });
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) clearLongPress();
+    },
+  );
 
   const isTouchOrPen = (event: PointerEvent) => event.pointerType !== 'mouse';
 
@@ -305,15 +308,13 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
   });
 
   createEffect(
-    on(
-      () => props.open,
-      (open, wasOpen) => {
-        if (open) returnFocus = true;
-        else if (wasOpen && returnFocus && previousFocus?.isConnected) {
-          previousFocus.focus(NO_SCROLL);
-        }
-      },
-    ),
+    () => props.open,
+    (open, wasOpen) => {
+      if (open) returnFocus = true;
+      else if (wasOpen && returnFocus && previousFocus?.isConnected) {
+        previousFocus.focus(NO_SCROLL);
+      }
+    },
   );
 
   return (

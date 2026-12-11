@@ -28,10 +28,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/avatar
  */
 
-import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -149,37 +149,46 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
   // Detached `Image` instance drives the load state — keeps the visible
   // `<img>` out of the tree until it's ready, so the fallback never
   // overlaps a half-painted image.
-  createEffect(() => {
-    const src = props.src;
-    if (!src) {
-      setStatus('idle');
-      return;
-    }
+  createEffect(
+    () =>
+      props.src
+        ? {
+            src: props.src,
+            referrerPolicy: props.referrerPolicy,
+            crossOrigin: props.crossOrigin,
+          }
+        : undefined,
+    (image) => {
+      if (!image) {
+        setStatus('idle');
+        return;
+      }
 
-    setStatus('loading');
-    const img = new Image();
-    if (props.referrerPolicy) img.referrerPolicy = props.referrerPolicy;
-    if (typeof props.crossOrigin === 'string') {
-      img.crossOrigin = props.crossOrigin;
-    }
+      setStatus('loading');
+      const img = new Image();
+      if (image.referrerPolicy) img.referrerPolicy = image.referrerPolicy;
+      if (typeof image.crossOrigin === 'string') {
+        img.crossOrigin = image.crossOrigin;
+      }
 
-    const handleLoad = () => setStatus('loaded');
-    const handleError = () => setStatus('error');
-    img.addEventListener('load', handleLoad);
-    img.addEventListener('error', handleError);
-    img.src = src;
+      const handleLoad = () => setStatus('loaded');
+      const handleError = () => setStatus('error');
+      img.addEventListener('load', handleLoad);
+      img.addEventListener('error', handleError);
+      img.src = image.src;
 
-    // Cached images may already be `complete` before listeners attach;
-    // resolve synchronously so the fallback doesn't flash on remount.
-    if (img.complete && img.naturalWidth > 0) {
-      setStatus('loaded');
-    }
+      // Cached images may already be `complete` before listeners attach;
+      // resolve synchronously so the fallback doesn't flash on remount.
+      if (img.complete && img.naturalWidth > 0) {
+        setStatus('loaded');
+      }
 
-    onCleanup(() => {
-      img.removeEventListener('load', handleLoad);
-      img.removeEventListener('error', handleError);
-    });
-  });
+      return () => {
+        img.removeEventListener('load', handleLoad);
+        img.removeEventListener('error', handleError);
+      };
+    },
+  );
 
   // `delayMs` gates the fallback's first appearance for callers that
   // want to suppress a flash on fast loads. The gate only applies when
@@ -192,17 +201,17 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
   const [canRenderFallback, setCanRenderFallback] = createSignal(
     untrack(() => props.src === undefined || props.delayMs === undefined),
   );
-  createEffect(() => {
-    if (props.src === undefined || props.delayMs === undefined) {
-      setCanRenderFallback(true);
-      return;
-    }
-    const id = window.setTimeout(
-      () => setCanRenderFallback(true),
-      props.delayMs,
-    );
-    onCleanup(() => window.clearTimeout(id));
-  });
+  createEffect(
+    () => (props.src === undefined ? undefined : props.delayMs),
+    (delayMs) => {
+      if (delayMs === undefined) {
+        setCanRenderFallback(true);
+        return;
+      }
+      const id = window.setTimeout(() => setCanRenderFallback(true), delayMs);
+      return () => window.clearTimeout(id);
+    },
+  );
 
   const className = () =>
     clx(

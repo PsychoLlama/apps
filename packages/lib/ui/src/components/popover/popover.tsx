@@ -48,19 +48,12 @@
  * @see https://www.radix-ui.com/themes/docs/components/popover
  */
 
-import {
-  Show,
-  createEffect,
-  createSignal,
-  on,
-  createUniqueId,
-  type JSX,
-} from 'solid-js';
+import { Show, createSignal, createUniqueId, type JSX } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import {
   FloatingBody,
   FloatingRoot,
@@ -265,22 +258,21 @@ const Popover = (rawProps: PopoverProps) => {
   });
 
   createEffect(
-    on(
-      () => props.open,
-      (open, wasOpen) => {
-        if (open) returnFocus = true;
-        else if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
-      },
-    ),
+    () => props.open,
+    (open, wasOpen) => {
+      if (open) returnFocus = true;
+      else if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
+    },
   );
 
   // Into the surface once it's on the page: a fresh one once presence
   // mounts it, or the same one on a reopen that caught it mid-exit. A
   // surface left over from an earlier open is detached, and skipped.
   createEffect(
-    on([() => props.open, surfaceElement], ([open, surface]) => {
+    () => [props.open, surfaceElement()] as const,
+    ([open, surface]) => {
       if (open && surface?.isConnected) focusInto(surface);
-    }),
+    },
   );
 
   return (

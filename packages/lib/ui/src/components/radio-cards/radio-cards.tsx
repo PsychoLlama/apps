@@ -33,11 +33,11 @@
  * @see https://www.radix-ui.com/themes/docs/components/radio-cards
  */
 
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,
@@ -309,10 +309,12 @@ export const RadioCardsItem: ParentComponent<RadioCardsItemProps> = (props) => {
   // skip re-applying when the controlled value didn't move. A keyed
   // effect bypasses spread and writes `.checked` directly.
   let inputRef: HTMLInputElement | undefined;
-  createEffect(() => {
-    ctx.reconcileTick();
-    if (inputRef) inputRef.checked = isChecked();
-  });
+  createEffect(
+    () => [ctx.reconcileTick(), isChecked()] as const,
+    ([, checked]) => {
+      if (inputRef) inputRef.checked = checked;
+    },
+  );
 
   const onChange: JSX.ChangeEventHandler<HTMLInputElement, Event> = (event) => {
     if (typeof props.onChange === 'function') props.onChange(event);

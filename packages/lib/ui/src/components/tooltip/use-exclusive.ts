@@ -1,10 +1,5 @@
-import {
-  createEffect,
-  createSignal,
-  on,
-  onCleanup,
-  type Accessor,
-} from 'solid-js';
+import { createSignal, onCleanup, type Accessor } from 'solid-js';
+import { createEffect } from '@lib/solid-compat';
 
 /** Inputs to {@link useExclusive}. */
 export interface ExclusiveInputs {
@@ -86,21 +81,17 @@ export const useExclusive = (inputs: ExclusiveInputs): Exclusive => {
     if (holder() === inputs.id) vacate();
   };
 
-  createEffect(
-    on(inputs.showing, (showing) => {
-      if (showing) claim(inputs.id);
-      else release();
-    }),
-  );
+  createEffect(inputs.showing, (showing) => {
+    if (showing) claim(inputs.id);
+    else release();
+  });
 
   createEffect(
-    on(
-      holder,
-      (current) => {
-        if (current !== inputs.id && inputs.showing()) inputs.onSuperseded();
-      },
-      { defer: true },
-    ),
+    holder,
+    (current) => {
+      if (current !== inputs.id && inputs.showing()) inputs.onSuperseded();
+    },
+    { defer: true },
   );
 
   onCleanup(release);
