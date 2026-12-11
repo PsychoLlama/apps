@@ -38,21 +38,19 @@ export type ButtonProps =
 /** What a button fills in unless told otherwise. */
 const DEFAULTS = { as: 'button', ...buttonStyleDefaults } as const;
 
-/** Props the button consumes itself, kept off the host element. */
-const OWN_KEYS = [
-  ...marginPropKeys,
-  ...testIdPropKeys,
-  ...buttonStylePropKeys,
-  ...skeletonPropKeys,
-  'as',
-  'class',
-  'children',
-] as const;
-
 /** Interactive button for triggering actions. */
 const Button: ParentComponent<ButtonProps> = (rawProps) => {
   const props = defaults(rawProps, DEFAULTS);
-  const rest = omit(props, ...OWN_KEYS);
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
+    ...buttonStylePropKeys,
+    ...skeletonPropKeys,
+    'as',
+    'class',
+    'children',
+  );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
