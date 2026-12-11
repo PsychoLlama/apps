@@ -9,9 +9,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/badge
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -58,18 +58,16 @@ export interface BadgeProps
 
 /** Compact label or status indicator. Inline; pill-shaped by default. */
 const Badge: ParentComponent<BadgeProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 1 as const,
-      variant: 'soft' as const,
-      color: 'accent' as const,
-      highContrast: false,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 1,
+    variant: 'soft',
+    color: 'accent',
+    highContrast: false,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'color',
@@ -78,25 +76,25 @@ const Badge: ParentComponent<BadgeProps> = (rawProps) => {
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const contrast = () => (local.highContrast ? 'high' : 'normal');
+  const contrast = () => (props.highContrast ? 'high' : 'normal');
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      css.size[local.size],
-      local.radius && css.cornerRadius[local.radius],
-      css.variantColor[local.variant][local.color][contrast()],
+      css.size[props.size],
+      props.radius && css.cornerRadius[props.radius],
+      css.variantColor[props.variant][props.color][contrast()],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <span class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <span class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </span>
   );
 };
