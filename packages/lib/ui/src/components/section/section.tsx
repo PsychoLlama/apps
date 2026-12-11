@@ -12,9 +12,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/section
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -45,29 +45,30 @@ export type SectionProps = SectionOwnProps &
 
 /** Landmark `<section>` with vertical padding for page rhythm. */
 const Section: Component<SectionProps> = (rawProps) => {
-  const props = mergeProps({ size: 3 as const }, rawProps);
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { size: 3 });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      css.size[local.size],
+      css.size[props.size],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <section class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <section class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </section>
   );
 };
