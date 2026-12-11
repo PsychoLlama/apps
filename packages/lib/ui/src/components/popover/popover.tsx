@@ -54,14 +54,13 @@ import {
   createSignal,
   on,
   createUniqueId,
-  mergeProps,
-  splitProps,
   type JSX,
 } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   FloatingBody,
   FloatingRoot,
@@ -209,9 +208,10 @@ const TETHER: FloatingTether = {
  * non-modal dialog: the rest of the page stays interactive.
  */
 const Popover = (rawProps: PopoverProps) => {
-  const props = mergeProps(DEFAULTS, rawProps);
-  const [tid, withoutTid] = splitProps(props, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'open',
     'onOpenChange',
     'display',
@@ -224,7 +224,7 @@ const Popover = (rawProps: PopoverProps) => {
     'maxWidth',
     'class',
     'children',
-  ]);
+  );
 
   const [root, setRoot] = createSignal<HTMLElement>();
   const [trigger, setTrigger] = createSignal<HTMLElement>();
@@ -233,21 +233,21 @@ const Popover = (rawProps: PopoverProps) => {
 
   // Holds the window mounted while its exit plays.
   const presence = createPresence({
-    open: () => local.open,
+    open: () => props.open,
     element: windowElement,
   });
   const contentId = createUniqueId();
-  const surface = () => SURFACE_BY_SIZE[local.size];
+  const surface = () => SURFACE_BY_SIZE[props.size];
 
   const triggerProps: PopoverTriggerProps = {
     'aria-haspopup': 'dialog',
     get 'aria-expanded'() {
-      return local.open;
+      return props.open;
     },
     get 'aria-controls'() {
-      return local.open ? contentId : undefined;
+      return props.open ? contentId : undefined;
     },
-    onClick: () => local.onOpenChange(!local.open),
+    onClick: () => props.onOpenChange(!props.open),
     ref: setTrigger,
   };
 
@@ -256,17 +256,17 @@ const Popover = (rawProps: PopoverProps) => {
   let returnFocus = true;
 
   useDismissal({
-    open: () => local.open,
+    open: () => props.open,
     root,
     dismiss: (reason: DismissalReason) => {
       if (reason === 'outside') returnFocus = false;
-      local.onOpenChange(false);
+      props.onOpenChange(false);
     },
   });
 
   createEffect(
     on(
-      () => local.open,
+      () => props.open,
       (open, wasOpen) => {
         if (open) returnFocus = true;
         else if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
@@ -278,7 +278,7 @@ const Popover = (rawProps: PopoverProps) => {
   // mounts it, or the same one on a reopen that caught it mid-exit. A
   // surface left over from an earlier open is detached, and skipped.
   createEffect(
-    on([() => local.open, surfaceElement], ([open, surface]) => {
+    on([() => props.open, surfaceElement], ([open, surface]) => {
       if (open && surface?.isConnected) focusInto(surface);
     }),
   );
@@ -286,28 +286,28 @@ const Popover = (rawProps: PopoverProps) => {
   return (
     <FloatingRoot
       ref={setRoot}
-      display={local.display}
+      display={props.display}
       class={css.root}
       style={assignInlineVars({
-        ...(local.maxWidth !== undefined && {
-          [css.maxWidth]: local.maxWidth,
+        ...(props.maxWidth !== undefined && {
+          [css.maxWidth]: props.maxWidth,
         }),
       })}
     >
-      {local.children(triggerProps)}
+      {props.children(triggerProps)}
 
       <Show when={presence.mounted()}>
         <FloatingWindow
           {...presence.props}
           ref={setWindowElement}
           class={motion.window}
-          side={local.side}
-          align={local.align}
-          sideOffset={local.sideOffset}
-          alignOffset={local.alignOffset}
+          side={props.side}
+          align={props.align}
+          sideOffset={props.sideOffset}
+          alignOffset={props.alignOffset}
           radius={surface().radius}
           tether={TETHER}
-          testId={tid.testId}
+          testId={props.testId}
         >
           <FloatingBody
             {...rest}
@@ -316,10 +316,10 @@ const Popover = (rawProps: PopoverProps) => {
             id={contentId}
             tabindex={-1}
             p={surface().padding}
-            class={clx(css.content, local.class)}
-            testId={`${tid.testId}-surface`}
+            class={clx(css.content, props.class)}
+            testId={`${props.testId}-surface`}
           >
-            {local.content}
+            {props.content}
           </FloatingBody>
         </FloatingWindow>
       </Show>

@@ -9,7 +9,7 @@ import { render, screen, waitFor } from '@solidjs/testing-library';
 import { userEvent } from 'vitest/browser';
 import Button from '../../button/button';
 import Dialog from '../../dialog/dialog';
-import Popover from '../popover';
+import Popover, { type PopoverTriggerProps } from '../popover';
 import * as fixture from './popover.test.browser.css';
 
 /** A field to land focus on. */
@@ -72,6 +72,57 @@ const closed = () =>
   waitFor(() => expect(screen.queryByTestId('popover')).toBeNull());
 
 describe('Popover', () => {
+  // --- Defaults ---
+
+  it('treats an undefined prop as one that was never passed', async () => {
+    const noop = () => {};
+    const child = (trigger: PopoverTriggerProps) => (
+      <Button as="button" testId="trigger" {...trigger}>
+        Share
+      </Button>
+    );
+
+    render(() => (
+      <>
+        <Popover
+          open
+          display="block"
+          testId="bare"
+          content={<Field />}
+          onOpenChange={noop}
+        >
+          {child}
+        </Popover>
+        <Popover
+          open
+          display="block"
+          testId="explicit"
+          content={<Field />}
+          onOpenChange={noop}
+          side={undefined}
+          align={undefined}
+          sideOffset={undefined}
+          alignOffset={undefined}
+          size={undefined}
+        >
+          {child}
+        </Popover>
+      </>
+    ));
+
+    const bare = await screen.findByTestId('bare-surface');
+    const explicit = await screen.findByTestId('explicit-surface');
+
+    expect(explicit.className).toBe(bare.className);
+    expect(explicit.getAttribute('style')).toBe(bare.getAttribute('style'));
+
+    await waitFor(() => {
+      const placed = screen.getByTestId('explicit');
+      expect(placed).toHaveAttribute('data-side', 'bottom');
+      expect(placed).toHaveAttribute('data-align', 'start');
+    });
+  });
+
   // --- Accessibility ---
 
   it('starts closed, with nothing to control', () => {
