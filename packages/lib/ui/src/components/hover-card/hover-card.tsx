@@ -71,18 +71,11 @@
  * @see https://www.radix-ui.com/primitives/docs/components/hover-card
  */
 
-import {
-  createEffect,
-  createSignal,
-  createUniqueId,
-  on,
-  onCleanup,
-  type JSX,
-} from 'solid-js';
+import { createSignal, createUniqueId, onCleanup, type JSX } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import {
   FloatingBody,
@@ -281,19 +274,17 @@ const HoverCard = (rawProps: HoverCardProps) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   createEffect(
-    on(
-      wanted,
-      (wanted) => {
-        clearTimeout(timer);
-        if (wanted === open()) return;
+    wanted,
+    (wanted) => {
+      clearTimeout(timer);
+      if (wanted === open()) return;
 
-        timer = setTimeout(
-          () => setOpen(wanted),
-          wanted ? OPEN_DELAY : CLOSE_DELAY,
-        );
-      },
-      { defer: true },
-    ),
+      timer = setTimeout(
+        () => setOpen(wanted),
+        wanted ? OPEN_DELAY : CLOSE_DELAY,
+      );
+    },
+    { defer: true },
   );
 
   onCleanup(() => clearTimeout(timer));
