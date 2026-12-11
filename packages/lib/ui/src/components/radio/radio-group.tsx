@@ -24,15 +24,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/radio-group
  */
 
-import {
-  createEffect,
-  createSignal,
-  mergeProps,
-  Show,
-  splitProps,
-} from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import { type MarginProps } from '../../props/margin';
 import {
   type SelectableProps,
@@ -124,23 +119,21 @@ export interface RadioGroupRootProps
 export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
   rawProps,
 ) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      color: 'accent' as const,
-      orientation: 'vertical' as const,
-      disabled: false,
-      required: false,
-    },
-    rawProps,
-  );
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    color: 'accent',
+    orientation: 'vertical',
+    disabled: false,
+    required: false,
+  });
 
   // Margin props, skeleton, testId, class, and the rest of the
   // standard HTML attributes pass through to `<Flex>` directly — Flex
   // already owns box props, skeleton plumbing, and class composition.
   // The keys we extract are the radiogroup's own knobs plus children.
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'size',
     'variant',
     'color',
@@ -151,23 +144,23 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
     'value',
     'onValueChange',
     'children',
-  ]);
+  );
 
   const [reconcileTick, setReconcileTick] = createSignal(0);
 
   const ctx: RadioGroupContextValue = {
     get name() {
-      return local.name;
+      return props.name;
     },
-    size: () => local.size,
-    variant: () => local.variant,
-    color: () => local.color,
-    value: () => local.value,
-    disabled: () => local.disabled,
-    required: () => local.required,
+    size: () => props.size,
+    variant: () => props.variant,
+    color: () => props.color,
+    value: () => props.value,
+    disabled: () => props.disabled,
+    required: () => props.required,
     reconcileTick,
     notifyChange: (next) => {
-      local.onValueChange(next);
+      props.onValueChange(next);
       setReconcileTick((tick) => tick + 1);
     },
   };
@@ -177,21 +170,21 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
       <Flex
         {...rest}
         as="div"
-        direction={local.orientation === 'horizontal' ? 'row' : 'column'}
-        wrap={local.orientation === 'horizontal' ? 'wrap' : 'nowrap'}
-        gap={local.orientation === 'horizontal' ? 3 : 1}
+        direction={props.orientation === 'horizontal' ? 'row' : 'column'}
+        wrap={props.orientation === 'horizontal' ? 'wrap' : 'nowrap'}
+        gap={props.orientation === 'horizontal' ? 3 : 1}
         role="radiogroup"
-        aria-orientation={local.orientation}
-        aria-required={local.required ? true : undefined}
+        aria-orientation={props.orientation}
+        aria-required={props.required ? true : undefined}
         // `data-disabled` (matches the upstream Radix primitive)
         // rather than `aria-disabled`, which isn't part of the
         // WAI-ARIA radio group pattern and may double-announce when
         // every item is already `disabled` natively. Consumers can
         // style the disabled root via the `:where([data-disabled])`
         // attribute selector.
-        data-disabled={local.disabled ? '' : undefined}
+        data-disabled={props.disabled ? '' : undefined}
       >
-        {local.children}
+        {props.children}
       </Flex>
     </RadioGroupContext.Provider>
   );
@@ -234,12 +227,11 @@ export interface RadioGroupItemProps
 }
 
 /** Single radio inside a `RadioGroupRoot`. */
-export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (
-  rawProps,
-) => {
+export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (props) => {
   const ctx = useRadioGroupContext();
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'value',
     'disabled',
     'class',
@@ -248,10 +240,10 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (
     'onKeyDown',
     'style',
     ...selectablePropKeys,
-  ]);
+  );
 
-  const isChecked = () => ctx.value() === local.value;
-  const isDisabled = () => ctx.disabled() || local.disabled === true;
+  const isChecked = () => ctx.value() === props.value;
+  const isDisabled = () => ctx.disabled() || props.disabled === true;
 
   // Reconcile the input's `.checked` property after every change event.
   // The JSX `checked={isChecked()}` binding is routed through Solid's
@@ -275,14 +267,14 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (
     // The change event on `<input>` is not cancelable, so a consumer
     // calling `preventDefault()` is a no-op — the controlled `value`
     // on the group is the only way to suppress the visual update.
-    if (typeof local.onChange === 'function') local.onChange(event);
-    ctx.notifyChange(local.value);
+    if (typeof props.onChange === 'function') props.onChange(event);
+    ctx.notifyChange(props.value);
   };
 
   const onKeyDown: JSX.EventHandler<HTMLInputElement, KeyboardEvent> = (
     event,
   ) => {
-    if (typeof local.onKeyDown === 'function') local.onKeyDown(event);
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
     if (event.defaultPrevented) return;
 
     // WAI-ARIA radio group spec: Enter does not activate radios — only
@@ -299,7 +291,7 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (
       // When no children are present, the consumer's `class` lands on
       // the input itself; otherwise it lands on the wrapping label
       // (set in the JSX below).
-      local.children === undefined && local.class,
+      props.children === undefined && props.class,
     );
 
   const renderInput = () => (
@@ -310,22 +302,22 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (
       }}
       type="radio"
       name={ctx.name}
-      value={local.value}
+      value={props.value}
       checked={isChecked()}
       disabled={isDisabled()}
       required={ctx.required()}
       class={inputClassName()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       onChange={onChange}
       onKeyDown={onKeyDown}
       // The wrapping label takes its own `style`, so only forward to
       // the input when there's no label.
-      style={local.children === undefined ? local.style : undefined}
+      style={props.children === undefined ? props.style : undefined}
     />
   );
 
   return (
-    <Show when={local.children !== undefined} fallback={renderInput()}>
+    <Show when={props.children !== undefined} fallback={renderInput()}>
       <Text
         as="label"
         size={ctx.size()}
@@ -334,12 +326,12 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (
         // `user-select: none` on the input itself (see `radio-group.css`),
         // so dragging across the disc never starts a selection — only the
         // label text does, and only when `selectable` is set.
-        selectable={local.selectable ?? false}
-        class={clx(css.item, local.class)}
-        style={local.style}
+        selectable={props.selectable ?? false}
+        class={clx(css.item, props.class)}
+        style={props.style}
       >
         {renderInput()}
-        <span class={css.itemInner}>{local.children}</span>
+        <span class={css.itemInner}>{props.children}</span>
       </Text>
     </Show>
   );
