@@ -28,7 +28,6 @@
  * @see https://www.radix-ui.com/themes/docs/components/checkbox-group
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { Component, JSX, ParentComponent } from 'solid-js';
 import type { MarginProps } from '../../props/margin';
 import type { SkeletonProps } from '../../props/skeleton';
@@ -46,6 +45,7 @@ import {
   useCheckboxGroupContext,
   type CheckboxGroupContextValue,
 } from './context';
+import { defaults, omit } from '@lib/solid-compat';
 
 /**
  * `CheckboxGroupRoot` props. Renders a `<div role="group">` stacking its
@@ -96,17 +96,15 @@ export interface CheckboxGroupRootProps
 export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
   rawProps,
 ) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      color: 'accent' as const,
-      disabled: false,
-      required: false,
-    },
-    rawProps,
-  );
-  const [local, rest] = splitProps(props, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    color: 'accent',
+    disabled: false,
+    required: false,
+  });
+  const rest = omit(
+    props,
     'size',
     'variant',
     'color',
@@ -115,19 +113,19 @@ export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
     'required',
     'value',
     'onValueChange',
-  ]);
+  );
 
   const ctx: CheckboxGroupContextValue = {
     get name() {
-      return local.name;
+      return props.name;
     },
-    size: () => local.size,
-    variant: () => local.variant,
-    color: () => local.color,
-    value: () => local.value,
-    disabled: () => local.disabled,
-    required: () => local.required,
-    onValueChange: (next) => local.onValueChange(next),
+    size: () => props.size,
+    variant: () => props.variant,
+    color: () => props.color,
+    value: () => props.value,
+    disabled: () => props.disabled,
+    required: () => props.required,
+    onValueChange: (next) => props.onValueChange(next),
   };
 
   return (
@@ -138,7 +136,7 @@ export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
         role="group"
         // `data-disabled` rather than `aria-disabled` — matches
         // `CheckboxCards`; every item is already `disabled` natively.
-        data-disabled={local.disabled ? '' : undefined}
+        data-disabled={props.disabled ? '' : undefined}
         direction="column"
         gap={1}
       />
@@ -180,12 +178,12 @@ export interface CheckboxGroupItemProps extends Omit<
 /** A single checkbox inside a `CheckboxGroupRoot`. */
 export const CheckboxGroupItem: Component<CheckboxGroupItemProps> = (props) => {
   const ctx = useCheckboxGroupContext();
-  const [item, rest] = splitProps(props, ['value', 'disabled', 'required']);
+  const rest = omit(props, 'value', 'disabled', 'required');
 
   return (
     <Checkbox
       {...rest}
-      {...bindMultiSelectItem(ctx, item)}
+      {...bindMultiSelectItem(ctx, props)}
       size={ctx.size()}
       variant={ctx.variant()}
       color={ctx.color()}
