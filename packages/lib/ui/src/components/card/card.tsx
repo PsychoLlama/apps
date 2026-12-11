@@ -9,10 +9,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/card
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -62,41 +62,39 @@ function Card(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = mergeProps(
-    { size: 1 as const, variant: 'surface' as const },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { size: 1, variant: 'surface' });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'as',
     'size',
     'variant',
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      css.size[local.size],
-      css.variant[local.variant],
-      interactiveTags.has(local.as) && css.interactive,
+      css.size[props.size],
+      css.variant[props.variant],
+      interactiveTags.has(props.as) && css.interactive,
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
     <Dynamic
-      component={local.as}
+      component={props.as}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 }
