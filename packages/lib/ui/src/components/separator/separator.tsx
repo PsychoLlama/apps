@@ -12,9 +12,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/separator
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -53,41 +53,39 @@ export interface SeparatorProps
 
 /** Visual divider between sibling content. */
 const Separator: Component<SeparatorProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      orientation: 'horizontal' as const,
-      size: 1 as const,
-      color: 'neutral' as const,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    orientation: 'horizontal',
+    size: 1,
+    color: 'neutral',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'orientation',
     'size',
     'color',
     'decorative',
     'class',
-  ]);
+  );
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      css.orientation[local.orientation],
-      css.size[local.orientation][local.size],
-      css.color[local.color],
-      local.class,
+      css.orientation[props.orientation],
+      css.size[props.orientation][props.size],
+      css.color[props.color],
+      props.class,
     );
 
   return (
     <hr
       class={className()}
-      data-testid={tid.testId}
-      role={local.decorative ? 'none' : undefined}
+      data-testid={props.testId}
+      role={props.decorative ? 'none' : undefined}
       aria-orientation={
-        !local.decorative && local.orientation === 'vertical'
+        !props.decorative && props.orientation === 'vertical'
           ? 'vertical'
           : undefined
       }
