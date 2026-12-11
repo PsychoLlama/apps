@@ -2,9 +2,10 @@ import '@lib/theme';
 
 import { MetaProvider } from '@solidjs/meta';
 import { Router } from '@solidjs/router';
-import { FileRoutes } from '@solidjs/start/router';
+import { pageRoutes } from 'virtual:file-routes';
 import { ErrorBoundary, onMount, Suspense } from 'solid-js';
 import { EffectsRoot } from '@lib/effects/solid';
+import { FileRoutes } from '@lib/solid-compat';
 import { installServiceWorker } from '@lib/service-worker/client';
 import { ErrorBoundaryFallback } from '@lib/shell';
 import { Branding } from '@lib/shell/branding';
@@ -47,7 +48,7 @@ export default function App() {
         );
       }}
     >
-      <FileRoutes />
+      <FileRoutes entries={pageRoutes} />
     </Router>
   );
 }

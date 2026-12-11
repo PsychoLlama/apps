@@ -434,6 +434,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../../lib/solid-compat
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -504,6 +507,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../../lib/solid-compat
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -568,6 +574,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../../lib/solid-compat
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -678,6 +687,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../../lib/solid-compat
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
