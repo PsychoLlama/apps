@@ -1,4 +1,5 @@
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
+import { fileRoutes } from 'filesystem-routing/vite';
 import Icons from 'unplugin-icons/vite';
 import type { PluginOption } from 'vite';
 import { assertHashedAssets } from '@dev/vite-plugin-assert-hashed-assets';
@@ -76,7 +77,8 @@ export type SubstrateOptions = PackageOptions | AppOptions;
  * The plugin pipeline every package builds with: git-aware file
  * watching, instrumentation scopes, Solid, vanilla-extract, icon
  * components, `?to-png=<size>` SVG imports and `?inline-script` head
- * scripts. Apps swap Solid for SolidStart, add Nitro, and can opt into a
+ * scripts. Apps swap Solid for SolidStart, add Nitro and the
+ * `virtual:file-routes` manifest, and can opt into a
  * PWA manifest, service worker and redirects. Apps always get `_headers`
  * with the house cache policy, and their dev servers print browser logs.
  * Package-specific plugins go alongside it.
@@ -87,6 +89,13 @@ export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
   return [
     gitignore(),
     instrumentationScope(),
+
+    // Serves the `src/routes` manifest from `virtual:file-routes`, for
+    // apps moving off SolidStart's `<FileRoutes />`. Ahead of SolidStart:
+    // its lazy-asset plugin appends an `id$$` export to route modules,
+    // which the `?pick=` transform here strips if it runs second,
+    // silently dropping per-route CSS and preload links.
+    app && fileRoutes({ buildInputs: 'client' }),
     app ? solidStart(app.solid, app.solidStart) : solid(options.solid),
     svgToPng(),
 

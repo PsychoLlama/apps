@@ -30,6 +30,7 @@
     "@lib/holz-vite-backend": "workspace:*",
     "@solidjs/start": "catalog:",
     "@vanilla-extract/vite-plugin": "catalog:",
+    "filesystem-routing": "catalog:",
     "nitro": "catalog:",
     "unplugin-icons": "catalog:",
     "vite-plugin-solid": "catalog:"

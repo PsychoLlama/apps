@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { PageFileSystemRouter, stripRouteGroups } from 'filesystem-routing';
-import { DEFAULT_EXTENSIONS, fileRoutes } from 'filesystem-routing/vite';
+import { DEFAULT_EXTENSIONS } from 'filesystem-routing/vite';
 import { defineConfig } from 'vite';
 import { substrate } from '@dev/vite-plugin-substrate';
 import { DEFAULT_THEME_ID, THEME_COLORS } from '@lib/theme/constants';
@@ -26,10 +26,6 @@ const staticPages = (await router.getRoutes())
 
 export default defineConfig({
   plugins: [
-    // Ahead of substrate: SolidStart's lazy-asset plugin appends an `id$$`
-    // export to route modules, and must run after the `?pick=` transform
-    // or the export is tree-shaken away.
-    fileRoutes({ router, buildInputs: 'client' }),
     substrate({
       type: 'app',
       nitro(options) {
