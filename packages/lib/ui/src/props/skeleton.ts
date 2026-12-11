@@ -28,7 +28,7 @@ interface SkeletonAttrs {
  * conditional, the spread would otherwise clear consumer-supplied
  * `aria-hidden` / `inert` on every non-skeleton render:
  *
- *   const merged = mergeProps(rest, () => resolveSkeletonAttrs(local));
+ *   const merged = mergeProps(rest, () => resolveSkeletonAttrs(props));
  *   return <Dynamic ... {...merged} />;
  */
 export const resolveSkeletonAttrs = ({
@@ -39,12 +39,12 @@ export const resolveSkeletonAttrs = ({
 /**
  * Bundled skeleton plumbing for components.
  *
- * Pair with a parent `splitProps(..., [...skeletonPropKeys, ...])`
- * so `skeleton` lives in the same `local` bag this helper reads.
- * Returns a `[skeletonClass, skeletonProps]` tuple to mirror Solid's
- * `splitProps` shape and so the call-site names mangle freely:
+ * Takes the component's props and the rest it got from
+ * `omit(props, ...skeletonPropKeys, ...)`. Returns a
+ * `[skeletonClass, skeletonProps]` tuple so the call-site names
+ * mangle freely:
  * - `skeletonClass`: a `() => string | false | undefined` accessor
- *   to drop into the component's class list before `local.class`.
+ *   to drop into the component's class list before `props.class`.
  * - `skeletonProps`: a Solid-merged proxy of the rest props that
  *   adds `aria-hidden`, `inert`, and `tabindex={-1}` while skeleton
  *   is on. Spread it onto the host element instead of the raw `rest`.
@@ -54,12 +54,12 @@ export const resolveSkeletonAttrs = ({
  * `aria-hidden` / `inert` / `tabindex` survive non-skeleton state.
  */
 export const useSkeleton = <R extends object>(
-  local: SkeletonProps,
+  props: SkeletonProps,
   rest: R,
 ): readonly [() => string | false | undefined, R] => {
   const skeletonProps = mergeProps(rest, () =>
-    resolveSkeletonAttrs(local),
+    resolveSkeletonAttrs(props),
   ) as R;
-  const skeletonClass = () => resolveSkeletonClass(local);
+  const skeletonClass = () => resolveSkeletonClass(props);
   return [skeletonClass, skeletonProps] as const;
 };

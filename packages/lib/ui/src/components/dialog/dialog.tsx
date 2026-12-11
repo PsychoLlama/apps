@@ -53,16 +53,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/dialog
  */
 
-import {
-  Show,
-  createEffect,
-  createSignal,
-  createUniqueId,
-  mergeProps,
-  splitProps,
-} from 'solid-js';
+import { Show, createEffect, createSignal, createUniqueId } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import Heading from '../heading/heading';
 import Text from '../text/text';
 import { createPresence } from '../_internal/presence';
@@ -143,12 +137,14 @@ export interface DialogProps
  * regardless of where it sits in the tree.
  */
 const Dialog: ParentComponent<DialogProps> = (rawProps) => {
-  const props = mergeProps(
-    { size: 3 as const, align: 'center' as const, dismissal: 'any' as const },
-    rawProps,
-  );
-  const [tid, withoutTid] = splitProps(props, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 3,
+    align: 'center',
+    dismissal: 'any',
+  });
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'open',
     'onOpenChange',
     'title',
@@ -160,13 +156,13 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
     'maxWidth',
     'class',
     'children',
-  ]);
+  );
 
   // Two routes, one prop: the keyboard route without the pointer one is
   // the only combination worth naming, so the states are ordered rather
   // than crossed.
-  const escapeDismisses = () => local.dismissal !== 'none';
-  const outsideDismisses = () => local.dismissal === 'any';
+  const escapeDismisses = () => props.dismissal !== 'none';
+  const outsideDismisses = () => props.dismissal === 'any';
 
   const titleId = createUniqueId();
   const descriptionId = createUniqueId();
@@ -178,7 +174,7 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
   // animation settles. `data-state` rides out onto the overlay for the
   // stylesheet to key both directions off.
   const presence = createPresence({
-    open: () => local.open,
+    open: () => props.open,
     element: () => overlayRef,
   });
 
@@ -229,7 +225,7 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
   const onCancel: JSX.EventHandler<HTMLDialogElement, Event> = (event) => {
     forcedDismissal = !event.cancelable;
     event.preventDefault();
-    if (escapeDismisses()) local.onOpenChange(false);
+    if (escapeDismisses()) props.onOpenChange(false);
   };
 
   // Fires for closes the component didn't initiate: the forced dismissal
@@ -241,13 +237,13 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
     const forced = forcedDismissal;
     forcedDismissal = false;
 
-    if (!local.open) return;
+    if (!props.open) return;
 
     // A forced dismissal was already offered to the call site by
     // `onCancel` — or withheld, if the dialog refuses dismissal. Either
     // way `open` is still true, so the dialog goes back up. Anything
     // else is a fresh request the call site hasn't seen yet.
-    if (!forced) local.onOpenChange(false);
+    if (!forced) props.onOpenChange(false);
     setRestored(true);
     setResyncTick((tick) => tick + 1);
   };
@@ -267,10 +263,10 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
   const onClick: JSX.EventHandler<HTMLDialogElement, MouseEvent> = (event) => {
     if (!outsideDismisses()) return;
     if (pressedInsidePanel || isInsidePanel(event.target)) return;
-    local.onOpenChange(false);
+    props.onOpenChange(false);
   };
 
-  const panelClass = () => clx(css.panel, css.size[local.size], local.class);
+  const panelClass = () => clx(css.panel, css.size[props.size], props.class);
 
   return (
     <dialog
@@ -278,10 +274,10 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
         overlayRef = el;
       }}
       class={css.overlay}
-      role={local.role}
+      role={props.role}
       aria-labelledby={titleId}
       aria-describedby={
-        local.description === undefined ? undefined : descriptionId
+        props.description === undefined ? undefined : descriptionId
       }
       onCancel={onCancel}
       onClose={onClose}
@@ -292,15 +288,15 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
     >
       <Show when={presence.mounted()}>
         <div class={css.scroll}>
-          <div class={clx(css.scrollPadding, css.align[local.align])}>
+          <div class={clx(css.scrollPadding, css.align[props.align])}>
             <div
               {...rest}
               ref={(el) => {
                 panelRef = el;
               }}
               class={panelClass()}
-              style={{ 'max-width': local.maxWidth }}
-              data-testid={tid.testId}
+              style={{ 'max-width': props.maxWidth }}
+              data-testid={props.testId}
             >
               <Heading
                 as="h2"
@@ -310,9 +306,9 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
                 selectable
                 class={css.title}
               >
-                {local.title}
+                {props.title}
               </Heading>
-              <Show when={local.description !== undefined}>
+              <Show when={props.description !== undefined}>
                 <Text
                   as="p"
                   id={descriptionId}
@@ -320,10 +316,10 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
                   selectable
                   class={css.description}
                 >
-                  {local.description}
+                  {props.description}
                 </Text>
               </Show>
-              {local.children}
+              {props.children}
             </div>
           </div>
         </div>

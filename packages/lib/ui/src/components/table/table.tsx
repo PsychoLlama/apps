@@ -26,9 +26,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/table
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -83,39 +83,37 @@ export interface TableRootProps
 
 /** Scroll wrapper around a `<table>`. Owns size and variant. */
 export const TableRoot: ParentComponent<TableRootProps> = (rawProps) => {
-  const props = mergeProps(
-    { size: 2 as const, variant: 'ghost' as const },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { size: 2, variant: 'ghost' });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'layout',
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.variant[local.variant],
+      css.size[props.size],
+      css.variant[props.variant],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   const tableClassName = () =>
-    clx(css.table, local.layout && css.layout[local.layout]);
+    clx(css.table, props.layout && css.layout[props.layout]);
 
   return (
-    <div class={className()} data-testid={tid.testId} {...skeletonProps}>
+    <div class={className()} data-testid={props.testId} {...skeletonProps}>
       <ScrollArea>
-        <table class={tableClassName()}>{local.children}</table>
+        <table class={tableClassName()}>{props.children}</table>
       </ScrollArea>
     </div>
   );
@@ -125,15 +123,14 @@ export interface TableHeaderProps
   extends TestIdProps, JSX.HTMLAttributes<HTMLTableSectionElement> {}
 
 /** `<thead>` section. Holds column header rows. */
-export const TableHeader: ParentComponent<TableHeaderProps> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['class', 'children']);
+export const TableHeader: ParentComponent<TableHeaderProps> = (props) => {
+  const rest = omit(props, ...testIdPropKeys, 'class', 'children');
 
-  const className = () => clx(css.header, local.class);
+  const className = () => clx(css.header, props.class);
 
   return (
-    <thead {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <thead {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </thead>
   );
 };
@@ -142,15 +139,14 @@ export interface TableBodyProps
   extends TestIdProps, JSX.HTMLAttributes<HTMLTableSectionElement> {}
 
 /** `<tbody>` section. Holds data rows. */
-export const TableBody: ParentComponent<TableBodyProps> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['class', 'children']);
+export const TableBody: ParentComponent<TableBodyProps> = (props) => {
+  const rest = omit(props, ...testIdPropKeys, 'class', 'children');
 
-  const className = () => clx(css.body, local.class);
+  const className = () => clx(css.body, props.class);
 
   return (
-    <tbody {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <tbody {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </tbody>
   );
 };
@@ -162,16 +158,15 @@ export interface TableRowProps
 }
 
 /** `<tr>` row. Optionally aligns its cells along the cross axis. */
-export const TableRow: ParentComponent<TableRowProps> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['align', 'class', 'children']);
+export const TableRow: ParentComponent<TableRowProps> = (props) => {
+  const rest = omit(props, ...testIdPropKeys, 'align', 'class', 'children');
 
   const className = () =>
-    clx(css.row, local.align && css.align[local.align], local.class);
+    clx(css.row, props.align && css.align[props.align], props.class);
 
   return (
-    <tr {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <tr {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </tr>
   );
 };
@@ -186,26 +181,27 @@ export interface TableCellProps
 }
 
 /** `<td>` data cell. */
-export const TableCell: ParentComponent<TableCellProps> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+export const TableCell: ParentComponent<TableCellProps> = (props) => {
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'justify',
     'selectable',
     'class',
     'children',
-  ]);
+  );
 
   const className = () =>
     clx(
       css.cell,
-      local.justify && css.justify[local.justify],
-      resolveSelectableClass(local),
-      local.class,
+      props.justify && css.justify[props.justify],
+      resolveSelectableClass(props),
+      props.class,
     );
 
   return (
-    <td {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <td {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </td>
   );
 };
@@ -222,27 +218,28 @@ export interface TableColumnHeaderCellProps
 /** `<th scope="col">` cell. Labels a column. */
 export const TableColumnHeaderCell: ParentComponent<
   TableColumnHeaderCellProps
-> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+> = (props) => {
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'justify',
     'selectable',
     'class',
     'children',
-  ]);
+  );
 
   const className = () =>
     clx(
       css.cell,
       css.columnHeaderCell,
-      local.justify && css.justify[local.justify],
-      resolveSelectableClass(local),
-      local.class,
+      props.justify && css.justify[props.justify],
+      resolveSelectableClass(props),
+      props.class,
     );
 
   return (
-    <th {...rest} class={className()} data-testid={tid.testId} scope="col">
-      {local.children}
+    <th {...rest} class={className()} data-testid={props.testId} scope="col">
+      {props.children}
     </th>
   );
 };
@@ -258,28 +255,29 @@ export interface TableRowHeaderCellProps
 
 /** `<th scope="row">` cell. Labels a row. */
 export const TableRowHeaderCell: ParentComponent<TableRowHeaderCellProps> = (
-  rawProps,
+  props,
 ) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'justify',
     'selectable',
     'class',
     'children',
-  ]);
+  );
 
   const className = () =>
     clx(
       css.cell,
       css.rowHeaderCell,
-      local.justify && css.justify[local.justify],
-      resolveSelectableClass(local),
-      local.class,
+      props.justify && css.justify[props.justify],
+      resolveSelectableClass(props),
+      props.class,
     );
 
   return (
-    <th {...rest} class={className()} data-testid={tid.testId} scope="row">
-      {local.children}
+    <th {...rest} class={className()} data-testid={props.testId} scope="row">
+      {props.children}
     </th>
   );
 };

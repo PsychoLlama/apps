@@ -11,11 +11,11 @@
  */
 
 import { A, type AnchorProps } from '@solidjs/router';
-import { mergeProps, splitProps } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { ParentComponent } from 'solid-js';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   type MarginProps,
   marginPropKeys,
@@ -92,18 +92,16 @@ export interface LinkProps
 
 /** Inline navigation link for in-app routing. */
 const Link: ParentComponent<LinkProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      underline: 'auto' as const,
-      color: 'accent' as const,
-      highContrast: false,
-      selectable: false,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    underline: 'auto',
+    color: 'accent',
+    highContrast: false,
+    selectable: false,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'weight',
     'underline',
@@ -117,42 +115,42 @@ const Link: ParentComponent<LinkProps> = (rawProps) => {
     ...wrapPropKeys,
     ...selectablePropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const contrast = () => (local.highContrast ? 'high' : 'normal');
+  const contrast = () => (props.highContrast ? 'high' : 'normal');
 
-  const native = () => resolveNative(local.native, props.href);
+  const native = () => resolveNative(props.native, props.href);
 
   const autoAlways = () =>
-    local.underline === 'auto' &&
-    (local.highContrast || local.color === 'neutral');
+    props.underline === 'auto' &&
+    (props.highContrast || props.color === 'neutral');
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      local.size && css.size[local.size],
-      local.weight && css.weight[local.weight],
-      css.color[local.color][contrast()],
-      css.underline[local.underline],
+      props.size && css.size[props.size],
+      props.weight && css.weight[props.weight],
+      css.color[props.color][contrast()],
+      css.underline[props.underline],
       autoAlways() && css.underlineAutoAlways,
-      resolveTrimClass(local),
-      !local.truncate && resolveWrapClass(local),
-      resolveTruncateClass(local),
-      resolveSelectableClass(local),
+      resolveTrimClass(props),
+      !props.truncate && resolveWrapClass(props),
+      resolveTruncateClass(props),
+      resolveSelectableClass(props),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
     <Dynamic
       component={native() ? 'a' : A}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 };

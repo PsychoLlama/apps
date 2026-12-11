@@ -38,9 +38,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/segmented-control
  */
 
-import { createEffect, createSignal, mergeProps, splitProps } from 'solid-js';
+import { createEffect, createSignal } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -119,21 +120,17 @@ export interface SegmentedControlRootProps
 export const SegmentedControlRoot: ParentComponent<
   SegmentedControlRootProps
 > = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      disabled: false,
-      required: false,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [skeleton, withoutSkeleton] = splitProps(withoutMargin, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    disabled: false,
+    required: false,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [tid, withoutTid] = splitProps(withoutSkeleton, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+    ...testIdPropKeys,
     'size',
     'variant',
     'radius',
@@ -144,40 +141,40 @@ export const SegmentedControlRoot: ParentComponent<
     'onValueChange',
     'class',
     'children',
-  ]);
+  );
 
   // `useSkeleton` returns the visual class plus a `mergeProps` proxy
   // that adds `inert` / `aria-hidden` / `tabindex={-1}` while skeleton
   // is on. `inert` propagates through the subtree, so the hidden radio
   // inputs stop participating in form submission and validation while
   // the placeholder is rendered.
-  const [skeletonClass, skeletonProps] = useSkeleton(skeleton, rest);
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const [reconcileTick, setReconcileTick] = createSignal(0);
 
   const ctx: SegmentedControlContextValue = {
     get name() {
-      return local.name;
+      return props.name;
     },
-    value: () => local.value,
-    disabled: () => local.disabled,
-    required: () => local.required,
+    value: () => props.value,
+    disabled: () => props.disabled,
+    required: () => props.required,
     reconcileTick,
     notifyChange: (next) => {
-      local.onValueChange(next);
+      props.onValueChange(next);
       setReconcileTick((tick) => tick + 1);
     },
   };
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.variant[local.variant],
-      local.radius && css.radiusVariant[local.radius],
+      css.size[props.size],
+      css.variant[props.variant],
+      props.radius && css.radiusVariant[props.radius],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
@@ -186,13 +183,13 @@ export const SegmentedControlRoot: ParentComponent<
         {...skeletonProps}
         role="radiogroup"
         aria-orientation="horizontal"
-        aria-required={local.required ? true : undefined}
+        aria-required={props.required ? true : undefined}
         // `data-disabled` (matching `RadioGroup` / `RadioCards`) rather
         // than `aria-disabled`, which isn't part of the WAI-ARIA
         // radiogroup pattern and may double-announce when every item is
         // already `disabled` natively.
-        data-disabled={local.disabled ? '' : undefined}
-        data-testid={tid.testId}
+        data-disabled={props.disabled ? '' : undefined}
+        data-testid={props.testId}
         class={className()}
       >
         {/*
@@ -201,7 +198,7 @@ export const SegmentedControlRoot: ParentComponent<
           purely decorative; the checked input carries the state.
         */}
         <div class={css.indicator} aria-hidden="true" />
-        {local.children}
+        {props.children}
       </div>
     </SegmentedControlContext.Provider>
   );
@@ -259,10 +256,11 @@ export interface SegmentedControlItemProps
 /** A single segment inside a `SegmentedControlRoot`. */
 export const SegmentedControlItem: ParentComponent<
   SegmentedControlItemProps
-> = (rawProps) => {
+> = (props) => {
   const ctx = useSegmentedControlContext();
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'value',
     'disabled',
     'required',
@@ -271,11 +269,11 @@ export const SegmentedControlItem: ParentComponent<
     'children',
     'onChange',
     'onKeyDown',
-  ]);
+  );
 
-  const isChecked = () => ctx.value() === local.value;
-  const isDisabled = () => ctx.disabled() || local.disabled === true;
-  const isRequired = () => local.required ?? ctx.required();
+  const isChecked = () => ctx.value() === props.value;
+  const isDisabled = () => ctx.disabled() || props.disabled === true;
+  const isRequired = () => props.required ?? ctx.required();
 
   // Same reconcile pattern as RadioGroup / RadioCards — see context.ts.
   // Native radio semantics flip `.checked` on two inputs (clicked +
@@ -289,14 +287,14 @@ export const SegmentedControlItem: ParentComponent<
   });
 
   const onChange: JSX.ChangeEventHandler<HTMLInputElement, Event> = (event) => {
-    if (typeof local.onChange === 'function') local.onChange(event);
-    ctx.notifyChange(local.value);
+    if (typeof props.onChange === 'function') props.onChange(event);
+    ctx.notifyChange(props.value);
   };
 
   const onKeyDown: JSX.EventHandler<HTMLInputElement, KeyboardEvent> = (
     event,
   ) => {
-    if (typeof local.onKeyDown === 'function') local.onKeyDown(event);
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
     if (event.defaultPrevented) return;
 
     // Match RadioGroup: WAI-ARIA radio activation uses Space, not
@@ -305,10 +303,10 @@ export const SegmentedControlItem: ParentComponent<
     if (event.key === 'Enter') event.preventDefault();
   };
 
-  const labelClassName = () => clx(css.item, local.class);
+  const labelClassName = () => clx(css.item, props.class);
 
   return (
-    <label class={labelClassName()} style={local.style}>
+    <label class={labelClassName()} style={props.style}>
       <input
         {...rest}
         ref={(el) => {
@@ -316,25 +314,25 @@ export const SegmentedControlItem: ParentComponent<
         }}
         type="radio"
         name={ctx.name}
-        value={local.value}
+        value={props.value}
         checked={isChecked()}
         disabled={isDisabled()}
         required={isRequired()}
         class={css.input}
-        data-testid={tid.testId}
+        data-testid={props.testId}
         onChange={onChange}
         onKeyDown={onKeyDown}
       />
       <span class={css.separator} />
       <span class={css.content}>
-        <span class={css.labelChecked}>{local.children}</span>
+        <span class={css.labelChecked}>{props.children}</span>
         {/*
           The unchecked copy duplicates the label's text, so it's hidden
           from assistive tech to keep the input's accessible name from
           doubling up.
         */}
         <span class={css.labelUnchecked} aria-hidden="true">
-          {local.children}
+          {props.children}
         </span>
       </span>
     </label>

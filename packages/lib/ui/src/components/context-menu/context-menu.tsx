@@ -45,16 +45,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import {
-  createEffect,
-  createSignal,
-  mergeProps,
-  on,
-  onCleanup,
-  splitProps,
-  type JSX,
-} from 'solid-js';
+import { createEffect, createSignal, on, onCleanup, type JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   FloatingRoot,
   type FloatingElement,
@@ -175,8 +168,9 @@ const ALIGN_OFFSET_PER_SIZE = -4;
  * or a long press. Choosing an item closes it.
  */
 const ContextMenu = (rawProps: ContextMenuProps) => {
-  const props = mergeProps(DEFAULTS, rawProps);
-  const [local, rest] = splitProps(props, [
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(
+    props,
     'open',
     'onOpenChange',
     'display',
@@ -185,7 +179,7 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
     'children',
     'testId',
     'areaClass',
-  ]);
+  );
 
   const [root, setRoot] = createSignal<HTMLElement>();
   const [windowElement, setWindowElement] = createSignal<HTMLElement>();
@@ -226,16 +220,16 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
       previousFocus = active;
     }
 
-    local.onOpenChange(true);
+    props.onOpenChange(true);
   };
 
   // A menu request elsewhere in the area while open closes it, as the
   // platform's own menus do; the next one opens it again.
   const request = (event: MouseEvent) => {
-    if (!local.open) openAt(event);
+    if (!props.open) openAt(event);
     else {
       returnFocus = false;
-      local.onOpenChange(false);
+      props.onOpenChange(false);
     }
   };
 
@@ -256,13 +250,13 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
   const clearLongPress = () => clearTimeout(longPressTimer);
   onCleanup(clearLongPress);
   createEffect(() => {
-    if (local.disabled) clearLongPress();
+    if (props.disabled) clearLongPress();
   });
 
   const isTouchOrPen = (event: PointerEvent) => event.pointerType !== 'mouse';
 
   const onContextMenu = (event: MouseEvent) => {
-    if (local.disabled) return;
+    if (props.disabled) return;
 
     // Ours, not the browser's, even over the open menu.
     event.preventDefault();
@@ -276,9 +270,9 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (local.disabled || fromMenu(event)) return;
+    if (props.disabled || fromMenu(event)) return;
 
-    swallowNext = local.open && isSecondary(event);
+    swallowNext = props.open && isSecondary(event);
     pressedByTouch = isTouchOrPen(event);
     if (!pressedByTouch) return;
 
@@ -302,17 +296,17 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
   // Bounded by the menu alone: a press anywhere else in the area closes
   // it too.
   useDismissal({
-    open: () => local.open,
+    open: () => props.open,
     root: windowElement,
     dismiss: (reason: DismissalReason) => {
       if (reason === 'outside') returnFocus = false;
-      local.onOpenChange(false);
+      props.onOpenChange(false);
     },
   });
 
   createEffect(
     on(
-      () => local.open,
+      () => props.open,
       (open, wasOpen) => {
         if (open) returnFocus = true;
         else if (wasOpen && returnFocus && previousFocus?.isConnected) {
@@ -325,21 +319,21 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
   return (
     <FloatingRoot
       ref={setRoot}
-      display={local.display}
-      class={clx(!local.disabled && css.trigger, local.areaClass)}
-      testId={`${local.testId}-area`}
+      display={props.display}
+      class={clx(!props.disabled && css.trigger, props.areaClass)}
+      testId={`${props.testId}-area`}
       onContextMenu={onContextMenu}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerRelease}
       onPointerUp={onPointerRelease}
       onPointerCancel={onPointerRelease}
     >
-      {local.children}
+      {props.children}
 
       <MenuContent
         {...rest}
-        open={local.open}
-        onClose={() => local.onOpenChange(false)}
+        open={props.open}
+        onClose={() => props.onOpenChange(false)}
         entry={() => 'surface'}
         windowRef={setWindowElement}
         side={byTouch() ? 'top' : 'right'}
@@ -347,9 +341,9 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
         sideOffset={byTouch() ? TOUCH_SIDE_OFFSET : SIDE_OFFSET}
         alignOffset={byTouch() ? 0 : ALIGN_OFFSET_PER_SIZE * props.size}
         point={point()}
-        testId={local.testId}
+        testId={props.testId}
       >
-        {local.content}
+        {props.content}
       </MenuContent>
     </FloatingRoot>
   );

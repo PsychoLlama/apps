@@ -75,15 +75,14 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
-  mergeProps,
   on,
   onCleanup,
-  splitProps,
   type JSX,
 } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import {
   FloatingBody,
@@ -236,9 +235,10 @@ const TETHER: FloatingTether = {
  * the pointer or keyboard focus rests on the trigger or the card.
  */
 const HoverCard = (rawProps: HoverCardProps) => {
-  const props = mergeProps(DEFAULTS, rawProps);
-  const [tid, withoutTid] = splitProps(props, testIdPropKeys);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'display',
     'content',
     'side',
@@ -249,7 +249,7 @@ const HoverCard = (rawProps: HoverCardProps) => {
     'maxWidth',
     'class',
     'children',
-  ]);
+  );
 
   const [open, setOpen] = createSignal(false);
   const [hovered, setHovered] = createSignal(false);
@@ -263,7 +263,7 @@ const HoverCard = (rawProps: HoverCardProps) => {
   // The window stays mounted; this says when it's on screen, exit
   // included, which is as long as the tether has anything to do.
   const visibility = createVisibility({ open, element: windowElement });
-  const surface = () => SURFACE_BY_SIZE[local.size];
+  const surface = () => SURFACE_BY_SIZE[props.size];
   const contentId = createUniqueId();
 
   const triggerProps: HoverCardTriggerProps = {
@@ -358,11 +358,11 @@ const HoverCard = (rawProps: HoverCardProps) => {
   return (
     <FloatingRoot
       ref={setRoot}
-      display={local.display}
+      display={props.display}
       class={css.root}
       style={assignInlineVars({
-        ...(local.maxWidth !== undefined && {
-          [css.maxWidth]: local.maxWidth,
+        ...(props.maxWidth !== undefined && {
+          [css.maxWidth]: props.maxWidth,
         }),
       })}
       onPointerEnter={onPointerEnter}
@@ -370,30 +370,30 @@ const HoverCard = (rawProps: HoverCardProps) => {
       onFocusIn={onFocusIn}
       onFocusOut={onFocusOut}
     >
-      {local.children(triggerProps)}
+      {props.children(triggerProps)}
 
       <FloatingWindow
         {...visibility.props}
         ref={setWindowElement}
         class={clx(motion.window, css.window)}
         onPointerDown={() => setPressed(true)}
-        side={local.side}
-        align={local.align}
-        sideOffset={local.sideOffset}
-        alignOffset={local.alignOffset}
+        side={props.side}
+        align={props.align}
+        sideOffset={props.sideOffset}
+        alignOffset={props.alignOffset}
         radius={surface().radius}
         tether={visibility.visible() ? TETHER : undefined}
-        testId={tid.testId}
+        testId={props.testId}
       >
         <FloatingBody
           {...rest}
           ref={setSurfaceElement}
           id={contentId}
           p={surface().padding}
-          class={clx(css.content, local.class)}
-          testId={`${tid.testId}-surface`}
+          class={clx(css.content, props.class)}
+          testId={`${props.testId}-surface`}
         >
-          {local.content}
+          {props.content}
         </FloatingBody>
       </FloatingWindow>
     </FloatingRoot>

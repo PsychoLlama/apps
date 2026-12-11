@@ -159,6 +159,8 @@ const config: KnipConfig = {
       vite: false,
     },
     'packages/lib/solid-compat': {
+      // Shared fixtures beside the tests, as in `@lib/effects`.
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
       ignoreDependencies: [
         // Never imported in source. In server builds SolidStart rewrites
         // `file-routes.tsx`'s `lazy` import to `@solidjs/start/server`,

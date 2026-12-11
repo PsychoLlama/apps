@@ -28,17 +28,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/avatar
  */
 
-import {
-  createEffect,
-  createSignal,
-  mergeProps,
-  onCleanup,
-  Show,
-  splitProps,
-  untrack,
-} from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -126,18 +119,16 @@ export interface AvatarProps
  * falls back to `fallback` while loading or after an error.
  */
 const Avatar: Component<AvatarProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'soft' as const,
-      color: 'accent' as const,
-      radius: 'full' as const,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'soft',
+    color: 'accent',
+    radius: 'full',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'src',
     'alt',
     'fallback',
@@ -150,8 +141,8 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
     'crossOrigin',
     'class',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const [status, setStatus] = createSignal<Status>('idle');
 
@@ -159,7 +150,7 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
   // `<img>` out of the tree until it's ready, so the fallback never
   // overlaps a half-painted image.
   createEffect(() => {
-    const src = local.src;
+    const src = props.src;
     if (!src) {
       setStatus('idle');
       return;
@@ -167,9 +158,9 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
 
     setStatus('loading');
     const img = new Image();
-    if (local.referrerPolicy) img.referrerPolicy = local.referrerPolicy;
-    if (typeof local.crossOrigin === 'string') {
-      img.crossOrigin = local.crossOrigin;
+    if (props.referrerPolicy) img.referrerPolicy = props.referrerPolicy;
+    if (typeof props.crossOrigin === 'string') {
+      img.crossOrigin = props.crossOrigin;
     }
 
     const handleLoad = () => setStatus('loaded');
@@ -199,32 +190,32 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
   // the lint rule sees a one-shot setup; subsequent prop changes are
   // picked up by the effect below.
   const [canRenderFallback, setCanRenderFallback] = createSignal(
-    untrack(() => local.src === undefined || local.delayMs === undefined),
+    untrack(() => props.src === undefined || props.delayMs === undefined),
   );
   createEffect(() => {
-    if (local.src === undefined || local.delayMs === undefined) {
+    if (props.src === undefined || props.delayMs === undefined) {
       setCanRenderFallback(true);
       return;
     }
     const id = window.setTimeout(
       () => setCanRenderFallback(true),
-      local.delayMs,
+      props.delayMs,
     );
     onCleanup(() => window.clearTimeout(id));
   });
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.cornerRadius[local.radius],
+      css.size[props.size],
+      css.cornerRadius[props.radius],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   const fallbackClass = () =>
-    clx(css.fallback, css.variantColor[local.variant][local.color]);
+    clx(css.fallback, css.variantColor[props.variant][props.color]);
 
   // The root carries the accessible name so it stays stable across the
   // image/fallback swap. The inner `<img>` is decorative (`alt=""`) and
@@ -234,24 +225,24 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
   return (
     <span
       role="img"
-      aria-label={local.alt}
+      aria-label={props.alt}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
       <Show when={status() === 'loaded'}>
         <img
           class={css.image}
-          src={local.src}
+          src={props.src}
           alt=""
           draggable={false}
-          referrerPolicy={local.referrerPolicy}
-          crossOrigin={local.crossOrigin}
+          referrerPolicy={props.referrerPolicy}
+          crossOrigin={props.crossOrigin}
         />
       </Show>
       <Show when={status() !== 'loaded' && canRenderFallback()}>
         <span class={fallbackClass()} aria-hidden="true">
-          {local.fallback}
+          {props.fallback}
         </span>
       </Show>
     </span>

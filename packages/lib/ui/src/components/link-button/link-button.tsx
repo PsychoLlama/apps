@@ -6,10 +6,10 @@
  */
 
 import { A, type AnchorProps } from '@solidjs/router';
-import { mergeProps, splitProps } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   buttonStyleDefaults,
   buttonStylePropKeys,
@@ -44,41 +44,42 @@ export interface LinkButtonProps
 
 /** Anchor element styled as a button for navigation actions. */
 const LinkButton: ParentComponent<LinkButtonProps> = (rawProps) => {
-  const props = mergeProps(buttonStyleDefaults, rawProps);
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, buttonStyleDefaults);
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     ...buttonStylePropKeys,
     ...skeletonPropKeys,
     ...nativePropKeys,
     'class',
     'children',
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const native = () => resolveNative(local.native, props.href);
+  const native = () => resolveNative(props.native, props.href);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       resolveButtonStyleClasses(
-        local.size,
-        local.variant,
-        local.color,
-        local.radius,
+        props.size,
+        props.variant,
+        props.color,
+        props.radius,
       ),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
     <Dynamic
       component={native() ? 'a' : A}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 };

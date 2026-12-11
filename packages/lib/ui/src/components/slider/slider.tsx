@@ -32,9 +32,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/slider
  */
 
-import { createEffect, Index, mergeProps, Show, splitProps } from 'solid-js';
+import { createEffect, Index, Show } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -146,25 +147,23 @@ export interface SliderProps
  * `value` for a range.
  */
 const Slider: Component<SliderProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      radius: 'full' as const,
-      color: 'accent' as const,
-      orientation: 'horizontal' as const,
-      inverted: false,
-      disabled: false,
-      min: 0,
-      max: 100,
-      step: 1,
-      minStepsBetweenThumbs: 0,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    radius: 'full',
+    color: 'accent',
+    orientation: 'horizontal',
+    inverted: false,
+    disabled: false,
+    min: 0,
+    max: 100,
+    step: 1,
+    minStepsBetweenThumbs: 0,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'radius',
@@ -187,8 +186,8 @@ const Slider: Component<SliderProps> = (rawProps) => {
     'onPointerUp',
     'onKeyDown',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   let rootEl: HTMLSpanElement | undefined;
   const thumbRefs: HTMLElement[] = [];
@@ -201,10 +200,10 @@ const Slider: Component<SliderProps> = (rawProps) => {
   // alone, the array would retain detached DOM nodes (memory) and could
   // hand a stale element to the focus microtask below.
   createEffect(() => {
-    thumbRefs.length = local.value.length;
+    thumbRefs.length = props.value.length;
   });
 
-  const isHorizontal = () => local.orientation === 'horizontal';
+  const isHorizontal = () => props.orientation === 'horizontal';
 
   // `direction` is `+1` when the slide axis runs in CSS-positive
   // direction (left-to-right or top-to-bottom in absolute terms) and
@@ -212,44 +211,44 @@ const Slider: Component<SliderProps> = (rawProps) => {
   // away from — read it for both range positioning and per-thumb
   // anchoring so the same percentage drives both layers.
   const startEdge = (): Edge => {
-    if (isHorizontal()) return local.inverted ? 'right' : 'left';
-    return local.inverted ? 'top' : 'bottom';
+    if (isHorizontal()) return props.inverted ? 'right' : 'left';
+    return props.inverted ? 'top' : 'bottom';
   };
 
   const endEdge = (): Edge => {
-    if (isHorizontal()) return local.inverted ? 'left' : 'right';
-    return local.inverted ? 'bottom' : 'top';
+    if (isHorizontal()) return props.inverted ? 'left' : 'right';
+    return props.inverted ? 'bottom' : 'top';
   };
 
   const thumbTransform = (): string => {
     // Centers the thumb on the percentage point regardless of which
     // edge it's anchored to. Matches Radix's two-axis transform pair.
     if (isHorizontal()) {
-      return local.inverted ? 'translateX(50%)' : 'translateX(-50%)';
+      return props.inverted ? 'translateX(50%)' : 'translateX(-50%)';
     }
-    return local.inverted ? 'translateY(-50%)' : 'translateY(50%)';
+    return props.inverted ? 'translateY(-50%)' : 'translateY(50%)';
   };
 
   const getValueFromPointer = (clientX: number, clientY: number): number => {
     const rect = cachedRect ?? rootEl!.getBoundingClientRect();
     cachedRect = rect;
     if (isHorizontal()) {
-      const slidingFromLeft = !local.inverted;
+      const slidingFromLeft = !props.inverted;
       const input: [number, number] = [0, rect.width];
       const output: [number, number] = slidingFromLeft
-        ? [local.min, local.max]
-        : [local.max, local.min];
+        ? [props.min, props.max]
+        : [props.max, props.min];
       return linearScale(input, output)(clientX - rect.left);
     }
-    const slidingFromBottom = !local.inverted;
+    const slidingFromBottom = !props.inverted;
     const input: [number, number] = [0, rect.height];
 
     // Pointer Y grows downward, so the not-inverted (`from-bottom`)
     // mapping flips to `[max, min]` to keep the bottom of the rail
     // aligned with the minimum value.
     const output: [number, number] = slidingFromBottom
-      ? [local.max, local.min]
-      : [local.min, local.max];
+      ? [props.max, props.min]
+      : [props.min, props.max];
     return linearScale(input, output)(clientY - rect.top);
   };
 
@@ -258,29 +257,29 @@ const Slider: Component<SliderProps> = (rawProps) => {
     atIndex: number,
     commit = false,
   ): void => {
-    const decimals = getDecimalCount(local.step);
+    const decimals = getDecimalCount(props.step);
     const stepped = roundValue(
-      Math.round((rawValue - local.min) / local.step) * local.step + local.min,
+      Math.round((rawValue - props.min) / props.step) * props.step + props.min,
       decimals,
     );
-    const next = clamp(stepped, local.min, local.max);
-    const nextValues = getNextSortedValues(local.value, next, atIndex);
+    const next = clamp(stepped, props.min, props.max);
+    const nextValues = getNextSortedValues(props.value, next, atIndex);
 
     if (
       !hasMinStepsBetweenValues(
         nextValues,
-        local.minStepsBetweenThumbs * local.step,
+        props.minStepsBetweenThumbs * props.step,
       )
     ) {
       return;
     }
 
     valueIndexToChange = nextValues.indexOf(next);
-    const changed = !arraysEqual(nextValues, local.value);
+    const changed = !arraysEqual(nextValues, props.value);
     if (!changed) return;
 
-    local.onValueChange(nextValues);
-    if (commit) local.onValueCommit?.(nextValues);
+    props.onValueChange(nextValues);
+    if (commit) props.onValueCommit?.(nextValues);
 
     // Refocus after the parent renders the sorted array — keeps focus
     // on the thumb the user is dragging even when sort order changes.
@@ -295,9 +294,9 @@ const Slider: Component<SliderProps> = (rawProps) => {
   const onPointerDown: JSX.EventHandler<HTMLSpanElement, PointerEvent> = (
     event,
   ) => {
-    if (typeof local.onPointerDown === 'function') local.onPointerDown(event);
+    if (typeof props.onPointerDown === 'function') props.onPointerDown(event);
     if (event.defaultPrevented) return;
-    if (local.disabled) return;
+    if (props.disabled) return;
 
     const target = event.target as HTMLElement;
     target.setPointerCapture(event.pointerId);
@@ -306,7 +305,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
     // thumb manually after the value updates.
     event.preventDefault();
 
-    valuesBeforeSlideStart = local.value.slice();
+    valuesBeforeSlideStart = props.value.slice();
 
     if (thumbRefs.includes(target)) {
       target.focus();
@@ -319,19 +318,19 @@ const Slider: Component<SliderProps> = (rawProps) => {
     }
 
     const value = getValueFromPointer(event.clientX, event.clientY);
-    const closest = getClosestValueIndex(local.value, value);
+    const closest = getClosestValueIndex(props.value, value);
     updateValues(value, closest);
   };
 
   const onPointerMove: JSX.EventHandler<HTMLSpanElement, PointerEvent> = (
     event,
   ) => {
-    if (typeof local.onPointerMove === 'function') local.onPointerMove(event);
+    if (typeof props.onPointerMove === 'function') props.onPointerMove(event);
     if (event.defaultPrevented) return;
 
     const target = event.target as HTMLElement;
     if (!target.hasPointerCapture(event.pointerId)) return;
-    if (local.disabled) return;
+    if (props.disabled) return;
 
     const value = getValueFromPointer(event.clientX, event.clientY);
     updateValues(value, valueIndexToChange);
@@ -340,7 +339,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
   const onPointerUp: JSX.EventHandler<HTMLSpanElement, PointerEvent> = (
     event,
   ) => {
-    if (typeof local.onPointerUp === 'function') local.onPointerUp(event);
+    if (typeof props.onPointerUp === 'function') props.onPointerUp(event);
     if (event.defaultPrevented) return;
 
     const target = event.target as HTMLElement;
@@ -348,18 +347,18 @@ const Slider: Component<SliderProps> = (rawProps) => {
     target.releasePointerCapture(event.pointerId);
     cachedRect = undefined;
 
-    if (local.disabled) return;
+    if (props.disabled) return;
     const before = valuesBeforeSlideStart[valueIndexToChange];
-    const after = local.value[valueIndexToChange];
-    if (before !== after) local.onValueCommit?.(local.value);
+    const after = props.value[valueIndexToChange];
+    if (before !== after) props.onValueCommit?.(props.value);
   };
 
   const onKeyDown: JSX.EventHandler<HTMLSpanElement, KeyboardEvent> = (
     event,
   ) => {
-    if (typeof local.onKeyDown === 'function') local.onKeyDown(event);
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
     if (event.defaultPrevented) return;
-    if (local.disabled) return;
+    if (props.disabled) return;
 
     // Read the active thumb from the event target rather than the
     // `onFocus`-cached index. Keyboard events bubble from the focused
@@ -374,29 +373,29 @@ const Slider: Component<SliderProps> = (rawProps) => {
     // diverge to match the spec — pressing End on the minimum thumb
     // shouldn't slingshot the maximum thumb.
     if (event.key === 'Home') {
-      updateValues(local.min, targetIndex, true);
+      updateValues(props.min, targetIndex, true);
       event.preventDefault();
       return;
     }
     if (event.key === 'End') {
-      updateValues(local.max, targetIndex, true);
+      updateValues(props.max, targetIndex, true);
       event.preventDefault();
       return;
     }
     if (PAGE_KEYS.includes(event.key) || ARROW_KEYS.includes(event.key)) {
       const stepDir = getStepDirection(
         event.key,
-        local.orientation,
-        local.inverted,
+        props.orientation,
+        props.inverted,
       );
       const isPageKey = PAGE_KEYS.includes(event.key);
       const isSkipKey =
         isPageKey || (event.shiftKey && ARROW_KEYS.includes(event.key));
       const multiplier = isSkipKey ? 10 : 1;
-      const currentValue = local.value[targetIndex];
+      const currentValue = props.value[targetIndex];
       if (currentValue === undefined) return;
       updateValues(
-        currentValue + local.step * multiplier * stepDir,
+        currentValue + props.step * multiplier * stepDir,
         targetIndex,
         true,
       );
@@ -406,24 +405,24 @@ const Slider: Component<SliderProps> = (rawProps) => {
 
   const className = (): string =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.color[local.color],
-      css.variant[local.variant],
-      css.radiusVariant[local.radius],
+      css.size[props.size],
+      css.color[props.color],
+      css.variant[props.variant],
+      css.radiusVariant[props.radius],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   const percent = (value: number): number =>
-    convertValueToPercentage(value, local.min, local.max);
+    convertValueToPercentage(value, props.min, props.max);
 
   // `:where()` is doing the heavy lifting in `slider.css` — these
   // attributes are the predicates it reads.
   const rangeStyle = (): JSX.CSSProperties => {
-    const valuesCount = local.value.length;
-    const percentages = local.value.map((value) => percent(value));
+    const valuesCount = props.value.length;
+    const percentages = props.value.map((value) => percent(value));
     const offsetStart = valuesCount > 1 ? Math.min(...percentages) : 0;
     const offsetEnd = 100 - Math.max(...percentages);
     return {
@@ -433,8 +432,8 @@ const Slider: Component<SliderProps> = (rawProps) => {
   };
 
   const formName = (): string | undefined => {
-    if (!local.name) return undefined;
-    return local.value.length > 1 ? `${local.name}[]` : local.name;
+    if (!props.name) return undefined;
+    return props.value.length > 1 ? `${props.name}[]` : props.name;
   };
 
   return (
@@ -444,9 +443,9 @@ const Slider: Component<SliderProps> = (rawProps) => {
         rootEl = el;
       }}
       class={className()}
-      data-testid={tid.testId}
-      data-orientation={local.orientation}
-      aria-disabled={local.disabled || undefined}
+      data-testid={props.testId}
+      data-orientation={props.orientation}
+      aria-disabled={props.disabled || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -455,7 +454,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
       <span class={css.track}>
         <span class={css.range} style={rangeStyle()} />
       </span>
-      <Index each={local.value}>
+      <Index each={props.value}>
         {(value, index) => (
           <span
             ref={(el) => {
@@ -463,13 +462,13 @@ const Slider: Component<SliderProps> = (rawProps) => {
             }}
             class={css.thumb}
             role="slider"
-            tabIndex={local.disabled ? undefined : 0}
-            aria-label={getThumbLabel(index, local.value.length)}
-            aria-valuemin={local.min}
+            tabIndex={props.disabled ? undefined : 0}
+            aria-label={getThumbLabel(index, props.value.length)}
+            aria-valuemin={props.min}
             aria-valuenow={value()}
-            aria-valuemax={local.max}
-            aria-orientation={local.orientation}
-            aria-disabled={local.disabled || undefined}
+            aria-valuemax={props.max}
+            aria-orientation={props.orientation}
+            aria-disabled={props.disabled || undefined}
             data-index={index}
             style={{
               [startEdge()]: `${percent(value())}%`,
@@ -481,14 +480,14 @@ const Slider: Component<SliderProps> = (rawProps) => {
           />
         )}
       </Index>
-      <Show when={local.name && !local.disabled && !local.skeleton}>
-        <Index each={local.value}>
+      <Show when={props.name && !props.disabled && !props.skeleton}>
+        <Index each={props.value}>
           {(value) => (
             <input
               type="hidden"
               name={formName()}
               value={String(value())}
-              form={local.form}
+              form={props.form}
             />
           )}
         </Index>

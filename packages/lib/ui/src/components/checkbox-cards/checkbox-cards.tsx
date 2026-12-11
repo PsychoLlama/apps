@@ -34,10 +34,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,
@@ -138,23 +138,19 @@ export interface CheckboxCardsRootProps
 export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
   rawProps,
 ) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      color: 'accent' as const,
-      gap: 4 as const,
-      disabled: false,
-      required: false,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [skeleton, withoutSkeleton] = splitProps(withoutMargin, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    color: 'accent',
+    gap: 4,
+    disabled: false,
+    required: false,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [tid, withoutTid] = splitProps(withoutSkeleton, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+    ...testIdPropKeys,
     'size',
     'variant',
     'color',
@@ -167,36 +163,36 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
     'onValueChange',
     'class',
     'children',
-  ]);
+  );
 
   // `useSkeleton` returns the visual class plus a `mergeProps` proxy
   // that adds `inert` / `aria-hidden` / `tabindex={-1}` while skeleton
   // is on. `inert` propagates through the subtree, so the inner
   // checkbox inputs stop participating in form submission and
   // validation while the placeholder is rendered.
-  const [skeletonClass, skeletonProps] = useSkeleton(skeleton, rest);
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const ctx: CheckboxCardsContextValue = {
     get name() {
-      return local.name;
+      return props.name;
     },
-    size: () => local.size,
-    variant: () => local.variant,
-    color: () => local.color,
-    value: () => local.value,
-    disabled: () => local.disabled,
-    required: () => local.required,
-    onValueChange: (next) => local.onValueChange(next),
+    size: () => props.size,
+    variant: () => props.variant,
+    color: () => props.color,
+    value: () => props.value,
+    disabled: () => props.disabled,
+    required: () => props.required,
+    onValueChange: (next) => props.onValueChange(next),
   };
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      local.columns && css.columns[local.columns],
-      css.gap[local.gap],
+      props.columns && css.columns[props.columns],
+      css.gap[props.gap],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
@@ -212,11 +208,11 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
         // pattern and may double-announce when every item is already
         // `disabled` natively. Consumers can style the disabled root
         // via `:where([data-disabled])`.
-        data-disabled={local.disabled ? '' : undefined}
-        data-testid={tid.testId}
+        data-disabled={props.disabled ? '' : undefined}
+        data-testid={props.testId}
         class={className()}
       >
-        {local.children}
+        {props.children}
       </div>
     </CheckboxCardsContext.Provider>
   );
@@ -256,10 +252,9 @@ export interface CheckboxCardsItemProps extends RequiredTestIdProps {
 
 /** A single card inside a `CheckboxCardsRoot`. */
 export const CheckboxCardsItem: ParentComponent<CheckboxCardsItemProps> = (
-  rawProps,
+  props,
 ) => {
   const ctx = useCheckboxCardsContext();
-  const [tid, local] = splitProps(rawProps, [...testIdPropKeys]);
 
   const labelClassName = () =>
     clx(
@@ -267,14 +262,14 @@ export const CheckboxCardsItem: ParentComponent<CheckboxCardsItemProps> = (
       css.size[ctx.size()],
       css.variant[ctx.variant()],
       css.color[ctx.color()],
-      local.class,
+      props.class,
     );
 
   return (
-    <label class={labelClassName()} style={local.style}>
-      {local.children}
+    <label class={labelClassName()} style={props.style}>
+      {props.children}
       <Checkbox
-        testId={tid.testId}
+        testId={props.testId}
         // The inner checkbox always renders in the surface variant —
         // matches upstream. The card already provides the surface, so
         // a soft fill on the indicator would clash; classic on the
@@ -282,7 +277,7 @@ export const CheckboxCardsItem: ParentComponent<CheckboxCardsItemProps> = (
         variant="surface"
         size={ctx.size()}
         color={ctx.color()}
-        {...bindMultiSelectItem(ctx, local)}
+        {...bindMultiSelectItem(ctx, props)}
         class={css.checkbox}
       />
     </label>

@@ -30,6 +30,7 @@
     "@lib/assert": "workspace:*",
     "@lib/classnames": "workspace:*",
     "@lib/design": "workspace:*",
+    "@lib/solid-compat": "workspace:*",
     "@vanilla-extract/css": "catalog:",
     "@vanilla-extract/dynamic": "catalog:"
   },

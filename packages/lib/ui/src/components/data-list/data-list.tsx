@@ -27,9 +27,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/data-list
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -77,35 +77,33 @@ export interface DataListRootProps
 
 /** Description-list container. Owns orientation, size, and gap. */
 export const DataListRoot: ParentComponent<DataListRootProps> = (rawProps) => {
-  const props = mergeProps(
-    { orientation: 'horizontal' as const, size: 2 as const },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { orientation: 'horizontal', size: 2 });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'orientation',
     'size',
     'class',
     'children',
     ...trimPropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
-      css.orientation[local.orientation],
-      css.size[local.size],
-      resolveTrimClass(local),
+      resolveMarginClasses(props),
+      css.orientation[props.orientation],
+      css.size[props.size],
+      resolveTrimClass(props),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <dl class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <dl class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </dl>
   );
 };
@@ -120,16 +118,15 @@ export interface DataListItemProps
 }
 
 /** Label + value pair. Wraps each row inside a `DataListRoot`. */
-export const DataListItem: ParentComponent<DataListItemProps> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['align', 'class', 'children']);
+export const DataListItem: ParentComponent<DataListItemProps> = (props) => {
+  const rest = omit(props, ...testIdPropKeys, 'align', 'class', 'children');
 
   const className = () =>
-    clx(css.item, local.align && css.align[local.align], local.class);
+    clx(css.item, props.align && css.align[props.align], props.class);
 
   return (
-    <div {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <div {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </div>
   );
 };
@@ -141,18 +138,15 @@ export interface DataListLabelProps
 }
 
 /** Term in a row. Renders a `<dt>`. */
-export const DataListLabel: ParentComponent<DataListLabelProps> = (
-  rawProps,
-) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['color', 'class', 'children']);
+export const DataListLabel: ParentComponent<DataListLabelProps> = (props) => {
+  const rest = omit(props, ...testIdPropKeys, 'color', 'class', 'children');
 
   const className = () =>
-    clx(css.label, local.color && css.labelColor[local.color], local.class);
+    clx(css.label, props.color && css.labelColor[props.color], props.class);
 
   return (
-    <dt {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <dt {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </dt>
   );
 };
@@ -161,17 +155,14 @@ export interface DataListValueProps
   extends TestIdProps, JSX.HTMLAttributes<HTMLElement> {}
 
 /** Description in a row. Renders a `<dd>`. */
-export const DataListValue: ParentComponent<DataListValueProps> = (
-  rawProps,
-) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, ['class', 'children']);
+export const DataListValue: ParentComponent<DataListValueProps> = (props) => {
+  const rest = omit(props, ...testIdPropKeys, 'class', 'children');
 
-  const className = () => clx(css.value, local.class);
+  const className = () => clx(css.value, props.class);
 
   return (
-    <dd {...rest} class={className()} data-testid={tid.testId}>
-      {local.children}
+    <dd {...rest} class={className()} data-testid={props.testId}>
+      {props.children}
     </dd>
   );
 };

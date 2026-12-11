@@ -16,9 +16,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/icon-button
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -57,39 +57,39 @@ export type IconButtonProps =
   | (IconButtonBase & { 'aria-label': string; 'aria-labelledby'?: never })
   | (IconButtonBase & { 'aria-label'?: never; 'aria-labelledby': string });
 
+/** What an icon button fills in unless told otherwise. */
+const DEFAULTS = { type: 'button', ...buttonStyleDefaults } as const;
+
 /** Square button sized to host a single icon. */
 const IconButton: ParentComponent<IconButtonProps> = (rawProps) => {
-  const props = mergeProps(
-    { type: 'button' as const },
-    buttonStyleDefaults,
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     ...buttonStylePropKeys,
     ...skeletonPropKeys,
     'class',
     'children',
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       resolveIconButtonStyleClasses(
-        local.size,
-        local.variant,
-        local.color,
-        local.radius,
+        props.size,
+        props.variant,
+        props.color,
+        props.radius,
       ),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <button class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <button class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </button>
   );
 };

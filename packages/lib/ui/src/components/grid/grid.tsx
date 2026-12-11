@@ -1,8 +1,8 @@
 import { Dynamic } from 'solid-js/web';
-import { splitProps } from 'solid-js';
 import type { JSX } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import {
   boxPropKeys,
   resolveBoxClasses,
@@ -62,33 +62,32 @@ function Grid(
     BoxBaseProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const [local, boxAndRest] = splitProps(props, gridOwnPropKeys);
-  const [box, rest] = splitProps(boxAndRest, boxPropKeys);
-  const [skeletonClass, skeletonProps] = useSkeleton(box, rest);
+  const rest = omit(props, ...gridOwnPropKeys, ...boxPropKeys);
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveBoxClasses(box),
+      resolveBoxClasses(props),
       css.base,
-      local.columns && css.columns[local.columns],
-      local.rows && css.rows[local.rows],
-      local.align && css.align[local.align],
-      local.justify && css.justify[local.justify],
-      local.gap && css.gap[local.gap],
-      local.gapX && css.gapX[local.gapX],
-      local.gapY && css.gapY[local.gapY],
+      props.columns && css.columns[props.columns],
+      props.rows && css.rows[props.rows],
+      props.align && css.align[props.align],
+      props.justify && css.justify[props.justify],
+      props.gap && css.gap[props.gap],
+      props.gapX && css.gapX[props.gapX],
+      props.gapY && css.gapY[props.gapY],
       skeletonClass(),
-      box.class,
+      props.class,
     );
 
   return (
     <Dynamic
-      component={box.as}
+      component={props.as}
       class={className()}
-      data-testid={box.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
-      {box.children}
+      {props.children}
     </Dynamic>
   );
 }

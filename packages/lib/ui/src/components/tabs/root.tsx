@@ -1,11 +1,6 @@
-import {
-  createUniqueId,
-  mergeProps,
-  splitProps,
-  type JSX,
-  type ParentComponent,
-} from 'solid-js';
+import { createUniqueId, type JSX, type ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -45,30 +40,28 @@ export interface TabsRootProps
 
 /** Container that owns the tabs context. */
 export const TabsRoot: ParentComponent<TabsRootProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      activationMode: 'automatic' as const,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    activationMode: 'automatic',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'value',
     'onValueChange',
     'activationMode',
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const baseId = createUniqueId();
   const ctx: TabsContextValue = {
     baseId,
-    value: () => local.value,
-    setValue: (next) => local.onValueChange(next),
-    activationMode: () => local.activationMode,
+    value: () => props.value,
+    setValue: (next) => props.onValueChange(next),
+    activationMode: () => props.activationMode,
 
     // `value` is consumer-supplied and may contain whitespace or other
     // characters that aren't valid in space-separated IDREF lists like
@@ -79,12 +72,12 @@ export const TabsRoot: ParentComponent<TabsRootProps> = (rawProps) => {
   };
 
   const className = () =>
-    clx(resolveMarginClasses(margin), skeletonClass(), local.class);
+    clx(resolveMarginClasses(props), skeletonClass(), props.class);
 
   return (
     <TabsContext.Provider value={ctx}>
-      <div {...skeletonProps} class={className()} data-testid={tid.testId}>
-        {local.children}
+      <div {...skeletonProps} class={className()} data-testid={props.testId}>
+        {props.children}
       </div>
     </TabsContext.Provider>
   );

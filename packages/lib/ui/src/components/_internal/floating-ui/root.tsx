@@ -1,12 +1,7 @@
-import {
-  createMemo,
-  createSignal,
-  splitProps,
-  type Accessor,
-  type JSX,
-} from 'solid-js';
+import { createMemo, createSignal, type Accessor, type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import { type TestIdProps } from '../../../props/test-id';
 import { FloatingContext, useFloatingContext } from './context';
 import { type TetherState } from './tether/use-tether';
@@ -117,17 +112,18 @@ export interface FloatingRootProps
  * ```
  */
 export const FloatingRoot = (props: FloatingRootProps) => {
-  const [local, passthrough] = splitProps(props, [
+  const passthrough = omit(
+    props,
     'display',
     'class',
     'ref',
     'testId',
     'children',
-  ]);
+  );
 
   const [element, setElement] = createSignal<HTMLElement>();
-  const display = createMemo(() => local.display);
-  const className = () => clx(css.root[display()], local.class);
+  const display = createMemo(() => props.display);
+  const className = () => clx(css.root[display()], props.class);
 
   // The slot the window inside publishes its tether state into. Empty
   // until it does, and the root never looks at it — it only holds it
@@ -139,7 +135,7 @@ export const FloatingRoot = (props: FloatingRootProps) => {
   // function whichever form the consumer wrote.
   const setAnchor = (wrapper: HTMLElement) => {
     setElement(wrapper);
-    if (typeof local.ref === 'function') local.ref(wrapper);
+    if (typeof props.ref === 'function') props.ref(wrapper);
   };
 
   return (
@@ -151,9 +147,9 @@ export const FloatingRoot = (props: FloatingRootProps) => {
         {...passthrough}
         ref={setAnchor}
         class={className()}
-        data-testid={local.testId}
+        data-testid={props.testId}
       >
-        {local.children}
+        {props.children}
       </Dynamic>
     </FloatingContext.Provider>
   );

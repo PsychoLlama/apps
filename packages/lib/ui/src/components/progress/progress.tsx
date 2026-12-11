@@ -22,10 +22,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/progress
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -142,22 +142,20 @@ const safeValue = (
  * or pass `null` for an indeterminate animation.
  */
 const Progress: Component<ProgressProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      value: null,
-      max: 100,
-      size: 2 as const,
-      variant: 'surface' as const,
-      radius: 'full' as const,
-      color: 'accent' as const,
-      duration: '5s' as const,
-      getValueLabel: defaultGetValueLabel,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    value: null,
+    max: 100,
+    size: 2,
+    variant: 'surface',
+    radius: 'full',
+    color: 'accent',
+    duration: '5s',
+    getValueLabel: defaultGetValueLabel,
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'value',
     'max',
     'getValueLabel',
@@ -168,27 +166,27 @@ const Progress: Component<ProgressProps> = (rawProps) => {
     'duration',
     'class',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const max = () => safeMax(local.max);
-  const value = () => safeValue(local.value, max());
+  const max = () => safeMax(props.max);
+  const value = () => safeValue(props.value, max());
   const isDeterminate = () => value() !== null;
   const ariaValueText = () => {
     const current = value();
-    return current === null ? undefined : local.getValueLabel(current, max());
+    return current === null ? undefined : props.getValueLabel(current, max());
   };
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.color[local.color],
-      css.variant[local.variant],
-      css.radius[local.radius],
+      css.size[props.size],
+      css.color[props.color],
+      css.variant[props.variant],
+      css.radius[props.radius],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   const indicatorClass = () =>
@@ -205,7 +203,7 @@ const Progress: Component<ProgressProps> = (rawProps) => {
   const indicatorStyle = (): JSX.CSSProperties => {
     const current = value();
     return current === null
-      ? assignInlineVars({ [css.progressDuration]: local.duration })
+      ? assignInlineVars({ [css.progressDuration]: props.duration })
       : { transform: `scaleX(${current / max()})` };
   };
 
@@ -219,7 +217,7 @@ const Progress: Component<ProgressProps> = (rawProps) => {
       data-value={value() ?? undefined}
       data-max={max()}
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       {...skeletonProps}
     >
       <div

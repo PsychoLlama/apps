@@ -20,9 +20,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/switch
  */
 
-import { mergeProps, Show, splitProps } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -107,19 +108,17 @@ export interface SwitchProps
  * a hidden `<input>` carries `value` (default `'on'`) into FormData.
  */
 const Switch: Component<SwitchProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      radius: 'full' as const,
-      color: 'accent' as const,
-      value: 'on',
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    radius: 'full',
+    color: 'accent',
+    value: 'on',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'radius',
@@ -134,25 +133,25 @@ const Switch: Component<SwitchProps> = (rawProps) => {
     'class',
     'onClick',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const onClick: JSX.EventHandler<HTMLButtonElement, MouseEvent> = (event) => {
-    if (typeof local.onClick === 'function') local.onClick(event);
+    if (typeof props.onClick === 'function') props.onClick(event);
     if (event.defaultPrevented) return;
-    local.onCheckedChange(!local.checked);
+    props.onCheckedChange(!props.checked);
   };
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.color[local.color],
-      css.variant[local.variant],
-      css.radiusVariant[local.radius],
+      css.size[props.size],
+      css.color[props.color],
+      css.variant[props.variant],
+      css.radiusVariant[props.radius],
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
@@ -161,12 +160,12 @@ const Switch: Component<SwitchProps> = (rawProps) => {
         {...skeletonProps}
         type="button"
         role="switch"
-        aria-checked={local.checked}
-        aria-required={local.required ? true : undefined}
+        aria-checked={props.checked}
+        aria-required={props.required ? true : undefined}
         class={className()}
-        data-testid={tid.testId}
-        disabled={local.disabled}
-        form={local.form}
+        data-testid={props.testId}
+        disabled={props.disabled}
+        form={props.form}
         onClick={onClick}
       >
         <span class={css.thumb} aria-hidden="true" />
@@ -175,13 +174,13 @@ const Switch: Component<SwitchProps> = (rawProps) => {
        * sits outside the button and would still post into FormData.
        * Suppress it so a loading switch can't carry stale data. */}
       <Show
-        when={local.name && local.checked && !local.disabled && !local.skeleton}
+        when={props.name && props.checked && !props.disabled && !props.skeleton}
       >
         <input
           type="hidden"
-          name={local.name}
-          value={local.value}
-          form={local.form}
+          name={props.name}
+          value={props.value}
+          form={props.form}
         />
       </Show>
     </>

@@ -1447,6 +1447,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../design
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../solid-compat
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
