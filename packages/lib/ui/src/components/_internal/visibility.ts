@@ -1,15 +1,10 @@
-import {
-  createEffect,
-  createSignal,
-  onCleanup,
-  untrack,
-  type Accessor,
-} from 'solid-js';
+import { createSignal, type Accessor } from 'solid-js';
 import {
   settleExitMotion,
   snapshotOpenMotion,
   type OpenMotion,
 } from './exit-motion';
+import { createEffect } from '@lib/solid-compat';
 
 /**
  * Visibility: track whether a surface that never unmounts is on screen,
@@ -65,38 +60,40 @@ export const createVisibility = (config: VisibilityConfig): Visibility => {
 
   let openMotion: OpenMotion = new Set();
 
-  createEffect(() => {
-    const element = config.element();
+  createEffect(
+    () => [config.element(), config.open()] as const,
+    ([element, open]) => {
+      if (open) {
+        setVisible(true);
+        openMotion = element ? snapshotOpenMotion(element) : new Set();
+        return;
+      }
 
-    if (config.open()) {
-      setVisible(true);
-      openMotion = element ? snapshotOpenMotion(element) : new Set();
-      return;
-    }
+      // Already at rest: never opened, or settled since. Nothing played.
+      if (!visible() || !element) {
+        setVisible(false);
+        return;
+      }
 
-    // Already at rest: never opened, or settled since. Nothing played.
-    if (!untrack(visible) || !element) {
-      setVisible(false);
-      return;
-    }
+      const settled = settleExitMotion(element, openMotion);
 
-    const settled = settleExitMotion(element, openMotion);
+      if (!settled) {
+        setVisible(false);
+        return;
+      }
 
-    if (!settled) {
-      setVisible(false);
-      return;
-    }
+      let cancelled = false;
 
-    let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
+      // Reopening flips `cancelled` before the exit settles.
+      void settled.then(() => {
+        if (!cancelled) setVisible(false);
+      });
 
-    // Reopening flips `cancelled` before the exit settles.
-    void settled.then(() => {
-      if (!cancelled) setVisible(false);
-    });
-  });
+      return () => {
+        cancelled = true;
+      };
+    },
+  );
 
   return {
     visible,
