@@ -8,11 +8,12 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { Match, Show, Switch, splitProps, type JSX } from 'solid-js';
+import { Match, Show, Switch, type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import IconCheck from 'virtual:icons/mdi/check-bold';
 import IconMinus from 'virtual:icons/mdi/minus-thick';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import { useFloatingTag, type FloatingElement } from '../floating-ui';
 import {
   type RequiredTestIdProps,
@@ -94,7 +95,8 @@ interface ItemImplProps extends ItemOwnProps {
  * the menu closing afterward unless the selection was cancelled.
  */
 const ItemImpl = (props: ItemImplProps) => {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'role',
     'color',
     'checkable',
@@ -106,7 +108,7 @@ const ItemImpl = (props: ItemImplProps) => {
     'class',
     'children',
     'testId',
-  ]);
+  );
 
   const menu = useMenuContext();
   const tag = useFloatingTag();
@@ -116,14 +118,14 @@ const ItemImpl = (props: ItemImplProps) => {
   let pressed = false;
 
   const register = (element: HTMLElement) => {
-    menu.textValues.set(element, local);
+    menu.textValues.set(element, props);
   };
 
   const select = () => {
-    if (local.disabled) return;
+    if (props.disabled) return;
 
     const event = new Event('select', { cancelable: true });
-    local.onSelect?.(event);
+    props.onSelect?.(event);
 
     if (event.defaultPrevented) pressed = false;
     else menu.close();
@@ -136,19 +138,19 @@ const ItemImpl = (props: ItemImplProps) => {
       component={tag()}
       {...rest}
       ref={register}
-      role={local.role}
+      role={props.role}
       // A disabled item isn't focusable, so a press on it lands on the
       // surface and nothing highlights.
-      tabindex={local.disabled ? undefined : -1}
-      aria-disabled={local.disabled || undefined}
+      tabindex={props.disabled ? undefined : -1}
+      aria-disabled={props.disabled || undefined}
       class={clx(
         css.item,
-        local.checkable && css.checkable,
-        local.color && css.itemColor[local.color],
-        local.disabled && css.disabled,
-        local.class,
+        props.checkable && css.checkable,
+        props.color && css.itemColor[props.color],
+        props.disabled && css.disabled,
+        props.class,
       )}
-      data-testid={local.testId}
+      data-testid={props.testId}
       onClick={select}
       onPointerDown={() => {
         pressed = true;
@@ -157,7 +159,7 @@ const ItemImpl = (props: ItemImplProps) => {
         if (!pressed) (event.currentTarget as HTMLElement).click();
       }}
       onKeyDown={(event: KeyboardEvent) => {
-        if (local.disabled) return;
+        if (props.disabled) return;
         if (menu.typingAhead() && event.key === ' ') return;
 
         if (event.key === 'Enter' || event.key === ' ') {
@@ -174,18 +176,18 @@ const ItemImpl = (props: ItemImplProps) => {
         if (!isMouse(event)) return;
 
         const item = event.currentTarget as HTMLElement;
-        if (local.disabled) menu.surface()?.focus(NO_SCROLL);
+        if (props.disabled) menu.surface()?.focus(NO_SCROLL);
         else if (document.activeElement !== item) item.focus(NO_SCROLL);
       }}
       onPointerLeave={(event: PointerEvent) => {
         if (isMouse(event)) menu.surface()?.focus(NO_SCROLL);
       }}
     >
-      {local.indicator}
-      {local.children}
-      <Show when={local.shortcut}>
+      {props.indicator}
+      {props.children}
+      <Show when={props.shortcut}>
         <Dynamic component={tag()} class={css.shortcut}>
-          {local.shortcut}
+          {props.shortcut}
         </Dynamic>
       </Show>
     </Dynamic>
@@ -256,23 +258,19 @@ export interface MenuCheckboxItemProps extends ItemOwnProps {
 
 /** A menu item that toggles a setting on and off. */
 export const MenuCheckboxItem = (props: MenuCheckboxItemProps) => {
-  const [local, rest] = splitProps(props, [
-    'checked',
-    'onCheckedChange',
-    'onSelect',
-  ]);
+  const rest = omit(props, 'checked', 'onCheckedChange', 'onSelect');
 
   return (
     <ItemImpl
       {...rest}
       role="menuitemcheckbox"
       checkable
-      aria-checked={local.checked === 'indeterminate' ? 'mixed' : local.checked}
-      indicator={<Indicator checked={local.checked} />}
+      aria-checked={props.checked === 'indeterminate' ? 'mixed' : props.checked}
+      indicator={<Indicator checked={props.checked} />}
       onSelect={(event) => {
-        local.onSelect?.(event);
-        local.onCheckedChange(
-          local.checked === 'indeterminate' ? true : !local.checked,
+        props.onSelect?.(event);
+        props.onCheckedChange(
+          props.checked === 'indeterminate' ? true : !props.checked,
         );
       }}
     />
@@ -296,30 +294,31 @@ export interface MenuRadioGroupProps extends TestIdProps, PartAttributes {
 
 /** A set of radio items, one of which is chosen. */
 export const MenuRadioGroup = (props: MenuRadioGroupProps) => {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'value',
     'onValueChange',
     'class',
     'testId',
     'children',
-  ]);
+  );
   const tag = useFloatingTag();
 
   return (
     <MenuRadioContext.Provider
       value={{
-        value: () => local.value,
-        onValueChange: (value) => local.onValueChange(value),
+        value: () => props.value,
+        onValueChange: (value) => props.onValueChange(value),
       }}
     >
       <Dynamic
         component={tag()}
         {...rest}
         role="group"
-        class={clx(css.group, local.class)}
-        data-testid={local.testId}
+        class={clx(css.group, props.class)}
+        data-testid={props.testId}
       >
-        {local.children}
+        {props.children}
       </Dynamic>
     </MenuRadioContext.Provider>
   );
@@ -339,9 +338,9 @@ export interface MenuRadioItemProps extends ItemOwnProps {
 
 /** One choice in a radio group. */
 export const MenuRadioItem = (props: MenuRadioItemProps) => {
-  const [local, rest] = splitProps(props, ['value', 'onSelect']);
+  const rest = omit(props, 'value', 'onSelect');
   const group = useMenuRadioContext();
-  const checked = () => group.value() === local.value;
+  const checked = () => group.value() === props.value;
 
   return (
     <ItemImpl
@@ -351,8 +350,8 @@ export const MenuRadioItem = (props: MenuRadioItemProps) => {
       aria-checked={checked()}
       indicator={<Indicator checked={checked()} />}
       onSelect={(event) => {
-        local.onSelect?.(event);
-        group.onValueChange(local.value);
+        props.onSelect?.(event);
+        group.onValueChange(props.value);
       }}
     />
   );
@@ -372,7 +371,7 @@ export interface MenuGroupProps extends TestIdProps, PartAttributes {
  * menu label, or with `aria-label`.
  */
 export const MenuGroup = (props: MenuGroupProps) => {
-  const [local, rest] = splitProps(props, ['class', 'testId', 'children']);
+  const rest = omit(props, 'class', 'testId', 'children');
   const tag = useFloatingTag();
 
   return (
@@ -380,10 +379,10 @@ export const MenuGroup = (props: MenuGroupProps) => {
       component={tag()}
       {...rest}
       role="group"
-      class={clx(css.group, local.class)}
-      data-testid={local.testId}
+      class={clx(css.group, props.class)}
+      data-testid={props.testId}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 };
@@ -399,17 +398,17 @@ export interface MenuLabelProps extends TestIdProps, PartAttributes {
 
 /** A heading over a run of items. Not focusable or selectable. */
 export const MenuLabel = (props: MenuLabelProps) => {
-  const [local, rest] = splitProps(props, ['class', 'testId', 'children']);
+  const rest = omit(props, 'class', 'testId', 'children');
   const tag = useFloatingTag();
 
   return (
     <Dynamic
       component={tag()}
       {...rest}
-      class={clx(css.label, local.class)}
-      data-testid={local.testId}
+      class={clx(css.label, props.class)}
+      data-testid={props.testId}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 };
@@ -423,7 +422,7 @@ export interface MenuSeparatorProps
 
 /** A rule between groups of items. */
 export const MenuSeparator = (props: MenuSeparatorProps) => {
-  const [local, rest] = splitProps(props, ['class', 'testId']);
+  const rest = omit(props, 'class', 'testId');
   const tag = useFloatingTag();
 
   return (
@@ -432,8 +431,8 @@ export const MenuSeparator = (props: MenuSeparatorProps) => {
       {...rest}
       role="separator"
       aria-orientation="horizontal"
-      class={clx(css.separator, local.class)}
-      data-testid={local.testId}
+      class={clx(css.separator, props.class)}
+      data-testid={props.testId}
     />
   );
 };
