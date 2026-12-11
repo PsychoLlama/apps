@@ -19,9 +19,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/tab-nav
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -74,19 +74,17 @@ export interface TabNavRootProps
 
 /** Navigation strip styled like a tab list. Renders `<nav><ul role="list">`. */
 export const TabNavRoot: ParentComponent<TabNavRootProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      color: 'accent' as const,
-      highContrast: false,
-      justify: 'start' as const,
-      wrap: 'nowrap' as const,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    color: 'accent',
+    highContrast: false,
+    justify: 'start',
+    wrap: 'nowrap',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'color',
     'highContrast',
@@ -95,27 +93,27 @@ export const TabNavRoot: ParentComponent<TabNavRootProps> = (rawProps) => {
     'class',
     'children',
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const contrast = () => (local.highContrast ? 'high' : 'normal');
+  const contrast = () => (props.highContrast ? 'high' : 'normal');
 
   const navClassName = () =>
-    clx(resolveMarginClasses(margin), skeletonClass(), local.class);
+    clx(resolveMarginClasses(props), skeletonClass(), props.class);
 
   const listClassName = () =>
     clx(
       shared.list,
-      shared.size[local.size],
-      shared.justify[local.justify],
-      shared.wrap[local.wrap],
-      shared.color[local.color][contrast()],
+      shared.size[props.size],
+      shared.justify[props.justify],
+      shared.wrap[props.wrap],
+      shared.color[props.color][contrast()],
     );
 
   return (
-    <nav {...skeletonProps} class={navClassName()} data-testid={tid.testId}>
+    <nav {...skeletonProps} class={navClassName()} data-testid={props.testId}>
       <ul role="list" class={listClassName()}>
-        {local.children}
+        {props.children}
       </ul>
     </nav>
   );
@@ -148,21 +146,22 @@ export interface TabNavLinkProps
  * `<A>` auto-injects `aria-current="page"` on a route match, with no
  * way to suppress it).
  */
-export const TabNavLink: ParentComponent<TabNavLinkProps> = (rawProps) => {
-  const [tid, withoutTid] = splitProps(rawProps, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+export const TabNavLink: ParentComponent<TabNavLinkProps> = (props) => {
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'active',
     'class',
     'children',
     'onKeyDown',
-  ]);
+  );
 
-  const className = () => clx(shared.trigger, local.class);
+  const className = () => clx(shared.trigger, props.class);
 
   const onKeyDown: JSX.EventHandler<HTMLAnchorElement, KeyboardEvent> = (
     event,
   ) => {
-    if (typeof local.onKeyDown === 'function') local.onKeyDown(event);
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
     if (event.defaultPrevented) return;
     const target = neighborLink(event.currentTarget, event.key);
     if (!target) return;
@@ -179,14 +178,14 @@ export const TabNavLink: ParentComponent<TabNavLinkProps> = (rawProps) => {
         // `<A>`'s auto `aria-current` injection.
         ref={(el) => el.setAttribute('link', '')}
         class={className()}
-        aria-current={local.active ? 'page' : undefined}
-        data-active={local.active ? '' : undefined}
-        data-testid={tid.testId}
+        aria-current={props.active ? 'page' : undefined}
+        data-active={props.active ? '' : undefined}
+        data-testid={props.testId}
         onKeyDown={onKeyDown}
       >
-        <span class={shared.triggerInner}>{local.children}</span>
+        <span class={shared.triggerInner}>{props.children}</span>
         <span class={shared.triggerInnerHidden} aria-hidden="true">
-          {local.children}
+          {props.children}
         </span>
       </a>
     </Flex>
