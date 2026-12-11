@@ -5,6 +5,7 @@ import { Router } from '@solidjs/router';
 import { pageRoutes } from 'virtual:file-routes';
 import { ErrorBoundary, onMount, Suspense } from 'solid-js';
 import { EffectsRoot } from '@lib/effects/solid';
+import { FileRoutes } from '@lib/solid-compat';
 import { ErrorBoundaryFallback } from '@lib/shell';
 import { Branding } from '@lib/shell/branding';
 import { ThemeMeta } from '@lib/theme/meta';
@@ -15,7 +16,6 @@ import { DraftSession } from './features/generator/draft-session';
 import { ScannerSession } from './features/scanner/scanner-session';
 import { DecoderWorker } from './features/decoder/decoder-worker';
 import { name } from './constants';
-import { fileRoutes } from './file-routes';
 import { pruneStaleOverrides } from './features/preferences/prune-overrides';
 
 // Sources:
@@ -25,7 +25,6 @@ import brandmarkSvg from './branding/brandmark.svg?url';
 import touchIcon from './branding/brandmark.svg?to-png=180';
 
 const config: AppConfig = { name };
-const routes = fileRoutes(pageRoutes);
 
 export default function App() {
   return (
@@ -58,7 +57,7 @@ export default function App() {
         );
       }}
     >
-      {routes}
+      <FileRoutes entries={pageRoutes} />
     </Router>
   );
 }
