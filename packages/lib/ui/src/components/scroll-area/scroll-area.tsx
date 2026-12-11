@@ -61,18 +61,11 @@
  * @see https://www.radix-ui.com/primitives/docs/components/scroll-area
  */
 
-import {
-  batch,
-  createEffect,
-  createSignal,
-  mergeProps,
-  onCleanup,
-  Show,
-  splitProps,
-} from 'solid-js';
+import { batch, createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -230,15 +223,12 @@ const Scrollbar = (props: ScrollbarProps) => {
  * height, flex layout) — `<ScrollArea>` itself stretches to fill.
  */
 const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      type: 'hover' as const,
-      size: 1 as const,
-      radius: 'full' as const,
-      scrollbars: 'both' as const,
-    },
-    rawProps,
-  );
+  const props = defaults(rawProps, {
+    type: 'hover',
+    size: 1,
+    radius: 'full',
+    scrollbars: 'both',
+  });
 
   // `scrollHideDelay` defaults split by `type`: 600ms when scrolling
   // is the trigger (so the bar lingers long enough to grab), 0ms
@@ -251,15 +241,15 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
         ? 600
         : 0;
 
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-
   // Wrapper-only props (`class`, `style`) stay on the root so margin
   // classes and consumer-supplied wrapper styles compose correctly.
   // Everything else — `aria-*`, `role`, `tabIndex`, `id`, native
   // event handlers like `onScroll` — forwards to the viewport so the
   // semantic and interactive surface is the scrolling region itself.
-  const [local, viewportRest] = splitProps(withoutTid, [
+  const viewportRest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'type',
     'scrollHideDelay',
     'size',
@@ -268,7 +258,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
     'class',
     'style',
     'children',
-  ]);
+  );
 
   const [rootEl, setRootEl] = createSignal<HTMLDivElement | null>(null);
   const [viewportEl, setViewportEl] = createSignal<HTMLDivElement | null>(null);
@@ -282,8 +272,8 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   let thumbXEl: HTMLDivElement | undefined;
   let thumbYEl: HTMLDivElement | undefined;
 
-  const enableX = () => local.scrollbars !== 'vertical';
-  const enableY = () => local.scrollbars !== 'horizontal';
+  const enableX = () => props.scrollbars !== 'vertical';
+  const enableY = () => props.scrollbars !== 'horizontal';
 
   const [sizesX, setSizesX] = createSignal<Sizes>(ZERO_SIZES);
   const [sizesY, setSizesY] = createSignal<Sizes>(ZERO_SIZES);
@@ -346,7 +336,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
 
   const visibleX = (): boolean => {
     if (!enableX()) return false;
-    switch (local.type) {
+    switch (props.type) {
       case 'always':
         return true;
       case 'auto':
@@ -360,7 +350,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
 
   const visibleY = (): boolean => {
     if (!enableY()) return false;
-    switch (local.type) {
+    switch (props.type) {
       case 'always':
         return true;
       case 'auto':
@@ -382,7 +372,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   // Hover visibility — pointerenter shows, pointerleave starts a hide
   // timer pinned to `scrollHideDelay`.
   createEffect(() => {
-    if (local.type !== 'hover') return;
+    if (props.type !== 'hover') return;
     const root = rootEl();
     if (!root) return;
     const onEnter = () => {
@@ -410,7 +400,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   // is dispatched independently so a vertical scroll never lights up
   // the horizontal bar.
   createEffect(() => {
-    if (local.type !== 'scroll') return;
+    if (props.type !== 'scroll') return;
 
     // eslint-disable-next-line solid/reactivity -- false positive: the listener is torn down when the effect re-runs
     const viewport = viewportEl();
@@ -454,7 +444,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   // axis's idle window is timed independently.
   const trackHideTimer = (axis: typeof scrollX) => {
     createEffect(() => {
-      if (local.type !== 'scroll') return;
+      if (props.type !== 'scroll') return;
       if (axis.state() !== 'idle') return;
       const timer = window.setTimeout(
         () => axis.send('HIDE'),
@@ -562,8 +552,8 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   // Re-measure when the size/radius variant changes — the scrollbar's
   // padding and rendered width depend on the active CSS variant.
   createEffect(() => {
-    void local.size;
-    void local.radius;
+    void props.size;
+    void props.radius;
     queueMicrotask(measureSizes);
   });
 
@@ -760,7 +750,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
       // `pointerenter` can still cancel it; if it lands inside, the
       // next real pointer movement re-arms the timer.
       const root = rootEl();
-      if (local.type === 'hover' && root) {
+      if (props.type === 'hover' && root) {
         const rootRect = root.getBoundingClientRect();
         const outside =
           finishEvent.clientX < rootRect.left ||
@@ -781,31 +771,31 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   };
 
   const onScrollbarPointerEnter = (axis: 'x' | 'y') => {
-    if (local.type === 'scroll') {
+    if (props.type === 'scroll') {
       (axis === 'x' ? scrollX : scrollY).send('POINTER_ENTER');
     }
   };
   const onScrollbarPointerLeave = (axis: 'x' | 'y') => {
-    if (local.type === 'scroll') {
+    if (props.type === 'scroll') {
       (axis === 'x' ? scrollX : scrollY).send('POINTER_LEAVE');
     }
   };
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.radiusVariant[local.radius],
-      local.class,
+      css.size[props.size],
+      css.radiusVariant[props.radius],
+      props.class,
     );
 
   return (
     <div
       ref={setRootEl}
       class={className()}
-      style={local.style}
-      data-testid={tid.testId}
+      style={props.style}
+      data-testid={props.testId}
     >
       <div
         ref={setViewportEl}
@@ -817,7 +807,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
         }}
       >
         <div ref={setContentEl} class={css.content}>
-          {local.children}
+          {props.children}
         </div>
       </div>
       <div class={css.viewportFocusRing} aria-hidden="true" />
