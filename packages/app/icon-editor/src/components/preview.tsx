@@ -65,7 +65,7 @@ export const Preview: Component<PreviewProps> = (props) => {
       class={className()}
       style={style()}
       aria-label={`Icon preview at ${props.size} pixels`}
-      aria-busy={props.loading ? true : undefined}
+      aria-busy={props.loading ? 'true' : undefined}
       innerHTML={props.loading ? '' : svg()}
     />
   );

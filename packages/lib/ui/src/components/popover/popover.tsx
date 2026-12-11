@@ -100,7 +100,7 @@ export interface PopoverTriggerProps {
   readonly 'aria-haspopup': 'dialog';
 
   /** Whether the popover is open. */
-  readonly 'aria-expanded': boolean;
+  readonly 'aria-expanded': 'true' | 'false';
 
   /** Id of the popover's surface, while it's open. */
   readonly 'aria-controls': string | undefined;
@@ -242,7 +242,7 @@ const Popover = (rawProps: PopoverProps) => {
   const triggerProps: PopoverTriggerProps = {
     'aria-haspopup': 'dialog',
     get 'aria-expanded'() {
-      return props.open;
+      return props.open ? 'true' : 'false';
     },
     get 'aria-controls'() {
       return props.open ? contentId : undefined;

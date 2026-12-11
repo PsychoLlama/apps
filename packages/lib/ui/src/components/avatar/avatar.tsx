@@ -235,7 +235,7 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
           class={css.image}
           src={props.src}
           alt=""
-          draggable={false}
+          draggable="false"
           referrerPolicy={props.referrerPolicy}
           crossOrigin={props.crossOrigin}
         />

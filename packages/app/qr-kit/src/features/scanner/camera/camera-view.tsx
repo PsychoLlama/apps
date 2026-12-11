@@ -149,7 +149,7 @@ export const CameraView: Component<CameraViewProps> = (props) => {
             <IconButton
               testId="toggle-torch"
               aria-label="Toggle flash"
-              aria-pressed={props.torchOn}
+              aria-pressed={props.torchOn ? 'true' : 'false'}
               size={3}
               variant="outline"
               color={props.torchOn ? 'accent' : 'neutral'}

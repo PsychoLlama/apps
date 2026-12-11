@@ -142,7 +142,7 @@ const ItemImpl = (props: ItemImplProps) => {
       // A disabled item isn't focusable, so a press on it lands on the
       // surface and nothing highlights.
       tabindex={props.disabled ? undefined : -1}
-      aria-disabled={props.disabled || undefined}
+      aria-disabled={props.disabled ? 'true' : undefined}
       class={clx(
         css.item,
         props.checkable && css.checkable,
@@ -265,7 +265,13 @@ export const MenuCheckboxItem = (props: MenuCheckboxItemProps) => {
       {...rest}
       role="menuitemcheckbox"
       checkable
-      aria-checked={props.checked === 'indeterminate' ? 'mixed' : props.checked}
+      aria-checked={
+        props.checked === 'indeterminate'
+          ? 'mixed'
+          : props.checked
+            ? 'true'
+            : 'false'
+      }
       indicator={<Indicator checked={props.checked} />}
       onSelect={(event) => {
         props.onSelect?.(event);
@@ -347,7 +353,7 @@ export const MenuRadioItem = (props: MenuRadioItemProps) => {
       {...rest}
       role="menuitemradio"
       checkable
-      aria-checked={checked()}
+      aria-checked={checked() ? 'true' : 'false'}
       indicator={<Indicator checked={checked()} />}
       onSelect={(event) => {
         props.onSelect?.(event);

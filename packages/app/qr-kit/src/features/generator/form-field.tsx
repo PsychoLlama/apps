@@ -147,7 +147,9 @@ export const FormField: Component<FormFieldProps> = (props) => {
                 // input only takes whole numbers.
                 step={field().input === 'number' ? 'any' : undefined}
                 // Prose gets spell-checked. Names, addresses, and passwords don't.
-                spellcheck={field().capitalize === 'sentences'}
+                spellcheck={
+                  field().capitalize === 'sentences' ? 'true' : 'false'
+                }
                 autocomplete="off"
                 autocapitalize={field().capitalize ?? 'off'}
                 enterkeyhint="next"

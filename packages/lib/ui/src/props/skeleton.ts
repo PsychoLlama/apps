@@ -16,7 +16,7 @@ export const resolveSkeletonClass = ({
 };
 
 interface SkeletonAttrs {
-  'aria-hidden'?: true;
+  'aria-hidden'?: 'true';
   inert?: true;
   tabindex?: -1;
 }
@@ -34,7 +34,7 @@ interface SkeletonAttrs {
 export const resolveSkeletonAttrs = ({
   skeleton,
 }: SkeletonProps): SkeletonAttrs =>
-  skeleton ? { 'aria-hidden': true, inert: true, tabindex: -1 } : {};
+  skeleton ? { 'aria-hidden': 'true', inert: true, tabindex: -1 } : {};
 
 /**
  * Bundled skeleton plumbing for components.

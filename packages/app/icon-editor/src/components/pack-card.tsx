@@ -70,7 +70,9 @@ export const PackCard: Component<PackCardProps> = (props) => {
       skeleton={loading()}
       testId={props.testId}
       class={clx(css.packCard, props.active && css.packCardActive)}
-      aria-pressed={props.active}
+      aria-pressed={
+        props.active === undefined ? undefined : props.active ? 'true' : 'false'
+      }
       aria-label={props['aria-label']}
       ref={props.ref}
       onClick={props.onClick}

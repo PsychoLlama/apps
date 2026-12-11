@@ -44,7 +44,7 @@ export const ShapeSelector: Component<ShapeSelectorProps> = (props) => {
           <button
             type="button"
             role="radio"
-            aria-checked={props.value === option.value}
+            aria-checked={props.value === option.value ? 'true' : 'false'}
             aria-label={option.label}
             class={css.option}
             classList={{ [css.optionActive]: props.value === option.value }}

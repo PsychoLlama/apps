@@ -216,7 +216,7 @@ export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
         {...skeletonProps}
         role="radiogroup"
         aria-orientation={props.orientation}
-        aria-required={props.required ? true : undefined}
+        aria-required={props.required ? 'true' : undefined}
         // `data-disabled` (matches `RadioGroup`) rather than
         // `aria-disabled`, which isn't part of the WAI-ARIA radiogroup
         // pattern and may double-announce when every item is already

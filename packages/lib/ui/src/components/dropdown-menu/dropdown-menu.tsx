@@ -103,7 +103,7 @@ export interface DropdownMenuTriggerProps {
   readonly 'aria-haspopup': 'menu';
 
   /** Whether the menu is open. */
-  readonly 'aria-expanded': boolean;
+  readonly 'aria-expanded': 'true' | 'false';
 
   /** Id of the menu, while it's open. */
   readonly 'aria-controls': string | undefined;
@@ -232,7 +232,7 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
     id: triggerId,
     'aria-haspopup': 'menu',
     get 'aria-expanded'() {
-      return props.open;
+      return props.open ? 'true' : 'false';
     },
     get 'aria-controls'() {
       return props.open ? contentId : undefined;
