@@ -15,11 +15,11 @@ import {
   createSignal,
   on,
   onCleanup,
-  splitProps,
   type JSX,
 } from 'solid-js';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
@@ -121,7 +121,8 @@ const TYPEAHEAD_TIMEOUT = 1000;
  * while open and through its exit.
  */
 export const MenuContent = (props: MenuContentProps) => {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'open',
     'onClose',
     'entry',
@@ -137,30 +138,30 @@ export const MenuContent = (props: MenuContentProps) => {
     'windowRef',
     'children',
     'testId',
-  ]);
+  );
 
   const [surfaceElement, setSurfaceElement] = createSignal<HTMLElement>();
   const [windowElement, setWindowElement] = createSignal<HTMLElement>();
 
   // Holds the window mounted while its exit plays.
   const presence = createPresence({
-    open: () => local.open,
+    open: () => props.open,
     element: windowElement,
   });
-  const surface = () => SURFACE_BY_SIZE[local.size];
+  const surface = () => SURFACE_BY_SIZE[props.size];
 
   const setWindow = (element: HTMLElement) => {
     setWindowElement(element);
-    local.windowRef?.(element);
+    props.windowRef?.(element);
   };
 
   // Into the menu once it's on the page, as on `Popover`. A surface left
   // over from an earlier open is detached, and skipped.
   createEffect(
-    on([() => local.open, surfaceElement], ([open, element]) => {
+    on([() => props.open, surfaceElement], ([open, element]) => {
       if (!open || !element?.isConnected) return;
 
-      const first = local.entry() === 'item' ? enabledItems(element)[0] : null;
+      const first = props.entry() === 'item' ? enabledItems(element)[0] : null;
       (first ?? element).focus(NO_SCROLL);
     }),
   );
@@ -234,18 +235,18 @@ export const MenuContent = (props: MenuContentProps) => {
         {...presence.props}
         ref={setWindow}
         class={motion.window}
-        side={local.side}
-        align={local.align}
-        sideOffset={local.sideOffset}
-        alignOffset={local.alignOffset}
-        point={local.point}
+        side={props.side}
+        align={props.align}
+        sideOffset={props.sideOffset}
+        alignOffset={props.alignOffset}
+        point={props.point}
         radius={surface().radius}
         tether={TETHER}
-        testId={local.testId}
+        testId={props.testId}
       >
         <MenuContext.Provider
           value={{
-            close: () => local.onClose(),
+            close: () => props.onClose(),
             surface: surfaceElement,
             typingAhead: () => search() !== '',
             textValues,
@@ -260,16 +261,16 @@ export const MenuContent = (props: MenuContentProps) => {
             p={surface().padding}
             class={clx(
               css.content,
-              css.size[local.size],
-              css.color[local.color],
-              css.variant[local.variant],
-              local.class,
+              css.size[props.size],
+              css.color[props.color],
+              css.variant[props.variant],
+              props.class,
             )}
             onKeyDown={onKeyDown}
             onFocusOut={onFocusOut}
-            testId={`${local.testId}-surface`}
+            testId={`${props.testId}-surface`}
           >
-            {local.children}
+            {props.children}
           </FloatingBody>
         </MenuContext.Provider>
       </FloatingWindow>
