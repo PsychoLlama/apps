@@ -44,7 +44,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/alert-dialog
  */
 
-import { Show, mergeProps, splitProps } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import Button from '../button/button';
 import Dialog, { type DialogAlign, type DialogSize } from '../dialog/dialog';
@@ -52,6 +52,7 @@ import Flex from '../flex/flex';
 import type { ButtonColor } from '../../props/button';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import * as css from './alert-dialog.css';
+import { defaults, omit } from '@lib/solid-compat';
 
 /**
  * `AlertDialog` props. Renders a modal dialog with a required
@@ -126,12 +127,14 @@ export interface AlertDialogProps
  * answer.
  */
 const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
-  const props = mergeProps(
-    { cancelText: 'Cancel', color: 'accent' as const, maxWidth: '450px' },
-    rawProps,
-  );
-  const [tid, withoutTid] = splitProps(props, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    cancelText: 'Cancel',
+    color: 'accent',
+    maxWidth: '450px',
+  });
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'open',
     'onOpenChange',
     'title',
@@ -145,13 +148,13 @@ const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
     'maxWidth',
     'class',
     'children',
-  ]);
+  );
 
   // Confirming is still only a request to close, so a call site that
   // has to wait on the network can hold the dialog up while it does.
   const onConfirm = () => {
-    local.onAction();
-    local.onOpenChange(false);
+    props.onAction();
+    props.onOpenChange(false);
   };
 
   return (
@@ -159,18 +162,18 @@ const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
       {...rest}
       role="alertdialog"
       dismissal="escape"
-      open={local.open}
-      onOpenChange={local.onOpenChange}
-      title={local.title}
-      description={local.description}
-      size={local.size}
-      align={local.align}
-      maxWidth={local.maxWidth}
-      class={local.class}
-      testId={tid.testId}
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      title={props.title}
+      description={props.description}
+      size={props.size}
+      align={props.align}
+      maxWidth={props.maxWidth}
+      class={props.class}
+      testId={props.testId}
     >
-      <Show when={local.children !== undefined}>
-        <div class={css.body}>{local.children}</div>
+      <Show when={props.children !== undefined}>
+        <div class={css.body}>{props.children}</div>
       </Show>
 
       <Flex as="div" justify="end" gap={3}>
@@ -183,18 +186,18 @@ const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
           variant="soft"
           color="neutral"
           autofocus
-          testId={`${tid.testId}-cancel`}
-          onClick={() => local.onOpenChange(false)}
+          testId={`${props.testId}-cancel`}
+          onClick={() => props.onOpenChange(false)}
         >
-          {local.cancelText}
+          {props.cancelText}
         </Button>
         <Button
           as="button"
-          color={local.color}
-          testId={`${tid.testId}-action`}
+          color={props.color}
+          testId={`${props.testId}-action`}
           onClick={onConfirm}
         >
-          {local.actionText}
+          {props.actionText}
         </Button>
       </Flex>
     </Dialog>
