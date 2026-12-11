@@ -10,9 +10,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/quote
  */
 
-import { splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -52,33 +52,34 @@ export interface QuoteProps
     JSX.HTMLAttributes<HTMLQuoteElement> {}
 
 /** Short inline quotation. Renders a `<q>`; the browser supplies surrounding quote marks. */
-const Quote: ParentComponent<QuoteProps> = (rawProps) => {
-  const [margin, withoutMargin] = splitProps(rawProps, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+const Quote: ParentComponent<QuoteProps> = (props) => {
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'class',
     'children',
     ...truncatePropKeys,
     ...wrapPropKeys,
     ...selectablePropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      !local.truncate && resolveWrapClass(local),
-      resolveTruncateClass(local),
-      resolveSelectableClass(local),
+      !props.truncate && resolveWrapClass(props),
+      resolveTruncateClass(props),
+      resolveSelectableClass(props),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <q class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <q class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </q>
   );
 };
