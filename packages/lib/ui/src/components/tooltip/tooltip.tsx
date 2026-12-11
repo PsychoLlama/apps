@@ -192,14 +192,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import {
-  createMemo,
-  createSignal,
-  createUniqueId,
-  mergeProps,
-  splitProps,
-  type JSX,
-} from 'solid-js';
+import { createMemo, createSignal, createUniqueId, type JSX } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   FloatingRoot,
@@ -216,6 +209,7 @@ import TooltipWindow, {
 import { useDismissal } from './use-dismissal';
 import { useExclusive } from './use-exclusive';
 import * as css from './tooltip.css';
+import { defaults, omit } from '@lib/solid-compat';
 
 /** Edge of the trigger the tooltip binds to. */
 export type TooltipSide = FloatingSide;
@@ -332,9 +326,10 @@ const DEFAULTS = {
  * not.
  */
 const Tooltip = (rawProps: TooltipProps) => {
-  const props = mergeProps(DEFAULTS, rawProps);
-  const [tid, withoutTid] = splitProps(props, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, DEFAULTS);
+  const rest = omit(
+    props,
+    ...testIdPropKeys,
     'display',
     'content',
     'aria-label',
@@ -346,7 +341,7 @@ const Tooltip = (rawProps: TooltipProps) => {
     'hoverable',
     'class',
     'children',
-  ]);
+  );
 
   const contentId = createUniqueId();
 
@@ -454,13 +449,13 @@ const Tooltip = (rawProps: TooltipProps) => {
 
   return (
     <FloatingRoot
-      display={local.display}
+      display={props.display}
       class={css.root}
-      data-hoverable={String(local.hoverable)}
+      data-hoverable={String(props.hoverable)}
       data-skip-delay={skipDelay() ? '' : undefined}
       style={assignInlineVars({
-        ...(local.maxWidth !== undefined && {
-          [css.maxWidth]: local.maxWidth,
+        ...(props.maxWidth !== undefined && {
+          [css.maxWidth]: props.maxWidth,
         }),
       })}
       onClick={dismissal.onRootClick}
@@ -468,17 +463,17 @@ const Tooltip = (rawProps: TooltipProps) => {
       onAnimationCancel={onOpenChange}
       ref={setRoot}
     >
-      {local.children(triggerProps)}
+      {props.children(triggerProps)}
 
       <TooltipWindow
         {...rest}
         contentId={contentId}
-        content={local.content}
-        aria-label={local['aria-label']}
-        side={local.side}
-        align={local.align}
-        sideOffset={local.sideOffset}
-        alignOffset={local.alignOffset}
+        content={props.content}
+        aria-label={props['aria-label']}
+        side={props.side}
+        align={props.align}
+        sideOffset={props.sideOffset}
+        alignOffset={props.alignOffset}
         tethered={tethered()}
         dismissed={dismissal.dismissed()}
         path={path()}
@@ -490,8 +485,8 @@ const Tooltip = (rawProps: TooltipProps) => {
         // window's own boundary is the start of the crossing rather
         // than the end.
         onPointerEnter={() => setPath('leave')}
-        class={local.class}
-        testId={tid.testId}
+        class={props.class}
+        testId={props.testId}
         ref={setSubject}
       />
     </FloatingRoot>

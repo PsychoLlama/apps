@@ -8,10 +8,11 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import { splitProps, type Accessor, type JSX, type Setter } from 'solid-js';
+import { type Accessor, type JSX, type Setter } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import {
   AXIS_BY_SIDE,
   FloatingBody,
@@ -139,7 +140,8 @@ const PATH_ORIGIN: Record<TooltipPath, TooltipPointer['target'] | undefined> = {
  * tooltip's `FloatingRoot`.
  */
 const TooltipWindow = (props: TooltipWindowProps) => {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'contentId',
     'content',
     'aria-label',
@@ -155,7 +157,7 @@ const TooltipWindow = (props: TooltipWindowProps) => {
     'class',
     'testId',
     'ref',
-  ]);
+  );
 
   // Where this window landed, from the root's slot. The window writes
   // the resolved side to `data-side` for the rules that only style it;
@@ -168,7 +170,7 @@ const TooltipWindow = (props: TooltipWindowProps) => {
   // either one lays out as a block.
   const tag = useFloatingTag();
   const textTag = () => (tag() === 'span' ? 'span' : 'p');
-  const axis = () => AXIS_BY_SIDE[tether()?.side() ?? local.side];
+  const axis = () => AXIS_BY_SIDE[tether()?.side() ?? props.side];
 
   // The anchor's box and the window's, as the tether last measured them.
   const boxes = () => tether()?.measurement()?.middlewareData.boxes;
@@ -189,8 +191,8 @@ const TooltipWindow = (props: TooltipWindowProps) => {
   // that's the end the taper narrows onto. A pointer nobody has seen
   // leaves the strip on its arrow-seated shape.
   const cursor = () => {
-    const pointer = local.pointer();
-    const from = PATH_ORIGIN[local.path];
+    const pointer = props.pointer();
+    const from = PATH_ORIGIN[props.path];
 
     if (!from || pointer?.target !== from) return undefined;
 
@@ -230,19 +232,19 @@ const TooltipWindow = (props: TooltipWindowProps) => {
 
   return (
     <FloatingWindow
-      data-dismissed={local.dismissed ? '' : undefined}
-      data-path={local.path}
+      data-dismissed={props.dismissed ? '' : undefined}
+      data-path={props.path}
       style={assignInlineVars({ [grace.cursor]: cursor(), ...insets() })}
-      side={local.side}
-      align={local.align}
-      sideOffset={local.sideOffset}
-      alignOffset={local.alignOffset}
+      side={props.side}
+      align={props.align}
+      sideOffset={props.sideOffset}
+      alignOffset={props.alignOffset}
       radius={2}
       arrow={{}}
       class={css.window}
-      testId={local.testId}
-      tether={local.tethered ? TETHER : undefined}
-      ref={local.ref}
+      testId={props.testId}
+      tether={props.tethered ? TETHER : undefined}
+      ref={props.ref}
     >
       <FloatingBody
         {...rest}
@@ -252,30 +254,30 @@ const TooltipWindow = (props: TooltipWindowProps) => {
         // isn't one over the surface, and the taper can't chase a
         // pointer that's standing on it.
         onPointerMove={(event) => {
-          if (!local.tethered) return;
+          if (!props.tethered) return;
 
-          local.setPointer({
+          props.setPointer({
             target: 'window',
             x: event.clientX,
             y: event.clientY,
           });
         }}
-        testId={`${local.testId}-surface`}
+        testId={`${props.testId}-surface`}
         py={1}
         px={2}
-        class={clx(css.content, local.class)}
+        class={clx(css.content, props.class)}
       >
         <Text
           as={textTag()}
           role="tooltip"
-          id={local.contentId}
-          aria-label={local['aria-label']}
-          testId={`${local.testId}-text`}
+          id={props.contentId}
+          aria-label={props['aria-label']}
+          testId={`${props.testId}-text`}
           size={1}
           selectable={false}
           class={css.text}
         >
-          {local.content}
+          {props.content}
         </Text>
       </FloatingBody>
     </FloatingWindow>
