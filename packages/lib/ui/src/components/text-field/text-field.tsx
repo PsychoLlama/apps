@@ -11,9 +11,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/text-field
  */
 
-import { children, mergeProps, Show, splitProps } from 'solid-js';
+import { children, Show } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -118,17 +119,15 @@ export interface TextFieldProps
  * empty space inside the wrapper focuses the input.
  */
 const TextField: Component<TextFieldProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      radius: 'medium' as const,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    radius: 'medium',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'radius',
@@ -137,7 +136,7 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
     'class',
     'onPointerDown',
     ...skeletonPropKeys,
-  ]);
+  );
 
   // Clicks on the wrapper's empty space (slot padding, edges) need to
   // delegate to the input — `<div>` doesn't propagate click-to-focus
@@ -145,7 +144,7 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
   const onPointerDown: JSX.EventHandler<HTMLDivElement, PointerEvent> = (
     event,
   ) => {
-    if (typeof local.onPointerDown === 'function') local.onPointerDown(event);
+    if (typeof props.onPointerDown === 'function') props.onPointerDown(event);
     if (event.defaultPrevented) return;
     const input = event.currentTarget.querySelector('input');
     if (!input || input.disabled || input.readOnly) return;
@@ -171,11 +170,11 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
 
   // `children()` resolves the slot JSX inside this component's
   // reactive context, sidestepping the SolidStart hydration bug
-  // triggered by reading `local.left` / `local.right` inside a
+  // triggered by reading `props.left` / `props.right` inside a
   // reactive conditional. The resolved accessor is safe to gate with
   // `<Show>`.
-  const left = children(() => local.left);
-  const right = children(() => local.right);
+  const left = children(() => props.left);
+  const right = children(() => props.right);
 
   // Match Solid's own renderable check: anything that isn't nullish
   // or boolean produces DOM. A truthy `<Show when={left()}>` would
@@ -185,21 +184,21 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.variant[local.variant],
-      css.radiusVariant[local.radius],
-      resolveSkeletonClass(local),
-      local.class,
+      css.size[props.size],
+      css.variant[props.variant],
+      css.radiusVariant[props.radius],
+      resolveSkeletonClass(props),
+      props.class,
     );
 
-  const wrapperAttrs = () => resolveSkeletonAttrs(local);
+  const wrapperAttrs = () => resolveSkeletonAttrs(props);
 
   return (
     <div
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       onPointerDown={onPointerDown}
       {...wrapperAttrs()}
     >
@@ -214,7 +213,7 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
       <input
         {...rest}
         class={css.input}
-        disabled={local.skeleton ? true : rest.disabled}
+        disabled={props.skeleton ? true : rest.disabled}
       />
       <Show when={isRenderable(right())}>
         <span class={clx(css.slot, css.slotRight)}>{right()}</span>
