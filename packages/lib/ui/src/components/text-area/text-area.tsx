@@ -11,9 +11,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/text-area
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -97,18 +97,16 @@ export interface TextAreaProps
  * Radix.
  */
 const TextArea: Component<TextAreaProps> = (rawProps) => {
-  const props = mergeProps(
-    {
-      size: 2 as const,
-      variant: 'surface' as const,
-      radius: 'medium' as const,
-      resize: 'none' as const,
-    },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, {
+    size: 2,
+    variant: 'surface',
+    radius: 'medium',
+    resize: 'none',
+  });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'radius',
@@ -116,7 +114,7 @@ const TextArea: Component<TextAreaProps> = (rawProps) => {
     'class',
     'onPointerDown',
     ...skeletonPropKeys,
-  ]);
+  );
 
   // Padding lives on the wrapper so the resize handle reshapes the
   // entire surface — but `<div>` doesn't propagate click-to-focus the
@@ -125,7 +123,7 @@ const TextArea: Component<TextAreaProps> = (rawProps) => {
   const onPointerDown: JSX.EventHandler<HTMLDivElement, PointerEvent> = (
     event,
   ) => {
-    if (typeof local.onPointerDown === 'function') local.onPointerDown(event);
+    if (typeof props.onPointerDown === 'function') props.onPointerDown(event);
     if (event.defaultPrevented) return;
     const textarea = event.currentTarget.querySelector('textarea');
     if (!textarea || textarea.disabled || textarea.readOnly) return;
@@ -145,22 +143,22 @@ const TextArea: Component<TextAreaProps> = (rawProps) => {
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.root,
-      css.size[local.size],
-      css.variant[local.variant],
-      css.radiusVariant[local.radius],
-      css.resize[local.resize],
-      resolveSkeletonClass(local),
-      local.class,
+      css.size[props.size],
+      css.variant[props.variant],
+      css.radiusVariant[props.radius],
+      css.resize[props.resize],
+      resolveSkeletonClass(props),
+      props.class,
     );
 
-  const wrapperAttrs = () => resolveSkeletonAttrs(local);
+  const wrapperAttrs = () => resolveSkeletonAttrs(props);
 
   return (
     <div
       class={className()}
-      data-testid={tid.testId}
+      data-testid={props.testId}
       onPointerDown={onPointerDown}
       {...wrapperAttrs()}
     >
@@ -172,7 +170,7 @@ const TextArea: Component<TextAreaProps> = (rawProps) => {
       <textarea
         {...rest}
         class={css.input}
-        disabled={local.skeleton ? true : rest.disabled}
+        disabled={props.skeleton ? true : rest.disabled}
       />
     </div>
   );
