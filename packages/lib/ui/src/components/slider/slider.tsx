@@ -32,10 +32,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/slider
  */
 
-import { createEffect, Index, Show } from 'solid-js';
+import { Index, Show } from 'solid-js';
 import type { Component, JSX } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -199,9 +199,12 @@ const Slider: Component<SliderProps> = (rawProps) => {
   // unmounts the trailing thumbs but doesn't clear the ref slots — left
   // alone, the array would retain detached DOM nodes (memory) and could
   // hand a stale element to the focus microtask below.
-  createEffect(() => {
-    thumbRefs.length = props.value.length;
-  });
+  createEffect(
+    () => props.value.length,
+    (length) => {
+      thumbRefs.length = length;
+    },
+  );
 
   const isHorizontal = () => props.orientation === 'horizontal';
 
