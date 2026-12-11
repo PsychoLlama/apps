@@ -46,6 +46,7 @@
     "@solidjs/router": "catalog:",
     "@solidjs/start": "catalog:",
     "@vanilla-extract/css": "catalog:",
+    "filesystem-routing": "catalog:",
     "idb": "catalog:",
     "media-devices": "catalog:",
     "solid-js": "catalog:",
