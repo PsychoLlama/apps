@@ -8,7 +8,7 @@ import type { Plugin } from 'vite';
 export const outputDirs = (): Plugin => ({
   name: 'substrate:output-dirs',
 
-  // After SolidStart, whose own defaults this replaces.
+  /** After SolidStart, whose own defaults this replaces. */
   config: () => ({
     environments: {
       client: { build: { outDir: '.output/public' } },

@@ -3,6 +3,22 @@ import {
   type BaseFileSystemRouter,
 } from 'filesystem-routing';
 
+/**
+ * Shells live apart from every route. Rewrite sources are anchored at the
+ * root, so none can match its own target, which Cloudflare would reject
+ * as a loop.
+ */
+const SHELL_DIR = '/_dynamic';
+
+/** A catch-all at the root, named or not: `/*` or `/*rest`. */
+const ROOT_CATCH_ALL = /^\/\*[^/]*$/;
+
+/**
+ * Cloudflare's placeholder syntax. Anything else in a param name would be
+ * read as a shorter placeholder followed by literal text.
+ */
+const PARAM = /^:[A-Za-z]\w*$/;
+
 /** One HTML file to render. */
 export interface Page {
   /** The route path this page came from, like `/group/:id`. */
@@ -102,22 +118,11 @@ export const planPages = (paths: readonly string[]): Plan => {
   };
 };
 
-// Shells live apart from every route. Rewrite sources are anchored at the
-// root, so none can match its own target, which Cloudflare would reject
-// as a loop.
-const SHELL_DIR = '/_dynamic';
-
-const ROOT_CATCH_ALL = /^\/\*[^/]*$/;
-
-// Cloudflare's placeholder syntax. Anything else in a param name would be
-// read as a shorter placeholder followed by literal text.
-const PARAM = /^:[A-Za-z]\w*$/;
-
-// A nested index is `/logs/` and its layout `/logs`: one page.
+/** A nested index is `/logs/` and its layout `/logs`: one page. */
 const normalize = (path: string) =>
   stripRouteGroups(path).replace(/\/$/, '') || '/';
 
-// `/group/:id` → `/group/[id]`
+/** `/group/:id` → `/group/[id]` */
 const toShell = (route: string) =>
   route
     .split('/')
@@ -139,10 +144,10 @@ const toShell = (route: string) =>
     })
     .join('/');
 
-// Deeper paths first. Cloudflare takes the first rule that matches.
+/** Deeper paths first. Cloudflare takes the first rule that matches. */
 const bySpecificity = ([left]: Rewrite, [right]: Rewrite) =>
   right.split('/').length - left.split('/').length || compare(left, right);
 
-// By code unit, so output doesn't depend on the machine's locale.
+/** By code unit, so output doesn't depend on the machine's locale. */
 const compare = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;

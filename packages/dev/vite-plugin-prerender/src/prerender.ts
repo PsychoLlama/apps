@@ -1,10 +1,20 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { styleText } from 'node:util';
 import type { BaseFileSystemRouter } from 'filesystem-routing';
 import type { BuildEnvironment, Plugin } from 'vite';
 import { assert } from '@lib/assert';
 import { planRoutes, type Page } from './plan.ts';
+
+/** Only the path reaches the page. The host is never served. */
+const ORIGIN = 'http://localhost';
+
+/** Sizes print the way Vite's own build report prints them. */
+const KILOBYTES = new Intl.NumberFormat('en', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 /** Options for {@link prerender}. */
 export interface PrerenderConfig {
@@ -15,6 +25,15 @@ export interface PrerenderConfig {
 /** The server build's entry: anything that answers a `Request`. */
 interface ServerEntry {
   default: { fetch(request: Request): Response | Promise<Response> };
+}
+
+/** A page written to disk. */
+interface Rendered {
+  /** Where the HTML landed, from the public dir root. */
+  file: string;
+
+  /** Size of the HTML in bytes. */
+  size: number;
 }
 
 /**
@@ -36,7 +55,7 @@ export const prerender = (config: PrerenderConfig): Plugin => {
     name: '@dev/vite-plugin-prerender',
     apply: 'build',
 
-    // Notes the server entry's file name, which the bundler decides.
+    /** Notes the server entry's file name, which the bundler decides. */
     generateBundle(_options, bundle) {
       if (this.environment.config.consumer !== 'server') return;
 
@@ -48,10 +67,13 @@ export const prerender = (config: PrerenderConfig): Plugin => {
     },
 
     buildApp: {
-      // After every environment is built: rendering runs the server build
-      // and writes into the client build.
+      /**
+       * After every environment is built: rendering runs the server
+       * build and writes into the client build.
+       */
       order: 'post',
       async handler(builder) {
+        const started = performance.now();
         const environments = Object.values(builder.environments);
         const client = environments.find(isConsumer('client'));
         const server = environments.find(isConsumer('server'));
@@ -61,50 +83,63 @@ export const prerender = (config: PrerenderConfig): Plugin => {
           'Prerendering needs a client and a server build.',
         );
 
-        const { pages } = await planRoutes(config.routes);
-        const entry = join(outDir(server), serverEntry);
-        const app = (await import(pathToFileURL(entry).href)) as ServerEntry;
-        const failures: string[] = [];
+        const entry = pathToFileURL(join(outDir(server), serverEntry));
+        const publicDir = outDir(client);
+        const [{ pages }, app] = await Promise.all([
+          planRoutes(config.routes),
+          import(entry.href) as Promise<ServerEntry>,
+        ]);
 
-        for (const page of pages) {
-          const response = await app.default.fetch(
-            new Request(new URL(page.url, ORIGIN)),
-          );
+        const results = await Promise.allSettled(
+          pages.map((page) => render(app, page, publicDir)),
+        );
 
-          // Read the body either way, so a failed render doesn't leave
-          // its stream open.
-          const html = await response.text();
-
-          if (response.status !== 200) {
-            failures.push(`${page.route} [${response.status}]`);
-            continue;
-          }
-
-          await write(join(outDir(client), page.file), html);
-        }
+        const failures = results
+          .filter((result) => result.status === 'rejected')
+          .map((result) => result.reason as Error);
 
         if (failures.length > 0) throw new PrerenderError(failures);
 
-        builder.config.logger.info(describe(pages));
+        const rendered = results
+          .filter((result) => result.status === 'fulfilled')
+          .map((result) => result.value);
+
+        builder.config.logger.info(
+          report(
+            rendered,
+            relative(builder.config.root, publicDir),
+            performance.now() - started,
+          ),
+        );
       },
     },
   };
 };
 
-/** Raised when pages answer with anything but `200`. */
-export class PrerenderError extends Error {
-  /** Each failed route with its status, like `/history [500]`. */
-  readonly failures: readonly string[];
+/**
+ * Raised when pages fail to prerender. `errors` holds one per page,
+ * naming its route.
+ */
+export class PrerenderError extends AggregateError {
+  constructor(errors: readonly Error[]) {
+    const list = errors.map((error) => `  ${error.message}`).join('\n');
 
-  constructor(failures: readonly string[]) {
-    super(`Failed to prerender:\n  ${failures.join('\n  ')}`);
+    super(errors, `Failed to prerender:\n${list}`);
     this.name = 'PrerenderError';
-    this.failures = failures;
   }
 }
 
-// Only the path reaches the page. The host is never served.
-const ORIGIN = 'http://localhost';
+/**
+ * One page's failure. The message says everything there is to know, so
+ * it carries no stack of its own to repeat under the build's.
+ */
+class RenderError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'RenderError';
+    this.stack = `${this.name}: ${message}`;
+  }
+}
 
 const isConsumer =
   (consumer: 'client' | 'server') => (environment: BuildEnvironment) =>
@@ -113,13 +148,47 @@ const isConsumer =
 const outDir = ({ config }: BuildEnvironment) =>
   resolve(config.root, config.build.outDir);
 
-const write = async (file: string, html: string) => {
+/** Renders one page into the public dir, or throws naming its route. */
+const render = async (
+  app: ServerEntry,
+  page: Page,
+  publicDir: string,
+): Promise<Rendered> => {
+  const response = await Promise.resolve(
+    app.default.fetch(new Request(new URL(page.url, ORIGIN))),
+  ).catch((cause: unknown) => {
+    throw new RenderError(`${page.route} threw`, { cause });
+  });
+
+  // Read the body either way, so a failed render doesn't leave its
+  // stream open.
+  const html = await response.text();
+
+  if (response.status !== 200) {
+    throw new RenderError(`${page.route} [${response.status}]`);
+  }
+
+  const file = join(publicDir, page.file);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, html);
+
+  return { file: page.file, size: Buffer.byteLength(html) };
 };
 
-const describe = (pages: Page[]) =>
-  [
-    `prerendered ${pages.length} pages`,
-    ...pages.map((page) => `  ${page.route} → ${page.file}`),
+/** A build report in the shape of Vite's: a count, each file, the time. */
+const report = (pages: Rendered[], publicDir: string, elapsed: number) => {
+  const sizes = pages.map((page) => `${KILOBYTES.format(page.size / 1000)} kB`);
+  const fileWidth = Math.max(...pages.map((page) => page.file.length));
+  const sizeWidth = Math.max(...sizes.map((size) => size.length));
+
+  return [
+    `${styleText('green', '✓')} ${pages.length} pages prerendered.`,
+    ...pages.map(
+      (page, index) =>
+        styleText('dim', publicDir) +
+        styleText('green', page.file.padEnd(fileWidth)) +
+        styleText(['bold', 'dim'], `  ${sizes[index].padStart(sizeWidth)}`),
+    ),
+    styleText('green', `✓ prerendered in ${Math.round(elapsed)}ms`),
   ].join('\n');
+};

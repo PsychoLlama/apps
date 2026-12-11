@@ -92,8 +92,11 @@ export type SubstrateOptions = PackageOptions | AppOptions;
 export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
   const app = options.type === 'app' ? options : undefined;
 
-  // One scan of `src/routes`, shared by the manifest, the prerenderer
-  // and the rewrites its shells need. Resolved from the working directory, as SolidStart does.
+  /**
+   * One scan of `src/routes`, shared by the manifest, the prerenderer and
+   * the rewrites its shells need. Resolved from the working directory,
+   * as SolidStart does.
+   */
   const routes =
     app &&
     new PageFileSystemRouter({
@@ -134,8 +137,10 @@ export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
   ];
 };
 
-// The app's own rules, then a rewrite per prerendered shell. No plugin,
-// and so no `_redirects`, when there are neither.
+/**
+ * The app's own rules, then a rewrite per prerendered shell. No plugin,
+ * and so no `_redirects`, when there are neither.
+ */
 const appRedirects = async (
   routes: BaseFileSystemRouter,
   config: RedirectsConfig = { rules: [] },

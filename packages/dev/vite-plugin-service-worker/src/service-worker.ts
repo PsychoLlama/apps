@@ -95,8 +95,10 @@ export const serviceWorker = (config: ServiceWorkerConfig): Plugin => {
     },
 
     buildApp: {
-      // After every environment is built, and after earlier plugins'
-      // `post` hooks have added their files.
+      /**
+       * After every environment is built, and after earlier plugins'
+       * `post` hooks have added their files.
+       */
       order: 'post',
       async handler(builder) {
         if (!offline) return;
