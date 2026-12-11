@@ -9,10 +9,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/kbd
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import type { TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -56,36 +56,34 @@ export interface KbdProps
 
 /** Inline keyboard input — typically a single key or chord. */
 const Kbd: ParentComponent<KbdProps> = (rawProps) => {
-  const props = mergeProps(
-    { variant: 'classic' as const, selectable: false },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { variant: 'classic', selectable: false });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'class',
     'children',
     ...selectablePropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      css.variant[local.variant],
-      local.size && css.size[local.size],
-      resolveSelectableClass(local),
+      css.variant[props.variant],
+      props.size && css.size[props.size],
+      resolveSelectableClass(props),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <kbd class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <kbd class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </kbd>
   );
 };
