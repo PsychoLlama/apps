@@ -106,6 +106,33 @@ describe('Dialog', () => {
     expect(panel()).not.toBeNull();
   });
 
+  // --- Defaults ---
+
+  it('treats an undefined prop as one that was never passed', () => {
+    const panelOf = (overlay: HTMLDialogElement) => {
+      const panel = overlay.querySelector('[data-testid]');
+      assert(panel?.parentElement, 'No panel.');
+      return { panel, aligner: panel.parentElement };
+    };
+
+    const bare = setup({ testId: 'bare' });
+    const explicit = setup({
+      testId: 'explicit',
+      size: undefined,
+      align: undefined,
+      dismissal: undefined,
+    });
+
+    const expected = panelOf(bare.overlay);
+    const actual = panelOf(explicit.overlay);
+
+    expect(actual.panel.className).toBe(expected.panel.className);
+    expect(actual.aligner.className).toBe(expected.aligner.className);
+
+    pressAndRelease(explicit.outside(), explicit.outside());
+    expect(explicit.onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   // --- Accessibility ---
 
   it('names the dialog with its title', () => {
