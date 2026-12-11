@@ -160,8 +160,8 @@ const Switch: Component<SwitchProps> = (rawProps) => {
         {...skeletonProps}
         type="button"
         role="switch"
-        aria-checked={props.checked}
-        aria-required={props.required ? true : undefined}
+        aria-checked={props.checked ? 'true' : 'false'}
+        aria-required={props.required ? 'true' : undefined}
         class={className()}
         data-testid={props.testId}
         disabled={props.disabled}

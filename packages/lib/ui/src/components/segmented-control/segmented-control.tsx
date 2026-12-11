@@ -183,7 +183,7 @@ export const SegmentedControlRoot: ParentComponent<
         {...skeletonProps}
         role="radiogroup"
         aria-orientation="horizontal"
-        aria-required={props.required ? true : undefined}
+        aria-required={props.required ? 'true' : undefined}
         // `data-disabled` (matching `RadioGroup` / `RadioCards`) rather
         // than `aria-disabled`, which isn't part of the WAI-ARIA
         // radiogroup pattern and may double-announce when every item is

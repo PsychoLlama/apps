@@ -91,7 +91,7 @@ export type DropdownMenuTriggerIconProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 export const DropdownMenuTriggerIcon = (
   rawProps: DropdownMenuTriggerIconProps,
 ) => {
-  const props = defaults(rawProps, { 'aria-hidden': true });
+  const props = defaults(rawProps, { 'aria-hidden': 'true' });
 
   return <IconChevronDown {...props} />;
 };

@@ -149,7 +149,7 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (props) => {
       }}
       id={ctx.triggerId(props.value)}
       aria-controls={ctx.contentId(props.value)}
-      aria-selected={isActive()}
+      aria-selected={isActive() ? 'true' : 'false'}
       tabIndex={isFocusableTarget() ? 0 : -1}
       disabled={props.disabled}
       class={className()}

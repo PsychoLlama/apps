@@ -175,7 +175,7 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
         gap={props.orientation === 'horizontal' ? 3 : 1}
         role="radiogroup"
         aria-orientation={props.orientation}
-        aria-required={props.required ? true : undefined}
+        aria-required={props.required ? 'true' : undefined}
         // `data-disabled` (matches the upstream Radix primitive)
         // rather than `aria-disabled`, which isn't part of the
         // WAI-ARIA radio group pattern and may double-announce when

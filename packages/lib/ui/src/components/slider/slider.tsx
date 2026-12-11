@@ -445,7 +445,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
       class={className()}
       data-testid={props.testId}
       data-orientation={props.orientation}
-      aria-disabled={props.disabled || undefined}
+      aria-disabled={props.disabled ? 'true' : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -468,7 +468,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
             aria-valuenow={value()}
             aria-valuemax={props.max}
             aria-orientation={props.orientation}
-            aria-disabled={props.disabled || undefined}
+            aria-disabled={props.disabled ? 'true' : undefined}
             data-index={index}
             style={{
               [startEdge()]: `${percent(value())}%`,
