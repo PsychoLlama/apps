@@ -1,12 +1,6 @@
-import {
-  createEffect,
-  createMemo,
-  onCleanup,
-  type JSX,
-  type ParentComponent,
-} from 'solid-js';
+import { createMemo, type JSX, type ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { createEffect, omit } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   useTabsContext,
@@ -70,14 +64,19 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (props) => {
   // `createEffect` (not `onMount`) so that re-using the same trigger
   // instance with a different `value` re-keys the registry under the
   // new value and cleans up the old key.
-  createEffect(() => {
-    if (!buttonRef) return;
-    const record: TabsTriggerRecord = {
-      el: buttonRef,
-      disabled: isDisabled,
-    };
-    onCleanup(listCtx.registerTrigger(props.value, record));
-  });
+  createEffect(
+    () => props.value,
+    (value) => {
+      if (!buttonRef) return undefined;
+
+      const record: TabsTriggerRecord = {
+        el: buttonRef,
+        disabled: isDisabled,
+      };
+
+      return listCtx.registerTrigger(value, record);
+    },
+  );
 
   const onMouseDown: JSX.EventHandler<HTMLButtonElement, MouseEvent> = (
     event,
