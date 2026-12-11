@@ -39,6 +39,7 @@
     "@lib/runtime-config": "workspace:*",
     "@lib/service-worker": "workspace:*",
     "@lib/shell": "workspace:*",
+    "@lib/solid-compat": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/theme": "workspace:*",
     "@lib/ui": "workspace:*",

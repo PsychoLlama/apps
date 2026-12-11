@@ -34,6 +34,7 @@
     "@lib/observability": "workspace:*",
     "@lib/runtime-config": "workspace:*",
     "@lib/shell": "workspace:*",
+    "@lib/solid-compat": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/theme": "workspace:*",
     "@lib/ui": "workspace:*",

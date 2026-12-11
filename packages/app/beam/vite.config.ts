@@ -39,18 +39,10 @@ export default defineConfig({
         path: 'src/service-worker/index.ts',
       },
       nitro: (config) => {
-        // One shell for every `/group/:id`, which the crawler can't reach
-        // from `/`. Groups exist only in the client's database, and the
-        // page's first paint is independent of which one it is.
-        // See `docs/dynamic-prerendered-shells.md`.
-        //
-        // `/join` is only ever reached from an invitation link, so the
-        // crawler can't find it either.
-        config.prerender.routes = [
-          '/group/[id]',
-          '/group/[id]/settings',
-          '/join',
-        ];
+        // One shell for every `/group/:id`. Groups exist only in the
+        // client's database, and the page's first paint is independent
+        // of which one it is. See `docs/dynamic-prerendered-shells.md`.
+        config.prerender.routes = ['/group/[id]', '/group/[id]/settings'];
         config.hooks = {
           'prerender:generate'(route) {
             // Move the shell under `/_dynamic/`, so the rewrite target

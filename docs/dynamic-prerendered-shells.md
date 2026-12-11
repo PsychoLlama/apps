@@ -25,8 +25,8 @@ redirect — keeps the value in the URL for the client router).
 Three coupled pieces, all in the deployed app's `vite.config.ts`:
 
 1. **Prerender the shell** — nitro `prerender.routes`: add a manual entry
-   `<route>/[<param>]`. `[<param>]` is a sentinel value; the link crawler can't
-   reach this route on its own.
+   `<route>/[<param>]`. `[<param>]` is a sentinel value; only fixed-path
+   routes prerender on their own.
 2. **Move the emitted HTML** — `hooks['prerender:generate']`: rename
    `<route>/[<param>]` → `/_dynamic<route>/[<param>].html`.
 3. **Rewrite** — substrate's `redirects.rules`:
