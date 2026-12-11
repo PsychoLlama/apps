@@ -1,3 +1,4 @@
+import { createEffect } from '@lib/solid-compat';
 import { onCleanup, type Accessor } from 'solid-js';
 import { assert } from '@lib/assert';
 import { useFloatingContext } from '../context';
@@ -115,6 +116,15 @@ export const useTether = (inputs: TetherInputs): void => {
     subject: inputs.subject,
     onUpdate: () => void computePosition.compute(),
   });
+
+  // A new side, alignment or middleware needs a fresh measurement, and
+  // nothing the browser reports asks for one: the elements haven't moved.
+  // The first measurement is the subscription's to take.
+  createEffect(
+    () => [inputs.side(), inputs.align(), middleware()] as const,
+    () => void computePosition.compute(),
+    { defer: true },
+  );
 
   assert(!published(), 'A <FloatingRoot> holds at most one <FloatingWindow>.');
 

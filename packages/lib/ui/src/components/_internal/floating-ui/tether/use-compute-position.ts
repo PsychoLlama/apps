@@ -1,10 +1,4 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  type Accessor,
-} from 'solid-js';
+import { createMemo, createSignal, onCleanup, type Accessor } from 'solid-js';
 import {
   computePosition,
   type FloatingElement,
@@ -14,6 +8,7 @@ import {
 import { type FloatingAlignment, type FloatingSide } from '../types';
 import { type FloatingMeasurement } from './middleware/boxes';
 import { fromPlacement, toPlacement } from './placement';
+import { createEffect } from '@lib/solid-compat';
 
 /**
  * Inputs to {@link useComputePosition}.
@@ -116,12 +111,15 @@ export const useComputePosition = (
   // nothing had ever been measured — rather than pinning the subject
   // wherever a dead measurement left it. Bumping the generation drops a
   // measurement still in flight for the same reason.
-  createEffect(() => {
-    if (inputs.anchor() && inputs.subject()) return;
+  createEffect(
+    () => inputs.anchor() && inputs.subject(),
+    (standing) => {
+      if (standing) return;
 
-    generation++;
-    setMeasurement(undefined);
-  });
+      generation++;
+      setMeasurement(undefined);
+    },
+  );
 
   // Everything a measurement reads, read here rather than in `compute`.
   // `compute` runs from floating-ui's listeners, outside any reactive

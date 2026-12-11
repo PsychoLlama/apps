@@ -429,6 +429,48 @@ describe('FloatingWindow tether', () => {
     expect(floatingRect.bottom).toBeCloseTo(anchorRect.top);
   });
 
+  it('measures again when the requested side changes', async () => {
+    // Nothing the browser reports moves when only the request does, so
+    // the measurement would otherwise keep standing in for the old side.
+    const [side, setSide] = createSignal<'bottom' | 'top'>('bottom');
+
+    const { container } = render(() => (
+      <div class={fixture.stage}>
+        <FloatingRoot display="block" class={fixture.anchorBox} testId="anchor">
+          <FloatingWindow
+            testId="window"
+            side={side()}
+            tether={{ middleware: [] }}
+          >
+            <FloatingBody testId="surface" class={fixture.surface}>
+              content
+            </FloatingBody>
+          </FloatingWindow>
+        </FloatingRoot>
+      </div>
+    ));
+
+    const window = container.querySelector('[data-side]')!;
+    await settled(window);
+    expect(window.getAttribute('data-side')).toBe('bottom');
+
+    // The observers behind the tether each report once as they start,
+    // and any of those would measure the new side by accident. Let them
+    // go quiet so the request is the only thing left to react to.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+
+    setSide('top');
+
+    const anchorRect = within(container)
+      .getByTestId('anchor')
+      .getBoundingClientRect();
+
+    await waitFor(() => {
+      expect(window.getAttribute('data-side')).toBe('top');
+      expect(window.getBoundingClientRect().bottom).toBeCloseTo(anchorRect.top);
+    });
+  });
+
   it('stands down when the tether is withdrawn', async () => {
     const flipToTop: Middleware = {
       name: 'test-flip',
