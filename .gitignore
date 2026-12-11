@@ -3,7 +3,6 @@ node_modules/
 *.log
 .cache
 .direnv
-.nitro
 .output
 .solid-start
 .wrangler
