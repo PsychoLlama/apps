@@ -1,8 +1,9 @@
-import { createSignal, Show, splitProps, type JSX } from 'solid-js';
+import { createSignal, Show, type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { radius, type RadiusScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
   type FloatingAlignment,
@@ -193,7 +194,8 @@ export interface FloatingWindowProps
 export const FloatingWindow = (props: FloatingWindowProps) => {
   // Keep what positions the box and what it renders; every other
   // attribute is the consumer's and spreads onto the box.
-  const [own, box] = splitProps(props, [
+  const box = omit(
+    props,
     'side',
     'align',
     'arrow',
@@ -207,7 +209,7 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
     'testId',
     'ref',
     'children',
-  ]);
+  );
 
   const [subject, setSubject] = createSignal<FloatingElement>();
 
@@ -216,7 +218,7 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
   // whichever form the consumer wrote.
   const setBox = (element: FloatingElement) => {
     setSubject(element);
-    if (typeof own.ref === 'function') own.ref(element);
+    if (typeof props.ref === 'function') props.ref(element);
   };
   const [arrowElement, setArrowElement] = createSignal<SVGSVGElement>();
 
@@ -226,28 +228,28 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
   // The placement the window is asking for. Handed to the tether as its
   // starting point and used as the fallback below, so the answer before
   // a measurement lands is the same one the CSS is painting.
-  const requestedSide = () => own.side ?? DEFAULT_SIDE;
-  const requestedAlign = () => own.align ?? DEFAULT_ALIGN;
+  const requestedSide = () => props.side ?? DEFAULT_SIDE;
+  const requestedAlign = () => props.align ?? DEFAULT_ALIGN;
 
   useTether({
-    anchor: useReference({ anchor, point: () => own.point }),
+    anchor: useReference({ anchor, point: () => props.point }),
     side: requestedSide,
     align: requestedAlign,
-    sideOffset: () => own.sideOffset ?? 0,
-    alignOffset: () => own.alignOffset ?? 0,
+    sideOffset: () => props.sideOffset ?? 0,
+    alignOffset: () => props.alignOffset ?? 0,
 
     // Withholding the subject is the tether's off switch.
-    subject: () => (own.tether ? subject() : undefined),
+    subject: () => (props.tether ? subject() : undefined),
 
     // The corner radius is the arrow's padding, so a shifted arrow stops
     // where the straight edge does instead of riding onto the curve.
     arrow: () => {
-      const element = own.arrow && arrowElement();
-      const padding = own.radius ? parseFloat(radius[own.radius]) : 0;
+      const element = props.arrow && arrowElement();
+      const padding = props.radius ? parseFloat(radius[props.radius]) : 0;
       return element && { element, padding };
     },
 
-    middleware: () => own.tether?.middleware ?? [],
+    middleware: () => props.tether?.middleware ?? [],
   });
 
   // Read back from the root's slot rather than from the call above,
@@ -265,19 +267,23 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
   // The one place the arrow's size gets its default: the vars and the
   // drawing both read it from here.
   const arrowSize = () =>
-    own.arrow && {
-      base: own.arrow.base ?? 12,
-      depth: own.arrow.depth ?? 6,
+    props.arrow && {
+      base: props.arrow.base ?? 12,
+      depth: props.arrow.depth ?? 6,
     };
 
   const className = () =>
-    clx(css.window, own.radius && css.radiusVariants[own.radius], own.class);
+    clx(
+      css.window,
+      props.radius && css.radiusVariants[props.radius],
+      props.class,
+    );
 
   // Continuous pixel inputs ride in as inline vars; the static rules fold
   // them into the placement math. The measured coordinates join them once
   // a measurement lands. The consumer's styles go under all of it: the
   // placement vars are the window's to set.
-  const inlineStyle = () => ({ ...own.style, ...inlineVars() });
+  const inlineStyle = () => ({ ...props.style, ...inlineVars() });
 
   const inlineVars = () => {
     const subject = measurement();
@@ -285,11 +291,11 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
     const size = arrowSize();
 
     return assignInlineVars({
-      ...(own.sideOffset !== undefined && {
-        [css.sideOffset]: `${own.sideOffset}px`,
+      ...(props.sideOffset !== undefined && {
+        [css.sideOffset]: `${props.sideOffset}px`,
       }),
-      ...(own.alignOffset !== undefined && {
-        [css.alignOffset]: `${own.alignOffset}px`,
+      ...(props.alignOffset !== undefined && {
+        [css.alignOffset]: `${props.alignOffset}px`,
       }),
       ...(subject && {
         [css.tetherX]: `${roundByDevicePixel(subject.x)}px`,
@@ -304,9 +310,9 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
       }),
 
       // Only in point mode.
-      ...(own.point && {
-        [css.pointX]: `${own.point.x}px`,
-        [css.pointY]: `${own.point.y}px`,
+      ...(props.point && {
+        [css.pointX]: `${props.point.x}px`,
+        [css.pointY]: `${props.point.y}px`,
       }),
 
       // The arrow middleware reports the one axis that runs along the
@@ -327,24 +333,24 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
       ref={setBox}
       class={className()}
       style={inlineStyle()}
-      data-testid={own.testId}
+      data-testid={props.testId}
       data-side={side()}
       data-axis={axis()}
       data-align={align()}
-      data-point={own.point ? '' : undefined}
+      data-point={props.point ? '' : undefined}
       data-tethered={measurement() ? '' : undefined}
     >
       <Show when={arrowSize()}>
         {(size) => (
           <Arrow
             ref={setArrowElement}
-            testId={`${own.testId}-arrow`}
+            testId={`${props.testId}-arrow`}
             base={size().base}
             depth={size().depth}
             direction={ARROW_DIRECTION_BY_SIDE[side()]}
             axis={axis()}
             align={align()}
-            class={own.arrow?.class}
+            class={props.arrow?.class}
 
             // Nonzero when the anchor's span can't hold the arrow's base
             // — slid clear, or narrower than the arrow — so there's
@@ -353,7 +359,7 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
           />
         )}
       </Show>
-      {own.children}
+      {props.children}
     </Dynamic>
   );
 };

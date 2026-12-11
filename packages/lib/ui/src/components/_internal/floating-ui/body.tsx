@@ -1,6 +1,7 @@
-import { splitProps, type JSX } from 'solid-js';
+import { type JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
+import { omit } from '@lib/solid-compat';
 import {
   flexPropKeys,
   resolveFlexClasses,
@@ -49,22 +50,23 @@ export interface FloatingBodyProps
  * `FloatingWindow`.
  */
 export const FloatingBody = (props: FloatingBodyProps) => {
-  const [flex, afterFlex] = splitProps(props, flexPropKeys);
-  const [padding, afterPadding] = splitProps(afterFlex, paddingPropKeys);
-  const [local, passthrough] = splitProps(afterPadding, [
+  const passthrough = omit(
+    props,
+    ...flexPropKeys,
+    ...paddingPropKeys,
     'class',
     'children',
     'testId',
-  ]);
+  );
 
   const tag = useFloatingTag();
 
   const className = () =>
     clx(
       css.body,
-      resolveFlexClasses(flex),
-      resolvePaddingClasses(padding),
-      local.class,
+      resolveFlexClasses(props),
+      resolvePaddingClasses(props),
+      props.class,
     );
 
   return (
@@ -72,9 +74,9 @@ export const FloatingBody = (props: FloatingBodyProps) => {
       component={tag()}
       {...passthrough}
       class={className()}
-      data-testid={local.testId}
+      data-testid={props.testId}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 };
