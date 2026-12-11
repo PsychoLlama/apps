@@ -12,8 +12,8 @@ export const pageNotFound = (): NitroModule => ({
     // so this runs twice. Only the outer build writes the output.
     if (nitro.options.preset === 'nitro-prerender') return;
 
-    // Cloudflare serves `/404` itself; no page links to it, so the crawler
-    // can't reach it.
+    // Cloudflare serves `/404` itself. It is the catch-all route, which
+    // has no fixed path to prerender on its own.
     nitro.hooks.hook('prerender:routes', (routes) => {
       routes.add('/404');
     });

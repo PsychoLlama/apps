@@ -1,3 +1,8 @@
+import {
+  stripRouteGroups,
+  type BaseFileSystemRouter,
+} from 'filesystem-routing';
+import type { NitroModule } from 'nitro/types';
 import { nitro as nitroPlugin, type NitroPluginConfig } from 'nitro/vite';
 import type { PluginOption } from 'vite';
 import { pageNotFound } from '@dev/nitro-module-page-not-found';
@@ -25,6 +30,7 @@ export interface NitroOptions extends NitroPluginConfig {
 export const nitro = (
   configure: Configure<NitroOptions> | undefined,
   modules: NitroModuleOptions,
+  routes: BaseFileSystemRouter,
 ): PluginOption => {
   const options: NitroOptions = {
     preset: 'static',
@@ -33,12 +39,12 @@ export const nitro = (
     // siblings, so `.br`/`.gz` copies would only upload as stray files.
     compressPublicAssets: false,
 
-    // Prerender every page reachable by links, so apps only list the
-    // routes nothing links to. Fail on any non-OK page, like one that
-    // rendered the error boundary.
-    prerender: { crawlLinks: true, failOnError: true },
+    // Prerender exactly the listed routes: `staticPages` supplies every
+    // page with a fixed path, and apps add the rest. Fail on any non-OK
+    // page, like one that rendered the error boundary.
+    prerender: { crawlLinks: false, failOnError: true },
 
-    modules: [],
+    modules: [staticPages(routes)],
   };
 
   if (modules.pageNotFound?.enable ?? true) {
@@ -49,3 +55,24 @@ export const nitro = (
 
   return nitroPlugin(options);
 };
+
+// Prerenders every page whose path has no param or catch-all. Those need
+// a concrete value, which only the app can name.
+const staticPages = (routes: BaseFileSystemRouter): NitroModule => ({
+  name: 'static-pages',
+  setup(nitro) {
+    // Prerendering spins up a second nitro instance from the same config,
+    // so this runs twice. Only the outer build collects routes.
+    if (nitro.options.preset === 'nitro-prerender') return;
+
+    nitro.hooks.hook('prerender:routes', async (prerendered) => {
+      for (const route of await routes.getRoutes()) {
+        if (!route.page || /[:*]/.test(route.path)) continue;
+
+        // A nested index is `/logs/` and its layout `/logs`: one page.
+        const path = stripRouteGroups(route.path).replace(/\/$/, '');
+        prerendered.add(path || '/');
+      }
+    });
+  },
+});

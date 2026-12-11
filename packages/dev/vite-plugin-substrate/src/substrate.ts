@@ -1,5 +1,7 @@
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
-import { fileRoutes } from 'filesystem-routing/vite';
+import { resolve } from 'node:path';
+import { PageFileSystemRouter } from 'filesystem-routing';
+import { DEFAULT_EXTENSIONS, fileRoutes } from 'filesystem-routing/vite';
 import Icons from 'unplugin-icons/vite';
 import type { PluginOption } from 'vite';
 import { assertHashedAssets } from '@dev/vite-plugin-assert-hashed-assets';
@@ -50,8 +52,9 @@ export interface AppOptions extends CommonOptions, NitroModuleOptions {
   solidStart?: Configure<SolidStartPluginOptions>;
 
   /**
-   * Edits Nitro options, after the house defaults (static preset, link
-   * crawling, no precompression, `pageNotFound`).
+   * Edits Nitro options, after the house defaults (static preset, no
+   * link crawling, no precompression, `pageNotFound`). Fixed-path pages
+   * prerender on their own; list param routes in `prerender.routes`.
    */
   nitro?: Configure<NitroOptions>;
 
@@ -86,6 +89,15 @@ export type SubstrateOptions = PackageOptions | AppOptions;
 export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
   const app = options.type === 'app' ? options : undefined;
 
+  // One scan of `src/routes`, shared by the manifest and the prerender
+  // list. Resolved from the working directory, as SolidStart does.
+  const routes =
+    app &&
+    new PageFileSystemRouter({
+      dir: resolve('src/routes'),
+      extensions: DEFAULT_EXTENSIONS,
+    });
+
   return [
     gitignore(),
     instrumentationScope(),
@@ -95,7 +107,7 @@ export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
     // its lazy-asset plugin appends an `id$$` export to route modules,
     // which the `?pick=` transform here strips if it runs second,
     // silently dropping per-route CSS and preload links.
-    app && fileRoutes({ buildInputs: 'client' }),
+    routes && fileRoutes({ router: routes, buildInputs: 'client' }),
     app ? solidStart(app.solid, app.solidStart) : solid(options.solid),
     svgToPng(),
 
@@ -110,7 +122,7 @@ export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
     vanillaExtractPlugin(),
     Icons({ compiler: 'solid' }),
     assertHashedAssets(),
-    app && nitro(app.nitro, app),
+    app && routes && nitro(app.nitro, app, routes),
     app && browserLogs(),
   ];
 };

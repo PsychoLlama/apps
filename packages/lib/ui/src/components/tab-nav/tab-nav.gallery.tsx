@@ -11,8 +11,7 @@ const Demo = (props: Partial<TabNavRootProps>) => (
       path="*"
       component={() => (
         <TabNavRoot aria-label="Demo navigation" {...props} testId="tab-nav">
-          {/* Inert hash hrefs: the static prerender crawls in-app links, so a
-              real path here would emit a bogus 200 page at that route. */}
+          {/* Inert hash hrefs: these demo tabs aren't real routes. */}
           <TabNavLink href="#" active testId="tab-nav-home">
             Home
           </TabNavLink>

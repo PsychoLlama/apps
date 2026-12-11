@@ -1,6 +1,4 @@
 import { resolve } from 'node:path';
-import { PageFileSystemRouter, stripRouteGroups } from 'filesystem-routing';
-import { DEFAULT_EXTENSIONS } from 'filesystem-routing/vite';
 import { defineConfig } from 'vite';
 import { substrate } from '@dev/vite-plugin-substrate';
 import { DEFAULT_THEME_ID, THEME_COLORS } from '@lib/theme/constants';
@@ -13,25 +11,10 @@ import * as app from './src/constants';
 // notice.
 const manifestThemeColor = THEME_COLORS[DEFAULT_THEME_ID].dark;
 
-const router = new PageFileSystemRouter({
-  dir: resolve(import.meta.dirname, 'src/routes'),
-  extensions: DEFAULT_EXTENSIONS,
-});
-
-// Every page without a param or catch-all. Listing them replaces link
-// crawling, which misses pages nothing links to (`/result`).
-const staticPages = (await router.getRoutes())
-  .filter((route) => route.page && !/[:*]/.test(route.path))
-  .map((route) => stripRouteGroups(route.path));
-
 export default defineConfig({
   plugins: [
     substrate({
       type: 'app',
-      nitro(options) {
-        options.prerender.crawlLinks = false;
-        options.prerender.routes = staticPages;
-      },
       pwa: {
         icon: {
           src: resolve(import.meta.dirname, 'src/branding/brandmark.svg'),
