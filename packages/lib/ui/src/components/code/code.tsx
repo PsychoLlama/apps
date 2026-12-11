@@ -13,10 +13,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/code
  */
 
-import { mergeProps, splitProps } from 'solid-js';
 import type { JSX, ParentComponent } from 'solid-js';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
+import { defaults, omit } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -72,13 +72,11 @@ export interface CodeProps
 
 /** Inline monospace snippet — names, identifiers, short literals. */
 const Code: ParentComponent<CodeProps> = (rawProps) => {
-  const props = mergeProps(
-    { variant: 'soft' as const, color: 'accent' as const },
-    rawProps,
-  );
-  const [margin, withoutMargin] = splitProps(props, [...marginPropKeys]);
-  const [tid, withoutTid] = splitProps(withoutMargin, [...testIdPropKeys]);
-  const [local, rest] = splitProps(withoutTid, [
+  const props = defaults(rawProps, { variant: 'soft', color: 'accent' });
+  const rest = omit(
+    props,
+    ...marginPropKeys,
+    ...testIdPropKeys,
     'size',
     'variant',
     'color',
@@ -89,26 +87,26 @@ const Code: ParentComponent<CodeProps> = (rawProps) => {
     ...wrapPropKeys,
     ...selectablePropKeys,
     ...skeletonPropKeys,
-  ]);
-  const [skeletonClass, skeletonProps] = useSkeleton(local, rest);
+  );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const className = () =>
     clx(
-      resolveMarginClasses(margin),
+      resolveMarginClasses(props),
       css.base,
-      local.size && css.size[local.size],
-      css.variantColor[local.variant][local.color],
-      local.weight && css.weight[local.weight],
-      !local.truncate && resolveWrapClass(local),
-      resolveTruncateClass(local),
-      resolveSelectableClass(local),
+      props.size && css.size[props.size],
+      css.variantColor[props.variant][props.color],
+      props.weight && css.weight[props.weight],
+      !props.truncate && resolveWrapClass(props),
+      resolveTruncateClass(props),
+      resolveSelectableClass(props),
       skeletonClass(),
-      local.class,
+      props.class,
     );
 
   return (
-    <code class={className()} data-testid={tid.testId} {...skeletonProps}>
-      {local.children}
+    <code class={className()} data-testid={props.testId} {...skeletonProps}>
+      {props.children}
     </code>
   );
 };
