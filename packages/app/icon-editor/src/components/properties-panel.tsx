@@ -73,7 +73,7 @@ const IconChooser: Component<{
             aria-label="Choose an icon"
             onClick={props.onClick}
           >
-            <IconPlaceholder class={css.thumbIcon} aria-hidden />
+            <IconPlaceholder class={css.thumbIcon} aria-hidden="true" />
           </button>
           <Flex as="div" grow class={css.idSlot}>
             <Text as="span" size={2} color="lowContrast" selectable={false}>
@@ -151,7 +151,7 @@ export const PropertiesPanel: Component<PropertiesPanelProps> = (props) => {
               color="neutral"
               onClick={props.onRandomize}
             >
-              <IconShuffle aria-hidden /> Random
+              <IconShuffle aria-hidden="true" /> Random
             </Button>
             <Button
               class={css.actionButton}
@@ -160,7 +160,7 @@ export const PropertiesPanel: Component<PropertiesPanelProps> = (props) => {
               color="neutral"
               onClick={props.onReset}
             >
-              <IconReset aria-hidden /> Reset
+              <IconReset aria-hidden="true" /> Reset
             </Button>
           </Flex>
         </Flex>

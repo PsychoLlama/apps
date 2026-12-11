@@ -126,7 +126,7 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
             : 'Choose an icon to export'
         }
       >
-        <IconDownload aria-hidden /> Export
+        <IconDownload aria-hidden="true" /> Export
       </Button>
     </Flex>
   );

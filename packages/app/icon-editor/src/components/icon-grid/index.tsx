@@ -242,7 +242,7 @@ const PackListView: Component<PackListViewProps> = (props) => {
           aria-label="Back to editor"
           onClick={props.onClose}
         >
-          <IconBack aria-hidden />
+          <IconBack aria-hidden="true" />
         </IconButton>
         <Flex as="div" grow>
           <Text as="span" size={2} weight="medium" truncate selectable={false}>
@@ -261,7 +261,7 @@ const PackListView: Component<PackListViewProps> = (props) => {
         value={props.search}
         onInput={(event) => props.onSearch(event.currentTarget.value)}
         aria-label="Search icon packs"
-        left={<IconSearch aria-hidden />}
+        left={<IconSearch aria-hidden="true" />}
         right={
           <Show when={props.search.length > 0}>
             <IconButton
@@ -272,7 +272,7 @@ const PackListView: Component<PackListViewProps> = (props) => {
               aria-label="Clear pack search"
               onClick={() => props.onSearch('')}
             >
-              <IconClose aria-hidden />
+              <IconClose aria-hidden="true" />
             </IconButton>
           </Show>
         }
@@ -383,7 +383,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
           aria-label="Back to editor"
           onClick={props.onClose}
         >
-          <IconBack aria-hidden />
+          <IconBack aria-hidden="true" />
         </IconButton>
         <Flex as="div" grow>
           <Text as="span" size={2} weight="medium" truncate selectable={false}>
@@ -398,7 +398,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
           aria-label="Pack information"
           onClick={props.onShowInfo}
         >
-          <IconInfo aria-hidden />
+          <IconInfo aria-hidden="true" />
         </IconButton>
       </Flex>
 
@@ -412,7 +412,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
         value={props.search}
         onInput={(event) => props.onSearch(event.currentTarget.value)}
         aria-label="Search icons"
-        left={<IconSearch aria-hidden />}
+        left={<IconSearch aria-hidden="true" />}
         right={
           <Show when={props.search.length > 0}>
             <IconButton
@@ -423,7 +423,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
               aria-label="Clear search"
               onClick={() => props.onSearch('')}
             >
-              <IconClose aria-hidden />
+              <IconClose aria-hidden="true" />
             </IconButton>
           </Show>
         }
@@ -470,7 +470,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
                         classList={{ [css.tileActive]: isSelected() }}
                         title={name}
                         aria-label={name}
-                        aria-pressed={isSelected()}
+                        aria-pressed={isSelected() ? 'true' : 'false'}
                         disabled={!entry()}
                         onClick={() => props.onPickIcon(manifest(), name)}
                       >
@@ -479,7 +479,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
                           fallback={
                             // Skeleton block while the body fetches.
                             // eslint-disable-next-line custom/require-ui-primitives
-                            <span class={css.tileSkeleton} aria-hidden />
+                            <span class={css.tileSkeleton} aria-hidden="true" />
                           }
                         >
                           {(loaded) => {
@@ -516,7 +516,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
                 disabled={props.currentPage === 0}
                 onClick={goPrev}
               >
-                <IconPrev aria-hidden />
+                <IconPrev aria-hidden="true" />
               </IconButton>
               <Text as="span" size={1} color="lowContrast" selectable={false}>
                 {formatRange()}
@@ -530,7 +530,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
                 disabled={props.currentPage >= props.pageCount - 1}
                 onClick={goNext}
               >
-                <IconNext aria-hidden />
+                <IconNext aria-hidden="true" />
               </IconButton>
             </Flex>
           </Show>
@@ -561,7 +561,7 @@ const PackInfoView: Component<PackInfoViewProps> = (props) => {
           aria-label="Back to icons"
           onClick={props.onShowIcons}
         >
-          <IconBack aria-hidden />
+          <IconBack aria-hidden="true" />
         </IconButton>
         <Flex as="div" grow>
           <Text as="span" size={2} weight="medium" truncate selectable={false}>

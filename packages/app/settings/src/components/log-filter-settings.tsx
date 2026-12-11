@@ -67,7 +67,7 @@ export const LogFilterSettings = () => {
         autocomplete="off"
         autocapitalize="off"
         enterkeyhint="done"
-        spellcheck={false}
+        spellcheck="false"
         onBlur={(event) => {
           const next = event.currentTarget.value;
           if (next !== logFilter()?.pattern) updateFilter(next);
