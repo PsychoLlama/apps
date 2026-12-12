@@ -12,4 +12,9 @@ How [resources](./resources.md) behave across the prerender and the browser, und
 - No resource value is carried from the prerender to the browser.
 - The browser produces its own resources from the same definitions.
 - A value that differs between the two surfaces as a hydration error.
-- TODO: A resource that exists only in the browser has nothing to show in the prerender, so the first paint differs from what follows it.
+
+## Browser-only resources
+
+- A resource that exists only in the browser is not produced during the prerender.
+- Its [consumer](../motivation/consumers.md) supplies a placeholder value. The prerender and hydration both show it, so they agree.
+- The resource is produced once the browser has hydrated. Its value then replaces the placeholder.

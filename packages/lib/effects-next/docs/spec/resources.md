@@ -5,7 +5,7 @@ A [resource](../motivation/ownership.md) is one definition applied to one input.
 ## Definitions
 
 - A definition describes how to produce a resource from an input.
-- State and effects are both written as definitions.
+- An effect is written as a definition. [State](./state.md) is a layer above that produces definitions.
 - A definition is identified by reference. Two definitions that read the same are still two.
 - A definition may take no input.
 
@@ -13,6 +13,7 @@ A [resource](../motivation/ownership.md) is one definition applied to one input.
 
 - A resource is identified by its definition and its input together.
 - Two requests naming the same definition and input name the same resource.
+- One definition applied to two inputs is two resources.
 - A [consumer](../motivation/consumers.md) holding a definition and an input can reach the resource. It need not know who else asked, or by which path.
 
 ## Dependencies

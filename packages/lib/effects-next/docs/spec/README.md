@@ -5,6 +5,7 @@ The entities this library is built from, how they relate, and how they behave. T
 ## Pages
 
 - [Resources](./resources.md): definitions, inputs, identity, and dependencies.
+- [State](./state.md): the layer above resources that holds what changes over time.
 - [Lifetimes](./lifetimes.md): holds, teardown, and the order teardown runs in.
 - [Graphs](./graphs.md): the graph that owns live resources, and the controllers that reach it.
 - [Actions](./actions.md): handles obtained ahead of time and resolved when invoked.

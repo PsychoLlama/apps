@@ -1,6 +1,6 @@
 # Ownership
 
-State and effects belong to the application, but UI frameworks hand them to components. A resource is anything the application needs that outlives a single expression: a piece of state, a worker, a device stream.
+State and effects belong to the application, but UI frameworks hand them to components. A resource is anything the application needs that outlives a single expression: a piece of state, a worker, a platform handle.
 
 ## Problems
 

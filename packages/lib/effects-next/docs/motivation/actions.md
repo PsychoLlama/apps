@@ -1,11 +1,11 @@
 # Actions
 
-An action is something a user does to a [resource](./ownership.md), such as muting a microphone.
+An action is something a user does to a [resource](./ownership.md).
 
 ## Problems
 
-- An action sits at the end of a chain. Muting needs a track, which needs a stream, which needs a device request to have been granted.
-- An action that keeps its own reference goes stale. The microphone changes and the mute button still points at the old one.
+- An action sits at the end of a chain. The resource it acts on needs another, which needs another still.
+- An action that keeps its own reference goes stale. The resource is replaced and the control still points at the old one.
 
 ## Goals
 
