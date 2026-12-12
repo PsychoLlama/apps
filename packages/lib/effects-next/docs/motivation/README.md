@@ -12,4 +12,5 @@ Why this library exists: the problems it answers, the goals a solution has to me
 - [Composition](./composition.md): features built for one application are usable inside another.
 - [Actions](./actions.md): what a user does acts on what the rest of the application sees.
 - [Failures](./failures.md): no failure is silent, and the application decides what to do with one.
+- [Observability](./observability.md): what resources are doing, and why, should be possible to see.
 - [Rendering](./rendering.md): pages are prerendered, and the browser derives what the prerender derived.

@@ -1,6 +1,6 @@
 # Resources
 
-A [resource](../motivation/ownership.md) is one definition applied to one input. Its identity is that pair, which is what lets [work be shared](../motivation/shared-work.md).
+A [resource](../motivation/ownership.md) is one definition applied to one input, and one kind of [node](./nodes.md). Its identity is that pair, which is what lets [work be shared](../motivation/shared-work.md).
 
 ## Definitions
 
