@@ -8,12 +8,15 @@
   "sideEffects": false,
   "exports": "./src/index.ts",
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "peerDependencies": {
     "solid-js": "catalog:solid2"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   }
 }
