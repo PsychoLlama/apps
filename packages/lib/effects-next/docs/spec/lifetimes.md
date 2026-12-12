@@ -20,4 +20,4 @@ A [resource](./resources.md) lives while something holds it. This is the mechani
 ## Handoff
 
 - A resource released by one consumer and held by another within the same navigation is not torn down.
-- TODO: A view that animates out reads a resource after releasing its hold. Keeping that view intact falls to the component [controller](./graphs.md), using whatever Solid provides; the integration point is unknown.
+- A view that animates out is still a consumer. It keeps its holds until the animation ends.
