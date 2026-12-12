@@ -39,22 +39,18 @@ export const pending = <Value>(promise: Promise<Value>): Pending<Value> => ({
   promise,
 });
 
-const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
-  typeof (value as PromiseLike<unknown> | null)?.then === 'function';
-
-/** The outcome of what a task returned: pending only if it is a promise. */
-export const outcomeOf = <Value>(
-  produced: Value | PromiseLike<Value>,
-): Outcome<Value> =>
-  isPromiseLike(produced)
-    ? pending(Promise.resolve(produced))
-    : ready(produced);
+/** Whether a value is a promise, or behaves like one. */
+export const isPromiseLike = <Value>(
+  value: Value | PromiseLike<Value>,
+): value is PromiseLike<Value> =>
+  typeof (value as PromiseLike<Value> | null)?.then === 'function';
 
 /** An outcome's value as a promise, for a caller owed one. */
 export const toPromise = <Value>(outcome: Outcome<Value>): Promise<Value> =>
   outcome.status === 'ready' ? Promise.resolve(outcome.value) : outcome.promise;
 
-const ignore = (): void => {};
+/** Does nothing. For a rejection that is handled elsewhere. */
+export const ignore = (): void => {};
 
 /**
  * Turn a node's pending outcome into a ready one when it finishes, so

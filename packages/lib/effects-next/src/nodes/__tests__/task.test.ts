@@ -1,4 +1,4 @@
-import { task, type Plan } from '../../index';
+import { ReleasedError, task, withTeardown, type Plan } from '../../index';
 import { createTestController } from '../../testing';
 
 describe('task', () => {
@@ -70,6 +70,98 @@ describe('task', () => {
     expect(second).not.toBe(first);
   });
 
+  describe('lifetime', () => {
+    it('tears down when its last hold is released', async () => {
+      const effects = createTestController();
+      const socket = {};
+      const close = vi.fn();
+      const $socket = task(() => withTeardown(socket, close));
+
+      expect(effects.run($socket)).toBe(socket);
+      expect(close).not.toHaveBeenCalled();
+
+      await effects.release($socket);
+
+      expect(close).toHaveBeenCalledExactlyOnceWith(socket);
+    });
+
+    it('is produced afresh after teardown', async () => {
+      const effects = createTestController();
+      const connect = vi.fn(() => withTeardown({}, () => {}));
+      const $socket = task(connect);
+
+      const first = effects.run($socket);
+      await effects.release($socket);
+      const second = effects.run($socket);
+
+      expect(second).not.toBe(first);
+      expect(connect).toHaveBeenCalledTimes(2);
+    });
+
+    it('waits for its work before tearing down', async () => {
+      const effects = createTestController();
+      const opened = Promise.withResolvers<string>();
+      const close = vi.fn();
+      const $socket = task(async () =>
+        withTeardown(await opened.promise, close),
+      );
+
+      const socket = effects.run($socket);
+      const released = effects.release($socket);
+      await Promise.resolve();
+      expect(close).not.toHaveBeenCalled();
+
+      opened.resolve('socket');
+      await released;
+
+      expect(close).toHaveBeenCalledExactlyOnceWith('socket');
+      await expect(socket).resolves.toBe('socket');
+    });
+
+    it('starts again only once teardown has finished', async () => {
+      const effects = createTestController();
+      const closed = Promise.withResolvers<void>();
+      const order: string[] = [];
+      const $socket = task(() => {
+        order.push('open');
+        return withTeardown({}, () => {
+          order.push('close');
+          return closed.promise;
+        });
+      });
+
+      await effects.run($socket);
+      const released = effects.release($socket);
+      const again = effects.run($socket);
+      await Promise.resolve();
+      expect(order).toEqual(['open', 'close']);
+
+      closed.resolve();
+      await released;
+      await again;
+
+      expect(order).toEqual(['open', 'close', 'open']);
+    });
+
+    it('never starts work that was released before its turn', async () => {
+      const effects = createTestController();
+      const closed = Promise.withResolvers<void>();
+      const connect = vi.fn(() => withTeardown({}, () => closed.promise));
+      const $socket = task(connect);
+
+      await effects.run($socket);
+      const released = effects.release($socket);
+      const again = effects.run($socket);
+      const releasedAgain = effects.release($socket);
+      closed.resolve();
+      await released;
+      await releasedAgain;
+
+      expect(connect).toHaveBeenCalledTimes(1);
+      await expect(again).rejects.toBeInstanceOf(ReleasedError);
+    });
+  });
+
   describe('types', () => {
     it('infers the input from the parameter', () => {
       const $length = task((word: string) => word.length);
@@ -108,6 +200,25 @@ describe('task', () => {
       expectTypeOf($one).toExtend<Plan<void, number, 'async'>>();
       expectTypeOf($one).not.toExtend<Plan<void, number, 'sync'>>();
       expectTypeOf(effects.run($one)).toEqualTypeOf<Promise<number>>();
+    });
+
+    it('produces the value it paired with a teardown', () => {
+      const effects = createTestController();
+      const $socket = task(() => withTeardown('socket', () => {}));
+
+      expectTypeOf($socket).toExtend<Plan<void, string, 'sync'>>();
+      expectTypeOf(effects.run($socket)).toEqualTypeOf<string>();
+    });
+
+    it('is either when its teardown takes time', () => {
+      const effects = createTestController();
+      const $socket = task(() => withTeardown('socket', async () => {}));
+
+      expectTypeOf($socket).not.toExtend<Plan<void, string, 'sync'>>();
+      expectTypeOf($socket).not.toExtend<Plan<void, string, 'async'>>();
+      expectTypeOf(effects.run($socket)).toEqualTypeOf<
+        string | Promise<string>
+      >();
     });
 
     it('is either when the work may return either', () => {

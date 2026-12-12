@@ -1,4 +1,14 @@
-import { constant, seq, task, type Plan } from '../../index';
+import { createGraph } from '../../graph';
+import {
+  constant,
+  ReleasedError,
+  seq,
+  task,
+  withTeardown,
+  type Plan,
+} from '../../index';
+import { release } from '../../release';
+import { request } from '../../request';
 import { createTestController } from '../../testing';
 
 describe('sequence', () => {
@@ -83,6 +93,23 @@ describe('sequence', () => {
       expect(subscribe).toHaveBeenCalledTimes(1);
     });
 
+    it('shares a step with whoever asks for it on its own', async () => {
+      const effects = createTestController();
+      const close = vi.fn();
+      const connect = vi.fn(() => withTeardown({}, close));
+      const $socket = task(connect);
+      const $chat = seq([$socket, task((socket: object) => socket)]);
+
+      expect(effects.run($chat)).toBe(effects.run($socket));
+      expect(connect).toHaveBeenCalledTimes(1);
+
+      await effects.release($chat);
+      expect(close).not.toHaveBeenCalled();
+
+      await effects.release($socket);
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+
     it('shares a step with every sequence that passes through it', async () => {
       const effects = createTestController();
       const connect = vi.fn(async () => ({}));
@@ -125,6 +152,116 @@ describe('sequence', () => {
     });
   });
 
+  describe('lifetime', () => {
+    it('tears its steps down last to first', async () => {
+      const effects = createTestController();
+      const order: string[] = [];
+      const $socket = task(() =>
+        withTeardown('socket', () => void order.push('socket')),
+      );
+      const $channel = task((socket: string) =>
+        withTeardown(`${socket}/chat`, () => void order.push('channel')),
+      );
+      const $chat = seq([$socket, $channel]);
+
+      expect(effects.run($chat)).toBe('socket/chat');
+      await effects.release($chat);
+
+      expect(order).toEqual(['channel', 'socket']);
+    });
+
+    it('finishes tearing a step down before the one that fed it', async () => {
+      const effects = createTestController();
+      const closed = Promise.withResolvers<void>();
+      const order: string[] = [];
+      const $socket = task(() =>
+        withTeardown('socket', () => void order.push('socket')),
+      );
+      const $channel = task((socket: string) =>
+        withTeardown(`${socket}/chat`, async () => {
+          order.push('channel closing');
+          await closed.promise;
+          order.push('channel closed');
+        }),
+      );
+      const $chat = seq([$socket, $channel]);
+
+      await effects.run($chat);
+      const released = effects.release($chat);
+      await Promise.resolve();
+      expect(order).toEqual(['channel closing']);
+
+      closed.resolve();
+      await released;
+
+      expect(order).toEqual(['channel closing', 'channel closed', 'socket']);
+    });
+
+    it('keeps a step alive while another sequence holds it', async () => {
+      const effects = createTestController();
+      const order: string[] = [];
+      const $socket = task(() =>
+        withTeardown('socket', () => void order.push('socket')),
+      );
+      const $chat = seq([
+        $socket,
+        task((socket: string) =>
+          withTeardown(socket, () => void order.push('chat')),
+        ),
+      ]);
+      const $presence = seq([
+        $socket,
+        task((socket: string) =>
+          withTeardown(socket, () => void order.push('presence')),
+        ),
+      ]);
+
+      effects.run($chat);
+      effects.run($presence);
+      await effects.release($chat);
+      expect(order).toEqual(['chat']);
+
+      await effects.release($presence);
+      expect(order).toEqual(['chat', 'presence', 'socket']);
+    });
+
+    it('stops requesting steps once released', async () => {
+      const effects = createTestController();
+      const opened = Promise.withResolvers<string>();
+      const close = vi.fn();
+      const subscribe = vi.fn((socket: string) => socket);
+      const $socket = task(async () =>
+        withTeardown(await opened.promise, close),
+      );
+      const $chat = seq([$socket, task(subscribe)]);
+
+      const chat = effects.run($chat);
+      const released = effects.release($chat);
+      opened.resolve('socket');
+      await released;
+
+      expect(subscribe).not.toHaveBeenCalled();
+      expect(close).toHaveBeenCalledExactlyOnceWith('socket');
+      await expect(chat).rejects.toBeInstanceOf(ReleasedError);
+    });
+
+    it('leaves nothing in the graph once released', () => {
+      const graph = createGraph();
+      const $double = task((input: number) => input * 2);
+      const $ten = seq([constant(5), $double]);
+
+      const first = request(graph, $ten, undefined);
+      const second = request(graph, $ten, undefined);
+      void release(graph, first);
+      expect(graph.sequences.size).toBe(1);
+
+      void release(graph, second);
+      expect(graph.sequences.size).toBe(0);
+      expect(graph.tasks.size).toBe(0);
+      expect(graph.constants.size).toBe(0);
+    });
+  });
+
   describe('types', () => {
     it('takes the first input and produces the last value', () => {
       const $length = task((word: string) => word.length);
@@ -156,6 +293,18 @@ describe('sequence', () => {
 
       expectTypeOf($ten).toExtend<Plan<void, number, 'sync'>>();
       expectTypeOf(effects.run($ten)).toEqualTypeOf<number>();
+    });
+
+    it('is either when a step may wait and none always does', () => {
+      const effects = createTestController();
+      const $socket = task(() => withTeardown('socket', async () => {}));
+      const $label = task((socket: string) => `${socket}!`);
+      const $chat = seq([$socket, $label]);
+
+      expectTypeOf($chat).not.toExtend<Plan<void, string, 'sync'>>();
+      expectTypeOf(effects.run($chat)).toEqualTypeOf<
+        string | Promise<string>
+      >();
     });
 
     it('is async when any step is', () => {

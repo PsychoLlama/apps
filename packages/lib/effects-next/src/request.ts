@@ -9,10 +9,12 @@ export type Node<Value = unknown> =
   TaskNode<Value> | ConstantNode<Value> | SequenceNode<Value>;
 
 /**
- * Reach the node a plan names when applied to an input. Returns the node
- * if it exists, in flight or finished, and starts it otherwise.
+ * Reach the node a plan names when applied to an input, and take a hold
+ * on it. Returns the node if it exists, in flight or finished, and starts
+ * it otherwise.
  *
  * The node comes back at once. Its outcome says whether the value has.
+ * Every request is owed one `release`.
  */
 export const request = <Input, Value>(
   graph: Graph,

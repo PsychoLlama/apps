@@ -1,8 +1,15 @@
+import { ReleasedError } from '../errors';
 import type { Graph } from '../graph';
 import { pending, ready, settle, toPromise, type Outcome } from '../outcome';
 import type { AnyPlan, InputOf, Mode, ModeOf, Typed, ValueOf } from '../plan';
-import { request } from '../request';
-import { findNode, storeNode, type InputCache } from './input-cache';
+import { release } from '../release';
+import { request, type Node } from '../request';
+import {
+  findNode,
+  removeNode,
+  storeNode,
+  type InputCache,
+} from './input-cache';
 
 /**
  * Plans in order, each taking the value the one before it produced. This
@@ -52,9 +59,25 @@ type Chained<Plans extends Steps> = {
     Typed<GivenAt<Plans, Index>, unknown>;
 };
 
-/** A sequence is `sync` only if every step is. */
+/** Whether one step always waits, never waits, or may do either. */
+type Waits<Step> = Step extends unknown
+  ? [ModeOf<Step>] extends ['async']
+    ? 'always'
+    : [ModeOf<Step>] extends ['sync']
+      ? 'never'
+      : 'sometimes'
+  : never;
+
+/**
+ * A sequence is `async` if any step always waits, and `sync` if no step
+ * ever does. Otherwise it may be either.
+ */
 type ModeOfSteps<Plans extends Steps> =
-  'async' extends ModeOf<Plans[number]> ? 'async' : 'sync';
+  'always' extends Waits<Plans[number]>
+    ? 'async'
+    : 'sometimes' extends Waits<Plans[number]>
+      ? Mode
+      : 'sync';
 
 /**
  * Describe plans that run in order, each taking the value the one before
@@ -86,56 +109,123 @@ export interface SequenceNode<Value = unknown> {
 
   /** Where the last step's value stands. Replaced once when it finishes. */
   outcome: Outcome<Value>;
+
+  /**
+   * How many requests have not been released yet. The node lives while
+   * this is above zero.
+   */
+  holds: number;
+
+  /**
+   * The step nodes requested so far, first to last. The sequence holds
+   * each one until it ends, then releases them last to first.
+   */
+  readonly steps: Node[];
 }
 
 /** Live sequence nodes, by sequence and input. */
 export type SequenceCache = InputCache<Sequence<never, unknown>, SequenceNode>;
 
+/** The parts of a sequence node its walk works on. */
+type Walk = Pick<SequenceNode, 'sequence' | 'holds' | 'steps'>;
+
 /**
  * Request the steps from `index` on, handing each the value before it.
  * Steps that are ready are walked through at once. The walk only waits
- * where a step does.
+ * where a step does, and stops there if the sequence has been released.
  */
 const advance = (
   graph: Graph,
-  steps: readonly AnyPlan[],
+  walk: Walk,
   index: number,
   given: unknown,
   waited: boolean,
 ): Outcome<unknown> => {
-  const step = steps[index];
-  if (!step) return ready(given, waited);
+  const plan = walk.sequence.steps[index];
+  if (!plan) return ready(given, waited);
 
   // A step can only be found once the one before it has a value, because
   // that value is part of the step's identity.
-  const { outcome } = request(graph, step, given as never);
+  const step = request(graph, plan, given as never);
+  const { outcome } = step;
+  walk.steps.push(step);
 
   return outcome.status === 'ready'
-    ? advance(graph, steps, index + 1, outcome.value, waited || outcome.waited)
+    ? advance(graph, walk, index + 1, outcome.value, waited || outcome.waited)
     : pending(
-        outcome.promise.then((value) =>
-          toPromise(advance(graph, steps, index + 1, value, true)),
-        ),
+        outcome.promise.then((value) => {
+          if (walk.holds === 0) throw new ReleasedError();
+          return toPromise(advance(graph, walk, index + 1, value, true));
+        }),
       );
 };
 
-/** Reach the node for a sequence and input, starting its steps if new. */
+/**
+ * Reach the node for a sequence and input, and hold it. Starts its steps
+ * if the node is new.
+ */
 export const requestSequence = <Input, Value>(
   graph: Graph,
   plan: Sequence<Input, Value>,
   input: Input,
 ): SequenceNode<Value> => {
   const existing = findNode(graph.sequences, plan, input);
-  if (existing) return existing as SequenceNode<Value>;
+  if (existing) {
+    existing.holds++;
+    return existing as SequenceNode<Value>;
+  }
 
-  const node: SequenceNode<Value> = {
+  // The walk fills in `steps` as it goes, so it needs the rest of the
+  // node before the node has an outcome.
+  const walk: Omit<SequenceNode, 'outcome'> = {
     kind: 'sequence',
     sequence: plan,
     input,
-    outcome: advance(graph, plan.steps, 0, input, false) as Outcome<Value>,
+    holds: 1,
+    steps: [],
   };
+
+  const node: SequenceNode<Value> = Object.assign(walk, {
+    outcome: advance(graph, walk, 0, input, false) as Outcome<Value>,
+  });
 
   settle(node);
   storeNode(graph.sequences, plan, input, node);
   return node;
+};
+
+/** Release the steps from `index` back to the first, one at a time. */
+const unwind = (
+  graph: Graph,
+  steps: readonly Node[],
+  index: number,
+): Promise<void> | undefined => {
+  const step = steps[index];
+  if (!step) return undefined;
+
+  // A step is torn down before the one that fed it, however long that
+  // takes.
+  const ending = release(graph, step);
+
+  return ending
+    ? ending.then(() => unwind(graph, steps, index - 1))
+    : unwind(graph, steps, index - 1);
+};
+
+/**
+ * Give up one hold. The last one ends the sequence: it stops requesting
+ * steps and releases the ones it has, last to first.
+ *
+ * A sequence has nothing of its own to tear down, so a new request
+ * starts a new node at once. Any waiting happens at the steps.
+ */
+export const releaseSequence = (
+  graph: Graph,
+  node: SequenceNode,
+): Promise<void> | undefined => {
+  node.holds--;
+  if (node.holds > 0) return undefined;
+
+  removeNode(graph.sequences, node.sequence, node.input, node);
+  return unwind(graph, node.steps, node.steps.length - 1);
 };
