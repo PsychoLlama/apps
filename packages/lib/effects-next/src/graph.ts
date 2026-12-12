@@ -1,0 +1,29 @@
+import type { ConstantCache } from './nodes/constant';
+import type { SequenceCache } from './nodes/sequence';
+import type { TaskCache } from './nodes/task';
+
+/**
+ * Every live node, and where identity is decided: two requests reach the
+ * same node only within one graph.
+ *
+ * Each kind of node keeps a cache of its own, because each kind is
+ * identified differently. Private to the library: consumers reach a graph
+ * through a controller.
+ */
+export interface Graph {
+  /** Live task nodes, identified by task and input. */
+  readonly tasks: TaskCache;
+
+  /** Live constant nodes, identified by value. */
+  readonly constants: ConstantCache;
+
+  /** Live sequence nodes, identified by sequence and input. */
+  readonly sequences: SequenceCache;
+}
+
+/** An empty graph. */
+export const createGraph = (): Graph => ({
+  tasks: new Map(),
+  constants: new Map(),
+  sequences: new Map(),
+});
