@@ -1,3 +1,4 @@
+import type { Component, ParentProps } from 'solid-js';
 import type { TeardownError } from '../errors';
 import { createGraph, type Graph } from '../graph';
 import { toPromise } from '../outcome';
@@ -12,9 +13,15 @@ import type {
 } from '../plan';
 import { release } from '../release';
 import { request, type Node } from '../request';
+import type { ComponentController } from '../solid/controller';
+import { createRenderContext } from './render-context';
 
-/** What a test controller keeps. */
-export interface TestState {
+/**
+ * What a test controller keeps. It is also the controller of the
+ * components rendered under its render context, so they and the test
+ * reach one graph.
+ */
+export interface TestState extends ComponentController {
   /** The graph this controller reaches. Each test has one of its own. */
   readonly graph: Graph;
 
@@ -117,18 +124,21 @@ export const releasePlan = async (
 };
 
 /**
- * Release every hold, and wait for all teardown to finish. Rejects if a
- * teardown failed.
+ * Release every hold, and wait for all teardown to finish, including
+ * what components started when they unmounted. Rejects if a teardown
+ * failed, or if one failed earlier with no error boundary left mounted
+ * to take it.
  */
 export const releaseAll = async (state: TestState): Promise<void> => {
   const failures: TeardownError[] = [];
   const plans = [...state.held.keys()];
 
-  await Promise.all(
-    plans.map((plan) => Promise.resolve(drop(state, plan, failures))),
-  );
+  await Promise.all([
+    ...plans.map((plan) => Promise.resolve(drop(state, plan, failures))),
+    ...state.teardowns,
+  ]);
 
-  raise(failures);
+  raise([...failures, ...state.unclaimed.splice(0)]);
 };
 
 /** How a test reaches a graph. */
@@ -163,6 +173,16 @@ export interface TestController extends AsyncDisposable {
     plan: Subject,
     standIn: StandIn<Subject>,
   ): void;
+
+  /**
+   * A root to render components under, in place of `<EffectsRoot>`.
+   * They reach this controller's graph, so they share what the test
+   * runs, and get the stand-ins it put in place.
+   *
+   * Unmount before the controller is disposed. A teardown that fails
+   * with no error boundary left mounted to take it fails the disposal.
+   */
+  createRenderContext(): Component<ParentProps>;
 }
 
 /**
@@ -170,12 +190,18 @@ export interface TestController extends AsyncDisposable {
  * with `await using` to release everything it holds when the test ends.
  */
 export const createTestController = (): TestController => {
-  const state: TestState = { graph: createGraph(), held: new Map() };
+  const state: TestState = {
+    graph: createGraph(),
+    held: new Map(),
+    unclaimed: [],
+    teardowns: new Set(),
+  };
 
   return {
     run: (plan) => run(state, plan),
     release: (plan) => releasePlan(state, plan),
     replace: (plan, standIn) => replace(state, plan, standIn),
+    createRenderContext: () => createRenderContext(state),
     [Symbol.asyncDispose]: () => releaseAll(state),
   };
 };

@@ -20,12 +20,19 @@ export interface ComponentController {
    * the whole root had gone. Kept for whoever made the controller.
    */
   readonly unclaimed: TeardownError[];
+
+  /**
+   * Teardowns still running after a component released its hold. Each
+   * leaves once it is over and its failures have been delivered.
+   */
+  readonly teardowns: Set<Promise<void>>;
 }
 
 /** A controller on a fresh graph. */
 export const createComponentController = (): ComponentController => ({
   graph: createGraph(),
   unclaimed: [],
+  teardowns: new Set(),
 });
 
 /** Request a complete plan for a component, and hold it. */
@@ -72,8 +79,12 @@ export const release = (
   const settle = (): void => deliver(controller, errorHierarchy, failures);
   const ending = releaseNode(controller.graph, node, failures);
 
-  if (ending) void ending.then(settle);
-  else if (failures.length === 0) return;
+  if (ending) {
+    const teardown = ending.then(settle).finally(() => {
+      controller.teardowns.delete(teardown);
+    });
+    controller.teardowns.add(teardown);
+  } else if (failures.length === 0) return;
   // A prerender is released when it is over. Nothing is left mounted.
   else if (isServer) controller.unclaimed.push(...failures);
   // A teardown that failed at once did so while Solid was still

@@ -13,6 +13,21 @@ import {
 export const ControllerContext = createContext<ComponentController>();
 
 /**
+ * A root on a controller made elsewhere. `<EffectsRoot>` is this on a
+ * controller of its own. A test renders under one that shares the test
+ * controller's graph.
+ */
+export const ControlledRoot = (
+  props: ParentProps<{ controller: ComponentController }>,
+): JSX.Element => (
+  // A root has one controller for life, so the prop is read once.
+  // eslint-disable-next-line solid/reactivity
+  <ControllerContext value={props.controller}>
+    <ErrorScope>{props.children}</ErrorScope>
+  </ControllerContext>
+);
+
+/**
  * Wrap an application once, at its root. Every component beneath it
  * shares one graph, so the same plan reaches the same node wherever it
  * is read. Each root has a graph of its own.
@@ -22,7 +37,7 @@ export const ControllerContext = createContext<ComponentController>();
  * like any error thrown while rendering it.
  */
 export const EffectsRoot = (props: ParentProps): JSX.Element => (
-  <ControllerContext value={createComponentController()}>
-    <ErrorScope>{props.children}</ErrorScope>
-  </ControllerContext>
+  <ControlledRoot controller={createComponentController()}>
+    {props.children}
+  </ControlledRoot>
 );
