@@ -84,16 +84,15 @@ export const run = <Subject extends Plan<void, unknown>>(
  * One hold on a plan, for a test that decides when it ends. Bind it
  * with `await using`: leaving the scope releases the hold, waits for
  * any teardown, and throws if a teardown failed.
+ *
+ * Call it for what the plan produces: the value of a `sync` plan, a
+ * promise of the value of an `async` one. The call throws or rejects if
+ * the plan failed.
  */
 export interface Hold<
   Subject extends Plan<void, unknown>,
 > extends AsyncDisposable {
-  /**
-   * What the plan produces: the value of a `sync` plan, a promise of
-   * the value of an `async` one. Reading it throws or rejects if the
-   * plan failed.
-   */
-  readonly value: Delivered<ValueOf<Subject>, ModeOf<Subject>>;
+  (): Delivered<ValueOf<Subject>, ModeOf<Subject>>;
 }
 
 /**
@@ -107,11 +106,7 @@ export const use = <Subject extends Plan<void, unknown>>(
   const mine = { node: request(state.graph, plan, undefined) };
   state.scoped.add(mine);
 
-  return {
-    get value() {
-      return deliver<Subject>(mine.node);
-    },
-
+  return Object.assign(() => deliver<Subject>(mine.node), {
     [Symbol.asyncDispose]: async () => {
       // Released once, however many times it is disposed.
       if (!state.scoped.delete(mine)) return;
@@ -120,7 +115,7 @@ export const use = <Subject extends Plan<void, unknown>>(
       await release(state.graph, mine.node, failures);
       raise(failures);
     },
-  };
+  });
 };
 
 /**
@@ -222,7 +217,7 @@ export interface TestController extends AsyncDisposable {
 
   /**
    * Request a complete plan and hold it for the scope it is bound in,
-   * for a test that decides when the hold ends. Read `value` for what
+   * for a test that decides when the hold ends. Call the hold for what
    * the plan produces.
    *
    * Each call is a hold of its own. One left undisposed is released

@@ -90,7 +90,7 @@ describe('test controller', () => {
 
       {
         await using socket = effects.use($socket);
-        expect(socket.value).toBe('socket');
+        expect(socket()).toBe('socket');
         expect(close).not.toHaveBeenCalled();
       }
 
@@ -103,10 +103,10 @@ describe('test controller', () => {
 
       await using socket = effects.use($socket);
 
-      await expect(socket.value).resolves.toBe('socket');
+      await expect(socket()).resolves.toBe('socket');
     });
 
-    it('throws what a failed plan threw when the value is read', async () => {
+    it('throws what a failed plan threw when it is called', async () => {
       await using effects = createTestController();
       const $socket = task((): string => {
         throw new Error('refused');
@@ -114,7 +114,7 @@ describe('test controller', () => {
 
       await using socket = effects.use($socket);
 
-      expect(() => socket.value).toThrow('refused');
+      expect(socket).toThrow('refused');
     });
 
     it('is a hold of its own each time', async () => {
@@ -125,7 +125,7 @@ describe('test controller', () => {
       await using outer = effects.use($socket);
       {
         await using inner = effects.use($socket);
-        expect(inner.value).toBe(outer.value);
+        expect(inner()).toBe(outer());
       }
 
       expect(close).not.toHaveBeenCalled();
