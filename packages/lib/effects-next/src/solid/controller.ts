@@ -1,11 +1,11 @@
-import { onFlush } from 'solid-js';
+import { onFlush, type Owner } from 'solid-js';
 import { isServer } from '@solidjs/web';
 import type { TeardownError } from '../errors';
 import { createGraph, type Graph } from '../graph';
 import type { Plan } from '../plan';
-import { release } from '../release';
+import { release as releaseNode } from '../release';
 import { request, type Node } from '../request';
-import { throwInto, type ErrorBoundaryHandle } from './error-boundary';
+import { throwInto } from './error-boundary';
 
 /**
  * How components reach a graph. One for each root: an application in the
@@ -28,8 +28,8 @@ export const createComponentController = (): ComponentController => ({
   unclaimed: [],
 });
 
-/** Request a complete plan for a component, and hold it. */
-export const hold = <Value>(
+/** Acquire a complete plan for a component: request it, and hold it. */
+export const acquire = <Value>(
   controller: ComponentController,
   plan: Plan<void, Value>,
 ): Node<Value> => request(controller.graph, plan, undefined);
@@ -40,7 +40,7 @@ export const hold = <Value>(
  */
 const deliver = (
   controller: ComponentController,
-  errorBoundary: ErrorBoundaryHandle | null,
+  errorHierarchy: readonly Owner[],
   failures: readonly TeardownError[],
 ): void => {
   const [first] = failures;
@@ -51,26 +51,26 @@ const deliver = (
       ? new AggregateError(failures, 'Several teardowns failed.')
       : first;
 
-  if (!throwInto(errorBoundary, error)) controller.unclaimed.push(...failures);
+  if (!throwInto(errorHierarchy, error)) controller.unclaimed.push(...failures);
 };
 
 /**
- * Give up a component's hold on a node. A teardown that fails is thrown
- * into `errorBoundary`, the one that was nearest the component, or the
- * nearest still mounted above it.
+ * Release a component's hold on a node. A teardown that fails is thrown
+ * into the nearest error boundary of `errorHierarchy`, the component's,
+ * that is still mounted.
  *
  * When one view replaces another, Solid creates the new one before it
  * cleans up the old. A node both of them use is therefore held
  * throughout, and is handed on without being torn down.
  */
-export const letGo = (
+export const release = (
   controller: ComponentController,
   node: Node,
-  errorBoundary: ErrorBoundaryHandle | null,
+  errorHierarchy: readonly Owner[],
 ): void => {
   const failures: TeardownError[] = [];
-  const settle = (): void => deliver(controller, errorBoundary, failures);
-  const ending = release(controller.graph, node, failures);
+  const settle = (): void => deliver(controller, errorHierarchy, failures);
+  const ending = releaseNode(controller.graph, node, failures);
 
   if (ending) void ending.then(settle);
   else if (failures.length === 0) return;

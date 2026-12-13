@@ -1,9 +1,6 @@
 import { createContext, type ParentProps } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import {
-  createErrorBoundaryParts,
-  ErrorBoundaryContext,
-} from './error-boundary';
+import { ErrorScope } from './error-boundary';
 import {
   createComponentController,
   type ComponentController,
@@ -20,19 +17,12 @@ export const ControllerContext = createContext<ComponentController>();
  * shares one graph, so the same plan reaches the same node wherever it
  * is read. Each root has a graph of its own.
  *
- * The root is also the outermost error boundary. A failure thrown into it
- * surfaces here, to be caught by whatever error boundary is above the
- * root, like any error thrown while rendering it.
+ * The root is also the outermost place to throw a failure into. One
+ * thrown here is caught by whatever error boundary is above the root,
+ * like any error thrown while rendering it.
  */
-export const EffectsRoot = (props: ParentProps): JSX.Element => {
-  const { handle, thrown } = createErrorBoundaryParts();
-
-  return (
-    <ControllerContext value={createComponentController()}>
-      <ErrorBoundaryContext value={handle}>
-        {thrown()}
-        {props.children}
-      </ErrorBoundaryContext>
-    </ControllerContext>
-  );
-};
+export const EffectsRoot = (props: ParentProps): JSX.Element => (
+  <ControllerContext value={createComponentController()}>
+    <ErrorScope>{props.children}</ErrorScope>
+  </ControllerContext>
+);

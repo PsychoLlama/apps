@@ -59,4 +59,23 @@ describe('useValue in a prerender', () => {
 
     expect(close).toHaveBeenCalledTimes(1);
   });
+
+  it('fails the render when a plan it only holds has failed', () => {
+    const $socket = task((): string => {
+      throw new Error('refused');
+    });
+    const Holder = () => {
+      useValue($socket);
+      return <p>held</p>;
+    };
+
+    const prerender = () =>
+      renderToString(() => (
+        <EffectsRoot>
+          <Holder />
+        </EffectsRoot>
+      ));
+
+    expect(prerender).toThrow('refused');
+  });
 });

@@ -121,6 +121,30 @@ describe('useClientValue', () => {
       expect(root.innerHTML).toBe('<p>Error: refused</p>');
     });
 
+    it('takes it there even when the value is never read', async () => {
+      const connecting = Promise.withResolvers<string>();
+      const $socket = task(() => connecting.promise);
+      const Holder = () => {
+        useClientValue($socket);
+        return <p>held</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <ErrorBoundary fallback={(error) => <p>{String(error())}</p>}>
+            <Holder />
+          </ErrorBoundary>
+        </EffectsRoot>
+      ));
+
+      expect(root.innerHTML).toBe('<p>held</p>');
+
+      connecting.reject(new Error('refused'));
+      await settled();
+
+      expect(root.innerHTML).toBe('<p>Error: refused</p>');
+    });
+
     it('takes a teardown that fails later to the nearest error boundary', async () => {
       const closing = Promise.withResolvers<void>();
       const $socket = task(() => withTeardown('socket', () => closing.promise));

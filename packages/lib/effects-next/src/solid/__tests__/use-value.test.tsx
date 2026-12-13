@@ -193,6 +193,57 @@ describe('useValue', () => {
       expect(root.innerHTML).toBe('<p>Error: refused</p>');
     });
 
+    it('takes a failed plan there even when the value is never read', () => {
+      const $socket = task((): string => {
+        throw new Error('refused');
+      });
+      const Holder = () => {
+        useValue($socket);
+        return <p>held</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <Errored fallback={(error) => <p>{String(error())}</p>}>
+            <Holder />
+          </Errored>
+        </EffectsRoot>
+      ));
+
+      expect(root.innerHTML).toBe('<p>Error: refused</p>');
+    });
+
+    it('tries a failed plan again on reset', () => {
+      const connect = vi
+        .fn(() => 'socket')
+        .mockImplementationOnce(() => {
+          throw new Error('refused');
+        });
+      const $socket = task(connect);
+      const Reader = () => {
+        const socket = useValue($socket);
+        return <p>{socket()}</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <Errored
+            fallback={(error, reset) => (
+              <button onClick={reset}>{String(error())}</button>
+            )}
+          >
+            <Reader />
+          </Errored>
+        </EffectsRoot>
+      ));
+
+      root.querySelector('button')?.click();
+      flush();
+
+      expect(root.innerHTML).toBe('<p>socket</p>');
+      expect(connect).toHaveBeenCalledTimes(2);
+    });
+
     it('shows one failure under every boundary that reads it', () => {
       const connect = vi.fn((): string => {
         throw new Error('refused');

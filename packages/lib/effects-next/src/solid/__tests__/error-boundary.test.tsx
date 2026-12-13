@@ -24,8 +24,8 @@ const says =
   );
 
 /** A plan whose teardown fails, and a component that holds it. */
-const createStuck = () => {
-  const error = new Error('stuck');
+const createStuck = (message = 'stuck') => {
+  const error = new Error(message);
   const $socket = task(() =>
     withTeardown('socket', (): void => {
       throw error;
@@ -88,7 +88,7 @@ describe('ErrorBoundary', () => {
   });
 
   describe('teardown failure', () => {
-    it('reaches the boundary nearest the component that let go', async () => {
+    it('reaches the boundary nearest the component that released it', async () => {
       const { Holder } = createStuck();
       const [held, setHeld] = createSignal(true);
 
@@ -206,6 +206,38 @@ describe('ErrorBoundary', () => {
       expect(root.innerHTML).toBe(
         '<p>above the root: TeardownError: A teardown failed.</p>',
       );
+    });
+
+    it('replaces a failure the boundary is already showing', async () => {
+      const first = createStuck('first');
+      const second = createStuck('second');
+      const [firstHeld, setFirstHeld] = createSignal(true);
+      const [secondHeld, setSecondHeld] = createSignal(true);
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <ErrorBoundary
+            fallback={(error) => (
+              <p>{String((error() as TeardownError).cause)}</p>
+            )}
+          >
+            <Show when={firstHeld()}>
+              <first.Holder />
+            </Show>
+            <Show when={secondHeld()}>
+              <second.Holder />
+            </Show>
+          </ErrorBoundary>
+        </EffectsRoot>
+      ));
+
+      setFirstHeld(false);
+      await delivered();
+      expect(root.innerHTML).toBe('<p>Error: first</p>');
+
+      setSecondHeld(false);
+      await delivered();
+      expect(root.innerHTML).toBe('<p>Error: second</p>');
     });
 
     it('is forgotten on reset', async () => {

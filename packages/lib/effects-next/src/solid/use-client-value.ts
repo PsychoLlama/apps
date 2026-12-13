@@ -1,8 +1,6 @@
-import { createMemo, onCleanup, useContext, type Accessor } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import type { Plan } from '../plan';
-import { hold, letGo } from './controller';
-import { ErrorBoundaryContext } from './error-boundary';
-import { ControllerContext } from './root';
+import { createPlanMemo } from './plan-memo';
 
 /**
  * Read a plan that is produced only on the client: one that waits, or
@@ -16,35 +14,17 @@ import { ControllerContext } from './root';
  * too, so the two agree. The plan is requested once hydration is over.
  *
  * The component holds the plan from then for as long as it is mounted.
- * Reading a plan that failed throws, which takes the failure to the
- * nearest error boundary.
+ * A plan that failed reaches the nearest error boundary, read or not.
  */
 export const useClientValue = <Value, Initial = undefined>(
   plan: Plan<void, Value>,
   initial?: Initial,
-): Accessor<Value | Initial> => {
-  const controller = useContext(ControllerContext);
-  const errorBoundary = useContext(ErrorBoundaryContext);
-
+): Accessor<Value | Initial> =>
   // Both options are Solid's. `ssrSource: 'client'` keeps the compute
   // off the server and puts it off until hydration is over. With
   // `loadingValue`, the memo reads that value until its first answer
   // lands, and no boundary is involved.
-  return createMemo<Value | Initial>(
-    () => {
-      const node = hold(controller, plan);
-      onCleanup(() => letGo(controller, node, errorBoundary));
-
-      const { outcome } = node;
-      switch (outcome.status) {
-        case 'ready':
-          return outcome.value;
-        case 'pending':
-          return outcome.promise;
-        case 'failed':
-          throw outcome.error;
-      }
-    },
-    { ssrSource: 'client', loadingValue: initial as Initial },
-  );
-};
+  createPlanMemo<Value, Value | Initial>(plan, {
+    ssrSource: 'client',
+    loadingValue: initial as Initial,
+  });
