@@ -1,6 +1,7 @@
-import { ReleasedError } from '../errors';
+import { ReleasedError, TeardownError } from '../errors';
 import type { Graph } from '../graph';
 import {
+  failed,
   ignore,
   isPromiseLike,
   pending,
@@ -48,9 +49,9 @@ type ValueOfProduced<Result> =
 /** Whether a teardown that returns `Ended` is sure to finish at once. */
 type ModeOfTeardown<Ended> = unknown extends Ended
   ? Mode
-  : Ended extends PromiseLike<unknown>
-    ? Mode
-    : 'sync';
+  : [Extract<Ended, PromiseLike<unknown>>] extends [never]
+    ? 'sync'
+    : Mode;
 
 /**
  * A task is `async` if its work returns a promise, and `sync` if it
@@ -116,6 +117,53 @@ export interface TaskNode<Value = unknown> {
 /** Live task nodes, by task and input. */
 export type TaskCache = InputCache<Task<never, unknown>, TaskNode>;
 
+/** A task node before its work has been started. */
+type Unstarted<Value> = Omit<TaskNode<Value>, 'outcome'>;
+
+/** Keep the teardown that came with what a task handed back. */
+const adopt = <Value>(
+  node: Unstarted<Value>,
+  produced: Produced<Value>,
+): Value => {
+  node.teardown = teardownOf(produced);
+  return valueOf(produced);
+};
+
+/**
+ * Start a node's work, after `previous` if the last node for the same
+ * task and input is still tearing down. Work that throws fails the node
+ * the same as work that rejects.
+ */
+const start = <Input, Value>(
+  node: Unstarted<Value>,
+  plan: Task<Input, Value>,
+  input: Input,
+  previous: Promise<void> | undefined,
+): Outcome<Value> => {
+  // Two lives of one task and input never overlap. Work nobody is still
+  // waiting for by the time its turn comes is never started.
+  if (previous) {
+    return pending(
+      previous
+        .then(() => {
+          if (node.holds === 0) throw new ReleasedError();
+          return plan.produce(input);
+        })
+        .then((produced) => adopt(node, produced)),
+    );
+  }
+
+  try {
+    const produced = plan.produce(input);
+
+    return isPromiseLike(produced)
+      ? pending(Promise.resolve(produced).then((it) => adopt(node, it)))
+      : ready(adopt(node, produced));
+  } catch (error) {
+    return failed(error);
+  }
+};
+
 /**
  * Reach the node for a task and input, and hold it. Runs the task if the
  * node is new. If the last node for this task and input is still tearing
@@ -134,31 +182,20 @@ export const requestTask = <Input, Value>(
     return existing;
   }
 
-  // Two lives of one task and input never overlap. Work nobody is still
-  // waiting for by the time its turn comes is never started.
-  const started = existing?.ending
-    ? existing.ending.then(() => {
-        if (node.holds === 0) throw new ReleasedError();
-        return plan.produce(input);
-      })
-    : plan.produce(input);
-
-  const node: TaskNode<Value> = {
+  // Starting the work may set `teardown`, so the rest of the node has to
+  // exist before it has an outcome.
+  const unstarted: Unstarted<Value> = {
     kind: 'task',
     task: plan,
     input,
     holds: 1,
+    teardown: undefined,
     ending: undefined,
-    teardown: isPromiseLike(started) ? undefined : teardownOf(started),
-    outcome: isPromiseLike(started)
-      ? pending(
-          Promise.resolve(started).then((produced) => {
-            node.teardown = teardownOf(produced);
-            return valueOf(produced);
-          }),
-        )
-      : ready(valueOf(started)),
   };
+
+  const node: TaskNode<Value> = Object.assign(unstarted, {
+    outcome: start(unstarted, plan, input, existing?.ending),
+  });
 
   settle(node);
   storeNode(graph.tasks, plan, input, node);
@@ -166,29 +203,58 @@ export const requestTask = <Input, Value>(
 };
 
 /**
+ * Run a node's teardown on the value it produced. A teardown that throws
+ * or rejects is added to `failures`, never passed on: whatever is waiting
+ * for this node to end carries on regardless.
+ */
+const tearDown = <Value>(
+  node: TaskNode<Value>,
+  value: Value,
+  failures: TeardownError[],
+): Promise<void> | undefined => {
+  try {
+    const ended = node.teardown?.(value);
+    if (!isPromiseLike(ended)) return undefined;
+
+    return Promise.resolve(ended).then(ignore, (error: unknown) => {
+      failures.push(new TeardownError(error));
+    });
+  } catch (error) {
+    failures.push(new TeardownError(error));
+    return undefined;
+  }
+};
+
+/**
  * Give up one hold. The last one tears the node down, after its work has
- * finished if that is still in flight.
+ * finished if that is still in flight. Work that failed produced nothing
+ * to tear down. A teardown that fails is added to `failures`.
  */
 export const releaseTask = (
   graph: Graph,
   node: TaskNode,
+  failures: TeardownError[],
 ): Promise<void> | undefined => {
   node.holds--;
   if (node.holds > 0) return undefined;
 
-  // Work that never produced a value has nothing to tear down.
   const { outcome } = node;
   const ended =
     outcome.status === 'ready'
-      ? node.teardown?.(outcome.value)
-      : outcome.promise.then((value) => node.teardown?.(value), ignore);
+      ? tearDown(node, outcome.value, failures)
+      : outcome.status === 'pending'
+        ? outcome.promise.then(
+            (value) => tearDown(node, value, failures),
+            ignore,
+          )
+        : undefined;
 
-  if (!isPromiseLike(ended)) {
+  if (!ended) {
     removeNode(graph.tasks, node.task, node.input, node);
     return undefined;
   }
 
-  node.ending = Promise.resolve(ended).then(() => {
+  node.ending = ended.then(() => {
     removeNode(graph.tasks, node.task, node.input, node);
   });
 

@@ -1,6 +1,13 @@
-import { ReleasedError } from '../errors';
+import { ReleasedError, type TeardownError } from '../errors';
 import type { Graph } from '../graph';
-import { pending, ready, settle, toPromise, type Outcome } from '../outcome';
+import {
+  failed,
+  pending,
+  ready,
+  settle,
+  toPromise,
+  type Outcome,
+} from '../outcome';
 import type { AnyPlan, InputOf, Mode, ModeOf, Typed, ValueOf } from '../plan';
 import { release } from '../release';
 import { request, type Node } from '../request';
@@ -133,6 +140,7 @@ type Walk = Pick<SequenceNode, 'sequence' | 'holds' | 'steps'>;
  * Request the steps from `index` on, handing each the value before it.
  * Steps that are ready are walked through at once. The walk only waits
  * where a step does, and stops there if the sequence has been released.
+ * It stops for good at a step that fails.
  */
 const advance = (
   graph: Graph,
@@ -150,14 +158,29 @@ const advance = (
   const { outcome } = step;
   walk.steps.push(step);
 
-  return outcome.status === 'ready'
-    ? advance(graph, walk, index + 1, outcome.value, waited || outcome.waited)
-    : pending(
+  switch (outcome.status) {
+    case 'ready':
+      return advance(
+        graph,
+        walk,
+        index + 1,
+        outcome.value,
+        waited || outcome.waited,
+      );
+
+    // A step that fails fails the sequence. The steps after it are never
+    // requested.
+    case 'failed':
+      return failed(outcome.error, waited || outcome.waited);
+
+    case 'pending':
+      return pending(
         outcome.promise.then((value) => {
           if (walk.holds === 0) throw new ReleasedError();
           return toPromise(advance(graph, walk, index + 1, value, true));
         }),
       );
+  }
 };
 
 /**
@@ -199,17 +222,18 @@ const unwind = (
   graph: Graph,
   steps: readonly Node[],
   index: number,
+  failures: TeardownError[],
 ): Promise<void> | undefined => {
   const step = steps[index];
   if (!step) return undefined;
 
   // A step is torn down before the one that fed it, however long that
   // takes.
-  const ending = release(graph, step);
+  const ending = release(graph, step, failures);
 
   return ending
-    ? ending.then(() => unwind(graph, steps, index - 1))
-    : unwind(graph, steps, index - 1);
+    ? ending.then(() => unwind(graph, steps, index - 1, failures))
+    : unwind(graph, steps, index - 1, failures);
 };
 
 /**
@@ -217,15 +241,17 @@ const unwind = (
  * steps and releases the ones it has, last to first.
  *
  * A sequence has nothing of its own to tear down, so a new request
- * starts a new node at once. Any waiting happens at the steps.
+ * starts a new node at once. Any waiting happens at the steps, and any
+ * teardown of theirs that fails is added to `failures`.
  */
 export const releaseSequence = (
   graph: Graph,
   node: SequenceNode,
+  failures: TeardownError[],
 ): Promise<void> | undefined => {
   node.holds--;
   if (node.holds > 0) return undefined;
 
   removeNode(graph.sequences, node.sequence, node.input, node);
-  return unwind(graph, node.steps, node.steps.length - 1);
+  return unwind(graph, node.steps, node.steps.length - 1, failures);
 };

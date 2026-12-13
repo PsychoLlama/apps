@@ -4,6 +4,7 @@ import {
   ReleasedError,
   seq,
   task,
+  TeardownError,
   withTeardown,
   type Plan,
 } from '../../index';
@@ -252,13 +253,106 @@ describe('sequence', () => {
 
       const first = request(graph, $ten, undefined);
       const second = request(graph, $ten, undefined);
-      void release(graph, first);
+      void release(graph, first, []);
       expect(graph.sequences.size).toBe(1);
 
-      void release(graph, second);
+      void release(graph, second, []);
       expect(graph.sequences.size).toBe(0);
       expect(graph.tasks.size).toBe(0);
       expect(graph.constants.size).toBe(0);
+    });
+  });
+
+  describe('failure', () => {
+    it('fails when a step fails, and goes no further', () => {
+      const effects = createTestController();
+      const error = new Error('refused');
+      const subscribe = vi.fn((socket: string) => socket);
+      const $socket = task((): string => {
+        throw error;
+      });
+
+      expect(() => effects.run(seq([$socket, task(subscribe)]))).toThrow(error);
+      expect(subscribe).not.toHaveBeenCalled();
+    });
+
+    it('fails when a step that takes time fails', async () => {
+      const effects = createTestController();
+      const error = new Error('refused');
+      const subscribe = vi.fn((socket: string) => socket);
+      const $socket = task((): Promise<string> => Promise.reject(error));
+
+      await expect(effects.run(seq([$socket, task(subscribe)]))).rejects.toBe(
+        error,
+      );
+      expect(subscribe).not.toHaveBeenCalled();
+    });
+
+    it('fails every sequence that passes through the failed step', async () => {
+      const effects = createTestController();
+      const error = new Error('refused');
+      const connect = vi.fn((): Promise<string> => Promise.reject(error));
+      const $socket = task(connect);
+      const $chat = seq([$socket, task((socket: string) => socket)]);
+      const $presence = seq([$socket, task((socket: string) => socket)]);
+
+      await expect(effects.run($chat)).rejects.toBe(error);
+      await expect(effects.run($presence)).rejects.toBe(error);
+      expect(connect).toHaveBeenCalledTimes(1);
+    });
+
+    it('still tears down the steps before the one that failed', async () => {
+      const effects = createTestController();
+      const close = vi.fn();
+      const $socket = task(() => withTeardown('socket', close));
+      const $subscribe = task((socket: string): string => {
+        throw new Error(`no channel on ${socket}`);
+      });
+      const $chat = seq([$socket, $subscribe]);
+
+      expect(() => effects.run($chat)).toThrow('no channel on socket');
+      await effects.release($chat);
+
+      expect(close).toHaveBeenCalledExactlyOnceWith('socket');
+    });
+
+    it('gives a teardown failure to whoever released last', async () => {
+      const effects = createTestController();
+      const error = new Error('stuck');
+      const $socket = task(() =>
+        withTeardown('socket', () => {
+          throw error;
+        }),
+      );
+      const $chat = seq([$socket, task((socket: string) => socket)]);
+      const $presence = seq([$socket, task((socket: string) => socket)]);
+      effects.run($chat);
+      effects.run($presence);
+
+      await expect(effects.release($chat)).resolves.toBeUndefined();
+      await expect(effects.release($presence)).rejects.toHaveProperty(
+        'cause',
+        error,
+      );
+    });
+
+    it('carries on tearing down after a teardown fails', async () => {
+      const effects = createTestController();
+      const close = vi.fn();
+      const error = new Error('stuck');
+      const $socket = task(() => withTeardown('socket', close));
+      const $channel = task((socket: string) =>
+        withTeardown(socket, () => {
+          throw error;
+        }),
+      );
+      const $chat = seq([$socket, $channel]);
+
+      await effects.run($chat);
+      const released = effects.release($chat);
+
+      await expect(released).rejects.toBeInstanceOf(TeardownError);
+      expect(close).toHaveBeenCalledTimes(1);
     });
   });
 

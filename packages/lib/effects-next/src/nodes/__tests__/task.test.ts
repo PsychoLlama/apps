@@ -1,4 +1,10 @@
-import { ReleasedError, task, withTeardown, type Plan } from '../../index';
+import {
+  ReleasedError,
+  task,
+  TeardownError,
+  withTeardown,
+  type Plan,
+} from '../../index';
 import { createTestController } from '../../testing';
 
 describe('task', () => {
@@ -159,6 +165,98 @@ describe('task', () => {
 
       expect(connect).toHaveBeenCalledTimes(1);
       await expect(again).rejects.toBeInstanceOf(ReleasedError);
+    });
+  });
+
+  describe('failure', () => {
+    it('throws what its work threw', () => {
+      const effects = createTestController();
+      const error = new Error('refused');
+      const $socket = task(() => {
+        throw error;
+      });
+
+      expect(() => effects.run($socket)).toThrow(error);
+    });
+
+    it('rejects with what its work rejected with', async () => {
+      const effects = createTestController();
+      const error = new Error('refused');
+      const $socket = task(() => Promise.reject(error));
+
+      await expect(effects.run($socket)).rejects.toBe(error);
+    });
+
+    it('fails everyone who asks, without running again', async () => {
+      const effects = createTestController();
+      const error = new Error('refused');
+      const connect = vi.fn(() => Promise.reject(error));
+      const $socket = task(connect);
+
+      await expect(effects.run($socket)).rejects.toBe(error);
+      await expect(effects.run($socket)).rejects.toBe(error);
+      expect(connect).toHaveBeenCalledTimes(1);
+    });
+
+    it('tries again once released', async () => {
+      const effects = createTestController();
+      const connect = vi
+        .fn<() => string>()
+        .mockImplementationOnce(() => {
+          throw new Error('refused');
+        })
+        .mockReturnValue('socket');
+      const $socket = task(connect);
+
+      expect(() => effects.run($socket)).toThrow('refused');
+      await effects.release($socket);
+
+      expect(effects.run($socket)).toBe('socket');
+    });
+
+    it('reports a teardown that throws', async () => {
+      const effects = createTestController();
+      const error = new Error('stuck');
+      const $socket = task(() =>
+        withTeardown('socket', () => {
+          throw error;
+        }),
+      );
+
+      effects.run($socket);
+      const released = effects.release($socket);
+
+      await expect(released).rejects.toBeInstanceOf(TeardownError);
+      await expect(released).rejects.toHaveProperty('cause', error);
+    });
+
+    it('reports a teardown that rejects', async () => {
+      const effects = createTestController();
+      const error = new Error('stuck');
+      const $socket = task(() =>
+        withTeardown('socket', () => Promise.reject(error)),
+      );
+
+      await effects.run($socket);
+      const released = effects.release($socket);
+
+      await expect(released).rejects.toHaveProperty('cause', error);
+    });
+
+    it('starts again after a teardown that failed', async () => {
+      const effects = createTestController();
+      const connect = vi.fn(() =>
+        withTeardown('socket', () => Promise.reject(new Error('stuck'))),
+      );
+      const $socket = task(connect);
+
+      await effects.run($socket);
+      const released = effects.release($socket);
+      const again = effects.run($socket);
+      await expect(released).rejects.toBeInstanceOf(TeardownError);
+
+      await expect(again).resolves.toBe('socket');
+      expect(connect).toHaveBeenCalledTimes(2);
     });
   });
 

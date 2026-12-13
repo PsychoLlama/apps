@@ -39,4 +39,46 @@ describe('test controller', () => {
     expect(closeSocket).toHaveBeenCalledTimes(1);
     expect(stopWorker).toHaveBeenCalledTimes(1);
   });
+
+  it('raises a teardown failure when disposed', async () => {
+    const effects = createTestController();
+    const error = new Error('stuck');
+    const $socket = task(() =>
+      withTeardown('socket', () => {
+        throw error;
+      }),
+    );
+    effects.run($socket);
+
+    const disposed = effects[Symbol.asyncDispose]();
+
+    await expect(disposed).rejects.toHaveProperty('cause', error);
+  });
+
+  it('raises every teardown failure together', async () => {
+    const effects = createTestController();
+    const fail = (): never => {
+      throw new Error('stuck');
+    };
+    effects.run(task(() => withTeardown('socket', fail)));
+    effects.run(task(() => withTeardown('worker', fail)));
+
+    const disposed = effects[Symbol.asyncDispose]();
+
+    await expect(disposed).rejects.toBeInstanceOf(AggregateError);
+    await expect(disposed).rejects.toHaveProperty('errors.length', 2);
+  });
+
+  it('raises each teardown failure once', async () => {
+    const effects = createTestController();
+    const $socket = task(() =>
+      withTeardown('socket', () => {
+        throw new Error('stuck');
+      }),
+    );
+    effects.run($socket);
+    await expect(effects.release($socket)).rejects.toThrow();
+
+    await expect(effects[Symbol.asyncDispose]()).resolves.toBeUndefined();
+  });
 });

@@ -1,4 +1,4 @@
-export { ReleasedError } from './errors';
+export { ReleasedError, TeardownError } from './errors';
 export { constant } from './nodes/constant';
 export type { Constant } from './nodes/constant';
 export { seq } from './nodes/sequence';

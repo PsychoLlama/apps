@@ -1,3 +1,4 @@
+import type { TeardownError } from '../errors';
 import { createGraph, type Graph } from '../graph';
 import { toPromise } from '../outcome';
 import type { AnyPlan, Mode, ModeOf, Plan, ValueOf } from '../plan';
@@ -23,13 +24,15 @@ export type Delivered<Value, PlanMode extends Mode> = PlanMode extends 'sync'
 
 /**
  * Request a complete plan, hold it, and return what it produces. A `sync`
- * plan returns its value. An `async` plan returns a promise, even when
- * the value is already in.
+ * plan returns its value, or throws if it failed. An `async` plan returns
+ * a promise, even when it has already settled.
  */
 export const run = <Subject extends Plan<void, unknown>>(
   state: TestState,
   plan: Subject,
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
+  type Result = Delivered<ValueOf<Subject>, ModeOf<Subject>>;
+
   let node = state.held.get(plan);
   if (!node) {
     node = request(state.graph, plan, undefined);
@@ -37,37 +40,75 @@ export const run = <Subject extends Plan<void, unknown>>(
   }
 
   const { outcome } = node;
-  const immediate = outcome.status === 'ready' && !outcome.waited;
+  if (outcome.status === 'pending' || outcome.waited) {
+    return toPromise(outcome) as Result;
+  }
 
-  return (immediate ? outcome.value : toPromise(outcome)) as Delivered<
-    ValueOf<Subject>,
-    ModeOf<Subject>
-  >;
+  if (outcome.status === 'failed') throw outcome.error;
+  return outcome.value as Result;
 };
 
-/** Release the hold on a plan that was run, and wait for any teardown. */
+/** Give up the hold on a plan that was run. */
+const drop = (
+  state: TestState,
+  plan: AnyPlan,
+  failures: TeardownError[],
+): Promise<void> | undefined => {
+  const node = state.held.get(plan);
+  if (!node) return undefined;
+
+  state.held.delete(plan);
+  return release(state.graph, node, failures);
+};
+
+/**
+ * Throw the teardown failures a release came back with, so that a test
+ * which does not expect one fails.
+ */
+const raise = (failures: readonly TeardownError[]): void => {
+  const [first] = failures;
+
+  if (failures.length > 1) {
+    throw new AggregateError(failures, 'Several teardowns failed.');
+  }
+
+  if (first) throw first;
+};
+
+/**
+ * Release the hold on a plan that was run, and wait for any teardown.
+ * Rejects if a teardown failed.
+ */
 export const releasePlan = async (
   state: TestState,
   plan: AnyPlan,
 ): Promise<void> => {
-  const node = state.held.get(plan);
-  if (!node) return;
-
-  state.held.delete(plan);
-  await release(state.graph, node);
+  const failures: TeardownError[] = [];
+  await drop(state, plan, failures);
+  raise(failures);
 };
 
-/** Release every hold, and wait for all teardown to finish. */
+/**
+ * Release every hold, and wait for all teardown to finish. Rejects if a
+ * teardown failed.
+ */
 export const releaseAll = async (state: TestState): Promise<void> => {
+  const failures: TeardownError[] = [];
   const plans = [...state.held.keys()];
-  await Promise.all(plans.map((plan) => releasePlan(state, plan)));
+
+  await Promise.all(
+    plans.map((plan) => Promise.resolve(drop(state, plan, failures))),
+  );
+
+  raise(failures);
 };
 
 /** How a test reaches a graph. */
 export interface TestController extends AsyncDisposable {
   /**
    * Request a complete plan, hold it, and return what it produces: the
-   * value of a `sync` plan, a promise of the value of an `async` one.
+   * value of a `sync` plan, a promise of the value of an `async` one. A
+   * plan that failed throws or rejects the same way.
    *
    * The plan stays held until it is released or the controller is
    * disposed.
@@ -78,7 +119,8 @@ export interface TestController extends AsyncDisposable {
 
   /**
    * Release the hold on a plan that was run. Resolves once anything torn
-   * down as a result has finished.
+   * down as a result has finished, and rejects with a `TeardownError` if
+   * a teardown failed.
    */
   release(plan: Plan<void, unknown>): Promise<void>;
 }

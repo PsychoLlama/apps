@@ -12,3 +12,16 @@ export class ReleasedError extends Error {
     super('Released before its value was produced.');
   }
 }
+
+/**
+ * A teardown threw or rejected. Something did not close properly, and
+ * what it was managing may be left in a bad state. The original failure
+ * is the `cause`.
+ */
+export class TeardownError extends Error {
+  override readonly name = 'TeardownError';
+
+  constructor(cause: unknown) {
+    super('A teardown failed.', { cause });
+  }
+}
