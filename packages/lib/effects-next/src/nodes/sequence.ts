@@ -8,7 +8,14 @@ import {
   toPromise,
   type Outcome,
 } from '../outcome';
-import type { AnyPlan, InputOf, Mode, ModeOf, Typed, ValueOf } from '../plan';
+import type {
+  AnyPlan,
+  InputOf,
+  Mode,
+  ModeOfAll,
+  Typed,
+  ValueOf,
+} from '../plan';
 import { release } from '../release';
 import { request, type Node } from '../request';
 import {
@@ -66,26 +73,6 @@ type Chained<Plans extends Steps> = {
     Typed<GivenAt<Plans, Index>, unknown>;
 };
 
-/** Whether one step always waits, never waits, or may do either. */
-type Waits<Step> = Step extends unknown
-  ? [ModeOf<Step>] extends ['async']
-    ? 'always'
-    : [ModeOf<Step>] extends ['sync']
-      ? 'never'
-      : 'sometimes'
-  : never;
-
-/**
- * A sequence is `async` if any step always waits, and `sync` if no step
- * ever does. Otherwise it may be either.
- */
-type ModeOfSteps<Plans extends Steps> =
-  'always' extends Waits<Plans[number]>
-    ? 'async'
-    : 'sometimes' extends Waits<Plans[number]>
-      ? Mode
-      : 'sync';
-
 /**
  * Describe plans that run in order, each taking the value the one before
  * it produced. The sequence takes the first step's input and produces the
@@ -93,7 +80,7 @@ type ModeOfSteps<Plans extends Steps> =
  */
 export const seq = <const Plans extends Steps>(
   steps: Chained<Plans>,
-): Sequence<InputOf<Plans[0]>, ValueOf<Last<Plans>>, ModeOfSteps<Plans>> => ({
+): Sequence<InputOf<Plans[0]>, ValueOf<Last<Plans>>, ModeOfAll<Plans>> => ({
   kind: 'sequence',
   steps,
 });

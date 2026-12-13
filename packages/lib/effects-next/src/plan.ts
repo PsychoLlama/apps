@@ -48,3 +48,23 @@ export type ValueOf<Subject> =
 /** Whether a plan's value is there at once. */
 export type ModeOf<Subject> =
   Subject extends Typed<never, unknown, infer PlanMode> ? PlanMode : never;
+
+/** Whether one plan always waits, never waits, or may do either. */
+type Waits<Subject> = Subject extends unknown
+  ? [ModeOf<Subject>] extends ['async']
+    ? 'always'
+    : [ModeOf<Subject>] extends ['sync']
+      ? 'never'
+      : 'sometimes'
+  : never;
+
+/**
+ * The mode of several plans taken together: `async` if any of them
+ * always waits, `sync` if none ever does, and either otherwise.
+ */
+export type ModeOfAll<Plans extends readonly AnyPlan[]> =
+  'always' extends Waits<Plans[number]>
+    ? 'async'
+    : 'sometimes' extends Waits<Plans[number]>
+      ? Mode
+      : 'sync';
