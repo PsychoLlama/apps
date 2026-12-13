@@ -1,5 +1,5 @@
 import { isServer, renderToString } from '@solidjs/web';
-import { constant, seq, task, withTeardown } from '../../index';
+import { constant, seq, task, TeardownError, withTeardown } from '../../index';
 import { EffectsRoot, useValue } from '../index';
 
 describe('useValue in a prerender', () => {
@@ -58,6 +58,29 @@ describe('useValue in a prerender', () => {
     ));
 
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails when a teardown fails', () => {
+    const error = new Error('stuck');
+    const $socket = task(() =>
+      withTeardown('socket', (): void => {
+        throw error;
+      }),
+    );
+    const Reader = () => {
+      const socket = useValue($socket);
+      return <p>{socket()}</p>;
+    };
+
+    const prerender = () =>
+      renderToString(() => (
+        <EffectsRoot>
+          <Reader />
+        </EffectsRoot>
+      ));
+
+    expect(prerender).toThrow(TeardownError);
+    expect(prerender).toThrow(expect.objectContaining({ cause: error }));
   });
 
   it('renders when a plan it only holds has failed', () => {

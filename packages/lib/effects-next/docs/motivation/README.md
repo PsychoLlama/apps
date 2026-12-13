@@ -11,6 +11,6 @@ Why this library exists: the problems it answers, the goals a solution has to me
 - [Shared Work](./shared-work.md): the same request reaches the same resource, however the application got there.
 - [Composition](./composition.md): features built for one application are usable inside another.
 - [Actions](./actions.md): what a user does acts on what the rest of the application sees.
-- [Failures](./failures.md): no failure is silent, and the application decides what to do with one.
+- [Failures](./failures.md): no failure goes unseen by the code relying on it, and the application decides what to do with one.
 - [Observability](./observability.md): what resources are doing, and why, should be possible to see.
 - [Rendering](./rendering.md): pages are prerendered, and the browser derives what the prerender derived.

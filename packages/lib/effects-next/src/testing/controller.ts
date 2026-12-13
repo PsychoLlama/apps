@@ -38,6 +38,12 @@ export interface TestState extends ComponentController {
    * node is here once for each such hold.
    */
   readonly scoped: Set<{ readonly node: Node }>;
+
+  /**
+   * Teardowns that failed with no error boundary left mounted to take
+   * them. Always kept here, and raised when the controller is disposed.
+   */
+  readonly unclaimed: TeardownError[];
 }
 
 /**

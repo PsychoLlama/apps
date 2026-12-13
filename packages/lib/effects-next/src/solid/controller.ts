@@ -17,10 +17,15 @@ export interface ComponentController {
   readonly graph: Graph;
 
   /**
-   * Teardowns that failed with no error boundary left to throw into, because
-   * the whole root had gone. Kept for whoever made the controller.
+   * Teardowns that failed with no error boundary left to throw into,
+   * because the whole root had gone. Kept for whoever made the
+   * controller, which is then bound to read them.
+   *
+   * Absent when nobody will. Such a failure is thrown where it happens
+   * instead, so it is never dropped: it fails a prerender, and is an
+   * uncaught error in the browser.
    */
-  readonly unclaimed: TeardownError[];
+  readonly unclaimed: TeardownError[] | undefined;
 
   /**
    * Teardowns still running after a component released its hold. Each
@@ -29,10 +34,10 @@ export interface ComponentController {
   readonly teardowns: Set<Promise<void>>;
 }
 
-/** A controller on a fresh graph. */
+/** A controller on a fresh graph, for a root nobody else watches. */
 export const createComponentController = (): ComponentController => ({
   graph: createGraph(),
-  unclaimed: [],
+  unclaimed: undefined,
   teardowns: new Set(),
 });
 
@@ -45,7 +50,8 @@ export const request = <Value>(
 
 /**
  * Throw whatever teardowns failed into an error boundary, as one error.
- * They are left with the controller when none is mounted to take them.
+ * When none is mounted to take them, they are left with the controller
+ * if it keeps them, and thrown from here if it does not.
  */
 const deliver = (
   controller: ComponentController,
@@ -60,7 +66,10 @@ const deliver = (
       ? new AggregateError(failures, 'Several teardowns failed.')
       : first;
 
-  if (!throwInto(errorHierarchy, error)) controller.unclaimed.push(...failures);
+  if (throwInto(errorHierarchy, error)) return;
+  if (!controller.unclaimed) throw error;
+
+  controller.unclaimed.push(...failures);
 };
 
 /**
@@ -87,8 +96,9 @@ export const release = (
     });
     controller.teardowns.add(teardown);
   } else if (failures.length === 0) return;
-  // A prerender is released when it is over. Nothing is left mounted.
-  else if (isServer) controller.unclaimed.push(...failures);
+  // A prerender is released when it is over. Nothing is left mounted,
+  // so there is no error boundary to look for.
+  else if (isServer) deliver(controller, [], failures);
   // A teardown that failed at once did so while Solid was still
   // disposing the component. Which error boundaries survive is only known once
   // that is over, so the failure is delivered after the flush.
