@@ -193,7 +193,7 @@ describe('useValue', () => {
       expect(root.innerHTML).toBe('<p>Error: refused</p>');
     });
 
-    it('takes a failed plan there even when the value is never read', () => {
+    it('leaves a failed plan alone when the value is never read', () => {
       const $socket = task((): string => {
         throw new Error('refused');
       });
@@ -210,7 +210,7 @@ describe('useValue', () => {
         </EffectsRoot>
       ));
 
-      expect(root.innerHTML).toBe('<p>Error: refused</p>');
+      expect(root.innerHTML).toBe('<p>held</p>');
     });
 
     it('tries a failed plan again on reset', () => {

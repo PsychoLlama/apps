@@ -9,8 +9,8 @@ import { createPlanMemo } from './plan-memo';
  *
  * The component holds the plan for as long as it is mounted, whether or
  * not it reads the value. A plan that failed reaches the nearest error
- * boundary, read or not. So does a teardown that fails once the
- * component has released it.
+ * boundary when the value is read, and not before. A teardown that
+ * fails once the component has released it always does.
  */
 export const useValue = <Value>(
   plan: Plan<void, Value, 'sync'>,

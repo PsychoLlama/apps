@@ -1,6 +1,5 @@
 import {
   createMemo,
-  createRenderEffect,
   onCleanup,
   useContext,
   type Accessor,
@@ -10,7 +9,6 @@ import type { Plan } from '../plan';
 import type { Node } from '../request';
 import { release, request } from './controller';
 import { ErrorHierarchy } from './error-boundary';
-import { noop } from './noop';
 import { ControllerContext } from './root';
 
 /**
@@ -19,9 +17,13 @@ import { ControllerContext } from './root';
  *
  * The plan is requested when the memo computes, and released when it is
  * disposed with the component. What the memo returns is Solid's to
- * deliver. A value is read, a promise is waited for, and a failure
- * reaches the nearest error boundary, whether or not the component reads
- * the value.
+ * deliver. A value is read, a promise is waited for, and a failure is
+ * thrown to whoever reads it, and so reaches the error boundary nearest
+ * the reader.
+ *
+ * Holding a plan is not reading it. A component that never reads the
+ * value keeps the plan held and is not shown its failure, which is left
+ * to the components that do read it.
  *
  * `options` are the memo's, and decide where and when it computes.
  */
@@ -43,7 +45,7 @@ export const createPlanMemo = <Value extends Read, Read = Value>(
     release(controller, node, errorHierarchy);
   };
 
-  const value = createMemo<Read>((): Read | PromiseLike<Read> => {
+  return createMemo<Read>((): Read | PromiseLike<Read> => {
     // The memo computes again only to try again: an error boundary's
     // reset. Solid runs the new attempt before it cleans up the old
     // one, so the old node is released here first. Otherwise the new
@@ -67,12 +69,4 @@ export const createPlanMemo = <Value extends Read, Read = Value>(
         throw outcome.error;
     }
   }, options);
-
-  // The memo computes at once, but Solid keeps what it throws for
-  // whoever reads it, and an error boundary catches only what is read
-  // while rendering beneath it. A component that only holds the plan
-  // reads nothing, so this reads for it, as its JSX would have.
-  createRenderEffect(value, noop);
-
-  return value;
 };

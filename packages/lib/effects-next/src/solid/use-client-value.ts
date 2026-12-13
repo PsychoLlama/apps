@@ -14,7 +14,8 @@ import { createPlanMemo } from './plan-memo';
  * too, so the two agree. The plan is requested once hydration is over.
  *
  * The component holds the plan from then for as long as it is mounted.
- * A plan that failed reaches the nearest error boundary, read or not.
+ * A plan that failed reaches the nearest error boundary when the value
+ * is read, and not before.
  */
 export const useClientValue = <Value, Initial = undefined>(
   plan: Plan<void, Value>,
