@@ -1,6 +1,6 @@
 import { createSignal, flush, Show, type Accessor } from 'solid-js';
 import { render, type JSX } from '@solidjs/web';
-import { task, withTeardown } from '../../index';
+import { reactive, task, withTeardown } from '../../index';
 import { EffectsRoot, ErrorBoundary, useClientValue } from '../index';
 
 /** Render into a detached element. Returns it with a way to unmount. */
@@ -74,6 +74,30 @@ describe('useClientValue', () => {
 
     expect(root.innerHTML).toBe('<p>socket</p><p>socket</p>');
     expect(connect).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads a reactive value itself, and follows its changes', async () => {
+    const [count, setCount] = createSignal(1);
+    const $count = task(() => Promise.resolve(reactive(count)));
+    const Count = () => {
+      const current = useClientValue($count, 'counting');
+      return <p>{current()}</p>;
+    };
+
+    const [root] = mount(() => (
+      <EffectsRoot>
+        <Count />
+      </EffectsRoot>
+    ));
+
+    expect(root.innerHTML).toBe('<p>counting</p>');
+
+    await settled();
+    expect(root.innerHTML).toBe('<p>1</p>');
+
+    setCount(2);
+    flush();
+    expect(root.innerHTML).toBe('<p>2</p>');
   });
 
   describe('lifetime', () => {

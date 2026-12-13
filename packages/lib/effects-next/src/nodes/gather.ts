@@ -9,6 +9,7 @@ import type {
   Typed,
   ValueOf,
 } from '../plan';
+import { unwrap, type Unwrapped } from '../reactive';
 import { release } from '../release';
 import { request, type Node } from '../request';
 
@@ -41,9 +42,12 @@ type InputOfAll<Plans extends Branches> = (
   ? Input
   : never;
 
-/** The value of each branch, position by position. */
+/**
+ * The value of each branch, position by position. A reactive value is
+ * given as it stood when the branches were all in.
+ */
 type ValuesOf<Plans extends Branches> = {
-  -readonly [Index in keyof Plans]: ValueOf<Plans[Index]>;
+  -readonly [Index in keyof Plans]: Unwrapped<ValueOf<Plans[Index]>>;
 };
 
 /**
@@ -152,13 +156,17 @@ const combine = (branches: readonly Node[]): Outcome<unknown[]> => {
 
     if (outcome.status === 'pending') waiting = true;
     else {
-      values.push(outcome.value);
+      values.push(unwrap(outcome.value));
       waited ||= outcome.waited;
     }
   }
 
   return waiting
-    ? pending(Promise.all(branches.map((branch) => toPromise(branch.outcome))))
+    ? pending(
+        Promise.all(branches.map((branch) => toPromise(branch.outcome))).then(
+          (produced) => produced.map(unwrap),
+        ),
+      )
     : ready(values, waited);
 };
 

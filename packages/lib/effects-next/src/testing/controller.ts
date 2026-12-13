@@ -11,9 +11,11 @@ import type {
   Typed,
   ValueOf,
 } from '../plan';
+import { unwrap, type Unwrapped } from '../reactive';
 import { release } from '../release';
 import { request, type Node } from '../request';
 import type { ComponentController } from '../solid/controller';
+import { outsideReactivity } from '../solid/outside';
 import { createRenderContext } from './render-context';
 
 /**
@@ -38,10 +40,13 @@ export interface TestState extends ComponentController {
   readonly scoped: Set<{ readonly node: Node }>;
 }
 
-/** A plan's value as its mode delivers it: at once, or by promise. */
+/**
+ * A plan's value as its mode delivers it: at once, or by promise. A
+ * reactive value is delivered as it stands at the time.
+ */
 export type Delivered<Value, PlanMode extends Mode> = PlanMode extends 'sync'
-  ? Value
-  : Promise<Value>;
+  ? Unwrapped<Value>
+  : Promise<Unwrapped<Value>>;
 
 /**
  * What a node produced, as its plan's mode delivers it. A `sync` plan
@@ -53,13 +58,18 @@ const deliver = <Subject extends Plan<void, unknown>>(
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
   type Result = Delivered<ValueOf<Subject>, ModeOf<Subject>>;
 
+  // A test that asks from inside something reactive is not made to
+  // follow a reactive value. It asks again for the value as it stands.
+  const read = (value: unknown): unknown =>
+    outsideReactivity(() => unwrap(value));
+
   const { outcome } = node;
   if (outcome.status === 'pending' || outcome.waited) {
-    return toPromise(outcome) as Result;
+    return toPromise(outcome).then(read) as Result;
   }
 
   if (outcome.status === 'failed') throw outcome.error;
-  return outcome.value as Result;
+  return read(outcome.value) as Result;
 };
 
 /**
@@ -73,7 +83,7 @@ export const run = <Subject extends Plan<void, unknown>>(
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
   let node = state.held.get(plan);
   if (!node) {
-    node = request(state.graph, plan, undefined);
+    node = outsideReactivity(() => request(state.graph, plan, undefined));
     state.held.set(plan, node);
   }
 
@@ -103,7 +113,9 @@ export const use = <Subject extends Plan<void, unknown>>(
   state: TestState,
   plan: Subject,
 ): Hold<Subject> => {
-  const mine = { node: request(state.graph, plan, undefined) };
+  const mine = {
+    node: outsideReactivity(() => request(state.graph, plan, undefined)),
+  };
   state.scoped.add(mine);
 
   return Object.assign(() => deliver<Subject>(mine.node), {

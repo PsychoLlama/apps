@@ -1,6 +1,6 @@
 import { createSignal, Errored, flush, Show, type Accessor } from 'solid-js';
 import { render, type JSX } from '@solidjs/web';
-import { constant, seq, task, withTeardown } from '../../index';
+import { constant, reactive, seq, task, withTeardown } from '../../index';
 import { EffectsRoot, useValue } from '../index';
 
 /** Render into a detached element. Returns it with a way to unmount. */
@@ -297,9 +297,108 @@ describe('useValue', () => {
     });
   });
 
+  describe('reactive value', () => {
+    it('reads the value itself, and follows its changes', () => {
+      const [count, setCount] = createSignal(1);
+      const $count = task(() => reactive(count));
+      const Count = () => {
+        const current = useValue($count);
+        return <p>{current()}</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <Count />
+        </EffectsRoot>
+      ));
+
+      expect(root.innerHTML).toBe('<p>1</p>');
+
+      setCount(2);
+      flush();
+
+      expect(root.innerHTML).toBe('<p>2</p>');
+    });
+
+    it('produces the plan once, however often the value changes', () => {
+      const [count, setCount] = createSignal(1);
+      const produce = vi.fn(() => reactive(count));
+      const $count = task(produce);
+      const Count = () => {
+        const current = useValue($count);
+        return <p>{current()}</p>;
+      };
+
+      mount(() => (
+        <EffectsRoot>
+          <Count />
+        </EffectsRoot>
+      ));
+      setCount(2);
+      flush();
+
+      expect(produce).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('a plan that depends on a reactive value', () => {
+    it('does not follow the value it was given', () => {
+      const [count, setCount] = createSignal(1);
+      const double = vi.fn((given: number) => given * 2);
+      const $doubled = seq([task(() => reactive(count)), task(double)]);
+      const Doubled = () => {
+        const doubled = useValue($doubled);
+        return <p>{doubled()}</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <Doubled />
+        </EffectsRoot>
+      ));
+      setCount(2);
+      flush();
+
+      expect(root.innerHTML).toBe('<p>2</p>');
+      expect(double).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('a task that reads a signal', () => {
+    it('is not run again when the signal changes', () => {
+      const [name, setName] = createSignal('first');
+
+      // A task is not a tracked scope, which is what this checks.
+      // eslint-disable-next-line solid/reactivity
+      const produce = vi.fn(() => name());
+      const $name = task(produce);
+      const Name = () => {
+        const current = useValue($name);
+        return <p>{current()}</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <Name />
+        </EffectsRoot>
+      ));
+      setName('second');
+      flush();
+
+      expect(root.innerHTML).toBe('<p>first</p>');
+      expect(produce).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('types', () => {
     it('returns an accessor of the value', () => {
       const read = () => useValue(task(() => 1));
+
+      expectTypeOf(read).returns.toEqualTypeOf<Accessor<number>>();
+    });
+
+    it('returns an accessor of the value inside a reactive one', () => {
+      const read = () => useValue(task(() => reactive(() => 1)));
 
       expectTypeOf(read).returns.toEqualTypeOf<Accessor<number>>();
     });

@@ -6,6 +6,7 @@ import type { Plan } from '../plan';
 import { release as releaseNode } from '../release';
 import { request as requestNode, type Node } from '../request';
 import { throwInto } from './error-boundary';
+import { outsideReactivity } from './outside';
 
 /**
  * How components reach a graph. One for each root: an application in the
@@ -39,7 +40,8 @@ export const createComponentController = (): ComponentController => ({
 export const request = <Value>(
   controller: ComponentController,
   plan: Plan<void, Value>,
-): Node<Value> => requestNode(controller.graph, plan, undefined);
+): Node<Value> =>
+  outsideReactivity(() => requestNode(controller.graph, plan, undefined));
 
 /**
  * Throw whatever teardowns failed into an error boundary, as one error.

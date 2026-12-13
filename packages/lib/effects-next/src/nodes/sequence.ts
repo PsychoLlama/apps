@@ -16,6 +16,7 @@ import type {
   Typed,
   ValueOf,
 } from '../plan';
+import { unwrap, type Unwrapped } from '../reactive';
 import { release } from '../release';
 import { request, type Node } from '../request';
 import {
@@ -52,13 +53,14 @@ type Last<Plans extends Steps> = Plans extends readonly [
 
 /**
  * What each step is given, position by position: the sequence's own
- * input, then the value of each step before.
+ * input, then the value of each step before. A reactive value is given
+ * as it stood when the step was requested.
  */
 type Given<Plans extends readonly unknown[], Input> = Plans extends readonly [
   infer Head,
   ...infer Rest,
 ]
-  ? [Input, ...Given<Rest, ValueOf<Head>>]
+  ? [Input, ...Given<Rest, Unwrapped<ValueOf<Head>>>]
   : [];
 
 type GivenAt<Plans extends Steps, Index> = Given<
@@ -141,7 +143,9 @@ const advance = (
 
   // A step can only be found once the one before it has a value, because
   // that value is part of the step's identity.
-  const step = request(graph, plan, given as never);
+  // What the step before produced is read here if it is reactive. The
+  // step is given the value, and never sees it change.
+  const step = request(graph, plan, unwrap(given) as never);
   const { outcome } = step;
   walk.steps.push(step);
 

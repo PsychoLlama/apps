@@ -6,6 +6,7 @@ import {
   type MemoOptions,
 } from 'solid-js';
 import type { Plan } from '../plan';
+import { unwrap, type Unwrapped } from '../reactive';
 import type { Node } from '../request';
 import { release, request } from './controller';
 import { ErrorHierarchy } from './error-boundary';
@@ -25,12 +26,16 @@ import { ControllerContext } from './root';
  * value keeps the plan held and is not shown its failure, which is left
  * to the components that do read it.
  *
+ * A plan that produces a reactive value is read through: the accessor
+ * gives the value as it stands and follows its changes, so a component
+ * never reads twice.
+ *
  * `options` are the memo's, and decide where and when it computes.
  */
 export const createPlanMemo = <Value extends Read, Read = Value>(
   plan: Plan<void, Value>,
   options?: MemoOptions<Read>,
-): Accessor<Read> => {
+): Accessor<Unwrapped<Read>> => {
   const controller = useContext(ControllerContext);
   const errorHierarchy = useContext(ErrorHierarchy);
 
@@ -45,7 +50,7 @@ export const createPlanMemo = <Value extends Read, Read = Value>(
     release(controller, node, errorHierarchy);
   };
 
-  return createMemo<Read>((): Read | PromiseLike<Read> => {
+  const produced = createMemo<Read>((): Read | PromiseLike<Read> => {
     // The memo computes again only to try again: an error boundary's
     // reset. Solid runs the new attempt before it cleans up the old
     // one, so the old node is released here first. Otherwise the new
@@ -69,4 +74,8 @@ export const createPlanMemo = <Value extends Read, Read = Value>(
         throw outcome.error;
     }
   }, options);
+
+  // A reactive value is read here, by whatever reads the accessor, so
+  // that reader is the one that follows it.
+  return () => unwrap(produced());
 };
