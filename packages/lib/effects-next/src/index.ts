@@ -1,6 +1,8 @@
 export { ReleasedError, TeardownError } from './errors';
 export { constant } from './nodes/constant';
 export type { Constant } from './nodes/constant';
+export { gather } from './nodes/gather';
+export type { Gather } from './nodes/gather';
 export { seq } from './nodes/sequence';
 export type { Sequence } from './nodes/sequence';
 export { task } from './nodes/task';

@@ -1,12 +1,16 @@
 import type { Graph } from './graph';
 import { requestConstant, type ConstantNode } from './nodes/constant';
+import { requestGather, type GatherNode } from './nodes/gather';
 import { requestSequence, type SequenceNode } from './nodes/sequence';
 import { requestTask, type TaskNode } from './nodes/task';
 import type { Plan } from './plan';
 
 /** One live position in a graph, of any kind. */
 export type Node<Value = unknown> =
-  TaskNode<Value> | ConstantNode<Value> | SequenceNode<Value>;
+  | TaskNode<Value>
+  | ConstantNode<Value>
+  | SequenceNode<Value>
+  | GatherNode<Value>;
 
 /**
  * Reach the node a plan names when applied to an input, and take a hold
@@ -28,5 +32,7 @@ export const request = <Input, Value>(
       return requestConstant(graph, plan);
     case 'sequence':
       return requestSequence(graph, plan, input);
+    case 'gather':
+      return requestGather(graph, plan, input);
   }
 };

@@ -74,7 +74,14 @@ type ModeOfResult<Result> =
  */
 export const task = <Input, Result>(
   produce: (input: Input) => Result,
-): Task<Input, ValueOfProduced<Awaited<Result>>, ModeOfResult<Result>> => ({
+  // `NoInfer` keeps the input coming from the work alone. Written inline
+  // in a `seq` or `gather`, a task that takes nothing would otherwise
+  // pick up an input type from the list it sits in.
+): Task<
+  NoInfer<Input>,
+  ValueOfProduced<Awaited<Result>>,
+  ModeOfResult<Result>
+> => ({
   kind: 'task',
   produce: produce as (
     input: Input,

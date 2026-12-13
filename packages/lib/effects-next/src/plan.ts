@@ -1,4 +1,5 @@
 import type { Constant } from './nodes/constant';
+import type { Gather } from './nodes/gather';
 import type { Sequence } from './nodes/sequence';
 import type { Task } from './nodes/task';
 
@@ -32,7 +33,8 @@ export interface Typed<Input, Value, PlanMode extends Mode = Mode> {
 export type Plan<Input, Value, PlanMode extends Mode = Mode> =
   | Task<Input, Value, PlanMode>
   | Constant<Value>
-  | Sequence<Input, Value, PlanMode>;
+  | Sequence<Input, Value, PlanMode>
+  | Gather<Input, Value, PlanMode>;
 
 /** Any plan, whatever it takes and produces. */
 export type AnyPlan = Plan<never, unknown>;

@@ -1,6 +1,7 @@
 import type { TeardownError } from './errors';
 import type { Graph } from './graph';
 import { releaseConstant } from './nodes/constant';
+import { releaseGather } from './nodes/gather';
 import { releaseSequence } from './nodes/sequence';
 import { releaseTask } from './nodes/task';
 import type { Node } from './request';
@@ -28,5 +29,7 @@ export const release = (
       return releaseConstant(graph, node);
     case 'sequence':
       return releaseSequence(graph, node, failures);
+    case 'gather':
+      return releaseGather(graph, node, failures);
   }
 };

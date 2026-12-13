@@ -1,4 +1,5 @@
 import type { ConstantCache } from './nodes/constant';
+import { createGatherCache, type GatherCache } from './nodes/gather';
 import type { SequenceCache } from './nodes/sequence';
 import type { TaskCache } from './nodes/task';
 
@@ -19,6 +20,9 @@ export interface Graph {
 
   /** Live sequence nodes, identified by sequence and input. */
   readonly sequences: SequenceCache;
+
+  /** Live gather nodes, identified by the nodes they gather. */
+  readonly gathers: GatherCache;
 }
 
 /** An empty graph. */
@@ -26,4 +30,5 @@ export const createGraph = (): Graph => ({
   tasks: new Map(),
   constants: new Map(),
   sequences: new Map(),
+  gathers: createGatherCache(),
 });
