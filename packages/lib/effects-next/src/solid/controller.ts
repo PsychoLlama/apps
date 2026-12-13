@@ -4,7 +4,7 @@ import type { TeardownError } from '../errors';
 import { createGraph, type Graph } from '../graph';
 import type { Plan } from '../plan';
 import { release as releaseNode } from '../release';
-import { request, type Node } from '../request';
+import { request as requestNode, type Node } from '../request';
 import { throwInto } from './error-boundary';
 
 /**
@@ -28,11 +28,11 @@ export const createComponentController = (): ComponentController => ({
   unclaimed: [],
 });
 
-/** Acquire a complete plan for a component: request it, and hold it. */
-export const acquire = <Value>(
+/** Request a complete plan for a component, and hold it. */
+export const request = <Value>(
   controller: ComponentController,
   plan: Plan<void, Value>,
-): Node<Value> => request(controller.graph, plan, undefined);
+): Node<Value> => requestNode(controller.graph, plan, undefined);
 
 /**
  * Throw whatever teardowns failed into an error boundary, as one error.

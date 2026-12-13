@@ -8,16 +8,16 @@ import {
 } from 'solid-js';
 import type { Plan } from '../plan';
 import type { Node } from '../request';
-import { acquire, release } from './controller';
+import { release, request } from './controller';
 import { ErrorHierarchy } from './error-boundary';
 import { noop } from './noop';
 import { ControllerContext } from './root';
 
 /**
- * A memo that acquires a plan for a component, and reads what it
+ * A memo that requests a plan for a component, and reads what it
  * produces.
  *
- * The plan is acquired when the memo computes, and released when it is
+ * The plan is requested when the memo computes, and released when it is
  * disposed with the component. What the memo returns is Solid's to
  * deliver. A value is read, a promise is waited for, and a failure
  * reaches the nearest error boundary, whether or not the component reads
@@ -32,14 +32,14 @@ export const createPlanMemo = <Value extends Read, Read = Value>(
   const controller = useContext(ControllerContext);
   const errorHierarchy = useContext(ErrorHierarchy);
 
-  /** What the latest run acquired, until it is released. */
-  let acquired: { readonly node: Node<Value> } | undefined;
+  /** What the latest run requested, until it is released. */
+  let requested: { readonly node: Node<Value> } | undefined;
 
-  const releaseAcquired = (): void => {
-    if (!acquired) return;
+  const releaseRequested = (): void => {
+    if (!requested) return;
 
-    const { node } = acquired;
-    acquired = undefined;
+    const { node } = requested;
+    requested = undefined;
     release(controller, node, errorHierarchy);
   };
 
@@ -49,12 +49,12 @@ export const createPlanMemo = <Value extends Read, Read = Value>(
     // one, so the old node is released here first. Otherwise the new
     // attempt would find the node that failed, still held, and fail
     // the same way.
-    releaseAcquired();
+    releaseRequested();
 
-    const mine = { node: acquire(controller, plan) };
-    acquired = mine;
+    const mine = { node: request(controller, plan) };
+    requested = mine;
     onCleanup(() => {
-      if (acquired === mine) releaseAcquired();
+      if (requested === mine) releaseRequested();
     });
 
     const { outcome } = mine.node;
