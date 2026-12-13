@@ -1,4 +1,4 @@
-import { task, withTeardown } from '../../index';
+import { constant, gather, seq, task, withTeardown } from '../../index';
 import { createTestController } from '../index';
 
 describe('test controller', () => {
@@ -80,5 +80,128 @@ describe('test controller', () => {
     await expect(effects.release($socket)).rejects.toThrow();
 
     await expect(effects[Symbol.asyncDispose]()).resolves.toBeUndefined();
+  });
+
+  describe('replace', () => {
+    it('gives the stand-in in place of the plan', () => {
+      const effects = createTestController();
+      const connect = vi.fn(() => 'socket');
+      const $socket = task(connect);
+
+      effects.replace($socket, constant('fake'));
+
+      expect(effects.run($socket)).toBe('fake');
+      expect(connect).not.toHaveBeenCalled();
+    });
+
+    it('gives the stand-in to everything that depends on the plan', () => {
+      const effects = createTestController();
+      const $socket = task(() => 'socket');
+      const $channel = task((socket: string) => `${socket}/chat`);
+      const $chat = seq([$socket, $channel]);
+      const $both = gather([$socket, $chat]);
+
+      effects.replace($socket, constant('fake'));
+
+      expect(effects.run($both)).toEqual(['fake', 'fake/chat']);
+    });
+
+    it('takes the input the plan would have', () => {
+      const effects = createTestController();
+      const $load = task((id: string) => ({ id, name: 'real' }));
+
+      effects.replace(
+        $load,
+        task((id: string) => ({ id, name: 'fake' })),
+      );
+
+      expect(effects.run(seq([constant('a'), $load]))).toEqual({
+        id: 'a',
+        name: 'fake',
+      });
+    });
+
+    it('stands in a failure', () => {
+      const effects = createTestController();
+      const $socket = task(() => 'socket');
+      const $chat = seq([$socket, task((socket: string) => socket)]);
+
+      effects.replace(
+        $socket,
+        task((): string => {
+          throw new Error('refused');
+        }),
+      );
+
+      expect(() => effects.run($chat)).toThrow('refused');
+    });
+
+    it('replaces a whole sequence', () => {
+      const effects = createTestController();
+      const connect = vi.fn(() => 'socket');
+      const $chat = seq([task(connect), task((socket: string) => socket)]);
+
+      effects.replace($chat, constant('fake'));
+
+      expect(effects.run($chat)).toBe('fake');
+      expect(connect).not.toHaveBeenCalled();
+    });
+
+    it('tears the stand-in down in place of the plan', async () => {
+      const effects = createTestController();
+      const close = vi.fn(() => {});
+      const closeFake = vi.fn(() => {});
+      const $socket = task(() => withTeardown('socket', close));
+
+      effects.replace(
+        $socket,
+        task(() => withTeardown('fake', closeFake)),
+      );
+      effects.run($socket);
+      await effects.release($socket);
+
+      expect(closeFake).toHaveBeenCalledTimes(1);
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    describe('types', () => {
+      it('rejects a stand-in that produces something else', () => {
+        const effects = createTestController();
+        const $socket = task(() => 'socket');
+
+        // @ts-expect-error A number cannot stand in for a string.
+        effects.replace($socket, constant(1));
+      });
+
+      it('rejects a stand-in that needs a different input', () => {
+        const effects = createTestController();
+        const $load = task((id: string) => id);
+        const $fake = task((id: number) => `${id}`);
+
+        // @ts-expect-error The plan is given a string, not a number.
+        effects.replace($load, $fake);
+      });
+
+      it('rejects a stand-in that waits where the plan would not', () => {
+        const effects = createTestController();
+        const $socket = task(() => 'socket');
+        const $fake = task(async () => 'fake');
+
+        // @ts-expect-error A sync plan needs a sync stand-in.
+        effects.replace($socket, $fake);
+      });
+
+      it('rejects a stand-in that never waits where the plan always does', () => {
+        const effects = createTestController();
+        const $socket = task(async () => 'socket');
+
+        // @ts-expect-error Callers of an async plan are owed a promise.
+        effects.replace($socket, constant('fake'));
+        effects.replace(
+          $socket,
+          task(async () => 'fake'),
+        );
+      });
+    });
   });
 });

@@ -19,20 +19,29 @@ export type Node<Value = unknown> =
  *
  * The node comes back at once. Its outcome says whether the value has.
  * Every request is owed one `release`.
+ *
+ * A plan that has been replaced reaches its stand-in's node instead.
  */
 export const request = <Input, Value>(
   graph: Graph,
   plan: Plan<Input, Value>,
   input: Input,
 ): Node<Value> => {
-  switch (plan.kind) {
+  // A stand-in is requested as it is. Its own replacement, if it has
+  // one, is not followed.
+  const substitute = graph.substitutes?.get(plan) as
+    Plan<Input, Value> | undefined;
+
+  const actual = substitute ?? plan;
+
+  switch (actual.kind) {
     case 'task':
-      return requestTask(graph, plan, input);
+      return requestTask(graph, actual, input);
     case 'constant':
-      return requestConstant(graph, plan);
+      return requestConstant(graph, actual);
     case 'sequence':
-      return requestSequence(graph, plan, input);
+      return requestSequence(graph, actual, input);
     case 'gather':
-      return requestGather(graph, plan, input);
+      return requestGather(graph, actual, input);
   }
 };

@@ -1,7 +1,15 @@
 import type { TeardownError } from '../errors';
 import { createGraph, type Graph } from '../graph';
 import { toPromise } from '../outcome';
-import type { AnyPlan, Mode, ModeOf, Plan, ValueOf } from '../plan';
+import type {
+  AnyPlan,
+  InputOf,
+  Mode,
+  ModeOf,
+  Plan,
+  Typed,
+  ValueOf,
+} from '../plan';
 import { release } from '../release';
 import { request, type Node } from '../request';
 
@@ -46,6 +54,26 @@ export const run = <Subject extends Plan<void, unknown>>(
 
   if (outcome.status === 'failed') throw outcome.error;
   return outcome.value as Result;
+};
+
+/**
+ * A plan that can take another's place: it accepts the same input and
+ * produces the same value, no later than the plan it replaces would.
+ */
+export type StandIn<Subject> = AnyPlan &
+  Typed<InputOf<Subject>, ValueOf<Subject>, ModeOf<Subject>>;
+
+/**
+ * Request `standIn` wherever `plan` is asked for from now on, directly
+ * or as part of another plan.
+ */
+export const replace = <Subject extends AnyPlan>(
+  state: TestState,
+  plan: Subject,
+  standIn: StandIn<Subject>,
+): void => {
+  state.graph.substitutes ??= new Map();
+  state.graph.substitutes.set(plan, standIn);
 };
 
 /** Give up the hold on a plan that was run. */
@@ -123,6 +151,18 @@ export interface TestController extends AsyncDisposable {
    * a teardown failed.
    */
   release(plan: Plan<void, unknown>): Promise<void>;
+
+  /**
+   * Put a stand-in in place of a plan: a fake for a platform capability,
+   * or a task that fails. Everything that depends on the plan gets the
+   * stand-in instead, and the plan's own work never runs.
+   *
+   * Applies to requests made afterwards, so replace before running.
+   */
+  replace<Subject extends AnyPlan>(
+    plan: Subject,
+    standIn: StandIn<Subject>,
+  ): void;
 }
 
 /**
@@ -135,6 +175,7 @@ export const createTestController = (): TestController => {
   return {
     run: (plan) => run(state, plan),
     release: (plan) => releasePlan(state, plan),
+    replace: (plan, standIn) => replace(state, plan, standIn),
     [Symbol.asyncDispose]: () => releaseAll(state),
   };
 };
