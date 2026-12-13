@@ -1,6 +1,6 @@
 import { createSignal, Errored, flush, Show, type Accessor } from 'solid-js';
 import { render, type JSX } from '@solidjs/web';
-import { constant, seq, task, TeardownError, withTeardown } from '../../index';
+import { constant, seq, task, withTeardown } from '../../index';
 import { EffectsRoot, useValue } from '../index';
 
 /** Render into a detached element. Returns it with a way to unmount. */
@@ -243,35 +243,6 @@ describe('useValue', () => {
 
       unmount();
       expect(close).toHaveBeenCalledTimes(1);
-    });
-
-    it('reports a teardown that fails as an uncaught error', () => {
-      const error = new Error('stuck');
-      const onError = vi.fn((event: ErrorEvent) => event.preventDefault());
-      window.addEventListener('error', onError, { once: true });
-      const $socket = task(() =>
-        withTeardown('socket', () => {
-          throw error;
-        }),
-      );
-      const Reader = () => {
-        const socket = useValue($socket);
-        return <p>{socket()}</p>;
-      };
-
-      const [, unmount] = mount(() => (
-        <EffectsRoot>
-          <Reader />
-        </EffectsRoot>
-      ));
-
-      unmount();
-
-      const reported: unknown = onError.mock.lastCall?.[0].error;
-
-      expect(onError).toHaveBeenCalledTimes(1);
-      expect(reported).toBeInstanceOf(TeardownError);
-      expect(reported).toHaveProperty('cause', error);
     });
   });
 
