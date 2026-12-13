@@ -8,6 +8,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./solid": "./src/solid/index.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {
@@ -15,6 +16,7 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "peerDependencies": {
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   },
   "devDependencies": {
