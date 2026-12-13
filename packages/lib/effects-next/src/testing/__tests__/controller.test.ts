@@ -82,6 +82,95 @@ describe('test controller', () => {
     await expect(effects[Symbol.asyncDispose]()).resolves.toBeUndefined();
   });
 
+  describe('use', () => {
+    it('holds a plan for the scope, and releases it on the way out', async () => {
+      await using effects = createTestController();
+      const close = vi.fn();
+      const $socket = task(() => withTeardown('socket', close));
+
+      {
+        await using socket = effects.use($socket);
+        expect(socket.value).toBe('socket');
+        expect(close).not.toHaveBeenCalled();
+      }
+
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives a promise for a plan that waits', async () => {
+      await using effects = createTestController();
+      const $socket = task(() => Promise.resolve('socket'));
+
+      await using socket = effects.use($socket);
+
+      await expect(socket.value).resolves.toBe('socket');
+    });
+
+    it('throws what a failed plan threw when the value is read', async () => {
+      await using effects = createTestController();
+      const $socket = task((): string => {
+        throw new Error('refused');
+      });
+
+      await using socket = effects.use($socket);
+
+      expect(() => socket.value).toThrow('refused');
+    });
+
+    it('is a hold of its own each time', async () => {
+      await using effects = createTestController();
+      const close = vi.fn();
+      const $socket = task(() => withTeardown('socket', close));
+
+      await using outer = effects.use($socket);
+      {
+        await using inner = effects.use($socket);
+        expect(inner.value).toBe(outer.value);
+      }
+
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it('raises a teardown failure on the way out', async () => {
+      await using effects = createTestController();
+      const error = new Error('stuck');
+      const $socket = task(() =>
+        withTeardown('socket', (): void => {
+          throw error;
+        }),
+      );
+
+      const socket = effects.use($socket);
+      const left = socket[Symbol.asyncDispose]();
+
+      await expect(left).rejects.toHaveProperty('cause', error);
+    });
+
+    it('releases once, however many times it is disposed', async () => {
+      await using effects = createTestController();
+      const close = vi.fn();
+      const $socket = task(() => withTeardown('socket', close));
+
+      const socket = effects.use($socket);
+      await socket[Symbol.asyncDispose]();
+      await socket[Symbol.asyncDispose]();
+
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('is released with the controller when left undisposed', async () => {
+      const close = vi.fn();
+      const $socket = task(() => withTeardown('socket', close));
+
+      {
+        await using effects = createTestController();
+        effects.use($socket);
+      }
+
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('replace', () => {
     it('gives the stand-in in place of the plan', () => {
       const effects = createTestController();

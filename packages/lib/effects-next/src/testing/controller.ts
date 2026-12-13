@@ -30,12 +30,37 @@ export interface TestState extends ComponentController {
    * for each plan, however many times it is run.
    */
   readonly held: Map<AnyPlan, Node>;
+
+  /**
+   * The node behind each hold taken with `use` and not yet released. A
+   * node is here once for each such hold.
+   */
+  readonly scoped: Set<{ readonly node: Node }>;
 }
 
 /** A plan's value as its mode delivers it: at once, or by promise. */
 export type Delivered<Value, PlanMode extends Mode> = PlanMode extends 'sync'
   ? Value
   : Promise<Value>;
+
+/**
+ * What a node produced, as its plan's mode delivers it. A `sync` plan
+ * gives its value, or throws if it failed. An `async` plan gives a
+ * promise, even when it has already settled.
+ */
+const deliver = <Subject extends Plan<void, unknown>>(
+  node: Node,
+): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
+  type Result = Delivered<ValueOf<Subject>, ModeOf<Subject>>;
+
+  const { outcome } = node;
+  if (outcome.status === 'pending' || outcome.waited) {
+    return toPromise(outcome) as Result;
+  }
+
+  if (outcome.status === 'failed') throw outcome.error;
+  return outcome.value as Result;
+};
 
 /**
  * Request a complete plan, hold it, and return what it produces. A `sync`
@@ -46,21 +71,56 @@ export const run = <Subject extends Plan<void, unknown>>(
   state: TestState,
   plan: Subject,
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
-  type Result = Delivered<ValueOf<Subject>, ModeOf<Subject>>;
-
   let node = state.held.get(plan);
   if (!node) {
     node = request(state.graph, plan, undefined);
     state.held.set(plan, node);
   }
 
-  const { outcome } = node;
-  if (outcome.status === 'pending' || outcome.waited) {
-    return toPromise(outcome) as Result;
-  }
+  return deliver<Subject>(node);
+};
 
-  if (outcome.status === 'failed') throw outcome.error;
-  return outcome.value as Result;
+/**
+ * One hold on a plan, for a test that decides when it ends. Bind it
+ * with `await using`: leaving the scope releases the hold, waits for
+ * any teardown, and throws if a teardown failed.
+ */
+export interface Hold<
+  Subject extends Plan<void, unknown>,
+> extends AsyncDisposable {
+  /**
+   * What the plan produces: the value of a `sync` plan, a promise of
+   * the value of an `async` one. Reading it throws or rejects if the
+   * plan failed.
+   */
+  readonly value: Delivered<ValueOf<Subject>, ModeOf<Subject>>;
+}
+
+/**
+ * Request a complete plan and hold it until the hold is disposed. Each
+ * call is a hold of its own, apart from any other and from `run`'s.
+ */
+export const use = <Subject extends Plan<void, unknown>>(
+  state: TestState,
+  plan: Subject,
+): Hold<Subject> => {
+  const mine = { node: request(state.graph, plan, undefined) };
+  state.scoped.add(mine);
+
+  return {
+    get value() {
+      return deliver<Subject>(mine.node);
+    },
+
+    [Symbol.asyncDispose]: async () => {
+      // Released once, however many times it is disposed.
+      if (!state.scoped.delete(mine)) return;
+
+      const failures: TeardownError[] = [];
+      await release(state.graph, mine.node, failures);
+      raise(failures);
+    },
+  };
 };
 
 /**
@@ -83,19 +143,6 @@ export const replace = <Subject extends AnyPlan>(
   state.graph.substitutes.set(plan, standIn);
 };
 
-/** Give up the hold on a plan that was run. */
-const drop = (
-  state: TestState,
-  plan: AnyPlan,
-  failures: TeardownError[],
-): Promise<void> | undefined => {
-  const node = state.held.get(plan);
-  if (!node) return undefined;
-
-  state.held.delete(plan);
-  return release(state.graph, node, failures);
-};
-
 /**
  * Throw the teardown failures a release came back with, so that a test
  * which does not expect one fails.
@@ -108,6 +155,19 @@ const raise = (failures: readonly TeardownError[]): void => {
   }
 
   if (first) throw first;
+};
+
+/** Give up the hold on a plan that was run. */
+const drop = (
+  state: TestState,
+  plan: AnyPlan,
+  failures: TeardownError[],
+): Promise<void> | undefined => {
+  const node = state.held.get(plan);
+  if (!node) return undefined;
+
+  state.held.delete(plan);
+  return release(state.graph, node, failures);
 };
 
 /**
@@ -132,9 +192,14 @@ export const releasePlan = async (
 export const releaseAll = async (state: TestState): Promise<void> => {
   const failures: TeardownError[] = [];
   const plans = [...state.held.keys()];
+  const scoped = [...state.scoped];
+  state.scoped.clear();
 
   await Promise.all([
     ...plans.map((plan) => Promise.resolve(drop(state, plan, failures))),
+    ...scoped.map(({ node }) =>
+      Promise.resolve(release(state.graph, node, failures)),
+    ),
     ...state.teardowns,
   ]);
 
@@ -154,6 +219,16 @@ export interface TestController extends AsyncDisposable {
   run<Subject extends Plan<void, unknown>>(
     plan: Subject,
   ): Delivered<ValueOf<Subject>, ModeOf<Subject>>;
+
+  /**
+   * Request a complete plan and hold it for the scope it is bound in,
+   * for a test that decides when the hold ends. Read `value` for what
+   * the plan produces.
+   *
+   * Each call is a hold of its own. One left undisposed is released
+   * with the controller.
+   */
+  use<Subject extends Plan<void, unknown>>(plan: Subject): Hold<Subject>;
 
   /**
    * Release the hold on a plan that was run. Resolves once anything torn
@@ -193,12 +268,14 @@ export const createTestController = (): TestController => {
   const state: TestState = {
     graph: createGraph(),
     held: new Map(),
+    scoped: new Set(),
     unclaimed: [],
     teardowns: new Set(),
   };
 
   return {
     run: (plan) => run(state, plan),
+    use: (plan) => use(state, plan),
     release: (plan) => releasePlan(state, plan),
     replace: (plan, standIn) => replace(state, plan, standIn),
     createRenderContext: () => createRenderContext(state),
