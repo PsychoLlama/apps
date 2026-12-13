@@ -11,7 +11,7 @@ import type {
   Typed,
   ValueOf,
 } from '../plan';
-import { unwrap, type Unwrapped } from '../reactive';
+import { asDependency, type AsDependency } from '../reactive';
 import { release } from '../release';
 import { request, type Node } from '../request';
 import type { ComponentController } from '../solid/controller';
@@ -42,11 +42,12 @@ export interface TestState extends ComponentController {
 
 /**
  * A plan's value as its mode delivers it: at once, or by promise. A
- * reactive value is delivered as it stands at the time.
+ * reactive value is delivered as its accessor, as a step that depends
+ * on it would be given it.
  */
 export type Delivered<Value, PlanMode extends Mode> = PlanMode extends 'sync'
-  ? Unwrapped<Value>
-  : Promise<Unwrapped<Value>>;
+  ? AsDependency<Value>
+  : Promise<AsDependency<Value>>;
 
 /**
  * What a node produced, as its plan's mode delivers it. A `sync` plan
@@ -58,18 +59,13 @@ const deliver = <Subject extends Plan<void, unknown>>(
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
   type Result = Delivered<ValueOf<Subject>, ModeOf<Subject>>;
 
-  // A test that asks from inside something reactive is not made to
-  // follow a reactive value. It asks again for the value as it stands.
-  const read = (value: unknown): unknown =>
-    outsideReactivity(() => unwrap(value));
-
   const { outcome } = node;
   if (outcome.status === 'pending' || outcome.waited) {
-    return toPromise(outcome).then(read) as Result;
+    return toPromise(outcome).then(asDependency) as Result;
   }
 
   if (outcome.status === 'failed') throw outcome.error;
-  return read(outcome.value) as Result;
+  return asDependency(outcome.value) as Result;
 };
 
 /**

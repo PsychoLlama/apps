@@ -342,9 +342,9 @@ describe('useValue', () => {
   });
 
   describe('a plan that depends on a reactive value', () => {
-    it('does not follow the value it was given', () => {
+    it('does not follow the value it read while it was produced', () => {
       const [count, setCount] = createSignal(1);
-      const double = vi.fn((given: number) => given * 2);
+      const double = vi.fn((given: () => number) => given() * 2);
       const $doubled = seq([task(() => reactive(count)), task(double)]);
       const Doubled = () => {
         const doubled = useValue($doubled);
@@ -361,6 +361,33 @@ describe('useValue', () => {
 
       expect(root.innerHTML).toBe('<p>2</p>');
       expect(double).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('a reactive value built on another', () => {
+    it('follows the one it was built on', () => {
+      const [count, setCount] = createSignal(1);
+      const $doubled = seq([
+        task(() => reactive(count)),
+        task((given: () => number) => reactive(() => given() * 2)),
+      ]);
+      const Doubled = () => {
+        const doubled = useValue($doubled);
+        return <p>{doubled()}</p>;
+      };
+
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <Doubled />
+        </EffectsRoot>
+      ));
+
+      expect(root.innerHTML).toBe('<p>2</p>');
+
+      setCount(2);
+      flush();
+
+      expect(root.innerHTML).toBe('<p>4</p>');
     });
   });
 
