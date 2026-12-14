@@ -20,6 +20,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 - Delete `tsconfig.solid2.json` at the root and in each package (and `@lib/solid-compat`'s `src/v2/tsconfig.json`), moving `jsxImportSource: "@solidjs/web"` into `tsconfig.json`.
 - Delete every `typecheck:solid2` script and the turbo task of the same name.
+- `@dev/vite-plugin-substrate`: fold `types.solid2.d.ts` into `types.d.ts` and drop the `./types-solid2` export.
 
 ## Packages
 

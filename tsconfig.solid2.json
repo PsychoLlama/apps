@@ -4,6 +4,11 @@
   "compilerOptions": {
     "customConditions": ["browser", "solid2"],
     "jsxImportSource": "@solidjs/web",
+    "types": [
+      "@dev/vite-plugin-substrate/types-solid2",
+      "vitest/globals",
+      "@testing-library/jest-dom/vitest"
+    ],
     "paths": {
       "solid-js": ["./packages/dev/vitest-config/node_modules/solid-js"],
       "@solidjs/web": [
