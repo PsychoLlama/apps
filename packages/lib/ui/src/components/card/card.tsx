@@ -9,10 +9,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/card
  */
 
-import type { JSX } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, dynamic, isStatic, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -87,15 +85,12 @@ function Card(
       props.class,
     );
 
+  const Tag = dynamic(() => rawProps.as, { static: isStatic(rawProps, 'as') });
+
   return (
-    <Dynamic
-      component={props.as}
-      class={className()}
-      data-testid={props.testId}
-      {...skeletonProps}
-    >
+    <Tag class={className()} data-testid={props.testId} {...skeletonProps}>
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 }
 

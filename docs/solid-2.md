@@ -5,14 +5,15 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 ## Build
 
 - `substrate()`: drop the `solidVersion` option, the Solid 1 compiler (`solid()`, `vite-plugin-solid`) and the `Solid1Options`/`Solid2Options` split.
+- `substrate()`: drop the Babel pass that erases overload signatures (`@dev/babel-plugin-erase-overload-signatures`) once Solid 2's refresh handles them or components stop using them.
 - `substrate()`: drop the `solid2` export condition (`SOLID_2_CONDITION`, `solid2Condition`) once nothing exports under it.
 - `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one and remove the Solid 1 entries.
 
 ## Tests
 
-- `@dev/vitest-config`: delete the `unit-dual` preset and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
-- `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig` and `unitConfig`, and turn Vitest's typecheck back on unconditionally.
-- `@lib/ui`: go back to `@dev/vitest-config/unit`, dropping the `solid2Include` list.
+- `@dev/vitest-config`: delete the `unit-dual` and `browser-dual` presets and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
+- `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig`, `unitConfig` and `browserConfig`, and turn Vitest's typecheck back on unconditionally.
+- `@lib/ui`: go back to `@dev/vitest-config/unit` and `/browser`, dropping the `solid2Include` lists.
 - `@lib/effects-next`: replace its standalone Vitest config with the shared presets.
 
 ## Types
@@ -25,4 +26,5 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/solid-compat`: delete it, importing from `solid-js` and `@solidjs/web` directly.
 - `@lib/solid-compat/file-routes`: replace `FileRoutes` in each app with `@solidjs/router/fs`.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
-- `@lib/ui` Button: decide whether `class` takes Solid 2's list and map forms, now narrowed to `string`.
+- `@lib/ui` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
+- `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.

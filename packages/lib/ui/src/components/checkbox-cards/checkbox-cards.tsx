@@ -34,10 +34,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,
@@ -196,7 +196,7 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
     );
 
   return (
-    <CheckboxCardsContext.Provider value={ctx}>
+    <CheckboxCardsContext value={ctx}>
       <div
         {...skeletonProps}
         // WAI-ARIA `group` is the right role for an unrelated set of
@@ -214,7 +214,7 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
       >
         {props.children}
       </div>
-    </CheckboxCardsContext.Provider>
+    </CheckboxCardsContext>
   );
 };
 

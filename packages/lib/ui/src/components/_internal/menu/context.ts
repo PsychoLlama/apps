@@ -4,7 +4,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext, type Accessor } from 'solid-js';
+import { useContext, type Accessor } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 
 /** What every part inside an open menu can reach. */
 export interface MenuContextValue {
@@ -24,7 +25,7 @@ export interface MenuContextValue {
   textValues: WeakMap<Element, { readonly textValue?: string }>;
 }
 
-export const MenuContext = createContext<MenuContextValue>();
+export const MenuContext = createContext<MenuContextValue | null>(null);
 
 export const useMenuContext = (): MenuContextValue => {
   const ctx = useContext(MenuContext);
@@ -38,7 +39,9 @@ export interface MenuRadioContextValue {
   onValueChange: (value: string) => void;
 }
 
-export const MenuRadioContext = createContext<MenuRadioContextValue>();
+export const MenuRadioContext = createContext<MenuRadioContextValue | null>(
+  null,
+);
 
 export const useMenuRadioContext = (): MenuRadioContextValue => {
   const ctx = useContext(MenuRadioContext);

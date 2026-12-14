@@ -1,8 +1,6 @@
-import { Dynamic } from 'solid-js/web';
-import type { JSX } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { dynamic, isStatic, omit, type JSX } from '@lib/solid-compat';
 import {
   boxPropKeys,
   resolveBoxClasses,
@@ -80,15 +78,12 @@ function Grid(
       props.class,
     );
 
+  const Tag = dynamic(() => props.as, { static: isStatic(props, 'as') });
+
   return (
-    <Dynamic
-      component={props.as}
-      class={className()}
-      data-testid={props.testId}
-      {...skeletonProps}
-    >
+    <Tag class={className()} data-testid={props.testId} {...skeletonProps}>
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 }
 

@@ -39,9 +39,9 @@
  */
 
 import { createSignal } from 'solid-js';
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -178,7 +178,7 @@ export const SegmentedControlRoot: ParentComponent<
     );
 
   return (
-    <SegmentedControlContext.Provider value={ctx}>
+    <SegmentedControlContext value={ctx}>
       <div
         {...skeletonProps}
         role="radiogroup"
@@ -200,7 +200,7 @@ export const SegmentedControlRoot: ParentComponent<
         <div class={css.indicator} aria-hidden="true" />
         {props.children}
       </div>
-    </SegmentedControlContext.Provider>
+    </SegmentedControlContext>
   );
 };
 

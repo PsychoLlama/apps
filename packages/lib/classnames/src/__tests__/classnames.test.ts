@@ -49,5 +49,41 @@ describe('clx', () => {
     it('ignores an empty list', () => {
       expect(clx([], 'one')).toBe('one');
     });
+
+    it('flattens nested lists', () => {
+      expect(clx(['one', ['two', ['three']]], 'four')).toBe(
+        'one two three four',
+      );
+    });
+
+    it('flattens maps inside a list', () => {
+      expect(clx(['one', { two: true, three: false }])).toBe('one two');
+    });
+  });
+
+  describe('maps', () => {
+    it('keeps the names whose value is truthy', () => {
+      expect(clx({ one: true, two: false, three: undefined }, 'four')).toBe(
+        'one four',
+      );
+    });
+
+    it('keeps a key holding several names as written', () => {
+      expect(clx({ 'one two': true })).toBe('one two');
+    });
+
+    it('ignores an empty map', () => {
+      expect(clx({}, 'one')).toBe('one');
+    });
+  });
+
+  describe('non-string values', () => {
+    it('skips true', () => {
+      expect(clx('one', true, [true])).toBe('one');
+    });
+
+    it('renders non-zero numbers', () => {
+      expect(clx('one', 2)).toBe('one 2');
+    });
   });
 });

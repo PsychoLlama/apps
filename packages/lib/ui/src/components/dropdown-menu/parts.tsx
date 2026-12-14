@@ -7,7 +7,6 @@
  * @see https://www.radix-ui.com/themes/docs/components/dropdown-menu
  */
 
-import { type JSX } from 'solid-js';
 import IconChevronDown from 'virtual:icons/mdi/chevron-down';
 import {
   MenuCheckboxItem,
@@ -28,7 +27,7 @@ import {
   type MenuRadioItemProps,
   type MenuSeparatorProps,
 } from '../_internal/menu/parts';
-import { defaults } from '@lib/solid-compat';
+import { defaults, type JSX } from '@lib/solid-compat';
 
 /** Palette a menu highlights its items in. */
 export type DropdownMenuColor = MenuColor;

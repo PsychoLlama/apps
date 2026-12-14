@@ -192,7 +192,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import { createMemo, createSignal, createUniqueId, type JSX } from 'solid-js';
+import { createMemo, createSignal, createUniqueId } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   FloatingRoot,
@@ -209,7 +209,7 @@ import TooltipWindow, {
 import { useDismissal } from './use-dismissal';
 import { useExclusive } from './use-exclusive';
 import * as css from './tooltip.css';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 
 /** Edge of the trigger the tooltip binds to. */
 export type TooltipSide = FloatingSide;
@@ -261,6 +261,8 @@ export interface TooltipProps
    * wrong one is invalid markup inside a paragraph or a stray baseline
    * gap under a layout box, and the component can't tell which it's
    * in.
+   *
+   * Fixed once mounted: a later change is ignored.
    */
   display: TooltipDisplay;
 

@@ -10,7 +10,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext, type Accessor } from 'solid-js';
+import { useContext, type Accessor } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 
 export interface SegmentedControlContextValue {
   /** Shared `name` applied to every input. */
@@ -40,7 +41,7 @@ export interface SegmentedControlContextValue {
 }
 
 export const SegmentedControlContext =
-  createContext<SegmentedControlContextValue>();
+  createContext<SegmentedControlContextValue | null>(null);
 
 export const useSegmentedControlContext = (): SegmentedControlContextValue => {
   const ctx = useContext(SegmentedControlContext);

@@ -1,6 +1,6 @@
-import { createUniqueId, type JSX, type ParentComponent } from 'solid-js';
+import { createUniqueId, type ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -75,10 +75,10 @@ export const TabsRoot: ParentComponent<TabsRootProps> = (rawProps) => {
     clx(resolveMarginClasses(props), skeletonClass(), props.class);
 
   return (
-    <TabsContext.Provider value={ctx}>
+    <TabsContext value={ctx}>
       <div {...skeletonProps} class={className()} data-testid={props.testId}>
         {props.children}
       </div>
-    </TabsContext.Provider>
+    </TabsContext>
   );
 };

@@ -25,9 +25,9 @@
  */
 
 import { createSignal, Show } from 'solid-js';
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import { type MarginProps } from '../../props/margin';
 import {
   type SelectableProps,
@@ -166,7 +166,7 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
   };
 
   return (
-    <RadioGroupContext.Provider value={ctx}>
+    <RadioGroupContext value={ctx}>
       <Flex
         {...rest}
         as="div"
@@ -186,7 +186,7 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
       >
         {props.children}
       </Flex>
-    </RadioGroupContext.Provider>
+    </RadioGroupContext>
   );
 };
 

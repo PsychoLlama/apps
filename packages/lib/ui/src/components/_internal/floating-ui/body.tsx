@@ -1,7 +1,5 @@
-import { type JSX } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { dynamic, omit, type JSX } from '@lib/solid-compat';
 import {
   flexPropKeys,
   resolveFlexClasses,
@@ -59,7 +57,7 @@ export const FloatingBody = (props: FloatingBodyProps) => {
     'testId',
   );
 
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   const className = () =>
     clx(
@@ -70,13 +68,8 @@ export const FloatingBody = (props: FloatingBodyProps) => {
     );
 
   return (
-    <Dynamic
-      component={tag()}
-      {...passthrough}
-      class={className()}
-      data-testid={props.testId}
-    >
+    <Tag {...passthrough} class={className()} data-testid={props.testId}>
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };

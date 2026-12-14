@@ -8,11 +8,11 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import { type Accessor, type JSX, type Setter } from 'solid-js';
+import type { Accessor, Setter } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { omit, type JSX } from '@lib/solid-compat';
 import {
   AXIS_BY_SIDE,
   FloatingBody,
@@ -168,8 +168,7 @@ const TooltipWindow = (props: TooltipWindowProps) => {
   // A paragraph in a block tooltip, as upstream has it; a `<span>` in an
   // inline one, where a paragraph can't go. The surface is a flexbox, so
   // either one lays out as a block.
-  const tag = useFloatingTag();
-  const textTag = () => (tag() === 'span' ? 'span' : 'p');
+  const textTag = useFloatingTag() === 'span' ? 'span' : 'p';
   const axis = () => AXIS_BY_SIDE[tether()?.side() ?? props.side];
 
   // The anchor's box and the window's, as the tether last measured them.
@@ -268,7 +267,7 @@ const TooltipWindow = (props: TooltipWindowProps) => {
         class={clx(css.content, props.class)}
       >
         <Text
-          as={textTag()}
+          as={textTag}
           role="tooltip"
           id={props.contentId}
           aria-label={props['aria-label']}

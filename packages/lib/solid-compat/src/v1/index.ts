@@ -3,10 +3,11 @@
  * under Solid 2's names. `../v2` is the other half, and exports the same
  * names from Solid 2 itself.
  */
+export { createContext, type Context } from './create-context.ts';
 export { createEffect, type EffectOptions } from './create-effect.ts';
 export { defaults } from './defaults.ts';
 export type { WithDefaults } from '../defaults-types.ts';
-export { dynamic } from './dynamic.ts';
+export { dynamic, isStatic, type DynamicOptions } from './dynamic.ts';
 export { merge } from './merge.ts';
 export { omit } from './omit.ts';
-export type { JSX } from 'solid-js';
+export type { ComponentProps, JSX, ValidComponent } from 'solid-js';

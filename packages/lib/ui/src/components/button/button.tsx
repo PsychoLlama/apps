@@ -20,13 +20,7 @@ import {
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 
 interface ButtonOwnProps
-  extends ButtonStyleProps, MarginProps, SkeletonProps, RequiredTestIdProps {
-  /**
-   * Extra class names for the element. A string on both versions of
-   * Solid: Solid 2 would also take a list or a map here.
-   */
-  class?: string;
-}
+  extends ButtonStyleProps, MarginProps, SkeletonProps, RequiredTestIdProps {}
 
 /**
  * Button props. `as` defaults to `'button'`; set it to `'summary'` when

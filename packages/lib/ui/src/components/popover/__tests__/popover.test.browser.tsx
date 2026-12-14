@@ -1,10 +1,12 @@
+import type { JSX } from '@lib/solid-compat';
+
 /**
  * Behavior tests for Popover: what it tells assistive tech, what opens
  * and closes it, and where focus goes. A real browser, since focus is
  * aimed by visibility and the exit waits on real motion.
  */
 
-import { createSignal, type JSX } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import { userEvent } from 'vitest/browser';
 import Button from '../../button/button';

@@ -1,4 +1,4 @@
-import type { ComponentProps, JSX } from 'solid-js';
+import type { ComponentProps, JSX } from '@lib/solid-compat';
 
 /** Any intrinsic element tag name (HTML, SVG, MathML). */
 export type TagName = keyof JSX.IntrinsicElements;

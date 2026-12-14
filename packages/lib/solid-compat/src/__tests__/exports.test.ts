@@ -7,9 +7,11 @@ import * as compat from '@lib/solid-compat';
 describe('@lib/solid-compat', () => {
   it('exports the same names on both versions of Solid', () => {
     expect(Object.keys(compat).sort()).toEqual([
+      'createContext',
       'createEffect',
       'defaults',
       'dynamic',
+      'isStatic',
       'merge',
       'omit',
     ]);

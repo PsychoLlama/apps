@@ -10,7 +10,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext, type Accessor } from 'solid-js';
+import { useContext, type Accessor } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 import type {
   RadioCardsColor,
   RadioCardsSize,
@@ -47,7 +48,9 @@ export interface RadioCardsContextValue {
   notifyChange: (value: string) => void;
 }
 
-export const RadioCardsContext = createContext<RadioCardsContextValue>();
+export const RadioCardsContext = createContext<RadioCardsContextValue | null>(
+  null,
+);
 
 export const useRadioCardsContext = (): RadioCardsContextValue => {
   const ctx = useContext(RadioCardsContext);

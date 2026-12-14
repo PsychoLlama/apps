@@ -13,10 +13,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/container
  */
 
-import type { JSX } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, dynamic, isStatic, omit, type JSX } from '@lib/solid-compat';
 import {
   boxPropKeys,
   resolveBoxClasses,
@@ -84,15 +82,12 @@ function Container(
       props.class,
     );
 
+  const Tag = dynamic(() => rawProps.as, { static: isStatic(rawProps, 'as') });
+
   return (
-    <Dynamic
-      component={props.as}
-      class={className()}
-      data-testid={props.testId}
-      {...skeletonProps}
-    >
+    <Tag class={className()} data-testid={props.testId} {...skeletonProps}>
       <div class={clx(css.inner, css.size[props.size])}>{props.children}</div>
-    </Dynamic>
+    </Tag>
   );
 }
 

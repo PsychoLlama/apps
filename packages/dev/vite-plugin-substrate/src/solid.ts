@@ -86,8 +86,17 @@ const solid2Condition = (): Plugin => ({
   }),
 });
 
-/** Solid 2's own Vite plugin, for packages. */
-export const solid2 = (): PluginOption => [solid2Plugin(), solid2Condition()];
+/**
+ * Solid 2's own Vite plugin, for packages.
+ *
+ * Its refresh pass redeclares a component that has overload signatures,
+ * as `solid-refresh` did, so they are erased first. That costs a Babel
+ * pass the plugin otherwise does without.
+ */
+export const solid2 = (): PluginOption => [
+  solid2Plugin({ babel: { plugins: [eraseOverloadSignatures()] } }),
+  solid2Condition(),
+];
 
 /**
  * SolidStart with the house defaults, for apps. It wraps its own copy of

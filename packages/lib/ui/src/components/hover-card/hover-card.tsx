@@ -71,11 +71,11 @@
  * @see https://www.radix-ui.com/primitives/docs/components/hover-card
  */
 
-import { createSignal, createUniqueId, onCleanup, type JSX } from 'solid-js';
+import { createSignal, createUniqueId, onCleanup } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import {
   FloatingBody,
@@ -136,6 +136,8 @@ export interface HoverCardProps
    * and block elements. Required — the wrong one is invalid markup
    * inside a paragraph or a stray baseline gap under a layout box, and
    * the component can't tell which it's in.
+   *
+   * Fixed once mounted: a later change is ignored.
    */
   display: HoverCardDisplay;
 

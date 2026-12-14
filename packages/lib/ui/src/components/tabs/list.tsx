@@ -1,6 +1,6 @@
-import { createSignal, type JSX, type ParentComponent } from 'solid-js';
+import { createSignal, type ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   TabsListContext,
@@ -96,7 +96,7 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
   };
 
   return (
-    <TabsListContext.Provider value={listCtx}>
+    <TabsListContext value={listCtx}>
       <div
         {...rest}
         role="tablist"
@@ -106,6 +106,6 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
       >
         {props.children}
       </div>
-    </TabsListContext.Provider>
+    </TabsListContext>
   );
 };

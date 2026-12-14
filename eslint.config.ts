@@ -71,8 +71,13 @@ export default [
       'solid/reactivity': [
         'error',
         {
-          // `@lib/effects` tasks hand signals to the graph through it.
-          customReactiveFunctions: ['reactive'],
+          customReactiveFunctions: [
+            // `@lib/effects` tasks hand signals to the graph through it.
+            'reactive',
+
+            // Solid 2's `dynamic` tracks the source it is handed.
+            'dynamic',
+          ],
         },
       ],
       'solid/event-handlers': 'error',

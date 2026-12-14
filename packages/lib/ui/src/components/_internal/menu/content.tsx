@@ -9,10 +9,10 @@
  * @see https://github.com/radix-ui/primitives/blob/main/packages/react/menu/src/menu.tsx
  */
 
-import { Show, createSignal, onCleanup, type JSX } from 'solid-js';
+import { Show, createSignal, onCleanup } from 'solid-js';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { createEffect, omit } from '@lib/solid-compat';
+import { createEffect, omit, type JSX } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
@@ -238,7 +238,7 @@ export const MenuContent = (props: MenuContentProps) => {
         tether={TETHER}
         testId={props.testId}
       >
-        <MenuContext.Provider
+        <MenuContext
           value={{
             close: () => props.onClose(),
             surface: surfaceElement,
@@ -266,7 +266,7 @@ export const MenuContent = (props: MenuContentProps) => {
           >
             {props.children}
           </FloatingBody>
-        </MenuContext.Provider>
+        </MenuContext>
       </FloatingWindow>
     </Show>
   );

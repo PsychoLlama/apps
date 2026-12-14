@@ -8,12 +8,11 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { Match, Show, Switch, type JSX } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { Match, Show, Switch } from 'solid-js';
 import IconCheck from 'virtual:icons/mdi/check-bold';
 import IconMinus from 'virtual:icons/mdi/minus-thick';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { dynamic, omit, type JSX } from '@lib/solid-compat';
 import { useFloatingTag, type FloatingElement } from '../floating-ui';
 import {
   type RequiredTestIdProps,
@@ -111,7 +110,7 @@ const ItemImpl = (props: ItemImplProps) => {
   );
 
   const menu = useMenuContext();
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   // Whether the press began on this item. One that began elsewhere —
   // on the trigger, dragged across — selects on release instead.
@@ -134,8 +133,7 @@ const ItemImpl = (props: ItemImplProps) => {
   const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
 
   return (
-    <Dynamic
-      component={tag()}
+    <Tag
       {...rest}
       ref={register}
       role={props.role}
@@ -186,21 +184,19 @@ const ItemImpl = (props: ItemImplProps) => {
       {props.indicator}
       {props.children}
       <Show when={props.shortcut}>
-        <Dynamic component={tag()} class={css.shortcut}>
-          {props.shortcut}
-        </Dynamic>
+        <Tag class={css.shortcut}>{props.shortcut}</Tag>
       </Show>
-    </Dynamic>
+    </Tag>
   );
 };
 
 /** The check gutter, filled while the item is on. */
 const Indicator = (props: { checked: MenuChecked }) => {
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
     <Show when={props.checked !== false}>
-      <Dynamic component={tag()} class={css.indicator} aria-hidden="true">
+      <Tag class={css.indicator} aria-hidden="true">
         <Switch>
           <Match when={props.checked === 'indeterminate'}>
             <IconMinus class={css.indicatorIcon} />
@@ -209,7 +205,7 @@ const Indicator = (props: { checked: MenuChecked }) => {
             <IconCheck class={css.indicatorIcon} />
           </Match>
         </Switch>
-      </Dynamic>
+      </Tag>
     </Show>
   );
 };
@@ -308,25 +304,24 @@ export const MenuRadioGroup = (props: MenuRadioGroupProps) => {
     'testId',
     'children',
   );
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
-    <MenuRadioContext.Provider
+    <MenuRadioContext
       value={{
         value: () => props.value,
         onValueChange: (value) => props.onValueChange(value),
       }}
     >
-      <Dynamic
-        component={tag()}
+      <Tag
         {...rest}
         role="group"
         class={clx(css.group, props.class)}
         data-testid={props.testId}
       >
         {props.children}
-      </Dynamic>
-    </MenuRadioContext.Provider>
+      </Tag>
+    </MenuRadioContext>
   );
 };
 
@@ -378,18 +373,17 @@ export interface MenuGroupProps extends TestIdProps, PartAttributes {
  */
 export const MenuGroup = (props: MenuGroupProps) => {
   const rest = omit(props, 'class', 'testId', 'children');
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
-    <Dynamic
-      component={tag()}
+    <Tag
       {...rest}
       role="group"
       class={clx(css.group, props.class)}
       data-testid={props.testId}
     >
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };
 
@@ -405,17 +399,16 @@ export interface MenuLabelProps extends TestIdProps, PartAttributes {
 /** A heading over a run of items. Not focusable or selectable. */
 export const MenuLabel = (props: MenuLabelProps) => {
   const rest = omit(props, 'class', 'testId', 'children');
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
-    <Dynamic
-      component={tag()}
+    <Tag
       {...rest}
       class={clx(css.label, props.class)}
       data-testid={props.testId}
     >
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };
 
@@ -429,11 +422,10 @@ export interface MenuSeparatorProps
 /** A rule between groups of items. */
 export const MenuSeparator = (props: MenuSeparatorProps) => {
   const rest = omit(props, 'class', 'testId');
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
-    <Dynamic
-      component={tag()}
+    <Tag
       {...rest}
       role="separator"
       aria-orientation="horizontal"

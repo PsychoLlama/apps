@@ -34,10 +34,10 @@
  */
 
 import { createSignal } from 'solid-js';
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,
@@ -211,7 +211,7 @@ export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
     );
 
   return (
-    <RadioCardsContext.Provider value={ctx}>
+    <RadioCardsContext value={ctx}>
       <div
         {...skeletonProps}
         role="radiogroup"
@@ -228,7 +228,7 @@ export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
       >
         {props.children}
       </div>
-    </RadioCardsContext.Provider>
+    </RadioCardsContext>
   );
 };
 

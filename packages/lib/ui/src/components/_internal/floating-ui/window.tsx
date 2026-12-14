@@ -1,9 +1,8 @@
-import { createSignal, Show, type JSX } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { createSignal, Show } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { radius, type RadiusScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { dynamic, omit, type JSX } from '@lib/solid-compat';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
   type FloatingAlignment,
@@ -223,7 +222,7 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
   const [arrowElement, setArrowElement] = createSignal<SVGSVGElement>();
 
   const anchor = useAnchorElement();
-  const tag = useFloatingTag();
+  const Tag = dynamic(useFloatingTag, { static: true });
 
   // The placement the window is asking for. Handed to the tether as its
   // starting point and used as the fallback below, so the answer before
@@ -327,8 +326,7 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
   };
 
   return (
-    <Dynamic
-      component={tag()}
+    <Tag
       {...box}
       ref={setBox}
       class={className()}
@@ -360,6 +358,6 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
         )}
       </Show>
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };

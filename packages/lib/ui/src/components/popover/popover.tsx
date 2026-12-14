@@ -48,12 +48,12 @@
  * @see https://www.radix-ui.com/themes/docs/components/popover
  */
 
-import { Show, createSignal, createUniqueId, type JSX } from 'solid-js';
+import { Show, createSignal, createUniqueId } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   FloatingBody,
   FloatingRoot,
@@ -131,6 +131,8 @@ export interface PopoverProps
    * `<div>` and block elements. Required — the wrong one is invalid
    * markup inside a paragraph or a stray baseline gap under a layout
    * box, and the component can't tell which it's in.
+   *
+   * Fixed once mounted: a later change is ignored.
    */
   display: PopoverDisplay;
 
