@@ -7,7 +7,7 @@ export { seq } from './nodes/sequence';
 export type { Sequence } from './nodes/sequence';
 export { task } from './nodes/task';
 export type { Task } from './nodes/task';
-export type { InputOf, Mode, ModeOf, Plan, ValueOf } from './plan';
+export type { InputOf, Mode, ModeOf, ModeOfAll, Plan, ValueOf } from './plan';
 export { reactive } from './reactive';
 export type { Reactive } from './reactive';
 export { withTeardown } from './teardown';
