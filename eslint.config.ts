@@ -229,6 +229,7 @@ export default [
       'packages/lib/state/src/**/*.ts',
       'packages/lib/effects/src/**/*.{ts,tsx}',
       'packages/lib/effects-next/src/**/*.{ts,tsx}',
+      'packages/lib/state-next/src/**/*.{ts,tsx}',
       'packages/app/*/src/effects/**/*.ts',
       'packages/lib/*/src/effects/**/*.ts',
       'packages/lib/*/src/behavior/**/*.ts',
@@ -265,6 +266,7 @@ export default [
     files: [
       'packages/lib/effects/**/*.tsx',
       'packages/lib/effects-next/**/*.tsx',
+      'packages/lib/state-next/**/*.tsx',
     ],
     rules: {
       'custom/require-ui-primitives': 'off',
