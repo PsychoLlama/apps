@@ -13,7 +13,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 - `@dev/vitest-config`: delete the `unit-dual` and `browser-dual` presets and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
 - `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig`, `unitConfig` and `browserConfig`, and turn Vitest's typecheck back on unconditionally.
-- `@lib/ui`: go back to `@dev/vitest-config/unit` and `/browser`, dropping the `solid2Include` lists.
+- `@lib/ui`: go back to `@dev/vitest-config/unit` and `/browser`, dropping the `solid2Include` and `solid2Exclude` lists.
 - `@lib/effects-next`: replace its standalone Vitest config with the shared presets.
 
 ## Types

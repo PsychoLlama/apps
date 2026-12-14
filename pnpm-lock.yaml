@@ -1204,6 +1204,10 @@ importers:
         version: 2.0.5
 
   packages/lib/gallery:
+    dependencies:
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../solid-compat
     devDependencies:
       solid-js:
         specifier: 'catalog:'

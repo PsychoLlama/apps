@@ -11,6 +11,9 @@
   "scripts": {
     "typecheck": "tsc"
   },
+  "dependencies": {
+    "@lib/solid-compat": "workspace:*"
+  },
   "devDependencies": {
     "solid-js": "catalog:"
   },
