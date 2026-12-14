@@ -9,7 +9,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext, type Accessor } from 'solid-js';
+import { useContext, type Accessor } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 import type { MultiSelectState } from '../_internal/checkbox-multi-select';
 import type {
   CheckboxCardsColor,
@@ -23,7 +24,8 @@ export interface CheckboxCardsContextValue extends MultiSelectState {
   color: Accessor<CheckboxCardsColor>;
 }
 
-export const CheckboxCardsContext = createContext<CheckboxCardsContextValue>();
+export const CheckboxCardsContext =
+  createContext<CheckboxCardsContextValue | null>(null);
 
 export const useCheckboxCardsContext = (): CheckboxCardsContextValue => {
   const ctx = useContext(CheckboxCardsContext);

@@ -166,7 +166,7 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
   };
 
   return (
-    <RadioGroupContext.Provider value={ctx}>
+    <RadioGroupContext value={ctx}>
       <Flex
         {...rest}
         as="div"
@@ -186,7 +186,7 @@ export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
       >
         {props.children}
       </Flex>
-    </RadioGroupContext.Provider>
+    </RadioGroupContext>
   );
 };
 

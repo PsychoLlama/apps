@@ -196,7 +196,7 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
     );
 
   return (
-    <CheckboxCardsContext.Provider value={ctx}>
+    <CheckboxCardsContext value={ctx}>
       <div
         {...skeletonProps}
         // WAI-ARIA `group` is the right role for an unrelated set of
@@ -214,7 +214,7 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
       >
         {props.children}
       </div>
-    </CheckboxCardsContext.Provider>
+    </CheckboxCardsContext>
   );
 };
 

@@ -12,12 +12,8 @@
  * half lives here, and only the window's tether may hold it.
  */
 
-import {
-  createContext,
-  useContext,
-  type Accessor,
-  type Signal,
-} from 'solid-js';
+import { useContext, type Accessor, type Signal } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 import { assert } from '@lib/assert';
 import type { FloatingRootDisplay } from './root';
 import type { TetherState } from './tether/use-tether';
@@ -46,7 +42,7 @@ export interface FloatingContextValue {
   display: FloatingRootDisplay;
 }
 
-export const FloatingContext = createContext<FloatingContextValue>();
+export const FloatingContext = createContext<FloatingContextValue | null>(null);
 
 /**
  * Read the nearest root's state. Throws outside a root — a floating

@@ -211,7 +211,7 @@ export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
     );
 
   return (
-    <RadioCardsContext.Provider value={ctx}>
+    <RadioCardsContext value={ctx}>
       <div
         {...skeletonProps}
         role="radiogroup"
@@ -228,7 +228,7 @@ export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
       >
         {props.children}
       </div>
-    </RadioCardsContext.Provider>
+    </RadioCardsContext>
   );
 };
 

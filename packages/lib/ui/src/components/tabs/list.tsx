@@ -96,7 +96,7 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
   };
 
   return (
-    <TabsListContext.Provider value={listCtx}>
+    <TabsListContext value={listCtx}>
       <div
         {...rest}
         role="tablist"
@@ -106,6 +106,6 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
       >
         {props.children}
       </div>
-    </TabsListContext.Provider>
+    </TabsListContext>
   );
 };

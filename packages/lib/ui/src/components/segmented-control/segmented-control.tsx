@@ -178,7 +178,7 @@ export const SegmentedControlRoot: ParentComponent<
     );
 
   return (
-    <SegmentedControlContext.Provider value={ctx}>
+    <SegmentedControlContext value={ctx}>
       <div
         {...skeletonProps}
         role="radiogroup"
@@ -200,7 +200,7 @@ export const SegmentedControlRoot: ParentComponent<
         <div class={css.indicator} aria-hidden="true" />
         {props.children}
       </div>
-    </SegmentedControlContext.Provider>
+    </SegmentedControlContext>
   );
 };
 

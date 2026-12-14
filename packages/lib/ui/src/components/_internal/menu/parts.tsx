@@ -307,7 +307,7 @@ export const MenuRadioGroup = (props: MenuRadioGroupProps) => {
   const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
-    <MenuRadioContext.Provider
+    <MenuRadioContext
       value={{
         value: () => props.value,
         onValueChange: (value) => props.onValueChange(value),
@@ -321,7 +321,7 @@ export const MenuRadioGroup = (props: MenuRadioGroupProps) => {
       >
         {props.children}
       </Tag>
-    </MenuRadioContext.Provider>
+    </MenuRadioContext>
   );
 };
 

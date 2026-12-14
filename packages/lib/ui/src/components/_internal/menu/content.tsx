@@ -238,7 +238,7 @@ export const MenuContent = (props: MenuContentProps) => {
         tether={TETHER}
         testId={props.testId}
       >
-        <MenuContext.Provider
+        <MenuContext
           value={{
             close: () => props.onClose(),
             surface: surfaceElement,
@@ -266,7 +266,7 @@ export const MenuContent = (props: MenuContentProps) => {
           >
             {props.children}
           </FloatingBody>
-        </MenuContext.Provider>
+        </MenuContext>
       </FloatingWindow>
     </Show>
   );

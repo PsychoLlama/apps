@@ -7,10 +7,12 @@ import { merge } from 'solid-js';
 import type { DefaultsFor, WithDefaults } from '../defaults-types.ts';
 
 export {
+  createContext,
   createEffect,
   isStatic,
   merge,
   omit,
+  type Context,
   type DynamicOptions,
   type EffectOptions,
 } from 'solid-js';

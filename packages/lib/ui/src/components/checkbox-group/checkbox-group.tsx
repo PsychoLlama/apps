@@ -129,7 +129,7 @@ export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
   };
 
   return (
-    <CheckboxGroupContext.Provider value={ctx}>
+    <CheckboxGroupContext value={ctx}>
       <Flex
         {...rest}
         as="div"
@@ -140,7 +140,7 @@ export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
         direction="column"
         gap={1}
       />
-    </CheckboxGroupContext.Provider>
+    </CheckboxGroupContext>
   );
 };
 

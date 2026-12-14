@@ -142,7 +142,7 @@ export const FloatingRoot = (props: FloatingRootProps) => {
   };
 
   return (
-    <FloatingContext.Provider
+    <FloatingContext
       value={{ anchor: element, tether: [tether, setTether], display }}
     >
       <Tag
@@ -153,6 +153,6 @@ export const FloatingRoot = (props: FloatingRootProps) => {
       >
         {props.children}
       </Tag>
-    </FloatingContext.Provider>
+    </FloatingContext>
   );
 };

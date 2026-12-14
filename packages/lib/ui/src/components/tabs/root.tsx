@@ -75,10 +75,10 @@ export const TabsRoot: ParentComponent<TabsRootProps> = (rawProps) => {
     clx(resolveMarginClasses(props), skeletonClass(), props.class);
 
   return (
-    <TabsContext.Provider value={ctx}>
+    <TabsContext value={ctx}>
       <div {...skeletonProps} class={className()} data-testid={props.testId}>
         {props.children}
       </div>
-    </TabsContext.Provider>
+    </TabsContext>
   );
 };

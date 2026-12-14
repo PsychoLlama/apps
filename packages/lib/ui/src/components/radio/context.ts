@@ -9,7 +9,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext, type Accessor } from 'solid-js';
+import { useContext, type Accessor } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 import type { RadioColor, RadioSize, RadioVariant } from './radio-group';
 
 export interface RadioGroupContextValue {
@@ -42,7 +43,9 @@ export interface RadioGroupContextValue {
   notifyChange: (value: string) => void;
 }
 
-export const RadioGroupContext = createContext<RadioGroupContextValue>();
+export const RadioGroupContext = createContext<RadioGroupContextValue | null>(
+  null,
+);
 
 export const useRadioGroupContext = (): RadioGroupContextValue => {
   const ctx = useContext(RadioGroupContext);

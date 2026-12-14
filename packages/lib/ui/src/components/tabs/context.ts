@@ -15,7 +15,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext, type Accessor } from 'solid-js';
+import { useContext, type Accessor } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 
 export type TabsActivationMode = 'automatic' | 'manual';
 
@@ -57,7 +58,7 @@ export interface TabsListContextValue {
   registerTrigger: (value: string, record: TabsTriggerRecord) => () => void;
 }
 
-export const TabsContext = createContext<TabsContextValue>();
+export const TabsContext = createContext<TabsContextValue | null>(null);
 
 export const useTabsContext = (): TabsContextValue => {
   const ctx = useContext(TabsContext);
@@ -65,7 +66,7 @@ export const useTabsContext = (): TabsContextValue => {
   return ctx;
 };
 
-export const TabsListContext = createContext<TabsListContextValue>();
+export const TabsListContext = createContext<TabsListContextValue | null>(null);
 
 export const useTabsListContext = (): TabsListContextValue => {
   const ctx = useContext(TabsListContext);
