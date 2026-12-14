@@ -139,7 +139,7 @@ describe('TextField', () => {
   });
 
   it('reflects readOnly on the input', () => {
-    render(() => <TextField {...mobile} testId="field" readOnly />);
+    render(() => <TextField {...mobile} testId="field" readonly />);
     expect(screen.getByTestId('field').querySelector('input')).toHaveAttribute(
       'readonly',
     );
@@ -216,7 +216,7 @@ describe('TextField', () => {
   });
 
   it('does not delegate focus when the field is readOnly', async () => {
-    render(() => <TextField {...mobile} testId="field" readOnly value="x" />);
+    render(() => <TextField {...mobile} testId="field" readonly value="x" />);
     const wrapper = screen.getByTestId('field');
     const input = wrapper.querySelector('input')!;
     const rect = wrapper.getBoundingClientRect();

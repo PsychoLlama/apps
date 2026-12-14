@@ -19,7 +19,7 @@ export const NameField = (props: {
   placeholder?: string;
 
   /** Longest name allowed. */
-  maxLength: number;
+  maxlength: number;
 
   /** Called with what was typed, when it's different from what was there. */
   onSave: (name: string) => void;
@@ -30,7 +30,7 @@ export const NameField = (props: {
     aria-label={props.label}
     value={props.value}
     placeholder={props.placeholder}
-    maxlength={props.maxLength}
+    maxlength={props.maxlength}
     autocomplete="off"
     autocapitalize="words"
     enterkeyhint="done"

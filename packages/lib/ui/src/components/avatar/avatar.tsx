@@ -17,8 +17,8 @@
  *   image is an accessibility regression.
  * - No `onLoadingStatusChange` callback. The state machine is internal;
  *   if a consumer needs to react to load state, they own the image.
- * - Image attribute forwarding is limited to `referrerPolicy` and
- *   `crossOrigin`. Radix forwards every `<img>` attribute. Our
+ * - Image attribute forwarding is limited to `referrerpolicy` and
+ *   `crossorigin`. Radix forwards every `<img>` attribute. Our
  *   detached-`Image` loader fights `loading="lazy"` (the network
  *   request fires before the visible `<img>` mounts), and `srcset` /
  *   `sizes` would split request semantics between the loader and the
@@ -62,7 +62,7 @@ type Status = 'idle' | 'loading' | 'loaded' | 'error';
 
 /**
  * `Avatar` props. The root spreads onto a `<span>`; image-specific
- * attrs (`src`, `alt`, `referrerPolicy`, `crossOrigin`) belong to the
+ * attrs (`src`, `alt`, `referrerpolicy`, `crossorigin`) belong to the
  * inner `<img>` and are listed explicitly below.
  */
 export interface AvatarProps
@@ -108,10 +108,10 @@ export interface AvatarProps
   radius?: AvatarRadius;
 
   /** Forwarded to the inner `<img>`. */
-  referrerPolicy?: JSX.ImgHTMLAttributes<HTMLImageElement>['referrerpolicy'];
+  referrerpolicy?: JSX.ImgHTMLAttributes<HTMLImageElement>['referrerpolicy'];
 
   /** Forwarded to the inner `<img>`. */
-  crossOrigin?: JSX.ImgHTMLAttributes<HTMLImageElement>['crossorigin'];
+  crossorigin?: JSX.ImgHTMLAttributes<HTMLImageElement>['crossorigin'];
 }
 
 /**
@@ -137,8 +137,8 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
     'variant',
     'color',
     'radius',
-    'referrerPolicy',
-    'crossOrigin',
+    'referrerpolicy',
+    'crossorigin',
     'class',
     ...skeletonPropKeys,
   );
@@ -154,8 +154,8 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
       props.src
         ? {
             src: props.src,
-            referrerPolicy: props.referrerPolicy,
-            crossOrigin: props.crossOrigin,
+            referrerpolicy: props.referrerpolicy,
+            crossorigin: props.crossorigin,
           }
         : undefined,
     (image) => {
@@ -166,9 +166,9 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
 
       setStatus('loading');
       const img = new Image();
-      if (image.referrerPolicy) img.referrerPolicy = image.referrerPolicy;
-      if (typeof image.crossOrigin === 'string') {
-        img.crossOrigin = image.crossOrigin;
+      if (image.referrerpolicy) img.referrerPolicy = image.referrerpolicy;
+      if (typeof image.crossorigin === 'string') {
+        img.crossOrigin = image.crossorigin;
       }
 
       const handleLoad = () => setStatus('loaded');
@@ -245,8 +245,8 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
           src={props.src}
           alt=""
           draggable="false"
-          referrerPolicy={props.referrerPolicy}
-          crossOrigin={props.crossOrigin}
+          referrerpolicy={props.referrerpolicy}
+          crossorigin={props.crossorigin}
         />
       </Show>
       <Show when={status() !== 'loaded' && canRenderFallback()}>

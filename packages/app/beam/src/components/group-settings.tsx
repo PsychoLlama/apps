@@ -63,7 +63,7 @@ export const GroupSettings = (props: {
           label="Group name"
           value={props.group.name}
           placeholder={groupLabel({ name: '' })}
-          maxLength={GROUP_NAME_MAX_LENGTH}
+          maxlength={GROUP_NAME_MAX_LENGTH}
           onSave={(name) => renameGroup(props.group.id, name)}
         />
       </SettingsSection>
@@ -77,7 +77,7 @@ export const GroupSettings = (props: {
           testId="device-name"
           label="Device name"
           value={props.group.deviceName}
-          maxLength={DEVICE_NAME_MAX_LENGTH}
+          maxlength={DEVICE_NAME_MAX_LENGTH}
           onSave={(name) => renameDevice(name)}
         />
       </SettingsSection>

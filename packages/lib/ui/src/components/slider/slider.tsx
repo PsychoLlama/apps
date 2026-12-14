@@ -465,7 +465,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
             }}
             class={css.thumb}
             role="slider"
-            tabIndex={props.disabled ? undefined : 0}
+            tabindex={props.disabled ? undefined : 0}
             aria-label={getThumbLabel(index, props.value.length)}
             aria-valuemin={props.min}
             aria-valuenow={value()}
