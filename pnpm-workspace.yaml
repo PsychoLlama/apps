@@ -105,6 +105,7 @@ catalog:
 # Pinned exact for the same reason as Solid 1 above: one copy per bundle.
 catalogs:
   solid2:
+    '@solidjs/testing-library': 1.0.0-rc.2
     '@solidjs/vite-plugin': ^3.0.1
     '@solidjs/web': 2.0.5
     'solid-js': 2.0.5

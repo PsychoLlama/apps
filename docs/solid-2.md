@@ -1,0 +1,28 @@
+# Solid 2 Migration Cleanup
+
+What to delete or fix once every package is on Solid 2. One sentence each.
+
+## Build
+
+- `substrate()`: drop the `solidVersion` option, the Solid 1 compiler (`solid()`, `vite-plugin-solid`) and the `Solid1Options`/`Solid2Options` split.
+- `substrate()`: drop the `solid2` export condition (`SOLID_2_CONDITION`, `solid2Condition`) once nothing exports under it.
+- `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one and remove the Solid 1 entries.
+
+## Tests
+
+- `@dev/vitest-config`: delete the `unit-dual` preset and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
+- `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig` and `unitConfig`, and turn Vitest's typecheck back on unconditionally.
+- `@lib/ui`: go back to `@dev/vitest-config/unit`, dropping the `solid2Include` list.
+- `@lib/effects-next`: replace its standalone Vitest config with the shared presets.
+
+## Types
+
+- Delete `tsconfig.solid2.json` at the root and in each package (and `@lib/solid-compat`'s `src/v2/tsconfig.json`), moving `jsxImportSource: "@solidjs/web"` into `tsconfig.json`.
+- Delete every `typecheck:solid2` script and the turbo task of the same name.
+
+## Packages
+
+- `@lib/solid-compat`: delete it, importing from `solid-js` and `@solidjs/web` directly.
+- `@lib/solid-compat/file-routes`: replace `FileRoutes` in each app with `@solidjs/router/fs`.
+- `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
+- `@lib/ui` Button: decide whether `class` takes Solid 2's list and map forms, now narrowed to `string`.

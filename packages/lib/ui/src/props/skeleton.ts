@@ -1,4 +1,4 @@
-import { mergeProps } from 'solid-js';
+import { merge } from '@lib/solid-compat';
 import * as css from './skeleton.css';
 
 export interface SkeletonProps {
@@ -57,9 +57,7 @@ export const useSkeleton = <R extends object>(
   props: SkeletonProps,
   rest: R,
 ): readonly [() => string | false | undefined, R] => {
-  const skeletonProps = mergeProps(rest, () =>
-    resolveSkeletonAttrs(props),
-  ) as R;
+  const skeletonProps = merge(rest, () => resolveSkeletonAttrs(props)) as R;
   const skeletonClass = () => resolveSkeletonClass(props);
   return [skeletonClass, skeletonProps] as const;
 };

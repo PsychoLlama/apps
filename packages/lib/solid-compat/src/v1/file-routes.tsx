@@ -13,6 +13,9 @@ export interface FileRoutesProps {
  * `<Router>`. Stands in for `@solidjs/router/fs`, which only ships with
  * router 2 (Solid 2). Delete once apps are on Solid 2.
  *
+ * Solid 1 only, so it has an entry point of its own
+ * (`@lib/solid-compat/file-routes`) and no Solid 2 half.
+ *
  * The app imports the manifest and passes it in, so this package
  * resolves without the `fileRoutes()` Vite plugin.
  */

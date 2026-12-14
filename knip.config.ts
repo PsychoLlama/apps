@@ -36,6 +36,11 @@ const config: KnipConfig = {
         // `unplugin-icons` pulls in at runtime; not imported by name at
         // the root itself.
         '@iconify/json',
+
+        // Named by `tsconfig.solid2.json` as the JSX import source. It
+        // resolves through that file's `paths`, to the Solid 2 that
+        // `@dev/vitest-config` owns.
+        '@solidjs/web',
       ],
     },
     'packages/app/main': {
@@ -210,7 +215,15 @@ const config: KnipConfig = {
       // Deps the shared preset pulls in by side effect rather than by a
       // named import, so knip can't see them: the browser-mode runtime and
       // the icon data `unplugin-icons` resolves at runtime.
-      ignoreDependencies: ['@vitest/browser', '@iconify/json'],
+      ignoreDependencies: [
+        '@vitest/browser',
+        '@iconify/json',
+
+        // Solid 2's testing library. Tests in packages that run on both
+        // Solid versions import it by name, and `resolveSolid2` points
+        // them at this copy.
+        '@solidjs/testing-library',
+      ],
     },
   },
 };

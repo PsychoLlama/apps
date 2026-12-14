@@ -5,7 +5,7 @@ import { Router } from '@solidjs/router';
 import { pageRoutes } from 'virtual:file-routes';
 import { ErrorBoundary, onMount, Suspense } from 'solid-js';
 import { EffectsRoot } from '@lib/effects/solid';
-import { FileRoutes } from '@lib/solid-compat';
+import { FileRoutes } from '@lib/solid-compat/file-routes';
 import { ErrorBoundaryFallback } from '@lib/shell';
 import { Branding } from '@lib/shell/branding';
 import { ThemeMeta } from '@lib/theme/meta';

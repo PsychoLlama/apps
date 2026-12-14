@@ -23,6 +23,12 @@
 - Tasks are defined in `turbo.json` and dispatch to `package.json` scripts at the root and under `packages/**`.
 - Apps use file-based routing (`src/routes/**`).
 
+## Solid 2 Migration
+
+- Packages move to Solid 2 gradually. Some run on both versions at once.
+- `docs/solid-2.md` lists everything to delete or fix once every package is on Solid 2.
+- Keep it accurate: add, update, or remove its entries in the same change that adds, changes, or removes migration scaffolding.
+
 ## Dependencies
 
 - Cross-package refs use `"workspace:*"`.

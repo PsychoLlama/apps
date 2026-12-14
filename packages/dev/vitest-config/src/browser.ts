@@ -12,7 +12,7 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 import { sharedConfig } from './shared.ts';
 
 export default mergeConfig(
-  sharedConfig,
+  sharedConfig(1),
   defineConfig({
     test: {
       name: 'browser',
