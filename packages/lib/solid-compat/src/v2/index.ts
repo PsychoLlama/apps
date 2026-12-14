@@ -9,6 +9,7 @@ import type { DefaultsFor, WithDefaults } from '../defaults-types.ts';
 export {
   createContext,
   createEffect,
+  For,
   isStatic,
   merge,
   omit,
@@ -19,6 +20,12 @@ export {
 export { dynamic } from '@solidjs/web';
 export type { ComponentProps, JSX, ValidComponent } from '@solidjs/web';
 export type { WithDefaults } from '../defaults-types.ts';
+
+/**
+ * Run `fn`. Solid 2 holds every write until its next flush, so there is
+ * nothing to batch: this exists for the Solid 1 half, which has to.
+ */
+export const batch = <Result>(fn: () => Result): Result => fn();
 
 /**
  * Reactive view of `props` where each key in `fallbacks` reads its

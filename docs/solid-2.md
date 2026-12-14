@@ -24,6 +24,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 ## Packages
 
 - `@lib/solid-compat`: delete it, importing from `solid-js` and `@solidjs/web` directly.
+- `batch` calls: delete them, since Solid 2 holds every write until its next flush.
 - `@lib/solid-compat/file-routes`: replace `FileRoutes` in each app with `@solidjs/router/fs`.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/ui` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.

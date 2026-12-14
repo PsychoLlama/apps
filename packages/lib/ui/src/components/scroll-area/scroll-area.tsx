@@ -61,11 +61,17 @@
  * @see https://www.radix-ui.com/primitives/docs/components/scroll-area
  */
 
-import { batch, createSignal, onCleanup, Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import type { ParentComponent } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
+import {
+  batch,
+  createEffect,
+  defaults,
+  omit,
+  type JSX,
+} from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -243,7 +249,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
 
   // Wrapper-only props (`class`, `style`) stay on the root so margin
   // classes and consumer-supplied wrapper styles compose correctly.
-  // Everything else — `aria-*`, `role`, `tabIndex`, `id`, native
+  // Everything else — `aria-*`, `role`, `tabindex`, `id`, native
   // event handlers like `onScroll` — forwards to the viewport so the
   // semantic and interactive surface is the scrolling region itself.
   const viewportRest = omit(
