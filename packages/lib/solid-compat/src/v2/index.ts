@@ -6,7 +6,14 @@
 import { merge } from 'solid-js';
 import type { DefaultsFor, WithDefaults } from '../defaults-types.ts';
 
-export { createEffect, merge, omit, type EffectOptions } from 'solid-js';
+export {
+  createEffect,
+  isStatic,
+  merge,
+  omit,
+  type DynamicOptions,
+  type EffectOptions,
+} from 'solid-js';
 export { dynamic } from '@solidjs/web';
 export type { ComponentProps, JSX, ValidComponent } from '@solidjs/web';
 export type { WithDefaults } from '../defaults-types.ts';

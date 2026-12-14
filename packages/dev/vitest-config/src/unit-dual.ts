@@ -8,7 +8,12 @@
  * imports of Solid resolve to this package's Solid 2.
  */
 
-import { defineConfig, mergeConfig, type ViteUserConfig } from 'vitest/config';
+import {
+  configDefaults,
+  defineConfig,
+  mergeConfig,
+  type ViteUserConfig,
+} from 'vitest/config';
 import { unitConfig } from './unit.ts';
 
 /** What a package can change about its dual suite. */
@@ -19,16 +24,31 @@ export interface DualOptions {
    * apply to Solid 1.
    */
   solid2Include?: string[];
+
+  /**
+   * Tests to leave out on Solid 1: the ones that only apply to Solid 2.
+   * The unit suite reads it; the browser suite does not yet.
+   */
+  solid1Exclude?: string[];
 }
 
 /** The unit suite on both versions of Solid. */
 export const dualUnitConfig = (options: DualOptions = {}): ViteUserConfig => {
+  const solid1 = unitConfig(1);
   const solid2 = unitConfig(2);
 
   return defineConfig({
     test: {
       projects: [
-        unitConfig(1),
+        options.solid1Exclude
+          ? {
+              ...solid1,
+              test: {
+                ...solid1.test,
+                exclude: [...configDefaults.exclude, ...options.solid1Exclude],
+              },
+            }
+          : solid1,
         options.solid2Include
           ? // Replaced, not merged: `mergeConfig` would add to the list.
             {

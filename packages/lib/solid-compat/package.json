@@ -25,6 +25,7 @@
     "@dev/vitest-config": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/start": "catalog:",
+    "@solidjs/testing-library": "catalog:",
     "@solidjs/web": "catalog:solid2",
     "filesystem-routing": "catalog:",
     "solid-js": "catalog:"

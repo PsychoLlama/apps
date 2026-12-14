@@ -6,7 +6,7 @@
 export { createEffect, type EffectOptions } from './create-effect.ts';
 export { defaults } from './defaults.ts';
 export type { WithDefaults } from '../defaults-types.ts';
-export { dynamic } from './dynamic.ts';
+export { dynamic, isStatic, type DynamicOptions } from './dynamic.ts';
 export { merge } from './merge.ts';
 export { omit } from './omit.ts';
 export type { ComponentProps, JSX, ValidComponent } from 'solid-js';

@@ -10,6 +10,7 @@ describe('@lib/solid-compat', () => {
       'createEffect',
       'defaults',
       'dynamic',
+      'isStatic',
       'merge',
       'omit',
     ]);
