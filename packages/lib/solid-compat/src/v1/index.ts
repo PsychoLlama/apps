@@ -9,6 +9,7 @@ export { createEffect, type EffectOptions } from './create-effect.ts';
 export { defaults } from './defaults.ts';
 export type { WithDefaults } from '../defaults-types.ts';
 export { dynamic, isStatic, type DynamicOptions } from './dynamic.ts';
+export { Errored } from './errored.ts';
 export { For } from './for.ts';
 export { merge } from './merge.ts';
 export { omit } from './omit.ts';

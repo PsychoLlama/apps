@@ -9,6 +9,7 @@ import type { DefaultsFor, WithDefaults } from '../defaults-types.ts';
 export {
   createContext,
   createEffect,
+  Errored,
   For,
   isStatic,
   merge,
