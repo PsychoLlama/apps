@@ -2,7 +2,13 @@ import {
   solidStart as solidStartPlugin,
   type SolidStartOptions,
 } from '@solidjs/start/config';
-import type { PluginOption } from 'vite';
+import solid2Plugin from '@solidjs/vite-plugin';
+import {
+  defaultClientConditions,
+  defaultServerConditions,
+  type Plugin,
+  type PluginOption,
+} from 'vite';
 import solidPlugin, { type Options as SolidOptions } from 'vite-plugin-solid';
 import { eraseOverloadSignatures } from '@dev/babel-plugin-erase-overload-signatures';
 
@@ -49,6 +55,39 @@ export const solid = (
 
   return solidPlugin(options);
 };
+
+/**
+ * The export condition that selects the Solid 2 half of a package that
+ * runs on both versions, such as `@lib/solid-compat`.
+ */
+export const SOLID_2_CONDITION = 'solid2';
+
+/**
+ * Set the `solid2` condition, in the browser and on the server alike.
+ *
+ * Which copy of Solid an import reaches is left to whoever builds.
+ * Workspace libraries are consumed as source and still depend on Solid 1
+ * themselves, so a Solid 2 build has to point their `solid-js` imports
+ * at Solid 2.
+ */
+const solid2Condition = (): Plugin => ({
+  name: 'substrate:solid-2-condition',
+  config: () => ({
+    resolve: {
+      // Naming any condition replaces Vite's defaults, so they are
+      // named again.
+      conditions: [SOLID_2_CONDITION, ...defaultClientConditions],
+    },
+    ssr: {
+      resolve: {
+        conditions: [SOLID_2_CONDITION, ...defaultServerConditions],
+      },
+    },
+  }),
+});
+
+/** Solid 2's own Vite plugin, for packages. */
+export const solid2 = (): PluginOption => [solid2Plugin(), solid2Condition()];
 
 /**
  * SolidStart with the house defaults, for apps. It wraps its own copy of

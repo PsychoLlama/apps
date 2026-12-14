@@ -21,7 +21,13 @@
     // Validates one package. No package defines a `check` script, so it
     // only fans out to its dependencies.
     "check": {
-      "dependsOn": ["typecheck", "test:unit", "test:browser", "build"]
+      "dependsOn": [
+        "typecheck",
+        "typecheck:solid2",
+        "test:unit",
+        "test:browser",
+        "build"
+      ]
     },
     // Repo-wide checks that don't belong to any one package. Turbo only
     // counts the root as changed when files outside `packages/` change, so
@@ -74,6 +80,13 @@
       "outputs": [".wrangler/deploy/**"]
     },
     "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": [],
+      "outputLogs": "errors-only"
+    },
+    // A second typecheck against Solid 2's types, in packages that run
+    // on both versions of Solid. See `docs/solid-2.md`.
+    "typecheck:solid2": {
       "dependsOn": ["^typecheck"],
       "outputs": [],
       "outputLogs": "errors-only"

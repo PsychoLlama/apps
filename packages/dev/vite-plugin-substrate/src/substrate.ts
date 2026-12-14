@@ -24,13 +24,18 @@ import { browserLogs } from './browser-logs.ts';
 import { outputDirs } from './output.ts';
 import {
   solid,
+  solid2,
   solidStart,
   type Configure,
   type SolidPluginOptions,
   type SolidStartPluginOptions,
 } from './solid.ts';
 
-interface CommonOptions {
+/** Options for building with Solid 1. */
+interface Solid1Options {
+  /** The major version of Solid to build with. Always stated. */
+  solidVersion: 1;
+
   /**
    * Edits `vite-plugin-solid` options, after the house defaults. In apps,
    * these are SolidStart's `solid` options, edited before `solidStart`
@@ -39,16 +44,28 @@ interface CommonOptions {
   solid?: Configure<SolidPluginOptions>;
 }
 
-/** A library, built with plain Solid. Also what vitest runs under. */
-export interface PackageOptions extends CommonOptions {
-  type?: 'package';
+/**
+ * Options for building with Solid 2. The build sets the `solid2` export
+ * condition, which selects the Solid 2 half of a package that runs on
+ * both versions.
+ */
+interface Solid2Options {
+  /** The major version of Solid to build with. Always stated. */
+  solidVersion: 2;
 }
+
+/** A library, built with plain Solid. Also what vitest runs under. */
+export type PackageOptions = (Solid1Options | Solid2Options) & {
+  type?: 'package';
+};
 
 /**
  * A deployed app, built with SolidStart. Every page under `src/routes`
  * is prerendered to static HTML.
+ *
+ * Solid 1 only for now. SolidStart has no release for Solid 2.
  */
-export interface AppOptions extends CommonOptions {
+export interface AppOptions extends Solid1Options {
   type: 'app';
 
   /**
@@ -89,8 +106,15 @@ export type SubstrateOptions = PackageOptions | AppOptions;
  * with the house cache policy, and their dev servers print browser logs.
  * Package-specific plugins go alongside it.
  */
-export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
+export const substrate = (options: SubstrateOptions): PluginOption[] => {
   const app = options.type === 'app' ? options : undefined;
+
+  /** The Solid compiler, for whichever version was asked for. */
+  const compiler = app
+    ? solidStart(app.solid, app.solidStart)
+    : options.solidVersion === 2
+      ? solid2()
+      : solid(options.solid);
 
   /**
    * One scan of `src/routes`, shared by the manifest, the prerenderer and
@@ -114,7 +138,7 @@ export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
     // which the `?pick=` transform here strips if it runs second,
     // silently dropping per-route CSS and preload links.
     routes && fileRoutes({ router: routes, buildInputs: 'client' }),
-    app ? solidStart(app.solid, app.solidStart) : solid(options.solid),
+    compiler,
     svgToPng(),
 
     // Render-blocking budget per inlined script. The ceiling is a tripwire

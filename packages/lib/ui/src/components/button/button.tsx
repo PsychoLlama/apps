@@ -1,7 +1,6 @@
-import type { JSX, ParentComponent } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import type { ParentComponent } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, dynamic, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -21,7 +20,13 @@ import {
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 
 interface ButtonOwnProps
-  extends ButtonStyleProps, MarginProps, SkeletonProps, RequiredTestIdProps {}
+  extends ButtonStyleProps, MarginProps, SkeletonProps, RequiredTestIdProps {
+  /**
+   * Extra class names for the element. A string on both versions of
+   * Solid: Solid 2 would also take a list or a map here.
+   */
+  class?: string;
+}
 
 /**
  * Button props. `as` defaults to `'button'`; set it to `'summary'` when
@@ -52,6 +57,7 @@ const Button: ParentComponent<ButtonProps> = (rawProps) => {
     'children',
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
+  const Tag = dynamic(() => props.as);
 
   const className = () =>
     clx(
@@ -67,15 +73,14 @@ const Button: ParentComponent<ButtonProps> = (rawProps) => {
     );
 
   return (
-    <Dynamic
-      component={props.as}
+    <Tag
       type={props.as === 'button' ? 'button' : undefined}
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
     >
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };
 

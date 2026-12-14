@@ -1,0 +1,7 @@
+{
+  "extends": "../../../tsconfig.solid2.json",
+  "include": [
+    "src/components/button/button.tsx",
+    "src/components/button/__tests__"
+  ]
+}

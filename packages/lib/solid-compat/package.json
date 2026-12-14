@@ -7,10 +7,14 @@
   "license": "MIT",
   "sideEffects": false,
   "exports": {
-    ".": "./src/v1/index.ts"
+    ".": {
+      "solid2": "./src/v2/index.ts",
+      "default": "./src/v1/index.ts"
+    }
   },
   "scripts": {
     "typecheck": "tsc",
+    "typecheck:solid2": "tsc -p src/v2",
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
@@ -20,13 +24,20 @@
     "@dev/vitest-config": "workspace:*",
     "@solidjs/router": "catalog:",
     "@solidjs/start": "catalog:",
+    "@solidjs/web": "catalog:solid2",
     "filesystem-routing": "catalog:",
     "solid-js": "catalog:"
   },
   "peerDependencies": {
     "@solidjs/router": "catalog:",
     "@solidjs/start": "catalog:",
+    "@solidjs/web": "catalog:solid2",
     "filesystem-routing": "catalog:",
     "solid-js": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    }
   }
 }
