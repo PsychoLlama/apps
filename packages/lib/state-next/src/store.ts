@@ -1,6 +1,6 @@
 import { createStore, type NoFn, type StoreSetter } from 'solid-js';
 import { task, type Task } from '@lib/effects-next';
-import { NotATargetError } from './errors';
+import { InvalidTargetError } from './errors';
 
 declare const STORE: unique symbol;
 
@@ -73,7 +73,7 @@ export const writableStore = <State extends object>(
   store: Store<State>,
 ): WritableStore<State> => {
   const write = setters.get(store);
-  if (!write) throw new NotATargetError('store');
+  if (!write) throw new InvalidTargetError('store');
 
   // Filed under its own store, so the types match.
   return [store, write as StoreSetter<State>];

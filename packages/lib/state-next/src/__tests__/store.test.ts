@@ -1,7 +1,7 @@
 import { createEffect, createRoot, flush, type StoreSetter } from 'solid-js';
 import { constant, seq, type Task } from '@lib/effects-next';
 import { createTestController } from '@lib/effects-next/testing';
-import { NotATargetError } from '../errors';
+import { InvalidTargetError } from '../errors';
 import {
   defineStore,
   writableStore,
@@ -121,7 +121,7 @@ describe('store', () => {
     it('refuses an object that is not a store', () => {
       const impostor = { count: 0, tags: [] } as unknown as Store<State>;
 
-      expect(() => writableStore(impostor)).toThrow(NotATargetError);
+      expect(() => writableStore(impostor)).toThrow(InvalidTargetError);
     });
   });
 

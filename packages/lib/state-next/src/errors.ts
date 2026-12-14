@@ -3,8 +3,8 @@
  * store this library made. Only `createCell`, `defineCell`, and
  * `defineStore` make targets.
  */
-export class NotATargetError extends Error {
-  override readonly name = 'NotATargetError';
+export class InvalidTargetError extends Error {
+  override readonly name = 'InvalidTargetError';
 
   constructor(kind: 'cell' | 'store') {
     super(`Not a ${kind}.`);
@@ -16,8 +16,8 @@ export class NotATargetError extends Error {
  * either it never was one, or its plan has been released and its channel
  * closed.
  */
-export class NotATopicError extends Error {
-  override readonly name = 'NotATopicError';
+export class InvalidTopicError extends Error {
+  override readonly name = 'InvalidTopicError';
 
   constructor() {
     super('Not a live topic.');

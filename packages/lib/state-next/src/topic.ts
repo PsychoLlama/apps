@@ -8,7 +8,7 @@ import {
   type ValueOf,
   type WithTeardown,
 } from '@lib/effects-next';
-import { NotATopicError } from './errors';
+import { InvalidTopicError } from './errors';
 
 declare const TOPIC: unique symbol;
 
@@ -94,7 +94,7 @@ export const subscribe =
     void
   > => {
     const subscribers = channels.get(publish);
-    if (!subscribers) throw new NotATopicError();
+    if (!subscribers) throw new InvalidTopicError();
 
     // Only ever called with this publisher's arguments.
     const notify = commit(...rest) as Subscriber;

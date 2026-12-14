@@ -1,6 +1,6 @@
 import { createSignal, type NoFn, type Setter } from 'solid-js';
 import { reactive, task, type Reactive, type Task } from '@lib/effects-next';
-import { NotATargetError } from './errors';
+import { InvalidTargetError } from './errors';
 
 declare const CELL: unique symbol;
 
@@ -71,7 +71,7 @@ export const defineCell = <Value, Input = void>(
  */
 export const writableCell = <Value>(read: () => Value): WritableCell<Value> => {
   const write = setters.get(read);
-  if (!write) throw new NotATargetError('cell');
+  if (!write) throw new InvalidTargetError('cell');
 
   // Filed under its own accessor, so the types match.
   return [read, write as Setter<Value>];

@@ -14,7 +14,7 @@ import {
   type Cell,
   type WritableCell,
 } from '../cell';
-import { NotATargetError } from '../errors';
+import { InvalidTargetError } from '../errors';
 
 describe('cell', () => {
   describe('defineCell', () => {
@@ -131,7 +131,7 @@ describe('cell', () => {
     });
 
     it('refuses an accessor that is not a cell', () => {
-      expect(() => writableCell(() => 0)).toThrow(NotATargetError);
+      expect(() => writableCell(() => 0)).toThrow(InvalidTargetError);
     });
   });
 

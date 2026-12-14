@@ -1,7 +1,7 @@
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
 import { constant, gather, seq, task, type Task } from '@lib/effects-next';
 import { createTestController } from '@lib/effects-next/testing';
-import { NotATopicError } from '../errors';
+import { InvalidTopicError } from '../errors';
 import {
   defineTopic,
   subscribe,
@@ -99,7 +99,7 @@ describe('topic', () => {
       await effects.release($send);
 
       expect(() => subscribe(() => () => {}, none)([send])).toThrow(
-        NotATopicError,
+        InvalidTopicError,
       );
     });
 
@@ -107,7 +107,7 @@ describe('topic', () => {
       const impostor = (() => {}) as unknown as Publish<[]>;
 
       expect(() => subscribe(() => () => {}, none)([impostor])).toThrow(
-        NotATopicError,
+        InvalidTopicError,
       );
     });
 
