@@ -1,7 +1,6 @@
-import { Dynamic } from 'solid-js/web';
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
 import clx from '@lib/classnames';
-import { omit, type JSX } from '@lib/solid-compat';
+import { dynamic, isStatic, omit, type JSX } from '@lib/solid-compat';
 import {
   type HtmlTextTag,
   type PolymorphicProps,
@@ -119,15 +118,12 @@ function Text(
       props.class,
     );
 
+  const Tag = dynamic(() => props.as, { static: isStatic(props, 'as') });
+
   return (
-    <Dynamic
-      component={props.as}
-      class={className()}
-      data-testid={props.testId}
-      {...skeletonProps}
-    >
+    <Tag class={className()} data-testid={props.testId} {...skeletonProps}>
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 }
 

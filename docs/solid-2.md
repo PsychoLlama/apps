@@ -5,6 +5,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 ## Build
 
 - `substrate()`: drop the `solidVersion` option, the Solid 1 compiler (`solid()`, `vite-plugin-solid`) and the `Solid1Options`/`Solid2Options` split.
+- `substrate()`: drop the Babel pass that erases overload signatures (`@dev/babel-plugin-erase-overload-signatures`) once Solid 2's refresh handles them or components stop using them.
 - `substrate()`: drop the `solid2` export condition (`SOLID_2_CONDITION`, `solid2Condition`) once nothing exports under it.
 - `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one and remove the Solid 1 entries.
 

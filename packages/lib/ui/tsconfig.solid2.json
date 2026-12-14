@@ -2,6 +2,20 @@
   "extends": "../../../tsconfig.solid2.json",
   "include": [
     "src/components/button/button.tsx",
-    "src/components/button/__tests__"
+    "src/components/button/__tests__",
+    "src/components/card/card.tsx",
+    "src/components/card/__tests__",
+    "src/components/container/container.tsx",
+    "src/components/container/__tests__",
+    "src/components/flex/flex.tsx",
+    "src/components/flex/__tests__",
+    "src/components/grid/grid.tsx",
+    "src/components/grid/__tests__",
+    "src/components/heading/heading.tsx",
+    "src/components/heading/__tests__",
+    "src/components/inset/inset.tsx",
+    "src/components/inset/__tests__",
+    "src/components/text/text.tsx",
+    "src/components/text/__tests__"
   ]
 }
