@@ -6,28 +6,20 @@
 
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import { browserConfig } from './browser.ts';
-import type { DualOptions } from './unit-dual.ts';
+import { narrow, type DualOptions } from './unit-dual.ts';
 
 /** The browser suite on both versions of Solid. */
-export const dualBrowserConfig = (
-  options: DualOptions = {},
-): ViteUserConfig => {
-  const solid2 = browserConfig(2);
-
-  return defineConfig({
+export const dualBrowserConfig = (options: DualOptions = {}): ViteUserConfig =>
+  defineConfig({
     test: {
       projects: [
-        browserConfig(1),
-        options.solid2Include
-          ? // Replaced, not merged: `mergeConfig` would add to the list.
-            {
-              ...solid2,
-              test: { ...solid2.test, include: options.solid2Include },
-            }
-          : solid2,
+        narrow(browserConfig(1), { exclude: options.solid1Exclude }),
+        narrow(browserConfig(2), {
+          include: options.solid2Include,
+          exclude: options.solid2Exclude,
+        }),
       ],
     },
   });
-};
 
 export default dualBrowserConfig();

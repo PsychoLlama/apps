@@ -27,7 +27,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/solid-compat`: delete it, importing from `solid-js` and `@solidjs/web` directly.
 - `batch` calls: delete them, since Solid 2 holds every write until its next flush.
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
-- `@lib/ui`'s floating root: drop `name` from `TETHER_SLOT`, which is only there so the options type-check on Solid 1.
+- `@lib/ui`'s floating root and tooltip: drop `name` from `TETHER_SLOT` and `HOLDER`, which is only there so the options type-check on Solid 1.
 - `@lib/solid-compat/file-routes`: replace `FileRoutes` in each app with `@solidjs/router/fs`.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/ui` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.

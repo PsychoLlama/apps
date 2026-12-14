@@ -14,6 +14,7 @@ import {
   SegmentedControlItem,
   SegmentedControlRoot,
 } from '../segmented-control';
+import { renderFailure } from '../../_internal/testing/render-failure';
 
 const noop = () => {};
 
@@ -148,9 +149,9 @@ describe('SegmentedControl', () => {
   });
 
   it('throws when an item renders outside a root', () => {
-    expect(() =>
-      render(() => <SegmentedControlItem testId="a" value="a" />),
-    ).toThrow(/outside of <SegmentedControlRoot>/);
+    expect(
+      renderFailure(() => <SegmentedControlItem testId="a" value="a" />),
+    ).toMatch(/outside of <SegmentedControlRoot>/);
   });
 
   // --- Selection ---

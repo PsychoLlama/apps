@@ -28,20 +28,18 @@ export interface DualOptions {
   /**
    * Tests to leave out on Solid 2: the ones not ported yet. For a
    * package most of the way through its port, where naming what is left
-   * is shorter than naming what is done. The unit suite reads it; the
-   * browser suite does not yet.
+   * is shorter than naming what is done.
    */
   solid2Exclude?: string[];
 
   /**
    * Tests to leave out on Solid 1: the ones that only apply to Solid 2.
-   * The unit suite reads it; the browser suite does not yet.
    */
   solid1Exclude?: string[];
 }
 
 /** One version's suite, narrowed to some of its tests. */
-const narrow = (
+export const narrow = (
   config: ViteUserConfig,
   { include, exclude }: { include?: string[]; exclude?: string[] },
 ): ViteUserConfig => ({

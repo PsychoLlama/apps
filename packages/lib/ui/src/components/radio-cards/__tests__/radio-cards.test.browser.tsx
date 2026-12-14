@@ -2,6 +2,7 @@ import { render, screen, within } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { userEvent } from 'vitest/browser';
 import { RadioCardsItem, RadioCardsRoot } from '../radio-cards';
+import { renderFailure } from '../../_internal/testing/render-failure';
 
 const noop = () => {};
 
@@ -432,8 +433,8 @@ describe('RadioCards', () => {
   // --- Throws outside the root ---
 
   it('throws when an item is rendered outside RadioCardsRoot', () => {
-    expect(() =>
-      render(() => <RadioCardsItem testId="lone" value="a" />),
-    ).toThrow(/outside of <RadioCardsRoot>/);
+    expect(
+      renderFailure(() => <RadioCardsItem testId="lone" value="a" />),
+    ).toMatch(/outside of <RadioCardsRoot>/);
   });
 });

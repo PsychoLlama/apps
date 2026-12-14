@@ -6,7 +6,7 @@
  * given, and the body renders and styles its children.
  */
 
-import { Errored, type JSX } from '@lib/solid-compat';
+import type { JSX } from '@lib/solid-compat';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import {
@@ -19,6 +19,7 @@ import {
 } from '..';
 import * as arrowCss from '../arrow.css';
 import * as css from '../window.css';
+import { renderFailure } from '../../testing/render-failure';
 
 /** Unwrap a `createVar()` reference (`var(--x)`) to its property name. */
 const varName = (reference: string) => reference.slice(4, -1);
@@ -37,28 +38,6 @@ const Rooted = (
     <FloatingWindow testId="box" {...props} />
   </FloatingRoot>
 );
-
-/**
- * Render something expected to throw and answer with its error, as text.
- * Under a boundary, because on Solid 2 an error that escapes every one
- * halts reactivity for the tests that follow.
- */
-const failure = (ui: () => JSX.Element): string => {
-  let caught: unknown;
-  render(() => (
-    <Errored
-      fallback={(error) => {
-        caught = error();
-
-        return null;
-      }}
-    >
-      {ui()}
-    </Errored>
-  ));
-
-  return String(caught);
-};
 
 describe('FloatingRoot', () => {
   it('renders the element its display mode calls for', () => {
@@ -184,7 +163,9 @@ describe('FloatingRoot', () => {
     // Structural, not conditional: the same failure on the server and in
     // the browser beats silently placing against the viewport.
     expect(
-      failure(() => <FloatingWindow testId="box">content</FloatingWindow>),
+      renderFailure(() => (
+        <FloatingWindow testId="box">content</FloatingWindow>
+      )),
     ).toMatch(/outside of <FloatingRoot>/);
   });
 
@@ -193,7 +174,7 @@ describe('FloatingRoot', () => {
     // landed — and the first would start reading the second's placement
     // as its own. Loud beats a popup quietly wearing the wrong side.
     expect(
-      failure(() => (
+      renderFailure(() => (
         <FloatingRoot display="block">
           <FloatingWindow testId="first">first</FloatingWindow>
           <FloatingWindow testId="second">second</FloatingWindow>
@@ -272,7 +253,9 @@ describe('useTetherState', () => {
     // window says, and would pass for it.
     const Readout = () => <span>{useTetherState()()?.side()}</span>;
 
-    expect(failure(() => <Readout />)).toMatch(/outside of <FloatingRoot>/);
+    expect(renderFailure(() => <Readout />)).toMatch(
+      /outside of <FloatingRoot>/,
+    );
   });
 });
 
