@@ -10,7 +10,7 @@ import {
   type Owner,
   type ParentProps,
 } from 'solid-js';
-import type { JSX } from '@solidjs/web';
+import { isServer, type JSX } from '@solidjs/web';
 import { noop } from './noop';
 
 /**
@@ -79,13 +79,26 @@ export type ErrorBoundaryProps = ParentProps<{
 }>;
 
 /**
+ * A fallback that throws what the boundary caught, so the error carries
+ * on past it.
+ */
+const rethrow = (error: Accessor<unknown>): never => {
+  throw error();
+};
+
+/**
  * Use in place of Solid's `<Errored>`. It catches the same errors, and
  * also a teardown that fails after the component holding it has gone,
  * which reaches the nearest error boundary still mounted, and no
  * further.
+ *
+ * A prerender never shows the fallback. An error caught there fails the
+ * render instead, so a build cannot pass and ship a page of fallback.
  */
 export const ErrorBoundary = (props: ErrorBoundaryProps): JSX.Element => (
-  <Errored fallback={props.fallback}>
+  // The boundary stays in a prerender, throwing from its fallback, so
+  // the tree has the same shape there as in the browser.
+  <Errored fallback={isServer ? rethrow : props.fallback}>
     <ErrorScope>{props.children}</ErrorScope>
   </Errored>
 );
