@@ -6,7 +6,7 @@ Preview of supplementary content, floated beside its trigger on hover or keyboar
 
 Base: `<div>` attributes on the surface (except `role`, `style`, `children`, `content`), test ID props.
 
-- `display` (required): Markup for the wrapper and card. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`).
+- `display` (required): Markup for the wrapper and card. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`). Fixed once mounted.
 - `content` (required): The card. Supplementary — keep it reachable some other way, usually through the trigger.
 - `children` (required): `(trigger) => JSX.Element`. Spread `trigger` onto one focusable element, usually a link.
 - `side` (=`'bottom'`): `'top' | 'right' | 'bottom' | 'left'`.

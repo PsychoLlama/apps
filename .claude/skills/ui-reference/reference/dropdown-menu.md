@@ -8,7 +8,7 @@ Base: `<div>` attributes on the surface (except `role`, `style`, `children`, `co
 
 - `open` (required): Whether the menu is showing. Fully controlled — there is no `defaultOpen`.
 - `onOpenChange` (required): Fires when the trigger toggles. Also fires with `false` when an item is chosen, on Escape, a press outside, or focus leaving.
-- `display` (required): Markup for the wrapper and menu. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`).
+- `display` (required): Markup for the wrapper and menu. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`). Fixed once mounted.
 - `content` (required): The menu, built from the parts below. Labelled by the trigger.
 - `children` (required): `(trigger) => JSX.Element`. Spread `trigger` onto one button.
 - `side` (=`'bottom'`): `'top' | 'right' | 'bottom' | 'left'`.

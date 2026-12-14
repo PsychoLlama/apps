@@ -74,6 +74,7 @@ export default [
           customReactiveFunctions: [
             // `@lib/effects` tasks hand signals to the graph through it.
             'reactive',
+
             // Solid 2's `dynamic` tracks the source it is handed.
             'dynamic',
           ],

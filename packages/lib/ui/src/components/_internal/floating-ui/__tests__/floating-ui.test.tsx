@@ -8,6 +8,7 @@
 
 import type { JSX } from '@lib/solid-compat';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
+import { createSignal } from 'solid-js';
 import {
   FloatingRoot,
   FloatingBody,
@@ -76,6 +77,21 @@ describe('FloatingRoot', () => {
     ));
     expect(screen.getByTestId('window').tagName.toLowerCase()).toBe('span');
     expect(screen.getByTestId('body').tagName.toLowerCase()).toBe('span');
+  });
+
+  it('keeps its element when the display mode changes after mount', async () => {
+    const [display, setDisplay] = createSignal<'block' | 'inline'>('block');
+    render(() => (
+      <FloatingRoot display={display()} testId="root">
+        <FloatingWindow testId="window">content</FloatingWindow>
+      </FloatingRoot>
+    ));
+
+    setDisplay('inline');
+    await Promise.resolve();
+
+    expect(screen.getByTestId('root').tagName.toLowerCase()).toBe('div');
+    expect(screen.getByTestId('window').tagName.toLowerCase()).toBe('div');
   });
 
   it('merges a consumer class onto the wrapper', () => {

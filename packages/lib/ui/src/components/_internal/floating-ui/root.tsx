@@ -1,7 +1,6 @@
-import { createMemo, createSignal, type Accessor } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { createSignal, untrack, type Accessor } from 'solid-js';
 import clx from '@lib/classnames';
-import { omit, type JSX } from '@lib/solid-compat';
+import { dynamic, omit, type JSX } from '@lib/solid-compat';
 import { type TestIdProps } from '../../../props/test-id';
 import { FloatingContext, useFloatingContext } from './context';
 import { type TetherState } from './tether/use-tether';
@@ -35,12 +34,11 @@ const TAG_BY_DISPLAY: Record<FloatingRootDisplay, FloatingTag> = {
  * phrasing content, so everything under it is a `<span>`: a `<div>` in
  * a paragraph is closed out of it by the parser, which breaks
  * hydration. Throws outside a root.
+ *
+ * A plain value: the root settles on its element when it mounts.
  */
-export const useFloatingTag = (): Accessor<FloatingTag> => {
-  const { display } = useFloatingContext();
-
-  return () => TAG_BY_DISPLAY[display()];
-};
+export const useFloatingTag = (): FloatingTag =>
+  TAG_BY_DISPLAY[useFloatingContext().display];
 
 /**
  * Props for the root of a floating primitive.
@@ -56,6 +54,7 @@ export interface FloatingRootProps
   /**
    * How the wrapper sits in the surrounding flow: `block` renders a
    * `<div>`, `inline` a `<span>`, and every part inside follows suit.
+   * Fixed once mounted: a later change is ignored.
    * Required rather than defaulted —
    * the wrong choice is either invalid markup inside a paragraph or a
    * stray baseline gap under a layout box, and neither is a failure the
@@ -122,8 +121,12 @@ export const FloatingRoot = (props: FloatingRootProps) => {
   );
 
   const [element, setElement] = createSignal<HTMLElement>();
-  const display = createMemo(() => props.display);
-  const className = () => clx(css.root[display()], props.class);
+
+  // Read once. Every part under the root renders as the element this
+  // picks, and none of them follows a change to it.
+  const display = untrack(() => props.display);
+  const Tag = dynamic(() => TAG_BY_DISPLAY[display], { static: true });
+  const className = () => clx(css.root[display], props.class);
 
   // The slot the window inside publishes its tether state into. Empty
   // until it does, and the root never looks at it — it only holds it
@@ -142,15 +145,14 @@ export const FloatingRoot = (props: FloatingRootProps) => {
     <FloatingContext.Provider
       value={{ anchor: element, tether: [tether, setTether], display }}
     >
-      <Dynamic
-        component={TAG_BY_DISPLAY[display()]}
+      <Tag
         {...passthrough}
         ref={setAnchor}
         class={className()}
         data-testid={props.testId}
       >
         {props.children}
-      </Dynamic>
+      </Tag>
     </FloatingContext.Provider>
   );
 };

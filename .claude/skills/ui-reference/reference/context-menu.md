@@ -8,7 +8,7 @@ Base: `<div>` attributes on the surface (except `role`, `style`, `children`, `co
 
 - `open` (required): Whether the menu is showing. Fully controlled — there is no `defaultOpen`.
 - `onOpenChange` (required): Fires with `true` on a right click or long press in the area. Fires with `false` when an item is chosen, on Escape, a press outside the menu (including elsewhere in the area), or focus leaving.
-- `display` (required): Markup for the area wrapper and menu. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`).
+- `display` (required): Markup for the area wrapper and menu. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`). Fixed once mounted.
 - `content` (required): The menu, built from the parts below.
 - `children` (required): The area that opens the menu.
 - `disabled` (=`false`): Leaves the area to the browser's native menu.

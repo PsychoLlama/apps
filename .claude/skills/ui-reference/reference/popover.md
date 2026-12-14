@@ -8,7 +8,7 @@ Base: `<div>` attributes on the surface (except `role`, `style`, `children`, `co
 
 - `open` (required): Whether the popover is showing. Fully controlled — there is no `defaultOpen`.
 - `onOpenChange` (required): Fires when the trigger toggles. Also fires with `false` on Escape, a press outside, or focus leaving.
-- `display` (required): Markup for the wrapper and popover. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`).
+- `display` (required): Markup for the wrapper and popover. `'inline'` (`<span>`s, valid in a paragraph) | `'block'` (`<div>`). Fixed once mounted.
 - `content` (required): The panel. Name it with `aria-label` or `aria-labelledby`.
 - `children` (required): `(trigger) => JSX.Element`. Spread `trigger` onto one button.
 - `side` (=`'bottom'`): `'top' | 'right' | 'bottom' | 'left'`.

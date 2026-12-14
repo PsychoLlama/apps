@@ -261,6 +261,8 @@ export interface TooltipProps
    * wrong one is invalid markup inside a paragraph or a stray baseline
    * gap under a layout box, and the component can't tell which it's
    * in.
+   *
+   * Fixed once mounted: a later change is ignored.
    */
   display: TooltipDisplay;
 

@@ -100,6 +100,8 @@ export interface ContextMenuProps
    * the menu as `<span>`s, `block` as `<div>`s. Required — the wrong one
    * is invalid markup inside a paragraph or a stray baseline gap under a
    * layout box.
+   *
+   * Fixed once mounted: a later change is ignored.
    */
   display: ContextMenuDisplay;
 

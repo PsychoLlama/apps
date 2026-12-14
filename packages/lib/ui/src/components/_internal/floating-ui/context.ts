@@ -39,8 +39,11 @@ export interface FloatingContextValue {
    */
   tether: Signal<TetherState | undefined>;
 
-  /** How the root sits in the flow, which every part inside follows. */
-  display: Accessor<FloatingRootDisplay>;
+  /**
+   * How the root sits in the flow, which every part inside follows.
+   * Fixed for the root's lifetime.
+   */
+  display: FloatingRootDisplay;
 }
 
 export const FloatingContext = createContext<FloatingContextValue>();
