@@ -1,7 +1,7 @@
-import { createMemo, createSignal, type Accessor, type JSX } from 'solid-js';
+import { createMemo, createSignal, type Accessor } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { omit, type JSX } from '@lib/solid-compat';
 import { type TestIdProps } from '../../../props/test-id';
 import { FloatingContext, useFloatingContext } from './context';
 import { type TetherState } from './tether/use-tether';

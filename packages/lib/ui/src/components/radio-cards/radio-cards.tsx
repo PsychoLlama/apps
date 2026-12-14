@@ -34,10 +34,10 @@
  */
 
 import { createSignal } from 'solid-js';
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,

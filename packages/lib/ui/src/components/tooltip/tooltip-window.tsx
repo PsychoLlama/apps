@@ -8,11 +8,11 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import { type Accessor, type JSX, type Setter } from 'solid-js';
+import type { Accessor, Setter } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { omit, type JSX } from '@lib/solid-compat';
 import {
   AXIS_BY_SIDE,
   FloatingBody,

@@ -1,9 +1,9 @@
-import { createSignal, Show, type JSX } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { radius, type RadiusScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { omit, type JSX } from '@lib/solid-compat';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
   type FloatingAlignment,

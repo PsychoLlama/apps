@@ -12,9 +12,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/separator
  */
 
-import type { Component, JSX } from 'solid-js';
+import type { Component } from 'solid-js';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

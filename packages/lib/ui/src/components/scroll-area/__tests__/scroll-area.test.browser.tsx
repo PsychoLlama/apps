@@ -1,3 +1,5 @@
+import type { JSX } from '@lib/solid-compat';
+
 /**
  * Behavioral tests for ScrollArea.
  *
@@ -10,7 +12,6 @@
 
 import { assert } from '@lib/assert';
 import { render, screen, waitFor } from '@solidjs/testing-library';
-import type { JSX } from 'solid-js';
 import ScrollArea, { type ScrollAreaProps } from '../scroll-area';
 import * as fixture from './scroll-area.test.browser.css';
 

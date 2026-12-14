@@ -48,12 +48,12 @@
  * @see https://www.radix-ui.com/themes/docs/components/popover
  */
 
-import { Show, createSignal, createUniqueId, type JSX } from 'solid-js';
+import { Show, createSignal, createUniqueId } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   FloatingBody,
   FloatingRoot,

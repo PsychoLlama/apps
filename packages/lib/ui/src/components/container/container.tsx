@@ -13,10 +13,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/container
  */
 
-import type { JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   boxPropKeys,
   resolveBoxClasses,

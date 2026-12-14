@@ -1,3 +1,5 @@
+import type { JSX } from '@lib/solid-compat';
+
 /**
  * NoScript component. No Radix equivalent — it exists to make the
  * `<noscript>` hydration hazard impossible to get wrong.
@@ -10,7 +12,7 @@
  */
 
 import { NoHydration } from 'solid-js/web';
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 
 export interface NoScriptProps {
   /**

@@ -1,8 +1,7 @@
 import { Dynamic } from 'solid-js/web';
-import type { JSX } from 'solid-js';
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
 import clx from '@lib/classnames';
-import { omit } from '@lib/solid-compat';
+import { omit, type JSX } from '@lib/solid-compat';
 import {
   type HtmlTextTag,
   type PolymorphicProps,

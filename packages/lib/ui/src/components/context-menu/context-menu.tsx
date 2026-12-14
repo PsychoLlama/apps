@@ -45,9 +45,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { createSignal, onCleanup, type JSX } from 'solid-js';
+import { createSignal, onCleanup } from 'solid-js';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   FloatingRoot,
   type FloatingElement,

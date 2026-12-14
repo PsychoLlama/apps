@@ -29,9 +29,9 @@
  */
 
 import { createSignal, Show, untrack } from 'solid-js';
-import type { Component, JSX } from 'solid-js';
+import type { Component } from 'solid-js';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

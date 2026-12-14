@@ -13,10 +13,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/blockquote
  */
 
-import type { JSX, ParentComponent } from 'solid-js';
+import type { ParentComponent } from 'solid-js';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

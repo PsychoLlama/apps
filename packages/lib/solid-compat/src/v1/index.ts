@@ -9,4 +9,4 @@ export type { WithDefaults } from '../defaults-types.ts';
 export { dynamic } from './dynamic.ts';
 export { merge } from './merge.ts';
 export { omit } from './omit.ts';
-export type { JSX } from 'solid-js';
+export type { ComponentProps, JSX, ValidComponent } from 'solid-js';

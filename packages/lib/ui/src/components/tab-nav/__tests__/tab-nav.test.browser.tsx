@@ -1,3 +1,5 @@
+import type { JSX } from '@lib/solid-compat';
+
 /**
  * Behavioral tests for TabNav. Runs in a real browser via
  * `@vitest/browser` so focus and keyboard semantics match production.
@@ -7,7 +9,6 @@
 import { MemoryRouter, Route } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
 import { userEvent } from 'vitest/browser';
-import type { JSX } from 'solid-js';
 import { TabNavLink, TabNavRoot } from '../tab-nav';
 
 const mount = (page: () => JSX.Element) =>

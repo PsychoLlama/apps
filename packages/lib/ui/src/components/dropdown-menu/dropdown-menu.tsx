@@ -48,7 +48,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/dropdown-menu
  */
 
-import { createSignal, createUniqueId, type JSX } from 'solid-js';
+import { createSignal, createUniqueId } from 'solid-js';
 import {
   FloatingRoot,
   type FloatingAlignment,
@@ -66,7 +66,7 @@ import { NO_SCROLL } from '../_internal/menu/navigation';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { useDismissal, type DismissalReason } from '../_internal/use-dismissal';
 import { type DropdownMenuColor } from './parts';
-import { createEffect, defaults, omit } from '@lib/solid-compat';
+import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 
 /** Edge of the trigger the menu binds to. */
 export type DropdownMenuSide = FloatingSide;
