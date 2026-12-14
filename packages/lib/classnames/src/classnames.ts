@@ -1,30 +1,28 @@
 /**
- * The falsy values a class expression is expected to produce. `cond && cls`
- * yields `false`, an absent prop yields `undefined`, a nulled-out ref yields
- * `null`, and a length or count guard (`items.length && cls`) yields `0`.
- *
- * `0` is accepted and dropped rather than rendered, so an empty count can't
- * leak a stray `"0"` class into the output. Other numbers stay out of the
- * set: they are never class names, and rejecting them keeps a stringly-typed
- * value from silently becoming one. An empty string is still a `string` to
- * the type system, but it is skipped at runtime like the rest.
+ * A conditional map of class names: each key is applied while its value is
+ * truthy. A key may hold several space-separated names.
  */
-type Falsy = false | 0 | null | undefined;
-
-/** A single class name, or a falsy placeholder standing in for one. */
-type ClassName = string | Falsy;
+type ClassMap = Readonly<Record<string, boolean | undefined>>;
 
 /**
- * Anything `clx` knows how to fold into a class string. Arrays hold plain
- * class names and do not nest; pass a list of lists by spreading it.
+ * Anything `clx` knows how to fold into a class string. It matches what
+ * Solid 2 accepts for the `class` attribute, so a component can forward
+ * `props.class` without narrowing it: class names, conditional maps, and
+ * lists of either, nested to any depth.
  *
- * There is deliberately no conditional-map form (`{ [cls]: cond }`). Solid
- * already has `classList` for that shape, and it toggles each class on the
- * element instead of rebuilding the whole attribute — offering a second,
- * worse spelling here would only pull call sites away from it. Where
- * `classList` isn't available, `cond && cls` covers the same ground.
+ * Falsy values and `true` are skipped, so `cond && cls` works anywhere.
+ * `0` is skipped too, where Solid would render it: a length or count guard
+ * (`items.length && cls`) must not leak a stray `"0"` class. Other numbers
+ * are rendered as written.
  */
-export type ClassValue = ClassName | readonly ClassName[];
+export type ClassValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | ClassMap
+  | readonly ClassValue[];
 
 /**
  * Joins class names into a single string, skipping anything falsy.
@@ -36,20 +34,25 @@ export type ClassValue = ClassName | readonly ClassName[];
 export const clx = (value: ClassValue, ...rest: ClassValue[]): string =>
   rest.reduce(append, append('', value));
 
-// Folds one argument into the result string. Split out so the first argument
-// and the rest share a code path.
+// Folds one argument into the result string. Split out so the first argument,
+// the rest, and nested lists share a code path.
 const append = (result: string, value: ClassValue): string => {
-  if (!value) return result;
+  if (!value || value === true) return result;
 
   if (typeof value === 'string') return join(result, value);
+  if (typeof value === 'number') return join(result, String(value));
+  if (isList(value)) return value.reduce(append, result);
 
-  // Everything falsy and every string is already handled, so the remainder
-  // is the array form.
-  return value.reduce<string>(
-    (names, name) => (name ? join(names, name) : names),
+  return Object.keys(value).reduce(
+    (names, name) => (value[name] ? join(names, name) : names),
     result,
   );
 };
+
+// `Array.isArray` narrows to `any[]`, which loses the readonly list type.
+const isList = (
+  value: ClassMap | readonly ClassValue[],
+): value is readonly ClassValue[] => Array.isArray(value);
 
 // Concatenates directly rather than collecting into an array to join, so the
 // only allocations are the strings themselves. The separator is conditional
