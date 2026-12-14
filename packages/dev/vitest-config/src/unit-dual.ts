@@ -15,7 +15,8 @@ import { unitConfig } from './unit.ts';
 export interface DualOptions {
   /**
    * The tests to run on Solid 2, in place of all of them. For a package
-   * part of the way through its port. Remove it when the port is done.
+   * part of the way through its port, or one with tests that only
+   * apply to Solid 1.
    */
   solid2Include?: string[];
 }

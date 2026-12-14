@@ -1,12 +1,12 @@
 /**
- * What `@lib/solid-compat` resolves to under the `solid2` export
- * condition: Solid 2's own APIs under the same names, with no
- * stand-ins.
+ * The Solid 2 half of `@lib/solid-compat`, selected by the `solid2`
+ * export condition: Solid 2's own APIs, under the names `../v1` stands
+ * in for.
  */
 import { merge } from 'solid-js';
 import type { DefaultsFor, WithDefaults } from '../defaults-types.ts';
 
-export { createEffect, merge, omit } from 'solid-js';
+export { createEffect, merge, omit, type EffectOptions } from 'solid-js';
 export { dynamic } from '@solidjs/web';
 export type { JSX } from '@solidjs/web';
 export type { WithDefaults } from '../defaults-types.ts';

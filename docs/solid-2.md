@@ -23,5 +23,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 ## Packages
 
 - `@lib/solid-compat`: delete it, importing from `solid-js` and `@solidjs/web` directly.
+- `@lib/solid-compat/file-routes`: replace `FileRoutes` in each app with `@solidjs/router/fs`.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/ui` Button: decide whether `class` takes Solid 2's list and map forms, now narrowed to `string`.

@@ -3,14 +3,15 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Temporary stand-ins for Solid 2 APIs, for the incremental migration off Solid 1. Delete when it ends.",
+  "description": "Solid 2's APIs under one interface, with stand-ins for Solid 1, for the incremental migration. Delete when it ends.",
   "license": "MIT",
   "sideEffects": false,
   "exports": {
     ".": {
       "solid2": "./src/v2/index.ts",
       "default": "./src/v1/index.ts"
-    }
+    },
+    "./file-routes": "./src/v1/file-routes.tsx"
   },
   "scripts": {
     "typecheck": "tsc",
