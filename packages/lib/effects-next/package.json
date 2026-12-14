@@ -1,0 +1,27 @@
+{
+  "name": "@lib/effects-next",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "The Solid 2 rebuild of `@lib/effects`. Replaces it once apps migrate.",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./solid": "./src/solid/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test:unit": "vitest run --config vitest.unit.config.ts"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "catalog:solid2",
+    "solid-js": "catalog:solid2"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2",
+    "solid-js": "catalog:solid2"
+  }
+}

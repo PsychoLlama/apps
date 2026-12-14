@@ -228,6 +228,7 @@ export default [
     files: [
       'packages/lib/state/src/**/*.ts',
       'packages/lib/effects/src/**/*.{ts,tsx}',
+      'packages/lib/effects-next/src/**/*.{ts,tsx}',
       'packages/app/*/src/effects/**/*.ts',
       'packages/lib/*/src/effects/**/*.ts',
       'packages/lib/*/src/behavior/**/*.ts',
@@ -261,7 +262,10 @@ export default [
   {
     // @lib/effects is headless infrastructure with no UI of its own, and
     // it sits below @lib/ui. Its tests render bare elements as probes.
-    files: ['packages/lib/effects/**/*.tsx'],
+    files: [
+      'packages/lib/effects/**/*.tsx',
+      'packages/lib/effects-next/**/*.tsx',
+    ],
     rules: {
       'custom/require-ui-primitives': 'off',
     },
