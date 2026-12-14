@@ -36,11 +36,11 @@ describe('createPresence', () => {
     presence.dispose();
   });
 
-  it('unmounts immediately without exit motion', () => {
+  it('unmounts immediately without exit motion', async () => {
     const presence = mountPresence(true);
 
     presence.setOpen(false);
-    expect(presence.mounted()).toBe(false);
+    await vi.waitFor(() => expect(presence.mounted()).toBe(false));
 
     presence.dispose();
   });
@@ -55,7 +55,7 @@ describe('createPresence', () => {
     presence.dispose();
   });
 
-  it('unmounts immediately when the element is already gone', () => {
+  it('unmounts immediately when the element is already gone', async () => {
     const [open, setOpen] = createSignal(true);
     const presence = createRoot((dispose) => {
       const { mounted } = createPresence({ open, element: () => null });
@@ -63,17 +63,17 @@ describe('createPresence', () => {
     });
 
     setOpen(false);
-    expect(presence.mounted()).toBe(false);
+    await vi.waitFor(() => expect(presence.mounted()).toBe(false));
 
     presence.dispose();
   });
 
-  it('reflects the open state into the returned props', () => {
+  it('reflects the open state into the returned props', async () => {
     const presence = mountPresence(true);
     expect(presence.props['data-state']).toBe('open');
 
     presence.setOpen(false);
-    expect(presence.props['data-state']).toBe('closed');
+    await vi.waitFor(() => expect(presence.props['data-state']).toBe('closed'));
 
     presence.dispose();
   });

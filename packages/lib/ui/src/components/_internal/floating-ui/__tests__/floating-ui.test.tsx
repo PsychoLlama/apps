@@ -6,7 +6,7 @@
  * given, and the body renders and styles its children.
  */
 
-import type { JSX } from '@lib/solid-compat';
+import { Errored, type JSX } from '@lib/solid-compat';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import {
@@ -37,6 +37,28 @@ const Rooted = (
     <FloatingWindow testId="box" {...props} />
   </FloatingRoot>
 );
+
+/**
+ * Render something expected to throw and answer with its error, as text.
+ * Under a boundary, because on Solid 2 an error that escapes every one
+ * halts reactivity for the tests that follow.
+ */
+const failure = (ui: () => JSX.Element): string => {
+  let caught: unknown;
+  render(() => (
+    <Errored
+      fallback={(error) => {
+        caught = error();
+
+        return null;
+      }}
+    >
+      {ui()}
+    </Errored>
+  ));
+
+  return String(caught);
+};
 
 describe('FloatingRoot', () => {
   it('renders the element its display mode calls for', () => {
@@ -161,23 +183,23 @@ describe('FloatingRoot', () => {
   it('refuses a window with nothing to anchor to', () => {
     // Structural, not conditional: the same failure on the server and in
     // the browser beats silently placing against the viewport.
-    expect(() =>
-      render(() => <FloatingWindow testId="box">content</FloatingWindow>),
-    ).toThrow(/outside of <FloatingRoot>/);
+    expect(
+      failure(() => <FloatingWindow testId="box">content</FloatingWindow>),
+    ).toMatch(/outside of <FloatingRoot>/);
   });
 
   it('refuses a second window in the same root', () => {
     // One slot, so the second window has nowhere to report where it
     // landed — and the first would start reading the second's placement
     // as its own. Loud beats a popup quietly wearing the wrong side.
-    expect(() =>
-      render(() => (
+    expect(
+      failure(() => (
         <FloatingRoot display="block">
           <FloatingWindow testId="first">first</FloatingWindow>
           <FloatingWindow testId="second">second</FloatingWindow>
         </FloatingRoot>
       )),
-    ).toThrow(/at most one <FloatingWindow>/);
+    ).toMatch(/at most one <FloatingWindow>/);
   });
 });
 
@@ -190,7 +212,10 @@ describe('useTetherState', () => {
       const state = useTetherState();
 
       return (
-        <span data-testid="readout" data-tethered={!!state()?.measurement()}>
+        <span
+          data-testid="readout"
+          data-tethered={String(!!state()?.measurement())}
+        >
           {state()?.side()}/{state()?.align()}
         </span>
       );
@@ -247,9 +272,7 @@ describe('useTetherState', () => {
     // window says, and would pass for it.
     const Readout = () => <span>{useTetherState()()?.side()}</span>;
 
-    expect(() => render(() => <Readout />)).toThrow(
-      /outside of <FloatingRoot>/,
-    );
+    expect(failure(() => <Readout />)).toMatch(/outside of <FloatingRoot>/);
   });
 });
 
