@@ -1,8 +1,9 @@
 import { render } from '@solidjs/testing-library';
 import {
   createTestController,
+  flush,
   type TestController,
-} from '@lib/effects/testing';
+} from '#effects/testing';
 import { $setAppearance } from '../../../behavior/appearance';
 import { $setMotion } from '../../../behavior/motion';
 import { $setTheme } from '../../../behavior/theme';
@@ -72,6 +73,7 @@ describe('RootAttributes', () => {
     setTheme('jade');
     setAppearance('dark');
     setMotion('reduce');
+    flush();
 
     expect(dataset[THEME_ATTRIBUTE]).toBe('jade');
     expect(dataset[COLOR_SCHEME_ATTRIBUTE]).toBe('dark');
@@ -86,6 +88,7 @@ describe('RootAttributes', () => {
     storageEvent({ key: THEME_STORAGE_KEY, newValue: 'jade' });
     storageEvent({ key: COLOR_SCHEME_STORAGE_KEY, newValue: 'dark' });
     storageEvent({ key: MOTION_STORAGE_KEY, newValue: 'reduce' });
+    flush();
 
     expect(dataset[THEME_ATTRIBUTE]).toBe('jade');
     expect(dataset[COLOR_SCHEME_ATTRIBUTE]).toBe('dark');
@@ -102,6 +105,7 @@ describe('RootAttributes', () => {
 
     // A cleared store reads as each preference's fallback.
     storageEvent({ key: null });
+    flush();
 
     expect(dataset[THEME_ATTRIBUTE]).toBe(DEFAULT_THEME_ID);
     expect(dataset[COLOR_SCHEME_ATTRIBUTE]).toBeUndefined();

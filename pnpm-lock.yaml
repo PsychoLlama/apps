@@ -1491,6 +1491,9 @@ importers:
       '@lib/effects-next':
         specifier: workspace:*
         version: link:../effects-next
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../solid-compat
       '@lib/state':
         specifier: workspace:*
         version: link:../state

@@ -1,5 +1,9 @@
 {
   "extends": "../../../tsconfig.solid2.json",
   "include": ["src", "*.ts"],
-  "exclude": ["src/behavior/v1", "src/behavior/__tests__/v1", "src/components"]
+  "exclude": [
+    "src/behavior/v1",
+    "src/behavior/__tests__/v1",
+    "src/components/meta/v1"
+  ]
 }

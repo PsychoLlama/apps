@@ -22,9 +22,21 @@
       "solid2": "./src/behavior/v2/effects.ts",
       "default": "./src/behavior/v1/effects.ts"
     },
+    "#effects/solid": {
+      "solid2": "./src/components/meta/v2/effects.ts",
+      "default": "./src/components/meta/v1/effects.ts"
+    },
     "#effects/testing": {
       "solid2": "./src/behavior/__tests__/v2/harness.ts",
       "default": "./src/behavior/__tests__/v1/harness.ts"
+    },
+    "#meta/appearance": {
+      "solid2": "./src/components/meta/v2/appearance.tsx",
+      "default": "./src/components/meta/v1/appearance.tsx"
+    },
+    "#meta/prelude": {
+      "solid2": "./src/components/meta/v2/prelude.tsx",
+      "default": "./src/components/meta/v1/prelude.tsx"
     }
   },
   "scripts": {
@@ -36,6 +48,7 @@
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/effects-next": "workspace:*",
+    "@lib/solid-compat": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/state-next": "workspace:*",
     "@solidjs/meta": "catalog:",

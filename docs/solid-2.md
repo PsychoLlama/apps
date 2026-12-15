@@ -35,5 +35,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/runtime-config`: delete `src/effects/v1`, fold `src/effects/v2` into `observe-option.ts` and its test, and drop the `#effects` imports.
 - `@lib/theme`: delete `src/behavior/v1` and `v2`, importing `@lib/effects` and `@lib/state` directly in the behaviors and their tests, and drop the `#effects` imports.
+- `@lib/theme`: delete `src/components/meta/v1`, move `v2`'s `Appearance` and `Prelude` up beside `ThemeMeta`, and drop the `#meta` imports.
 - `@lib/ui` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
