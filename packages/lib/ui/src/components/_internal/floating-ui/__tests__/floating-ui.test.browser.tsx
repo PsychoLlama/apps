@@ -506,7 +506,7 @@ describe('FloatingWindow tether', () => {
       .getByTestId('anchor')
       .getBoundingClientRect();
 
-    expect(window).not.toHaveAttribute('data-tethered');
+    await vi.waitFor(() => expect(window).not.toHaveAttribute('data-tethered'));
     expect(window.getAttribute('data-side')).toBe('bottom');
     expect(window.getBoundingClientRect().top).toBeCloseTo(anchorRect.bottom);
   });

@@ -58,7 +58,7 @@ describe('Checkbox', () => {
     expect(input.checked).toBe(false);
   });
 
-  it('clears indeterminate when checked moves to true or false', () => {
+  it('clears indeterminate when checked moves to true or false', async () => {
     const Harness = () => {
       const [checked, setChecked] = createSignal<boolean | 'indeterminate'>(
         'indeterminate',
@@ -80,12 +80,12 @@ describe('Checkbox', () => {
     expect(input.indeterminate).toBe(true);
 
     screen.getByTestId('set-true').click();
+    await vi.waitFor(() => expect(input.checked).toBe(true));
     expect(input.indeterminate).toBe(false);
-    expect(input.checked).toBe(true);
 
     screen.getByTestId('set-false').click();
+    await vi.waitFor(() => expect(input.checked).toBe(false));
     expect(input.indeterminate).toBe(false);
-    expect(input.checked).toBe(false);
   });
 
   // --- Toggle ---

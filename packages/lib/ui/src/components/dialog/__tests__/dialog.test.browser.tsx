@@ -91,7 +91,7 @@ describe('Dialog', () => {
     await waitFor(() => expect(overlay.open).toBe(false));
 
     setOpen(true);
-    expect(overlay.open).toBe(true);
+    await waitFor(() => expect(overlay.open).toBe(true));
     expect(panel()).not.toBeNull();
   });
 

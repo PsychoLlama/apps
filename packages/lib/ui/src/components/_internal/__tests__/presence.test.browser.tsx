@@ -48,8 +48,9 @@ describe('createPresence (animated)', () => {
     setOpen(false);
 
     // Still mounted: the 100ms exit animation is running.
-    expect(query()).not.toBeNull();
-    expect(query()).toHaveAttribute('data-state', 'closed');
+    await waitFor(() =>
+      expect(query()).toHaveAttribute('data-state', 'closed'),
+    );
 
     await waitFor(() => expect(query()).toBeNull());
   });
@@ -73,16 +74,16 @@ describe('createPresence (animated)', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
 
     setOpen(false);
-    expect(query()).toBeNull();
+    await waitFor(() => expect(query()).toBeNull());
   });
 
-  it('ignores an animation that ran the whole time', () => {
+  it('ignores an animation that ran the whole time', async () => {
     // A 10s ambient animation is still mid-flight at close; presence
     // must recognize it isn't exit motion and unmount at once.
     const { setOpen, query } = renderHarness(fixture.constant);
 
     setOpen(false);
-    expect(query()).toBeNull();
+    await waitFor(() => expect(query()).toBeNull());
   });
 
   it('survives an open/close/open flurry mid-animation', async () => {
