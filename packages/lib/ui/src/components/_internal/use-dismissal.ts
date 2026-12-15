@@ -54,15 +54,20 @@ export const useDismissal = (inputs: DismissalInputs): void => {
     );
   };
 
-  const whileOpen = <Target>(target: Target) =>
-    inputs.open() ? target : undefined;
+  // Takes a getter: Solid 2 tracks on the server too, where naming a
+  // global throws.
+  const whileOpen = <Target>(target: Accessor<Target>) =>
+    inputs.open() ? target() : undefined;
+
+  const theWindow = () => window;
+  const theDocument = () => document;
 
   // Heard on `window`, the last stop on the way up, so anything nearer
   // the focus that claims the key first — a tooltip, a combobox — keeps
   // it. Once taken here it's cancelled, so a dialog around the window
   // doesn't close on the same press.
   useGlobalListener(
-    () => whileOpen(window),
+    () => whileOpen(theWindow),
     'keydown',
     {},
     (event) => {
@@ -79,7 +84,7 @@ export const useDismissal = (inputs: DismissalInputs): void => {
   let pendingTap = false;
 
   useGlobalListener(
-    () => whileOpen(document),
+    () => whileOpen(theDocument),
     'pointerdown',
     PASSIVE,
     (event) => {
@@ -92,7 +97,7 @@ export const useDismissal = (inputs: DismissalInputs): void => {
   );
 
   useGlobalListener(
-    () => whileOpen(document),
+    () => whileOpen(theDocument),
     'click',
     PASSIVE,
     (event) => {
@@ -106,7 +111,7 @@ export const useDismissal = (inputs: DismissalInputs): void => {
   // Tabbing away, or anything else that moves focus off the window and
   // its trigger.
   useGlobalListener(
-    () => (inputs.focusOutside === false ? undefined : whileOpen(document)),
+    () => (inputs.focusOutside === false ? undefined : whileOpen(theDocument)),
     'focusin',
     PASSIVE,
     (event) => {
