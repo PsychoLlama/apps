@@ -8,7 +8,7 @@ import { RouterLink, type RouterLinkProps } from '@lib/solid-compat/router';
 import clx from '@lib/classnames';
 import { omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '@lib/solid-compat';
+import { defaults } from '../_internal/defaults';
 import {
   buttonStyleDefaults,
   buttonStylePropKeys,

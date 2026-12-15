@@ -194,7 +194,7 @@
 
 import { createMemo, createSignal, createUniqueId, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '@lib/solid-compat';
+import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   FloatingRoot,

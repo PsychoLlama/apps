@@ -40,7 +40,7 @@ import {
   omit,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '@lib/solid-compat';
+import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
 import type {

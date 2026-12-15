@@ -56,7 +56,7 @@ import {
   omit,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '@lib/solid-compat';
+import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';

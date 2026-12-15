@@ -50,7 +50,7 @@
 
 import { createSignal, createUniqueId, createEffect, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '@lib/solid-compat';
+import { defaults } from '../_internal/defaults';
 import {
   FloatingRoot,
   type FloatingAlignment,

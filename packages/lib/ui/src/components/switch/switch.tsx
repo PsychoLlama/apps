@@ -22,7 +22,7 @@
 
 import { Show, type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '@lib/solid-compat';
+import { defaults } from '../_internal/defaults';
 import clx from '@lib/classnames';
 import {
   marginPropKeys,
