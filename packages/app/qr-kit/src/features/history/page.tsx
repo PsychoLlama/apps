@@ -17,7 +17,7 @@ export const HistoryPage: Component = () => {
   // the client mounts. Nothing shows until then: an empty-state message
   // would flash at everyone who does have history.
   const history = useClientValue($history);
-  const deleteCode = useAction($deleteCode);
+  const [deleteCode] = useAction($deleteCode);
 
   return (
     <Frame>
@@ -51,10 +51,7 @@ export const HistoryPage: Component = () => {
                   </Text>
                 }
               >
-                <HistoryList
-                  entries={entries()}
-                  onDelete={(id) => void deleteCode(id)}
-                />
+                <HistoryList entries={entries()} onDelete={deleteCode} />
               </Show>
             )}
           </Show>

@@ -90,11 +90,11 @@ interface IconGridProps {
 export const IconGrid: Component<IconGridProps> = (props) => {
   const picker = useValue($picker);
   const iconEntries = useValue($iconEntries);
-  const changeView = useAction($pickerViewChanged);
-  const changeSearch = useAction($searchChanged);
-  const changePackSearch = useAction($packSearchChanged);
-  const changePage = useAction($pageChanged);
-  const loadMissing = useAction($loadMissingPackData);
+  const [changeView] = useAction($pickerViewChanged);
+  const [changeSearch] = useAction($searchChanged);
+  const [changePackSearch] = useAction($packSearchChanged);
+  const [changePage] = useAction($pageChanged);
+  const [loadMissing] = useAction($loadMissingPackData);
 
   // The editor fetches the pack catalog and lands every icon write in
   // the active pack, so both are already arranged by the time the grid
@@ -129,7 +129,7 @@ export const IconGrid: Component<IconGridProps> = (props) => {
   // start its own request.
   const missing = createMemo(() => missingPackDataOf(picker(), view()));
   createEffect(missing, (next) => {
-    void loadMissing(next);
+    loadMissing(next);
   });
 
   const getEntry = (packId: string, name: string): IconEntry | undefined =>
@@ -161,9 +161,7 @@ export const IconGrid: Component<IconGridProps> = (props) => {
             packs={picker().packs}
             activePackId={picker().activePackId}
             search={picker().packSearch}
-            onSearch={(query) => {
-              void changePackSearch(query);
-            }}
+            onSearch={changePackSearch}
             onPick={props.onSelectPack}
             onClose={props.onClose}
           />
@@ -174,31 +172,23 @@ export const IconGrid: Component<IconGridProps> = (props) => {
             manifest={view().manifest}
             getEntry={getEntry}
             search={picker().search}
-            onSearch={(query) => {
-              void changeSearch(query);
-            }}
+            onSearch={changeSearch}
             visible={view().names}
             pageStart={view().start}
             total={view().total}
             currentPage={view().page}
             pageCount={view().pageCount}
-            onPageChange={(page) => {
-              void changePage(page);
-            }}
+            onPageChange={changePage}
             selected={props.selected}
             onPickIcon={handlePickIcon}
             onClose={props.onClose}
-            onShowInfo={() => {
-              void changeView('pack-info');
-            }}
+            onShowInfo={() => changeView('pack-info')}
           />
         </Match>
         <Match when={picker().view === 'pack-info'}>
           <PackInfoView
             pack={pack()}
-            onShowIcons={() => {
-              void changeView('pack-detail');
-            }}
+            onShowIcons={() => changeView('pack-detail')}
           />
         </Match>
       </Switch>

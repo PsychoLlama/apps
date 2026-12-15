@@ -326,20 +326,20 @@ const centerScroll = (element: HTMLElement) => {
  */
 const FloatingUiScratchpad = () => {
   const controls = useValue($floatingControls);
-  const chooseDisplay = useAction($displayChanged);
-  const chooseSide = useAction($sideChanged);
-  const chooseAlign = useAction($alignChanged);
-  const chooseRadius = useAction($radiusChanged);
-  const chooseSideOffset = useAction($sideOffsetChanged);
-  const chooseAlignOffset = useAction($alignOffsetChanged);
-  const choosePoint = useAction($pointChanged);
-  const chooseTetherEnabled = useAction($setTetherEnabled);
-  const chooseMiddleware = useAction($middlewareChanged);
-  const chooseFlipMode = useAction($flipModeChanged);
-  const chooseArrowVisible = useAction($arrowVisibilityChanged);
-  const chooseArrowBase = useAction($arrowBaseChanged);
-  const chooseArrowDepth = useAction($arrowDepthChanged);
-  const resetControls = useAction($resetControls);
+  const [chooseDisplay] = useAction($displayChanged);
+  const [chooseSide] = useAction($sideChanged);
+  const [chooseAlign] = useAction($alignChanged);
+  const [chooseRadius] = useAction($radiusChanged);
+  const [chooseSideOffset] = useAction($sideOffsetChanged);
+  const [chooseAlignOffset] = useAction($alignOffsetChanged);
+  const [choosePoint] = useAction($pointChanged);
+  const [chooseTetherEnabled] = useAction($setTetherEnabled);
+  const [chooseMiddleware] = useAction($middlewareChanged);
+  const [chooseFlipMode] = useAction($flipModeChanged);
+  const [chooseArrowVisible] = useAction($arrowVisibilityChanged);
+  const [chooseArrowBase] = useAction($arrowBaseChanged);
+  const [chooseArrowDepth] = useAction($arrowDepthChanged);
+  const [resetControls] = useAction($resetControls);
 
   // OPFS is client-only, so the persisted toggle loads after mount. Until
   // then the build-environment default places the window, so prerender and
@@ -388,7 +388,7 @@ const FloatingUiScratchpad = () => {
     // 1px jump when the tether toggles. Whole pixels keep the two modes
     // reading the same number.
     const bounds = event.currentTarget.getBoundingClientRect();
-    void choosePoint({
+    choosePoint({
       x: Math.round(event.clientX - bounds.left),
       y: Math.round(event.clientY - bounds.top),
     });
@@ -493,59 +493,47 @@ const FloatingUiScratchpad = () => {
                 name="display"
                 value={controls().display}
                 options={DISPLAYS}
-                onValueChange={(value) => {
-                  void chooseDisplay(value);
-                }}
+                onValueChange={chooseDisplay}
               />
               <ChoiceControl
                 label="Side"
                 name="side"
                 value={controls().side}
                 options={SIDES}
-                onValueChange={(value) => {
-                  void chooseSide(value);
-                }}
+                onValueChange={chooseSide}
               />
               <ChoiceControl
                 label="Align"
                 name="align"
                 value={controls().align}
                 options={ALIGNMENTS}
-                onValueChange={(value) => {
-                  void chooseAlign(value);
-                }}
+                onValueChange={chooseAlign}
               />
               <RadiusControl
                 value={controls().radius}
-                onValueChange={(value) => {
-                  void chooseRadius(value);
-                }}
+                onValueChange={chooseRadius}
               />
               <NumberControl
                 label="Side offset"
                 name="side-offset"
                 value={controls().sideOffset}
                 min={0}
-                onValueChange={(value) => {
-                  void chooseSideOffset(value);
-                }}
+                onValueChange={chooseSideOffset}
               />
               <NumberControl
                 label="Align offset"
                 name="align-offset"
                 value={controls().alignOffset}
-                onValueChange={(value) => {
-                  void chooseAlignOffset(value);
-                }}
+                onValueChange={chooseAlignOffset}
               />
               <ToggleControl
                 label="Point mode"
                 name="point"
                 hint="Click the target to move the point."
                 checked={controls().point !== null}
-                onCheckedChange={(checked) => {
-                  void choosePoint(checked ? { x: 96, y: 64 } : null);
-                }}
+                onCheckedChange={(checked) =>
+                  choosePoint(checked ? { x: 96, y: 64 } : null)
+                }
               />
               <ControlSubgroup label="Arrow">
                 <ToggleControl
@@ -553,9 +541,7 @@ const FloatingUiScratchpad = () => {
                   ariaLabel="Arrow visible"
                   name="arrow"
                   checked={controls().arrowVisible}
-                  onCheckedChange={(checked) => {
-                    void chooseArrowVisible(checked);
-                  }}
+                  onCheckedChange={chooseArrowVisible}
                 />
                 <NumberControl
                   label="Base"
@@ -563,9 +549,7 @@ const FloatingUiScratchpad = () => {
                   name="arrow-base"
                   value={controls().arrowBase}
                   min={0}
-                  onValueChange={(value) => {
-                    void chooseArrowBase(value);
-                  }}
+                  onValueChange={chooseArrowBase}
                 />
                 <NumberControl
                   label="Depth"
@@ -573,9 +557,7 @@ const FloatingUiScratchpad = () => {
                   name="arrow-depth"
                   value={controls().arrowDepth}
                   min={0}
-                  onValueChange={(value) => {
-                    void chooseArrowDepth(value);
-                  }}
+                  onValueChange={chooseArrowDepth}
                 />
               </ControlSubgroup>
             </ControlGroup>
@@ -586,9 +568,7 @@ const FloatingUiScratchpad = () => {
                   testId="control-tether-enabled"
                   checked={tetherEnabled()}
                   skeleton={persistedTether() === undefined}
-                  onCheckedChange={(checked) => {
-                    void chooseTetherEnabled(checked);
-                  }}
+                  onCheckedChange={chooseTetherEnabled}
                 >
                   Enable tether
                 </Checkbox>
@@ -604,11 +584,9 @@ const FloatingUiScratchpad = () => {
                   columns={1}
                   gap={2}
                   value={enabledMiddleware()}
-                  onValueChange={(enabled) => {
-                    void chooseMiddleware(
-                      enabled as readonly TetherMiddleware[],
-                    );
-                  }}
+                  onValueChange={(enabled) =>
+                    chooseMiddleware(enabled as readonly TetherMiddleware[])
+                  }
                 >
                   <For each={TETHER_MIDDLEWARE_CARDS}>
                     {(card) => (
@@ -647,9 +625,7 @@ const FloatingUiScratchpad = () => {
                   columns={1}
                   gap={2}
                   value={controls().flipMode}
-                  onValueChange={(mode) => {
-                    void chooseFlipMode(mode as FlipMode);
-                  }}
+                  onValueChange={(mode) => chooseFlipMode(mode as FlipMode)}
                   aria-label="Flip fallbacks"
                 >
                   <For each={FLIP_MODE_CARDS}>
@@ -688,9 +664,7 @@ const FloatingUiScratchpad = () => {
               color="danger"
               variant="outline"
               class={css.reset}
-              onClick={() => {
-                void resetControls();
-              }}
+              onClick={resetControls}
             >
               Reset controls
             </Button>

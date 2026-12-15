@@ -29,7 +29,7 @@ export const ThemeSettings = () => (
 // One `RadioCards` card per built-in theme.
 const ThemePicker = () => {
   const theme = useClientValue($theme, null);
-  const setTheme = useAction($setTheme);
+  const [setTheme] = useAction($setTheme);
 
   // The server can't know the persisted preference. A skeleton beats
   // flashing the wrong selection.
@@ -64,7 +64,7 @@ const ThemePicker = () => {
 // like the other resets on the page.
 const ResetTheme = () => {
   const theme = useClientValue($theme);
-  const setTheme = useAction($setTheme);
+  const [setTheme] = useAction($setTheme);
 
   return (
     <ResetButton

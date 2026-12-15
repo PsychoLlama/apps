@@ -17,9 +17,9 @@ import { CameraView } from './camera-view';
 export const CameraSession: Component = () => {
   const camera = useValue($camera);
   const stream = useClientValue($liveCamera);
-  const stopScan = useAction($scanStopped);
-  const toggleTorch = useAction($toggleTorch);
-  const setZoom = useAction($setZoom);
+  const [stopScan] = useAction($scanStopped);
+  const [toggleTorch] = useAction($toggleTorch);
+  const [setZoom] = useAction($setZoom);
 
   return (
     // A failed request yields no stream, and lands as `error` on the
@@ -28,12 +28,12 @@ export const CameraSession: Component = () => {
       {(live) => (
         <CameraView
           stream={live()}
-          onCancel={() => void stopScan()}
+          onCancel={stopScan}
           torchSupported={camera().torch.supported}
           torchOn={camera().torch.on}
-          onToggleTorch={() => void toggleTorch(!camera().torch.on)}
+          onToggleTorch={() => toggleTorch(!camera().torch.on)}
           zoom={camera().zoom}
-          onZoom={(level) => void setZoom(level)}
+          onZoom={setZoom}
         />
       )}
     </Show>

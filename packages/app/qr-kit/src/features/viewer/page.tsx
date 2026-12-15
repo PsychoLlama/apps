@@ -38,15 +38,15 @@ export const ViewerPage: Component = () => {
   const navigate = useNavigate();
   const mounted = useClientValue($onClient, false);
   const loaded = useValue($loadedResult);
-  const load = useAction($loadResult);
-  const startScan = useAction($scanRequested);
+  const [load] = useAction($loadResult);
+  const [startScan] = useAction($scanRequested);
 
   // The fragment never reaches the server, so the pre-render can't know
   // whether there's a scan. Nothing shows until the client can say.
   const scan = createMemo(() => (mounted() ? readResult(location.hash) : null));
 
   createEffect(scan, (requested) => {
-    if (requested) void load(requested);
+    if (requested) load(requested);
   });
 
   // The loaded result, but only while it's the one the address names. A
@@ -75,7 +75,7 @@ export const ViewerPage: Component = () => {
   // Ask for the camera, then go home, where the standing request opens
   // the scanner without another tap.
   const scanAgain = () => {
-    void startScan();
+    startScan();
     navigate('/');
   };
 

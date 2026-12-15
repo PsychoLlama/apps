@@ -45,7 +45,7 @@ interface CameraViewProps {
  * and leaves for the code's result page.
  */
 export const CameraView: Component<CameraViewProps> = (props) => {
-  const finishScan = useAction($finishScan);
+  const [finishScan] = useAction($finishScan);
   const navigate = useNavigate();
   const railUpright = useClientValue($railUpright);
 
@@ -129,7 +129,7 @@ export const CameraView: Component<CameraViewProps> = (props) => {
           starts the moment it's live. */}
       <DecodeLoop
         video={videoEl}
-        onHit={(result) => void finishScan(result, navigate)}
+        onHit={(result) => finishScan(result, navigate)}
       />
 
       <Flex as="div" testId="reader-controls" class={css.controls}>

@@ -40,7 +40,7 @@ export const AppearanceSettings = () => (
 
 const AppearancePicker = () => {
   const appearance = useClientValue($appearance, null);
-  const setAppearance = useAction($setAppearance);
+  const [setAppearance] = useAction($setAppearance);
 
   // The server can't know the persisted preference. A skeleton beats
   // flashing the wrong selection.
@@ -74,7 +74,7 @@ const AppearancePicker = () => {
 // preference is read off `<html>`, like the log filter's reset.
 const ResetAppearance = () => {
   const appearance = useClientValue($appearance);
-  const setAppearance = useAction($setAppearance);
+  const [setAppearance] = useAction($setAppearance);
 
   return (
     <ResetButton

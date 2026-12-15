@@ -29,9 +29,6 @@ export interface DraftState {
    * can. Cleared by the next edit.
    */
   tooLong: boolean;
-
-  /** Whether a code is being generated right now. */
-  generating: boolean;
 }
 
 /** The generator's form. Held by the app root, so it outlives the page. */
@@ -41,7 +38,6 @@ export const $draft = defineStore<DraftState>(() => ({
     CODE_KINDS.map((kind) => [kind, emptyValues(kind)]),
   ) as DraftState['values'],
   tooLong: false,
-  generating: false,
 }));
 
 /** Another kind of code was picked. */
@@ -75,24 +71,7 @@ export const $draftRefused = defineCommand([$draft], ([, write]) => () => {
   });
 });
 
-/** A code started or stopped being generated. */
-const $generatingChanged = defineCommand(
-  [$draft],
-  ([, write]) =>
-    (generating: boolean) => {
-      write((draft) => {
-        draft.generating = generating;
-      });
-    },
-);
-
-const inputs = gather([
-  $decoder,
-  $draft,
-  $draftRefused,
-  $recordCode,
-  $generatingChanged,
-]);
+const inputs = gather([$decoder, $draft, $draftRefused, $recordCode]);
 
 /**
  * Turn the generator's form into a code:
@@ -112,34 +91,26 @@ const inputs = gather([
 export const $generateCode = seq([
   inputs,
   task(
-    ([connection, draft, draftRefused, recordCode, generatingChanged]: ValueOf<
-      typeof inputs
-    >) =>
+    ([connection, draft, draftRefused, recordCode]: ValueOf<typeof inputs>) =>
       async (navigate: Navigator): Promise<void> => {
         const { kind } = draft;
         const content = formContent(kind, draft.values[kind]);
-        generatingChanged(true);
+        const code = {
+          text: await requestCompose(connection, content),
+          format: QR_FORMAT,
+        };
 
         try {
-          const code = {
-            text: await requestCompose(connection, content),
-            format: QR_FORMAT,
-          };
-
-          try {
-            await requestEncode(connection, code.text);
-          } catch {
-            logger.warn('Refused a code too long to generate.', { kind });
-            draftRefused();
-            return;
-          }
-
-          void recordCode({ origin: 'generated', ...code });
-          logger.info('Generated a code.', { kind });
-          navigate(resultHref(code, 'generate'));
-        } finally {
-          generatingChanged(false);
+          await requestEncode(connection, code.text);
+        } catch {
+          logger.warn('Refused a code too long to generate.', { kind });
+          draftRefused();
+          return;
         }
+
+        void recordCode({ origin: 'generated', ...code });
+        logger.info('Generated a code.', { kind });
+        navigate(resultHref(code, 'generate'));
       },
   ),
 ]);

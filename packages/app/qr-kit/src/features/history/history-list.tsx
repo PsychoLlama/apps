@@ -47,7 +47,7 @@ const ORIGIN_LABELS: Record<HistoryOrigin, string> = {
  */
 export const HistoryList: Component<HistoryListProps> = (props) => {
   const openMenu = useValue($entryMenu);
-  const toggleMenu = useAction($entryMenuToggled);
+  const [toggleMenu] = useAction($entryMenuToggled);
 
   return (
     <Flex
@@ -65,7 +65,7 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
               display="block"
               areaClass={css.area}
               open={openMenu() === entry.id}
-              onOpenChange={(open) => void toggleMenu(entry.id, open)}
+              onOpenChange={(open) => toggleMenu(entry.id, open)}
               content={
                 <ContextMenuItem
                   testId="history-entry-delete"

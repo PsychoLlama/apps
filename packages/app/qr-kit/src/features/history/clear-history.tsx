@@ -9,8 +9,8 @@ import { $clearAsked, $clearAskedChanged, $clearHistory } from './history';
  */
 export const ClearHistory: Component = () => {
   const asked = useValue($clearAsked);
-  const ask = useAction($clearAskedChanged);
-  const clear = useAction($clearHistory);
+  const [ask] = useAction($clearAskedChanged);
+  const [clear] = useAction($clearHistory);
 
   return (
     <>
@@ -18,7 +18,7 @@ export const ClearHistory: Component = () => {
         testId="clear-history"
         variant="ghost"
         color="neutral"
-        onClick={() => void ask(true)}
+        onClick={() => ask(true)}
       >
         Clear all
       </Button>
@@ -26,12 +26,12 @@ export const ClearHistory: Component = () => {
       <AlertDialog
         testId="clear-history-confirm"
         open={asked()}
-        onOpenChange={() => void ask(false)}
+        onOpenChange={() => ask(false)}
         title="Clear history?"
         description="Every saved code is erased from this device. This can't be undone."
         actionText="Clear all"
         color="danger"
-        onAction={() => void clear()}
+        onAction={clear}
       />
     </>
   );

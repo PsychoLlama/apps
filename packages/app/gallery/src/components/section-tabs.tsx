@@ -21,7 +21,7 @@ export const SectionTabs = (props: {
   sections: readonly Section[];
 }) => {
   const gallery = useValue($gallery);
-  const selectSection = useAction($sectionSelected);
+  const [selectSection] = useAction($sectionSelected);
   const slug = () => slugify(props.listing.title);
   const active = () =>
     gallery().activeSections[props.listing.title] ?? FIRST_SECTION;
@@ -29,9 +29,7 @@ export const SectionTabs = (props: {
   return (
     <TabsRoot
       value={active()}
-      onValueChange={(section) => {
-        void selectSection(props.listing.title, section);
-      }}
+      onValueChange={(section) => selectSection(props.listing.title, section)}
       testId={`gallery-tabs-${slug()}`}
     >
       <TabsList testId={`gallery-tabs-list-${slug()}`}>
