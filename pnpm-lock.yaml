@@ -208,7 +208,7 @@ catalogs:
       version: 2.6.2
     '@solidjs/meta':
       specifier: ^0.29.4
-      version: 0.29.4
+      version: 0.29.8
     '@solidjs/router':
       specifier: ^1.0.0
       version: 1.0.3
@@ -473,7 +473,7 @@ importers:
         version: link:../../lib/ui
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
         version: 1.0.3(solid-js@1.9.20)
@@ -546,7 +546,7 @@ importers:
         version: link:../../lib/ui
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
         version: 1.0.3(solid-js@1.9.20)
@@ -613,7 +613,7 @@ importers:
         version: link:../../lib/ui
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
         version: 1.0.3(solid-js@1.9.20)
@@ -723,7 +723,7 @@ importers:
         version: link:../../lib/ui
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
         version: 1.0.3(solid-js@1.9.20)
@@ -796,7 +796,7 @@ importers:
         version: link:../../lib/ui
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
         version: 1.0.3(solid-js@1.9.20)
@@ -1406,7 +1406,7 @@ importers:
         version: link:../../dev/vitest-config
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
         version: 1.0.3(solid-js@1.9.20)
@@ -1505,7 +1505,7 @@ importers:
         version: link:../state-next
       '@solidjs/meta':
         specifier: 'catalog:'
-        version: 0.29.4(solid-js@1.9.20)
+        version: 0.29.8(solid-js@1.9.20)
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -3123,8 +3123,8 @@ packages:
   '@solidjs/compiler@2.0.4':
     resolution: {integrity: sha512-RKpjb0DietZiM0vAixqJZxkGNhu0zjBzitrk5yGqKW81wLckpNJpEi4c07bZ+Z62MWLAWrh95V1zvLTG+V4eMw==}
 
-  '@solidjs/meta@0.29.4':
-    resolution: {integrity: sha512-zdIWBGpR9zGx1p1bzIPqF5Gs+Ks/BH8R6fWhmUa/dcK1L2rUC8BAcZJzNRYBQv74kScf1TSOs0EY//Vd/I0V8g==}
+  '@solidjs/meta@0.29.8':
+    resolution: {integrity: sha512-DkK5odQmnNJ/JlDFPf4rV6RaYN+G6ZtJyyb8jPmKAFT6HpRWnajYq4JaiDm/9UdY4rLKLVv+Q4ilkG1CD4x7mw==}
     peerDependencies:
       solid-js: 1.9.20
 
@@ -6629,7 +6629,7 @@ snapshots:
       '@solidjs/compiler-wasm32-wasi': 2.0.4
       '@solidjs/compiler-win32-x64-msvc': 2.0.4
 
-  '@solidjs/meta@0.29.4(solid-js@1.9.20)':
+  '@solidjs/meta@0.29.8(solid-js@1.9.20)':
     dependencies:
       solid-js: 1.9.20
 
@@ -6657,7 +6657,7 @@ snapshots:
       '@babel/traverse': 7.29.7(supports-color@10.2.2)
       '@babel/types': 7.29.8
       '@jridgewell/trace-mapping': 0.3.31
-      '@solidjs/meta': 0.29.4(solid-js@1.9.20)
+      '@solidjs/meta': 0.29.8(solid-js@1.9.20)
       '@types/babel__traverse': 7.28.0
       '@types/micromatch': 4.0.10
       cookie-es: 3.1.1
