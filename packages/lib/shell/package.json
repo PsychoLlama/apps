@@ -8,12 +8,6 @@
   "sideEffects": [
     "**/*.css.ts"
   ],
-  "imports": {
-    "#testing": {
-      "solid2": "./src/__tests__/v2/harness.tsx",
-      "default": "./src/__tests__/v1/harness.tsx"
-    }
-  },
   "exports": {
     ".": "./src/index.ts",
     "./frame.css": "./src/frame.css.ts",
@@ -24,7 +18,6 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "typecheck:solid2": "tsc -p tsconfig.solid2.json",
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
@@ -39,14 +32,14 @@
   "devDependencies": {
     "@dev/vite-plugin-pwa": "workspace:*",
     "@dev/vitest-config": "workspace:*",
-    "@solidjs/meta": "catalog:",
-    "@solidjs/router": "catalog:",
+    "@solidjs/meta": "catalog:solid2",
+    "@solidjs/router": "catalog:solid2",
     "@solidjs/testing-library": "catalog:",
     "@testing-library/user-event": "catalog:",
-    "solid-js": "catalog:"
+    "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
-    "@solidjs/meta": "catalog:",
-    "solid-js": "catalog:"
+    "@solidjs/meta": "catalog:solid2",
+    "solid-js": "catalog:solid2"
   }
 }

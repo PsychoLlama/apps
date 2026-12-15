@@ -1,13 +1,26 @@
+import { createRouter, memoryHistory } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
-import { Host } from '#testing';
 import { AppProvider } from '../context';
 import ErrorBoundaryFallback from '../error-boundary';
 
-// SiteHeader writes the document title through `@solidjs/meta`, routes
-// its breadcrumb through `@solidjs/router` and reads the app name from
-// `AppProvider`, so the fallback mounts under all three — the same
-// context the host app supplies.
+/**
+ * A router, as the host app supplies it. The children are the one page,
+ * at `/`.
+ */
+const Host = (props: { children: JSX.Element }) => {
+  const Router = createRouter({
+    routes: [{ path: '*', component: () => <>{props.children}</> }],
+    history: memoryHistory('/'),
+  });
+
+  return <Router>{(page) => <>{page.children}</>}</Router>;
+};
+
+// SiteHeader routes its breadcrumb through `@solidjs/router` and reads
+// the app name from `AppProvider`, so the fallback mounts under both —
+// the same context the host app supplies.
 const mount = (error: unknown, reset?: () => void) =>
   render(() => (
     <AppProvider value={{ name: 'Apps' }}>
