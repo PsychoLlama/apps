@@ -1,6 +1,6 @@
-import type { ParentComponent } from 'solid-js';
+import { type ParentComponent, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import clx from '@lib/classnames';
-import { omit, type JSX } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import { useTabsContext } from './context';
 import * as css from './tabs.css';

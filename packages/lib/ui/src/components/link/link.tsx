@@ -13,7 +13,9 @@
 import { RouterLink, type RouterLinkProps } from '@lib/solid-compat/router';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { defaults, dynamic, omit, type JSX } from '@lib/solid-compat';
+import { omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
+import { defaults } from '@lib/solid-compat';
 import {
   type MarginProps,
   marginPropKeys,

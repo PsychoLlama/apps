@@ -1,6 +1,7 @@
-import { createSignal, type ParentComponent } from 'solid-js';
+import { createSignal, type ParentComponent, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '@lib/solid-compat';
 import clx from '@lib/classnames';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   TabsListContext,

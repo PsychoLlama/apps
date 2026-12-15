@@ -6,9 +6,9 @@
  * given, and the body renders and styles its children.
  */
 
-import type { JSX } from '@lib/solid-compat';
-import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { fireEvent, render, screen } from '@solidjs/testing-library';
 import {
   FloatingRoot,
   FloatingBody,

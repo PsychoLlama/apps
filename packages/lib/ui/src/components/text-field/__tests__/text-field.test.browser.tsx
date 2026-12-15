@@ -1,5 +1,5 @@
-import type { JSX } from '@lib/solid-compat';
 import { createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { render, screen } from '@solidjs/testing-library';
 import { userEvent } from 'vitest/browser';
 import TextField from '../text-field';

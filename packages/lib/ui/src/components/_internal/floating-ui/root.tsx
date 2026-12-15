@@ -1,6 +1,6 @@
-import { createSignal, untrack, type Accessor } from 'solid-js';
+import { createSignal, untrack, type Accessor, omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
 import clx from '@lib/classnames';
-import { dynamic, omit, type JSX } from '@lib/solid-compat';
 import { type TestIdProps } from '../../../props/test-id';
 import { FloatingContext, useFloatingContext } from './context';
 import { type TetherState } from './tether/use-tether';

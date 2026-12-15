@@ -12,8 +12,12 @@
  * half lives here, and only the window's tether may hold it.
  */
 
-import { useContext, type Accessor, type Signal } from 'solid-js';
-import { createContext } from '@lib/solid-compat';
+import {
+  useContext,
+  type Accessor,
+  type Signal,
+  createContext,
+} from 'solid-js';
 import { assert } from '@lib/assert';
 import type { FloatingRootDisplay } from './root';
 import type { TetherState } from './tether/use-tether';

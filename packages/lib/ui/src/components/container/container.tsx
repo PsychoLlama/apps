@@ -14,7 +14,9 @@
  */
 
 import clx from '@lib/classnames';
-import { defaults, dynamic, isStatic, omit, type JSX } from '@lib/solid-compat';
+import { isStatic, omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
+import { defaults } from '@lib/solid-compat';
 import {
   boxPropKeys,
   resolveBoxClasses,

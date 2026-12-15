@@ -1,4 +1,4 @@
-import { merge } from '@lib/solid-compat';
+import { merge } from 'solid-js';
 import * as css from './skeleton.css';
 
 export interface SkeletonProps {

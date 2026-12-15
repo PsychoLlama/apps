@@ -1,6 +1,7 @@
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { dynamic, isStatic, omit, type JSX } from '@lib/solid-compat';
+import { isStatic, omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
 import {
   boxPropKeys,
   resolveBoxClasses,

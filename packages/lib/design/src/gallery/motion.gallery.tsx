@@ -1,8 +1,7 @@
-import { createSignal, Show } from 'solid-js';
+import { createSignal, Show, onSettled } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import type { GalleryAxis, Listing } from '#gallery';
 import { entrance, exit, standard } from '@lib/design';
-import { onSettled } from '@lib/solid-compat';
 import { durationValues } from '../tokens/motion.css';
 import * as css from './motion.gallery.css';
 

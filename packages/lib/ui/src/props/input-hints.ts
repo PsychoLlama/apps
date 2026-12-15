@@ -1,4 +1,4 @@
-import type { JSX } from '@lib/solid-compat';
+import type { JSX } from '@solidjs/web';
 
 /**
  * Required platform hints for text input components — a forcing

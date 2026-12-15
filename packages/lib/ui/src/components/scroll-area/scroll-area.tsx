@@ -61,17 +61,18 @@
  * @see https://www.radix-ui.com/primitives/docs/components/scroll-area
  */
 
-import { createSignal, onCleanup, Show } from 'solid-js';
-import type { ParentComponent } from 'solid-js';
+import {
+  createSignal,
+  onCleanup,
+  Show,
+  type ParentComponent,
+  createEffect,
+  omit,
+} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { batch, defaults } from '@lib/solid-compat';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
-import {
-  batch,
-  createEffect,
-  defaults,
-  omit,
-  type JSX,
-} from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

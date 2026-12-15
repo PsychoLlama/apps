@@ -44,15 +44,15 @@
  * @see https://www.radix-ui.com/themes/docs/components/alert-dialog
  */
 
-import { Show } from 'solid-js';
-import type { Component } from 'solid-js';
+import { Show, type Component, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '@lib/solid-compat';
 import Button from '../button/button';
 import Dialog, { type DialogAlign, type DialogSize } from '../dialog/dialog';
 import Flex from '../flex/flex';
 import type { ButtonColor } from '../../props/button';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import * as css from './alert-dialog.css';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 
 /**
  * `AlertDialog` props. Renders a modal dialog with a required

@@ -9,7 +9,8 @@
  * hydration walk entirely: the server emits it, the client leaves it alone.
  */
 
-import { NoHydration, type JSX } from '@lib/solid-compat';
+import { NoHydration } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 export interface NoScriptProps {
   /**

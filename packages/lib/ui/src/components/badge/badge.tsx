@@ -9,9 +9,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/badge
  */
 
-import type { ParentComponent } from 'solid-js';
+import { type ParentComponent, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '@lib/solid-compat';
 import clx from '@lib/classnames';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

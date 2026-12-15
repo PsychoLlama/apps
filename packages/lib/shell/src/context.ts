@@ -5,8 +5,7 @@
  */
 
 import { assert } from '@lib/assert';
-import { useContext } from 'solid-js';
-import { createContext } from '@lib/solid-compat';
+import { useContext, createContext } from 'solid-js';
 
 /** Standard fields every app hands the shell. */
 export interface AppConfig {

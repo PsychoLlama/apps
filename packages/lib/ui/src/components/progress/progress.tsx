@@ -22,10 +22,11 @@
  * @see https://www.radix-ui.com/primitives/docs/components/progress
  */
 
-import type { Component } from 'solid-js';
+import { type Component, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '@lib/solid-compat';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

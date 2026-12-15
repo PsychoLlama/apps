@@ -1,4 +1,4 @@
-import type { JSX } from '@lib/solid-compat';
+import type { JSX } from '@solidjs/web';
 
 /**
  * Behavioral tests for ScrollArea.

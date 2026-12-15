@@ -1,5 +1,4 @@
-import { type Accessor } from 'solid-js';
-import { createEffect } from '@lib/solid-compat';
+import { type Accessor, createEffect } from 'solid-js';
 
 /**
  * What a global listener can attach to: the objects a component reaches
