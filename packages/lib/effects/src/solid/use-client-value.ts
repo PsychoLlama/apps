@@ -18,15 +18,6 @@ export interface ClientValue<Value> {
   readonly ready: boolean;
 }
 
-/** Options for {@link useClientValue}. */
-export interface ClientValueOptions<Initial> {
-  /**
-   * Read until the plan resolves, on the server and the client alike, so
-   * it must render the same in both. Defaults to `undefined`.
-   */
-  readonly initial?: Initial;
-}
-
 // Where the value stands. Objects, so an output of `undefined` still
 // counts as ready, and a function isn't taken for an updater.
 type Progress<Initial> =
@@ -43,12 +34,15 @@ type Progress<Initial> =
  * whether or not anything reads the value, so it holds a plan run only
  * for its lifetime just as well.
  *
- * Reads through the output's kind, like `useValue`. Options are
- * read once.
+ * `initial` is read until the plan resolves, on the server and the
+ * client alike, so it must render the same in both. It is read once,
+ * and defaults to `undefined`.
+ *
+ * Reads through the output's kind, like `useValue`.
  */
 export const useClientValue = <Output, Initial = undefined>(
   plan: Plan<void, Output>,
-  options?: ClientValueOptions<Initial>,
+  initial?: Initial,
 ): ClientValue<Reduce<Output> | Initial> => {
   const controller = useController();
   const throwToBoundary = useThrowToBoundary();
@@ -57,7 +51,7 @@ export const useClientValue = <Output, Initial = undefined>(
 
   const [progress, setProgress] = createSignal<Progress<Initial>>({
     state: 'waiting',
-    value: options?.initial,
+    value: initial,
   });
 
   // Untracked: tasks may read signals as they compute, and those belong

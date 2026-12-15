@@ -25,7 +25,9 @@ import { outputDirs } from './output.ts';
 import {
   solid,
   solid2,
+  solid2Start,
   solidStart,
+  watchSolid2Errors,
   type Configure,
   type SolidPluginOptions,
   type SolidStartPluginOptions,
@@ -59,21 +61,9 @@ export type PackageOptions = (Solid1Options | Solid2Options) & {
   type?: 'package';
 };
 
-/**
- * A deployed app, built with SolidStart. Every page under `src/routes`
- * is prerendered to static HTML.
- *
- * Solid 1 only for now. SolidStart has no release for Solid 2.
- */
-export interface AppOptions extends Solid1Options {
+/** What every app can ask for, whichever Solid it builds with. */
+interface AppBaseOptions {
   type: 'app';
-
-  /**
-   * Edits SolidStart options, after the house defaults (dev overlay off).
-   * Its file router and server environments expect an `src/app.tsx`, and
-   * don't run under vitest.
-   */
-  solidStart?: Configure<SolidStartPluginOptions>;
 
   /** Emit a web app manifest with raster icons. */
   pwa?: PwaManifestConfig;
@@ -94,6 +84,29 @@ export interface AppOptions extends Solid1Options {
   headers?: HeadersConfig;
 }
 
+/** An app on Solid 1, built with SolidStart. */
+interface Solid1AppOptions extends AppBaseOptions, Solid1Options {
+  /**
+   * Edits SolidStart options, after the house defaults (dev overlay off).
+   * Its file router and server environments expect an `src/app.tsx`, and
+   * don't run under vitest.
+   */
+  solidStart?: Configure<SolidStartPluginOptions>;
+}
+
+/**
+ * An app on Solid 2, built with its Vite plugin's start mode. SolidStart
+ * has no release for Solid 2. The app is `src/app.tsx`, rendered inside
+ * `src/document.tsx`.
+ */
+interface Solid2AppOptions extends AppBaseOptions, Solid2Options {}
+
+/**
+ * A deployed app. Every page under `src/routes` is prerendered to
+ * static HTML.
+ */
+export type AppOptions = Solid1AppOptions | Solid2AppOptions;
+
 export type SubstrateOptions = PackageOptions | AppOptions;
 
 /**
@@ -109,12 +122,7 @@ export type SubstrateOptions = PackageOptions | AppOptions;
 export const substrate = (options: SubstrateOptions): PluginOption[] => {
   const app = options.type === 'app' ? options : undefined;
 
-  /** The Solid compiler, for whichever version was asked for. */
-  const compiler = app
-    ? solidStart(app.solid, app.solidStart)
-    : options.solidVersion === 2
-      ? solid2()
-      : solid(options.solid);
+  const compiler = compilerFor(options);
 
   /**
    * One scan of `src/routes`, shared by the manifest, the prerenderer and
@@ -149,7 +157,11 @@ export const substrate = (options: SubstrateOptions): PluginOption[] => {
 
     // Ahead of the service worker, whose offline manifest lists the
     // prerendered pages.
-    routes && prerender({ routes }),
+    routes &&
+      prerender({
+        routes,
+        watchErrors: options.solidVersion === 2 ? watchSolid2Errors : undefined,
+      }),
     app?.serviceWorker && serviceWorker(app.serviceWorker),
     routes && appRedirects(routes, app.redirects),
     app && headers(app.headers),
@@ -159,6 +171,17 @@ export const substrate = (options: SubstrateOptions): PluginOption[] => {
     app && outputDirs(),
     app && browserLogs(),
   ];
+};
+
+/** The Solid compiler, for whichever version and kind was asked for. */
+const compilerFor = (options: SubstrateOptions): PluginOption => {
+  if (options.solidVersion === 2) {
+    return options.type === 'app' ? solid2Start() : solid2();
+  }
+
+  return options.type === 'app'
+    ? solidStart(options.solid, options.solidStart)
+    : solid(options.solid);
 };
 
 /**

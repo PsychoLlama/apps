@@ -6,6 +6,9 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 - `substrate()`: drop the `solidVersion` option, the Solid 1 compiler (`solid()`, `vite-plugin-solid`) and the `Solid1Options`/`Solid2Options` split.
 - `substrate()`: drop the Babel pass that erases overload signatures (`@dev/babel-plugin-erase-overload-signatures`) once Solid 2's refresh handles them or components stop using them.
+- `substrate()`: drop SolidStart (`solidStart()`, `@solidjs/start`, `Solid1AppOptions`), leaving start mode (`solid2Start()`) as the only way an app builds.
+- `substrate()`: drop `appSolid2`'s `dedupe` of `@solidjs/router` and `@solidjs/meta` once no library depends on their Solid 1 releases.
+- Prerender errors: revisit how a page that errors fails the build (`@dev/vite-plugin-prerender`'s `watchErrors`, `watchSolid2Errors`, `productionErrorBoundary: false`, and the server-side rethrow in `@lib/effects-next`'s `ErrorBoundary`), since Solid 2's plugin has its own error handling that may make some of it obsolete.
 - `substrate()`: drop the `solid2` export condition (`SOLID_2_CONDITION`, `solid2Condition`) once nothing exports under it.
 - `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one, remove the Solid 1 entries, and drop the `@1` from the `solid-js` and `@solidjs/router` overrides and the `@0` from `@solidjs/meta`'s.
 
@@ -13,7 +16,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 - `@dev/vitest-config`: delete the `unit-dual` and `browser-dual` presets and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
 - `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig`, `unitConfig` and `browserConfig`, and turn Vitest's typecheck back on unconditionally.
-- `@lib/ui`, `@lib/runtime-config`, `@lib/theme` and `@lib/shell`: go back to `@dev/vitest-config/unit` and `/browser` from the dual presets.
+- `@lib/ui`, `@lib/runtime-config`, `@lib/theme`, `@lib/shell` and `@app/settings`: go back to `@dev/vitest-config/unit` and `/browser` from the dual presets.
 - `@lib/effects-next`: replace its standalone Vitest config with the shared presets.
 
 ## Types
@@ -36,6 +39,9 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/runtime-config`: delete `src/effects/v1`, fold `src/effects/v2` into `observe-option.ts` and its test, and drop the `#effects` imports.
 - `@lib/theme`: delete `src/behavior/v1` and `v2`, importing `@lib/effects` and `@lib/state` directly in the behaviors and their tests, and drop the `#effects` imports.
 - `@lib/theme`: delete `src/components/meta/v1`, move `v2`'s `Appearance` and `Prelude` up beside `ThemeMeta`, and drop the `#meta` imports.
+- `@app/settings`'s log filter: disable Reset again while a reset is in flight, which it lost when `@lib/effects`'s `pending` had no counterpart on `@lib/effects-next`'s `useAction`; how an action reports that is still to be designed.
+- `@app/settings`: delete `src/effects/v1` and `v2`, importing `@lib/effects` and `@lib/state` directly in the plans, their tests and the controls, and drop the `#effects` imports.
 - `@lib/shell`: delete `src/__tests__/v1`, fold `v2`'s `Host` into the test that uses it, and drop the `#testing` import.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
+- Dev-mode warnings: fix what Solid 2 logs in each app's dev server and browser console, left until every app has moved.

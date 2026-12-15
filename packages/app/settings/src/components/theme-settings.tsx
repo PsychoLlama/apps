@@ -1,6 +1,6 @@
 import { For } from 'solid-js';
 import clx from '@lib/classnames';
-import { useAction, useClientValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '#effects/solid';
 import { RadioCardsItem, RadioCardsRoot } from '@lib/ui';
 import { DEFAULT_THEME_ID, THEMES, type ThemeId } from '@lib/theme';
 import { $setTheme, $theme } from '@lib/theme/behavior';
@@ -28,7 +28,7 @@ export const ThemeSettings = () => (
 
 // One `RadioCards` card per built-in theme.
 const ThemePicker = () => {
-  const theme = useClientValue($theme, { initial: null });
+  const theme = useClientValue($theme, null);
   const setTheme = useAction($setTheme);
 
   // The server can't know the persisted preference. A skeleton beats
@@ -38,7 +38,7 @@ const ThemePicker = () => {
       testId="theme-picker"
       name="theme"
       value={theme()}
-      skeleton={!theme.ready}
+      skeleton={theme() === null}
       onValueChange={(next) => setTheme(next as ThemeId)}
       gap={3}
       class={css.root}
@@ -70,7 +70,7 @@ const ResetTheme = () => {
     <ResetButton
       testId="theme-picker-reset"
       label="Reset theme"
-      ready={theme.ready}
+      ready={theme() !== undefined}
       disabled={theme() === DEFAULT_THEME_ID}
       onReset={() => setTheme(DEFAULT_THEME_ID)}
     />

@@ -514,9 +514,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects':
+      '@lib/effects-next':
         specifier: workspace:*
-        version: link:../../lib/effects
+        version: link:../../lib/effects-next
       '@lib/gallery':
         specifier: workspace:*
         version: link:../../lib/gallery
@@ -532,12 +532,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/solid-compat':
+      '@lib/state-next':
         specifier: workspace:*
-        version: link:../../lib/solid-compat
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../../lib/state
+        version: link:../../lib/state-next
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -545,23 +542,20 @@ importers:
         specifier: workspace:*
         version: link:../../lib/ui
       '@solidjs/meta':
-        specifier: 'catalog:'
-        version: 0.29.8(solid-js@1.9.21)
+        specifier: catalog:solid2
+        version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
-        specifier: 'catalog:'
-        version: 1.0.3(solid-js@1.9.21)
-      '@solidjs/start':
-        specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.21))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.21)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        specifier: catalog:solid2
+        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+      '@solidjs/web':
+        specifier: catalog:solid2
+        version: 2.0.5(solid-js@2.0.5)
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
-      vite:
-        specifier: ^8.0.0
-        version: 8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        specifier: catalog:solid2
+        version: 2.0.5
     devDependencies:
       '@dev/vite-plugin-substrate':
         specifier: workspace:*
@@ -569,9 +563,15 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+      filesystem-routing:
+        specifier: 'catalog:'
+        version: 0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vite:
+        specifier: ^8.0.0
+        version: 8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.173.1(@types/node@26.1.2)(vitest@5.1.2)
@@ -879,6 +879,9 @@ importers:
       '@lib/effects':
         specifier: workspace:*
         version: link:../../lib/effects
+      '@lib/effects-next':
+        specifier: workspace:*
+        version: link:../../lib/effects-next
       '@lib/holz-idb-backend':
         specifier: workspace:*
         version: link:../../lib/holz-idb-backend
@@ -888,9 +891,15 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../../lib/solid-compat
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
+      '@lib/state-next':
+        specifier: workspace:*
+        version: link:../../lib/state-next
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -907,6 +916,15 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+      '@lib/assert':
+        specifier: workspace:*
+        version: link:../../lib/assert
+      '@solidjs/testing-library':
+        specifier: 'catalog:'
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.15(@testing-library/dom@10.4.2)
 
   packages/dev/babel-plugin-erase-overload-signatures: {}
 
@@ -3213,10 +3231,6 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
-
-  '@testing-library/dom@10.4.1':
-    resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}
-    engines: {node: '>=18'}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -6689,7 +6703,7 @@ snapshots:
 
   '@solidjs/testing-library@0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)':
     dependencies:
-      '@testing-library/dom': 10.4.1
+      '@testing-library/dom': 10.4.2
       solid-js: 1.9.21
     optionalDependencies:
       '@solidjs/router': 1.0.3(solid-js@1.9.21)
@@ -6745,17 +6759,6 @@ snapshots:
   '@speed-highlight/core@1.2.24': {}
 
   '@standard-schema/spec@1.1.0': {}
-
-  '@testing-library/dom@10.4.1':
-    dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.7
-      '@types/aria-query': 5.0.4
-      aria-query: 5.3.0
-      dom-accessibility-api: 0.5.16
-      lz-string: 1.5.0
-      picocolors: 1.1.1
-      pretty-format: 27.5.1
 
   '@testing-library/dom@10.4.2':
     dependencies:

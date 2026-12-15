@@ -102,7 +102,7 @@ describe('useClientValue', () => {
     const gate = Promise.withResolvers<number>();
 
     const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => gate.promise]), { initial: 'none' }),
+      useClientValue(pipe([() => gate.promise]), 'none'),
     );
 
     expectTypeOf(tree.result).toEqualTypeOf<ClientValue<number | string>>();
@@ -122,7 +122,7 @@ describe('useClientValue', () => {
     await using controller = createTestController();
 
     const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => 1]), {}),
+      useClientValue(pipe([() => 1])),
     );
 
     expectTypeOf(tree.result).toEqualTypeOf<ClientValue<number | undefined>>();
@@ -134,7 +134,7 @@ describe('useClientValue', () => {
     await using controller = createTestController();
 
     const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => undefined]), { initial: 'none' }),
+      useClientValue(pipe([() => undefined]), 'none'),
     );
 
     tree.mount();
@@ -150,7 +150,7 @@ describe('useClientValue', () => {
     const seen = vi.fn();
 
     const tree = renderUnmounted(controller, () => {
-      const output = useClientValue(pipe([() => 1]), { initial: 0 });
+      const output = useClientValue(pipe([() => 1]), 0);
       createEffect(() => {
         seen(output.ready, output());
       });

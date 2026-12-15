@@ -1,4 +1,4 @@
-import { pipe } from '@lib/effects';
+import { task } from '#effects';
 import {
   environment,
   getDefaultValue,
@@ -17,23 +17,23 @@ export const defaultLogFilter = getDefaultValue(filter).pattern;
  * any browsing context land here, this tab's own writes included.
  * Releasing the plan drops the subscription.
  */
-export const $logFilter = pipe([() => observeOption(filter)]);
+export const $logFilter = task(() => observeOption(filter));
 
 /**
  * Persist a new log filter pattern as the active environment's override.
  * The write echoes back through the subscription `$logFilter` holds.
  */
-export const $updateFilter = pipe([
+export const $updateFilter = task(
   () =>
     (pattern: string): Promise<void> =>
       updateConfig(filter, { [environment]: { pattern } }),
-]);
+);
 
 /**
  * Clear the log filter override for the active environment only, reverting
  * it to the built-in default. Other environments keep their overrides. The
  * reset echoes back through the subscription `$logFilter` holds.
  */
-export const $resetFilter = pipe([
+export const $resetFilter = task(
   () => (): Promise<void> => reset(filter, [environment]),
-]);
+);

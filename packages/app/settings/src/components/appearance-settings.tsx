@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useClientValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '#effects/solid';
 import { SegmentedControlItem, SegmentedControlRoot } from '@lib/ui';
 import type { ColorSchemeOption } from '@lib/theme';
 import { $appearance, $setAppearance } from '@lib/theme/behavior';
@@ -39,7 +39,7 @@ export const AppearanceSettings = () => (
 );
 
 const AppearancePicker = () => {
-  const appearance = useClientValue($appearance, { initial: null });
+  const appearance = useClientValue($appearance, null);
   const setAppearance = useAction($setAppearance);
 
   // The server can't know the persisted preference. A skeleton beats
@@ -49,7 +49,7 @@ const AppearancePicker = () => {
       testId="appearance-picker"
       name="appearance"
       value={appearance()}
-      skeleton={!appearance.ready}
+      skeleton={appearance() === null}
       onValueChange={(next) => setAppearance(next as ColorSchemeOption)}
       class={css.control}
       aria-labelledby={headingId}
@@ -80,7 +80,7 @@ const ResetAppearance = () => {
     <ResetButton
       testId="appearance-picker-reset"
       label="Reset appearance"
-      ready={appearance.ready}
+      ready={appearance() !== undefined}
       disabled={appearance() === 'system'}
       onReset={() => setAppearance('system')}
     />

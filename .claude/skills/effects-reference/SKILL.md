@@ -32,7 +32,7 @@ description: Reference docs for `@lib/effects` — plans composed from plain-fun
 
 - `<EffectsRoot>`: Wrap the app once at its root. Each root is an isolated cache of plans.
 - `useValue($plan)`: Read a `sync` plan during render, on the server and client alike. Returns an accessor.
-- `useClientValue($plan, options?)`: Read a plan once the client mounts, without suspending. Returns an accessor reading `options.initial` (default `undefined`) until then; gate on `.ready`.
+- `useClientValue($plan, initial?)`: Read a plan once the client mounts, without suspending. Returns an accessor reading `initial` (default `undefined`) until then; gate on `.ready`.
 - `useAction($plan)`: Call a plan's output as a function from event handlers. Returns a callable with reactive `pending`, `latest`, and `error`.
 - Each hook holds its plan for the component's lifetime. Failures reach the nearest `ErrorBoundary`.
 - Reading a plan only to hold it is fine: call `useValue` or `useClientValue` and ignore the result.

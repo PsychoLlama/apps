@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController, flush } from '#effects/testing';
 import {
   $closeDeletedNotice,
   $deletedNoticeOpen,
@@ -21,6 +21,7 @@ describe('$logsDeleted', () => {
     const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
 
     logsDeleted();
+    flush();
 
     expect(deletedNoticeOpen()).toBe(true);
   });
@@ -35,6 +36,7 @@ describe('$closeDeletedNotice', () => {
 
     logsDeleted();
     closeNotice();
+    flush();
 
     expect(deletedNoticeOpen()).toBe(false);
   });

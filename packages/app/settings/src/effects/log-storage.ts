@@ -1,4 +1,4 @@
-import { collect } from '@lib/effects';
+import { seq, task } from '#effects';
 import { createLogger } from '@lib/observability';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';
@@ -11,11 +11,11 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  * still buffered in a backend land afterward, so the archive is rarely
  * empty for long.
  */
-export const $deleteLogs = collect(
-  [$logsDeleted],
-  (logsDeleted) => async (): Promise<void> => {
+export const $deleteLogs = seq([
+  $logsDeleted,
+  task((logsDeleted: () => void) => async (): Promise<void> => {
     await deleteDatabase(LOGS_DATABASE.name);
     logger.info('Logs deleted.');
     logsDeleted();
-  },
-);
+  }),
+]);

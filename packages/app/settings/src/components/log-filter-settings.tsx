@@ -1,4 +1,4 @@
-import { useAction, useClientValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '#effects/solid';
 import { Code, Flex, Heading, Link, Text, TextField } from '@lib/ui';
 import { ResetButton } from './reset-button';
 import {
@@ -38,10 +38,8 @@ export const LogFilterSettings = () => {
           <ResetButton
             testId="advanced-log-filter-reset"
             label="Reset log filter"
-            ready={logFilter.ready}
-            disabled={
-              resetFilter.pending || logFilter()?.pattern === defaultLogFilter
-            }
+            ready={logFilter() !== undefined}
+            disabled={logFilter()?.pattern === defaultLogFilter}
             onReset={resetFilter}
           />
         </Flex>
@@ -62,7 +60,7 @@ export const LogFilterSettings = () => {
         testId="advanced-log-filter"
         aria-labelledby={headingId}
         value={logFilter()?.pattern}
-        skeleton={!logFilter.ready}
+        skeleton={logFilter() === undefined}
         placeholder="*"
         autocomplete="off"
         autocapitalize="off"
