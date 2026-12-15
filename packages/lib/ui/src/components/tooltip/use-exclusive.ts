@@ -31,7 +31,13 @@ const SKIP_DELAY_MS = 300;
 // provider would be one more thing for a call site to remember. Only
 // ever written from the client's events, so the server never carries
 // one render's tooltip into the next.
-const [holder, setHolder] = createSignal<string | null>(null);
+//
+// A tooltip that unmounts while showing gives the page up from its
+// cleanup, which Solid 2 refuses unless the signal allows it. Solid 1
+// has no such option and ignores it; `name` is there because both
+// versions know it, which is what lets one object type-check on each.
+const HOLDER = { name: 'holder', ownedWrite: true };
+const [holder, setHolder] = createSignal<string | null>(null, HOLDER);
 
 // Whether a tooltip was showing a moment ago. Warms with every claim,
 // and cools once the page has gone `SKIP_DELAY_MS` without one.

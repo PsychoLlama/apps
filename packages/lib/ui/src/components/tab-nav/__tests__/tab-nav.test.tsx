@@ -6,21 +6,12 @@
  * where focus and event semantics behave like a real browser.
  */
 
-import { MemoryRouter, Route } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
-import type { Component } from 'solid-js';
 import { TabNavLink, TabNavRoot } from '../tab-nav';
-
-const mount = (page: Component) =>
-  render(() => (
-    <MemoryRouter>
-      <Route path="*" component={page} />
-    </MemoryRouter>
-  ));
 
 describe('TabNav', () => {
   it('renders a navigation landmark with the supplied aria-label', () => {
-    mount(() => (
+    render(() => (
       <TabNavRoot testId="nav" aria-label="Primary">
         <TabNavLink testId="nav-home" href="/" active={false}>
           Home
@@ -32,7 +23,7 @@ describe('TabNav', () => {
   });
 
   it('wraps each link in its own <li>', () => {
-    mount(() => (
+    render(() => (
       <TabNavRoot testId="nav" aria-label="Primary">
         <TabNavLink testId="nav-a" href="/a" active={false}>
           A
@@ -50,7 +41,7 @@ describe('TabNav', () => {
   });
 
   it('marks only the active link with aria-current="page" and data-active', () => {
-    mount(() => (
+    render(() => (
       <TabNavRoot testId="nav" aria-label="Primary">
         <TabNavLink testId="nav-a" href="/a" active={false}>
           A
@@ -77,7 +68,7 @@ describe('TabNav', () => {
   });
 
   it('renders each link with the expected href on the underlying anchor', () => {
-    mount(() => (
+    render(() => (
       <TabNavRoot testId="nav" aria-label="Primary">
         <TabNavLink testId="nav-one" href="/one" active={false}>
           One

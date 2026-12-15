@@ -11,7 +11,11 @@
       "solid2": "./src/v2/index.ts",
       "default": "./src/v1/index.ts"
     },
-    "./file-routes": "./src/v1/file-routes.tsx"
+    "./file-routes": "./src/v1/file-routes.tsx",
+    "./router": {
+      "solid2": "./src/v2/router.tsx",
+      "default": "./src/v1/router.tsx"
+    }
   },
   "scripts": {
     "typecheck": "tsc",

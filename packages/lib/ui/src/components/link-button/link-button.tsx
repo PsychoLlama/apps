@@ -1,15 +1,12 @@
 /**
- * Button-styled anchor built on {@link https://docs.solidjs.com/solid-router/reference/components/a | \<A\>}
- * from `@solidjs/router`. Renders a native `<a>` for the schemes the router
- * would otherwise mangle into in-app paths; inferred from `href` by default,
- * or override with `native`. See {@link LinkButtonProps.native}.
+ * Button-styled anchor the router handles. Renders a native `<a>` it
+ * leaves alone for the schemes it can't resolve; inferred from `href` by
+ * default, or override with `native`. See {@link LinkButtonProps.native}.
  */
 
-import { A, type AnchorProps } from '@solidjs/router';
-import { Dynamic } from 'solid-js/web';
-import type { ParentComponent } from 'solid-js';
+import { RouterLink, type RouterLinkProps } from '@lib/solid-compat/router';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, dynamic, omit, type JSX } from '@lib/solid-compat';
 import {
   buttonStyleDefaults,
   buttonStylePropKeys,
@@ -25,6 +22,8 @@ import {
   type NativeProps,
   nativePropKeys,
   resolveNative,
+  resolveNativeRel,
+  resolveRouterHref,
 } from '../../props/native';
 import {
   type SkeletonProps,
@@ -40,10 +39,10 @@ export interface LinkButtonProps
     SkeletonProps,
     NativeProps,
     RequiredTestIdProps,
-    AnchorProps {}
+    RouterLinkProps {}
 
 /** Anchor element styled as a button for navigation actions. */
-const LinkButton: ParentComponent<LinkButtonProps> = (rawProps) => {
+const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
   const props = defaults(rawProps, buttonStyleDefaults);
   const rest = omit(
     props,
@@ -54,10 +53,21 @@ const LinkButton: ParentComponent<LinkButtonProps> = (rawProps) => {
     ...nativePropKeys,
     'class',
     'children',
+
+    // Resolved below, and written after the spread.
+    'href',
+    'rel',
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const native = () => resolveNative(props.native, props.href);
+  const href = () => (native() ? props.href : resolveRouterHref(props.href));
+
+  // A router link with its `href` taken away has nowhere to go, and
+  // router 1's link throws without one.
+  const Tag = dynamic(() =>
+    native() || href() === undefined ? 'a' : RouterLink,
+  );
 
   const className = () =>
     clx(
@@ -73,14 +83,15 @@ const LinkButton: ParentComponent<LinkButtonProps> = (rawProps) => {
     );
 
   return (
-    <Dynamic
-      component={native() ? 'a' : A}
+    <Tag
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
+      href={href()}
+      rel={resolveNativeRel(native(), props.rel)}
     >
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };
 

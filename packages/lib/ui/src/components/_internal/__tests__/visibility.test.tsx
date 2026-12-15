@@ -38,11 +38,11 @@ describe('createVisibility', () => {
     visibility.dispose();
   });
 
-  it('returns to rest immediately without exit motion', () => {
+  it('returns to rest immediately without exit motion', async () => {
     const visibility = mountVisibility(true);
 
     visibility.setOpen(false);
-    expect(visibility.visible()).toBe(false);
+    await vi.waitFor(() => expect(visibility.visible()).toBe(false));
     expect(visibility.props['data-state']).toBeUndefined();
 
     visibility.dispose();
@@ -59,7 +59,7 @@ describe('createVisibility', () => {
     visibility.dispose();
   });
 
-  it('returns to rest immediately before the element renders', () => {
+  it('returns to rest immediately before the element renders', async () => {
     const [open, setOpen] = createSignal(true);
     const visibility = createRoot((dispose) => {
       const { visible } = createVisibility({ open, element: () => null });
@@ -67,7 +67,7 @@ describe('createVisibility', () => {
     });
 
     setOpen(false);
-    expect(visibility.visible()).toBe(false);
+    await vi.waitFor(() => expect(visibility.visible()).toBe(false));
 
     visibility.dispose();
   });

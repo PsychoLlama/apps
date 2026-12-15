@@ -206,6 +206,9 @@ catalogs:
     '@resvg/resvg-wasm':
       specifier: ^2.6.2
       version: 2.6.2
+    '@solidjs/router':
+      specifier: ^1.0.0
+      version: 1.0.0
     '@solidjs/start':
       specifier: 2.2.5
       version: 2.2.5
@@ -318,6 +321,9 @@ catalogs:
       specifier: ^4.65.0
       version: 4.173.1
   solid2:
+    '@solidjs/router':
+      specifier: 2.0.1
+      version: 2.0.1
     '@solidjs/testing-library':
       specifier: 1.0.0-rc.2
       version: 1.0.0-rc.2
@@ -333,7 +339,7 @@ catalogs:
 
 overrides:
   '@solidjs/meta': ^0.29.4
-  '@solidjs/router': ^1.0.0
+  '@solidjs/router@1': ^1.0.0
   solid-js@1: 1.9.20
   vite: ^8.0.0
 
@@ -463,7 +469,7 @@ importers:
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
@@ -536,7 +542,7 @@ importers:
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
@@ -603,7 +609,7 @@ importers:
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
@@ -713,7 +719,7 @@ importers:
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
@@ -786,7 +792,7 @@ importers:
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
@@ -1116,6 +1122,9 @@ importers:
       '@iconify/json':
         specifier: 'catalog:'
         version: 2.2.568
+      '@solidjs/router':
+        specifier: catalog:solid2
+        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/testing-library':
         specifier: catalog:solid2
         version: 1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
@@ -1204,6 +1213,10 @@ importers:
         version: 2.0.5
 
   packages/lib/gallery:
+    dependencies:
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../solid-compat
     devDependencies:
       solid-js:
         specifier: 'catalog:'
@@ -1377,7 +1390,7 @@ importers:
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/testing-library':
         specifier: 'catalog:'
@@ -1399,7 +1412,7 @@ importers:
         specifier: workspace:*
         version: link:../../dev/vitest-config
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
@@ -1530,7 +1543,7 @@ importers:
         specifier: workspace:*
         version: link:../gallery
       '@solidjs/router':
-        specifier: ^1.0.0
+        specifier: 'catalog:'
         version: 1.0.0(solid-js@1.9.20)
       '@solidjs/testing-library':
         specifier: 'catalog:'
@@ -3092,6 +3105,16 @@ packages:
     resolution: {integrity: sha512-cCSk1hvgCowiMa9bzzYWHiLu1U4E22+DfJe6/rOwAyECKrxc3jrd5QnoW3sDDJtW+e077cz/M67bPl3DqOBw1Q==}
     peerDependencies:
       solid-js: 1.9.20
+
+  '@solidjs/router@2.0.1':
+    resolution: {integrity: sha512-XFmb2A08mcvSnhKoM4x16Kt6olZMlnDUlzHA3w8nX3gpxPxOs40YP07rH2uNuTliTU7lavkcKIlpQzWzRi4yDw==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      filesystem-routing: '>=0.4.0'
+      solid-js: ^2.0.0
+    peerDependenciesMeta:
+      filesystem-routing:
+        optional: true
 
   '@solidjs/signals@2.0.5':
     resolution: {integrity: sha512-oiqlo1pQYs6YjXqmdHv7Iw8K8LPUeez0JHrLCViZg7JfPGyF+0yTjPLoI9tsW6GIla6dPwFuVX+1ChSWpuGugQ==}
@@ -6580,6 +6603,13 @@ snapshots:
   '@solidjs/router@1.0.0(solid-js@1.9.20)':
     dependencies:
       solid-js: 1.9.20
+
+  '@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)':
+    dependencies:
+      '@solidjs/web': 2.0.5(solid-js@2.0.5)
+      solid-js: 2.0.5
+    optionalDependencies:
+      filesystem-routing: 0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
 
   '@solidjs/signals@2.0.5': {}
 

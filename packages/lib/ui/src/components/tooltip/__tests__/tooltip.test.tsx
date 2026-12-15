@@ -113,7 +113,7 @@ describe('Tooltip', () => {
     expect(trigger).toHaveAttribute('aria-describedby', tooltip()?.id);
   });
 
-  it('follows a trigger swapped out under it', () => {
+  it('follows a trigger swapped out under it', async () => {
     const [swapped, setSwapped] = createSignal(false);
     render(() => (
       <Tooltip display="inline" content="Add to library" testId="tooltip">
@@ -141,7 +141,12 @@ describe('Tooltip', () => {
     );
 
     setSwapped(true);
-    expect(screen.getByTestId('after')).toHaveAttribute('aria-describedby', id);
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('after')).toHaveAttribute(
+        'aria-describedby',
+        id,
+      ),
+    );
   });
 
   // --- Dismissal ---
@@ -157,17 +162,24 @@ describe('Tooltip', () => {
     fireEvent(target, event);
   };
 
-  it('vetoes an open window on Escape, until it closes', () => {
+  it('vetoes an open window on Escape, until it closes', async () => {
     const { root, window } = setup();
     const wrapper = root();
     assert(wrapper, 'Root not rendered.');
 
     report(wrapper, 'animationstart');
+
+    // The tooltip listens for Escape once it knows it's open, and on
+    // Solid 2 that lands a tick after the report.
+    await new Promise((resolve) => setTimeout(resolve));
+
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(window()).toHaveAttribute('data-dismissed');
+    await vi.waitFor(() => expect(window()).toHaveAttribute('data-dismissed'));
 
     report(wrapper, 'animationcancel');
-    expect(window()).not.toHaveAttribute('data-dismissed');
+    await vi.waitFor(() =>
+      expect(window()).not.toHaveAttribute('data-dismissed'),
+    );
   });
 
   it('ignores Escape while closed', () => {

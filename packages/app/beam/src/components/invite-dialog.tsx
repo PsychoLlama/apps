@@ -66,7 +66,7 @@ export const InviteDialog = () => {
                 tail of the code. */}
             <TextField
               testId="invite-link"
-              readOnly
+              readonly
               aria-label="Invitation link"
               value={shown().link}
               onFocus={(event) => {

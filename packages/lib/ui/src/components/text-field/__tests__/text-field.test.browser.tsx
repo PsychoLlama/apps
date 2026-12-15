@@ -75,7 +75,7 @@ describe('TextField', () => {
     expect(wrapper.querySelectorAll(':scope > span')).toHaveLength(0);
   });
 
-  it('reactively swaps slot content when the prop is replaced', () => {
+  it('reactively swaps slot content when the prop is replaced', async () => {
     const [icon, setIcon] = createSignal(<span data-testid="icon-a">A</span>);
     render(() => <TextField {...mobile} testId="field" left={icon()} />);
 
@@ -83,11 +83,13 @@ describe('TextField', () => {
 
     setIcon(<span data-testid="icon-b">B</span>);
 
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('icon-b')).toBeInTheDocument(),
+    );
     expect(screen.queryByTestId('icon-a')).toBeNull();
-    expect(screen.getByTestId('icon-b')).toBeInTheDocument();
   });
 
-  it('reflects updates to reactive props inside slot content', () => {
+  it('reflects updates to reactive props inside slot content', async () => {
     const [label, setLabel] = createSignal('first');
     render(() => (
       <TextField
@@ -101,7 +103,9 @@ describe('TextField', () => {
 
     setLabel('second');
 
-    expect(screen.getByTestId('label')).toHaveTextContent('second');
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('label')).toHaveTextContent('second'),
+    );
   });
 
   it('renders a literal 0 in slot content', () => {
@@ -119,7 +123,7 @@ describe('TextField', () => {
     ).toHaveLength(0);
   });
 
-  it('removes the slot wrapper when its content becomes nullish', () => {
+  it('removes the slot wrapper when its content becomes nullish', async () => {
     const [icon, setIcon] = createSignal<JSX.Element>(
       <span data-testid="icon">L</span>,
     );
@@ -130,7 +134,9 @@ describe('TextField', () => {
 
     setIcon(null);
 
-    expect(wrapper.querySelectorAll(':scope > span')).toHaveLength(0);
+    await vi.waitFor(() =>
+      expect(wrapper.querySelectorAll(':scope > span')).toHaveLength(0),
+    );
   });
 
   it('reflects disabled on the input', () => {
@@ -139,7 +145,7 @@ describe('TextField', () => {
   });
 
   it('reflects readOnly on the input', () => {
-    render(() => <TextField {...mobile} testId="field" readOnly />);
+    render(() => <TextField {...mobile} testId="field" readonly />);
     expect(screen.getByTestId('field').querySelector('input')).toHaveAttribute(
       'readonly',
     );
@@ -216,7 +222,7 @@ describe('TextField', () => {
   });
 
   it('does not delegate focus when the field is readOnly', async () => {
-    render(() => <TextField {...mobile} testId="field" readOnly value="x" />);
+    render(() => <TextField {...mobile} testId="field" readonly value="x" />);
     const wrapper = screen.getByTestId('field');
     const input = wrapper.querySelector('input')!;
     const rect = wrapper.getBoundingClientRect();

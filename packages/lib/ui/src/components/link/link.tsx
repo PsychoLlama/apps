@@ -1,21 +1,19 @@
 /**
  * Link component.
  *
- * Ported from Radix UI Themes Link. Renders `<A>` from `@solidjs/router`
- * for client-side routing, or a native `<a>` for the schemes the router
- * would otherwise mangle into in-app paths (`mailto:`, `tel:`, `sms:`,
- * `blob:`). Inferred from `href` by default; override with `native`. Only
- * supports accent and neutral colors.
+ * Ported from Radix UI Themes Link. Renders a link the router handles,
+ * for client-side routing, or a native `<a>` it leaves alone for the
+ * schemes it can't resolve (`mailto:`, `tel:`, `sms:`, `blob:`).
+ * Inferred from `href` by default; override with `native`. Only supports
+ * accent and neutral colors.
  *
  * @see https://www.radix-ui.com/themes/docs/components/link
  */
 
-import { A, type AnchorProps } from '@solidjs/router';
-import { Dynamic } from 'solid-js/web';
-import type { ParentComponent } from 'solid-js';
+import { RouterLink, type RouterLinkProps } from '@lib/solid-compat/router';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { defaults, omit } from '@lib/solid-compat';
+import { defaults, dynamic, omit, type JSX } from '@lib/solid-compat';
 import {
   type MarginProps,
   marginPropKeys,
@@ -25,6 +23,8 @@ import {
   type NativeProps,
   nativePropKeys,
   resolveNative,
+  resolveNativeRel,
+  resolveRouterHref,
 } from '../../props/native';
 import {
   type TrimProps,
@@ -67,7 +67,7 @@ export interface LinkProps
     SkeletonProps,
     NativeProps,
     RequiredTestIdProps,
-    AnchorProps {
+    RouterLinkProps {
   /** Visual size on a 1–9 scale. Inherits from parent when omitted. */
   size?: TypeScale;
 
@@ -91,7 +91,7 @@ export interface LinkProps
 }
 
 /** Inline navigation link for in-app routing. */
-const Link: ParentComponent<LinkProps> = (rawProps) => {
+const Link = (rawProps: LinkProps): JSX.Element => {
   const props = defaults(rawProps, {
     underline: 'auto',
     color: 'accent',
@@ -109,6 +109,10 @@ const Link: ParentComponent<LinkProps> = (rawProps) => {
     'highContrast',
     'class',
     'children',
+
+    // Resolved below, and written after the spread.
+    'href',
+    'rel',
     ...nativePropKeys,
     ...trimPropKeys,
     ...truncatePropKeys,
@@ -121,6 +125,13 @@ const Link: ParentComponent<LinkProps> = (rawProps) => {
   const contrast = () => (props.highContrast ? 'high' : 'normal');
 
   const native = () => resolveNative(props.native, props.href);
+  const href = () => (native() ? props.href : resolveRouterHref(props.href));
+
+  // A router link with its `href` taken away has nowhere to go, and
+  // router 1's link throws without one.
+  const Tag = dynamic(() =>
+    native() || href() === undefined ? 'a' : RouterLink,
+  );
 
   const autoAlways = () =>
     props.underline === 'auto' &&
@@ -144,14 +155,15 @@ const Link: ParentComponent<LinkProps> = (rawProps) => {
     );
 
   return (
-    <Dynamic
-      component={native() ? 'a' : A}
+    <Tag
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
+      href={href()}
+      rel={resolveNativeRel(native(), props.rel)}
     >
       {props.children}
-    </Dynamic>
+    </Tag>
   );
 };
 

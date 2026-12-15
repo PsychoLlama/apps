@@ -61,11 +61,17 @@
  * @see https://www.radix-ui.com/primitives/docs/components/scroll-area
  */
 
-import { batch, createSignal, onCleanup, Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import type { ParentComponent } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
+import {
+  batch,
+  createEffect,
+  defaults,
+  omit,
+  type JSX,
+} from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -159,12 +165,8 @@ interface ScrollbarProps {
   /** Cross-axis clearance for the perpendicular scrollbar (px). */
   cornerSize: number;
 
-  /**
-   * Hand the track element back to the parent for measurement. The
-   * cleanup pass nulls the signal so the parent's ResizeObserver
-   * effect re-runs and detaches when this scrollbar unmounts.
-   */
-  ref: (el: HTMLDivElement | null) => void;
+  /** Hand the track element back to the parent for measurement. */
+  ref: (el: HTMLDivElement) => void;
 
   /** Hand the thumb element back to the parent for transform writes. */
   thumbRef: (el: HTMLDivElement | undefined) => void;
@@ -172,6 +174,36 @@ interface ScrollbarProps {
   onPointerEnter: () => void;
   onPointerLeave: () => void;
 }
+
+/** What a scrollbar hands its thumb. */
+interface ThumbProps {
+  /** Receives the thumb element, then `undefined` when it unmounts. */
+  ref: (el: HTMLDivElement | undefined) => void;
+
+  /** Which way the scrollbar runs. */
+  orientation: 'horizontal' | 'vertical';
+
+  /** The thumb's length along the scroll axis. */
+  style: JSX.CSSProperties;
+}
+
+/**
+ * A scrollbar's thumb. A component of its own so that it owns the
+ * cleanup that takes its element back: it comes and goes with overflow
+ * while the track stays.
+ */
+const Thumb = (props: ThumbProps) => {
+  onCleanup(() => props.ref(undefined));
+
+  return (
+    <div
+      ref={(el) => props.ref(el)}
+      class={css.thumb}
+      data-orientation={props.orientation}
+      style={props.style}
+    />
+  );
+};
 
 /**
  * Single scrollbar track + thumb. Local to the component so it
@@ -189,10 +221,7 @@ const Scrollbar = (props: ScrollbarProps) => {
 
   return (
     <div
-      ref={(el) => {
-        props.ref(el);
-        onCleanup(() => props.ref(null));
-      }}
+      ref={(el) => props.ref(el)}
       class={css.scrollbar}
       data-orientation={orientation()}
       data-state={props.visible ? 'visible' : 'hidden'}
@@ -202,13 +231,9 @@ const Scrollbar = (props: ScrollbarProps) => {
       onPointerLeave={() => props.onPointerLeave()}
     >
       <Show when={props.hasThumb}>
-        <div
-          ref={(el) => {
-            props.thumbRef(el);
-            onCleanup(() => props.thumbRef(undefined));
-          }}
-          class={css.thumb}
-          data-orientation={orientation()}
+        <Thumb
+          ref={(el) => props.thumbRef(el)}
+          orientation={orientation()}
           style={thumbDimensionStyle()}
         />
       </Show>
@@ -243,7 +268,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
 
   // Wrapper-only props (`class`, `style`) stay on the root so margin
   // classes and consumer-supplied wrapper styles compose correctly.
-  // Everything else — `aria-*`, `role`, `tabIndex`, `id`, native
+  // Everything else — `aria-*`, `role`, `tabindex`, `id`, native
   // event handlers like `onScroll` — forwards to the viewport so the
   // semantic and interactive surface is the scrolling region itself.
   const viewportRest = omit(
@@ -263,17 +288,23 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
   const [rootEl, setRootEl] = createSignal<HTMLDivElement | null>(null);
   const [viewportEl, setViewportEl] = createSignal<HTMLDivElement | null>(null);
   const [contentEl, setContentEl] = createSignal<HTMLDivElement | null>(null);
-  const [scrollbarXEl, setScrollbarXEl] = createSignal<HTMLDivElement | null>(
-    null,
-  );
-  const [scrollbarYEl, setScrollbarYEl] = createSignal<HTMLDivElement | null>(
-    null,
-  );
+
+  // The last track each axis mounted. Never cleared: a track that
+  // unmounts leaves its element behind, and `scrollbarXEl` and
+  // `scrollbarYEl` below are what say whether it's still there.
+  const [trackXEl, setTrackXEl] = createSignal<HTMLDivElement | null>(null);
+  const [trackYEl, setTrackYEl] = createSignal<HTMLDivElement | null>(null);
   let thumbXEl: HTMLDivElement | undefined;
   let thumbYEl: HTMLDivElement | undefined;
 
   const enableX = () => props.scrollbars !== 'vertical';
   const enableY = () => props.scrollbars !== 'horizontal';
+
+  // Each axis's track while it's mounted. Derived from the prop that
+  // mounts it rather than cleared by the track on its way out: Solid 2
+  // refuses a signal write from a cleanup.
+  const scrollbarXEl = () => (enableX() ? trackXEl() : null);
+  const scrollbarYEl = () => (enableY() ? trackYEl() : null);
 
   const [sizesX, setSizesX] = createSignal<Sizes>(ZERO_SIZES);
   const [sizesY, setSizesY] = createSignal<Sizes>(ZERO_SIZES);
@@ -827,7 +858,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
           hasThumb={hasThumbX()}
           thumbSize={getThumbSize(sizesX())}
           cornerSize={cornerWidth()}
-          ref={setScrollbarXEl}
+          ref={setTrackXEl}
           thumbRef={(el: HTMLDivElement | undefined) => (thumbXEl = el)}
           onPointerDown={(event) => startDrag('x', event)}
           onPointerEnter={() => onScrollbarPointerEnter('x')}
@@ -841,7 +872,7 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
           hasThumb={hasThumbY()}
           thumbSize={getThumbSize(sizesY())}
           cornerSize={cornerHeight()}
-          ref={setScrollbarYEl}
+          ref={setTrackYEl}
           thumbRef={(el: HTMLDivElement | undefined) => (thumbYEl = el)}
           onPointerDown={(event) => startDrag('y', event)}
           onPointerEnter={() => onScrollbarPointerEnter('y')}

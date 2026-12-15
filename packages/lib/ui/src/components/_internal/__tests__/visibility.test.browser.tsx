@@ -53,8 +53,10 @@ describe('createVisibility (animated)', () => {
     setOpen(false);
 
     // Still visible: the 100ms exit animation is running.
+    await waitFor(() =>
+      expect(surface()).toHaveAttribute('data-state', 'closed'),
+    );
     expect(visible()).toBe(true);
-    expect(surface()).toHaveAttribute('data-state', 'closed');
 
     await waitFor(() => expect(visible()).toBe(false));
     expect(surface()).not.toHaveAttribute('data-state');
@@ -71,11 +73,11 @@ describe('createVisibility (animated)', () => {
     await waitFor(() => expect(visible()).toBe(false));
   });
 
-  it('ignores an animation that ran the whole time', () => {
+  it('ignores an animation that ran the whole time', async () => {
     const { setOpen, visible } = renderHarness(fixture.constant, true);
 
     setOpen(false);
-    expect(visible()).toBe(false);
+    await waitFor(() => expect(visible()).toBe(false));
   });
 
   it('survives an open/close/open flurry mid-exit', async () => {
@@ -96,13 +98,20 @@ describe('createVisibility (animated)', () => {
   });
 
   it('plays the exit again after a full cycle', async () => {
-    const { setOpen, visible } = renderHarness(fixture.animated, true);
+    const { setOpen, visible, surface } = renderHarness(fixture.animated, true);
 
     setOpen(false);
     await waitFor(() => expect(visible()).toBe(false));
 
+    // One at a time: Solid 2 holds writes until its next flush, where
+    // an open and a close in a row would cancel out.
     setOpen(true);
+    await waitFor(() => expect(visible()).toBe(true));
+
     setOpen(false);
+    await waitFor(() =>
+      expect(surface()).toHaveAttribute('data-state', 'closed'),
+    );
     expect(visible()).toBe(true);
     await waitFor(() => expect(visible()).toBe(false));
   });

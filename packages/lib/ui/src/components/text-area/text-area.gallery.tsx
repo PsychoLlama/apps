@@ -30,7 +30,7 @@ export default {
       columns: [
         { title: 'Default', props: {} },
         { title: 'Disabled', props: { disabled: true } },
-        { title: 'Read-only', props: { readOnly: true } },
+        { title: 'Read-only', props: { readonly: true } },
       ],
     },
     {

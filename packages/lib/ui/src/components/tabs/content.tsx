@@ -34,7 +34,7 @@ export const TabsContent: ParentComponent<TabsContentProps> = (props) => {
       role="tabpanel"
       id={ctx.contentId(props.value)}
       aria-labelledby={ctx.triggerId(props.value)}
-      tabIndex={0}
+      tabindex={0}
       hidden={!isActive()}
       class={className()}
       data-state={isActive() ? 'active' : 'inactive'}

@@ -32,10 +32,10 @@
  * @see https://www.radix-ui.com/primitives/docs/components/slider
  */
 
-import { Index, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type { Component } from 'solid-js';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
+import { createEffect, defaults, For, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -195,7 +195,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
   let valuesBeforeSlideStart: number[] = [];
   let cachedRect: DOMRect | undefined;
 
-  // Trim `thumbRefs` whenever the value array shrinks. Solid's `<Index>`
+  // Trim `thumbRefs` whenever the value array shrinks. A positional `<For>`
   // unmounts the trailing thumbs but doesn't clear the ref slots — left
   // alone, the array would retain detached DOM nodes (memory) and could
   // hand a stale element to the focus microtask below.
@@ -457,7 +457,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
       <span class={css.track}>
         <span class={css.range} style={rangeStyle()} />
       </span>
-      <Index each={props.value}>
+      <For each={props.value} keyed={false}>
         {(value, index) => (
           <span
             ref={(el) => {
@@ -465,7 +465,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
             }}
             class={css.thumb}
             role="slider"
-            tabIndex={props.disabled ? undefined : 0}
+            tabindex={props.disabled ? undefined : 0}
             aria-label={getThumbLabel(index, props.value.length)}
             aria-valuemin={props.min}
             aria-valuenow={value()}
@@ -482,9 +482,9 @@ const Slider: Component<SliderProps> = (rawProps) => {
             }}
           />
         )}
-      </Index>
+      </For>
       <Show when={props.name && !props.disabled && !props.skeleton}>
-        <Index each={props.value}>
+        <For each={props.value} keyed={false}>
           {(value) => (
             <input
               type="hidden"
@@ -493,7 +493,7 @@ const Slider: Component<SliderProps> = (rawProps) => {
               form={props.form}
             />
           )}
-        </Index>
+        </For>
       </Show>
     </span>
   );

@@ -14,5 +14,5 @@ Base: `<span>` attributes (except `children`), margin props, skeleton props.
 - `variant` (=`'soft'`): Fallback surface treatment. `'solid' | 'soft'`.
 - `color` (=`'accent'`): Fallback color palette. `'accent' | 'neutral' | 'danger' | 'warning' | 'success'`.
 - `radius` (=`'full'`): Corner rounding. `'none' | 'small' | 'medium' | 'large' | 'full'`.
-- `referrerPolicy`: Forwarded to the inner `<img>`.
-- `crossOrigin`: Forwarded to the inner `<img>`.
+- `referrerpolicy`: Forwarded to the inner `<img>`.
+- `crossorigin`: Forwarded to the inner `<img>`.

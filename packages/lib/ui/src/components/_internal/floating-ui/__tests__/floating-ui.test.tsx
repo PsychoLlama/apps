@@ -19,6 +19,7 @@ import {
 } from '..';
 import * as arrowCss from '../arrow.css';
 import * as css from '../window.css';
+import { renderFailure } from '../../testing/render-failure';
 
 /** Unwrap a `createVar()` reference (`var(--x)`) to its property name. */
 const varName = (reference: string) => reference.slice(4, -1);
@@ -161,23 +162,25 @@ describe('FloatingRoot', () => {
   it('refuses a window with nothing to anchor to', () => {
     // Structural, not conditional: the same failure on the server and in
     // the browser beats silently placing against the viewport.
-    expect(() =>
-      render(() => <FloatingWindow testId="box">content</FloatingWindow>),
-    ).toThrow(/outside of <FloatingRoot>/);
+    expect(
+      renderFailure(() => (
+        <FloatingWindow testId="box">content</FloatingWindow>
+      )),
+    ).toMatch(/outside of <FloatingRoot>/);
   });
 
   it('refuses a second window in the same root', () => {
     // One slot, so the second window has nowhere to report where it
     // landed — and the first would start reading the second's placement
     // as its own. Loud beats a popup quietly wearing the wrong side.
-    expect(() =>
-      render(() => (
+    expect(
+      renderFailure(() => (
         <FloatingRoot display="block">
           <FloatingWindow testId="first">first</FloatingWindow>
           <FloatingWindow testId="second">second</FloatingWindow>
         </FloatingRoot>
       )),
-    ).toThrow(/at most one <FloatingWindow>/);
+    ).toMatch(/at most one <FloatingWindow>/);
   });
 });
 
@@ -190,7 +193,10 @@ describe('useTetherState', () => {
       const state = useTetherState();
 
       return (
-        <span data-testid="readout" data-tethered={!!state()?.measurement()}>
+        <span
+          data-testid="readout"
+          data-tethered={String(!!state()?.measurement())}
+        >
           {state()?.side()}/{state()?.align()}
         </span>
       );
@@ -247,7 +253,7 @@ describe('useTetherState', () => {
     // window says, and would pass for it.
     const Readout = () => <span>{useTetherState()()?.side()}</span>;
 
-    expect(() => render(() => <Readout />)).toThrow(
+    expect(renderFailure(() => <Readout />)).toMatch(
       /outside of <FloatingRoot>/,
     );
   });
@@ -550,7 +556,7 @@ describe('FloatingBody passthrough', () => {
           testId="surface"
           id="popup"
           role="menu"
-          tabIndex={-1}
+          tabindex={-1}
           aria-label="Actions"
           aria-labelledby="trigger"
           aria-describedby="hint"

@@ -2,6 +2,7 @@ import { render, screen, within } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { userEvent } from 'vitest/browser';
 import { CheckboxCardsItem, CheckboxCardsRoot } from '../checkbox-cards';
+import { renderFailure } from '../../_internal/testing/render-failure';
 
 const noop = () => {};
 
@@ -449,8 +450,8 @@ describe('CheckboxCards', () => {
   // --- Throws outside the root ---
 
   it('throws when an item is rendered outside CheckboxCardsRoot', () => {
-    expect(() =>
-      render(() => <CheckboxCardsItem testId="lone" value="a" />),
-    ).toThrow(/outside of <CheckboxCardsRoot>/);
+    expect(
+      renderFailure(() => <CheckboxCardsItem testId="lone" value="a" />),
+    ).toMatch(/outside of <CheckboxCardsRoot>/);
   });
 });

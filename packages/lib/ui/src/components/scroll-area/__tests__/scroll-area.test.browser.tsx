@@ -181,7 +181,7 @@ describe('ScrollArea', () => {
       testId: 'sa',
       role: 'region',
       'aria-label': 'Scrolling region',
-      tabIndex: 0,
+      tabindex: 0,
     });
     const root = getRoot();
     const viewport = getViewport();
@@ -236,7 +236,7 @@ describe('ScrollArea', () => {
   });
 
   it('exposes the viewport as a focusable surface when tabIndex is set', () => {
-    renderArea({ testId: 'sa', tabIndex: 0 });
+    renderArea({ testId: 'sa', tabindex: 0 });
     const viewport = getViewport();
     viewport.focus();
     expect(viewport).toHaveFocus();

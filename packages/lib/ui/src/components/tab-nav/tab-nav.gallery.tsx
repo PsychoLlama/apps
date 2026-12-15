@@ -1,30 +1,19 @@
 import type { Listing } from '#gallery';
-import { Route, StaticRouter } from '@solidjs/router';
 import { TabNavLink, TabNavRoot, type TabNavRootProps } from './tab-nav';
 
-// `StaticRouter` (not `MemoryRouter`) gives each cell an SSR-safe router
-// context — `MemoryRouter` wires up native DOM events on setup, which throws
-// during prerender; the gallery is statically generated.
 const Demo = (props: Partial<TabNavRootProps>) => (
-  <StaticRouter url="/">
-    <Route
-      path="*"
-      component={() => (
-        <TabNavRoot aria-label="Demo navigation" {...props} testId="tab-nav">
-          {/* Inert hash hrefs: these demo tabs aren't real routes. */}
-          <TabNavLink href="#" active testId="tab-nav-home">
-            Home
-          </TabNavLink>
-          <TabNavLink href="#" active={false} testId="tab-nav-projects">
-            Projects
-          </TabNavLink>
-          <TabNavLink href="#" active={false} testId="tab-nav-team">
-            Team
-          </TabNavLink>
-        </TabNavRoot>
-      )}
-    />
-  </StaticRouter>
+  <TabNavRoot aria-label="Demo navigation" {...props} testId="tab-nav">
+    {/* Inert hash hrefs: these demo tabs aren't real routes. */}
+    <TabNavLink href="#" active testId="tab-nav-home">
+      Home
+    </TabNavLink>
+    <TabNavLink href="#" active={false} testId="tab-nav-projects">
+      Projects
+    </TabNavLink>
+    <TabNavLink href="#" active={false} testId="tab-nav-team">
+      Team
+    </TabNavLink>
+  </TabNavRoot>
 );
 
 /**

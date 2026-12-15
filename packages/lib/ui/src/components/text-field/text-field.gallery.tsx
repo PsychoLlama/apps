@@ -98,7 +98,7 @@ export default {
         },
         {
           title: 'Read-only',
-          props: { readOnly: true },
+          props: { readonly: true },
         },
       ],
     },

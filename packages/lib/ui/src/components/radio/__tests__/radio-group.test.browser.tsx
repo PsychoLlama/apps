@@ -2,6 +2,7 @@ import { render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { userEvent } from 'vitest/browser';
 import { RadioGroupItem, RadioGroupRoot } from '../radio-group';
+import { renderFailure } from '../../_internal/testing/render-failure';
 
 const noop = () => {};
 
@@ -402,8 +403,8 @@ describe('RadioGroup', () => {
   // --- Throws outside the root ---
 
   it('throws when an item is rendered outside RadioGroupRoot', () => {
-    expect(() =>
-      render(() => <RadioGroupItem testId="lone" value="a" />),
-    ).toThrow(/outside of <RadioGroupRoot>/);
+    expect(
+      renderFailure(() => <RadioGroupItem testId="lone" value="a" />),
+    ).toMatch(/outside of <RadioGroupRoot>/);
   });
 });

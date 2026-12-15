@@ -59,7 +59,7 @@ describe('TextArea', () => {
   });
 
   it('reflects readOnly on the textarea', () => {
-    render(() => <TextArea {...mobile} testId="area" readOnly />);
+    render(() => <TextArea {...mobile} testId="area" readonly />);
     expect(
       screen.getByTestId('area').querySelector('textarea'),
     ).toHaveAttribute('readonly');
@@ -108,7 +108,7 @@ describe('TextArea', () => {
   });
 
   it('does not delegate focus when the textarea is readOnly', async () => {
-    render(() => <TextArea {...mobile} testId="area" readOnly value="x" />);
+    render(() => <TextArea {...mobile} testId="area" readonly value="x" />);
     const wrapper = screen.getByTestId('area');
     const textarea = wrapper.querySelector('textarea')!;
     const rect = wrapper.getBoundingClientRect();
