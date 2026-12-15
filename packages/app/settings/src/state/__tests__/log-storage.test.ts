@@ -9,7 +9,7 @@ import {
 describe('$deletedNoticeOpen', () => {
   it('starts closed', async () => {
     await using effects = createTestController();
-    const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
 
     expect(deletedNoticeOpen()).toBe(false);
   });
@@ -18,8 +18,8 @@ describe('$deletedNoticeOpen', () => {
 describe('$logsDeleted', () => {
   it('shows the notice', async () => {
     await using effects = createTestController();
-    const logsDeleted = await effects.run($logsDeleted);
-    const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
+    const logsDeleted = effects.run($logsDeleted);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
 
     logsDeleted();
     flush();
@@ -31,9 +31,9 @@ describe('$logsDeleted', () => {
 describe('$closeDeletedNotice', () => {
   it('closes the notice', async () => {
     await using effects = createTestController();
-    const logsDeleted = await effects.run($logsDeleted);
-    const closeNotice = await effects.run($closeDeletedNotice);
-    const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
+    const logsDeleted = effects.run($logsDeleted);
+    const closeNotice = effects.run($closeDeletedNotice);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
 
     logsDeleted();
     closeNotice();

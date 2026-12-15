@@ -26,7 +26,7 @@ beforeEach(() => {
 
 describe('$logFilter', () => {
   it('observes the log filter option', async () => {
-    const unsubscribe = vi.fn();
+    const unsubscribe = vi.fn<() => void>();
     vi.mocked(observeOption).mockResolvedValue(
       withTeardown(
         reactive(() => ({ pattern: 'app:*' })),
@@ -51,7 +51,7 @@ describe('$updateFilter', () => {
   it("overrides the active environment's pattern", async () => {
     await using effects = createTestController();
 
-    const updateFilter = await effects.run($updateFilter);
+    const updateFilter = effects.run($updateFilter);
     await updateFilter('app:*');
 
     expect(updateConfig).toHaveBeenCalledWith(filter, {
@@ -64,7 +64,7 @@ describe('$resetFilter', () => {
   it("clears only the active environment's override", async () => {
     await using effects = createTestController();
 
-    const resetFilter = await effects.run($resetFilter);
+    const resetFilter = effects.run($resetFilter);
     await resetFilter();
 
     expect(reset).toHaveBeenCalledWith(filter, [environment]);

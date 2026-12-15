@@ -19,7 +19,7 @@ const stubServiceWorker = () => {
 describe('$serviceWorkerActive', () => {
   it('stays inactive where service workers are unsupported', async () => {
     await using effects = createTestController();
-    const active = await effects.run($serviceWorkerActive);
+    const active = effects.run($serviceWorkerActive);
 
     expect(active()).toBe(false);
   });
@@ -27,7 +27,7 @@ describe('$serviceWorkerActive', () => {
   it('starts inactive until the worker activates', async () => {
     stubServiceWorker();
     await using effects = createTestController();
-    const active = await effects.run($serviceWorkerActive);
+    const active = effects.run($serviceWorkerActive);
 
     expect(active()).toBe(false);
   });
@@ -35,7 +35,7 @@ describe('$serviceWorkerActive', () => {
   it('turns active once the worker activates', async () => {
     const { activate } = stubServiceWorker();
     await using effects = createTestController();
-    const active = await effects.run($serviceWorkerActive);
+    const active = effects.run($serviceWorkerActive);
 
     activate();
 

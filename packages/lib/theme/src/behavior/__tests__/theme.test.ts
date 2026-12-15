@@ -18,7 +18,7 @@ describe('$theme', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'jade');
     await using effects = createTestController();
 
-    const theme = await effects.run($theme);
+    const theme = effects.run($theme);
 
     expect(theme()).toBe('jade');
   });
@@ -26,7 +26,7 @@ describe('$theme', () => {
   it('reads the default when nothing is stored', async () => {
     await using effects = createTestController();
 
-    const theme = await effects.run($theme);
+    const theme = effects.run($theme);
 
     expect(theme()).toBe(DEFAULT_THEME_ID);
   });
@@ -35,14 +35,14 @@ describe('$theme', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'not-a-theme');
     await using effects = createTestController();
 
-    const theme = await effects.run($theme);
+    const theme = effects.run($theme);
 
     expect(theme()).toBe(DEFAULT_THEME_ID);
   });
 
   it('follows writes from other tabs', async () => {
     await using effects = createTestController();
-    const theme = await effects.run($theme);
+    const theme = effects.run($theme);
 
     storageEvent({ key: THEME_STORAGE_KEY, newValue: 'jade' });
     flush();
@@ -57,8 +57,8 @@ describe('$theme', () => {
 describe('$themeChanged', () => {
   it('sets the theme', async () => {
     await using effects = createTestController();
-    const theme = await effects.run($theme);
-    const themeChanged = await effects.run($themeChanged);
+    const theme = effects.run($theme);
+    const themeChanged = effects.run($themeChanged);
 
     themeChanged('jade');
     flush();
@@ -70,8 +70,8 @@ describe('$themeChanged', () => {
 describe('$setTheme', () => {
   it('writes the cell and storage', async () => {
     await using effects = createTestController();
-    const theme = await effects.run($theme);
-    const setTheme = await effects.run($setTheme);
+    const theme = effects.run($theme);
+    const setTheme = effects.run($setTheme);
 
     setTheme('jade');
     flush();
@@ -82,8 +82,8 @@ describe('$setTheme', () => {
 
   it('clears the stored value for the default theme', async () => {
     await using effects = createTestController();
-    const theme = await effects.run($theme);
-    const setTheme = await effects.run($setTheme);
+    const theme = effects.run($theme);
+    const setTheme = effects.run($setTheme);
     setTheme('jade');
     flush();
 
@@ -96,8 +96,8 @@ describe('$setTheme', () => {
 
   it('switches when storage refuses access', async () => {
     await using effects = createTestController();
-    const theme = await effects.run($theme);
-    const setTheme = await effects.run($setTheme);
+    const theme = effects.run($theme);
+    const setTheme = effects.run($setTheme);
     using setItem = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
@@ -113,8 +113,8 @@ describe('$setTheme', () => {
 
   it('switches before a storage failure throws', async () => {
     await using effects = createTestController();
-    const theme = await effects.run($theme);
-    const setTheme = await effects.run($setTheme);
+    const theme = effects.run($theme);
+    const setTheme = effects.run($setTheme);
     const error = new Error('Broken.');
     using setItem = vi
       .spyOn(Storage.prototype, 'setItem')
