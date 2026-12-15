@@ -1323,6 +1323,9 @@ importers:
       '@lib/effects':
         specifier: workspace:*
         version: link:../effects
+      '@lib/effects-next':
+        specifier: workspace:*
+        version: link:../effects-next
       '@lib/messaging':
         specifier: workspace:*
         version: link:../messaging

@@ -10,14 +10,26 @@
     ".": "./src/index.ts",
     "./effects": "./src/effects/index.ts"
   },
+  "imports": {
+    "#effects": {
+      "solid2": "./src/effects/v2/live.ts",
+      "default": "./src/effects/v1/live.ts"
+    },
+    "#effects/testing": {
+      "solid2": "./src/effects/__tests__/v2/harness.ts",
+      "default": "./src/effects/__tests__/v1/harness.ts"
+    }
+  },
   "scripts": {
     "typecheck": "tsc",
+    "typecheck:solid2": "tsc -p tsconfig.solid2.json",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:browser": "chromium-lock vitest run --config vitest.browser.config.ts"
   },
   "dependencies": {
-    "@lib/messaging": "workspace:*",
-    "@lib/effects": "workspace:*"
+    "@lib/effects": "workspace:*",
+    "@lib/effects-next": "workspace:*",
+    "@lib/messaging": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "catalog:"

@@ -207,6 +207,10 @@ const config: KnipConfig = {
       // Same as `@dev/gitignore`: shared fixtures beside the tests.
       project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
     },
+    'packages/lib/runtime-config': {
+      // Same again: the test half of its `#effects` self-import.
+      project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
+    },
     'packages/lib/holz-idb-backend': {
       // Test tooling beside the database code: only tests import these.
       project: ['src/**/*.ts!', '!src/database/testing.ts!'],
