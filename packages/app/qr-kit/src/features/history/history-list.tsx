@@ -1,6 +1,5 @@
 import { For, type Component } from 'solid-js';
-import { A } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Badge, ContextMenu, ContextMenuItem, Flex, Text } from '@lib/ui';
 import type { HistoryOrigin } from './history-db';
 import { KIND_LABELS, summaryFor } from '../viewer/details';
@@ -52,7 +51,7 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
               display="block"
               areaClass={css.area}
               open={openMenu() === entry.id}
-              onOpenChange={(open) => toggleMenu(entry.id, open)}
+              onOpenChange={(open) => void toggleMenu(entry.id, open)}
               content={
                 <ContextMenuItem
                   testId="history-entry-delete"
@@ -63,10 +62,11 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
                 </ContextMenuItem>
               }
             >
-              <A
+              <Flex
+                as="a"
                 href={resultHref(entry, 'history')}
                 class={css.entry}
-                data-testid="history-entry"
+                testId="history-entry"
               >
                 <Badge color="neutral">{KIND_LABELS[entry.payload.kind]}</Badge>
 
@@ -84,7 +84,7 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
                   {ORIGIN_LABELS[entry.origin]}{' '}
                   {timeFormat.format(entry.createdAt)}
                 </Text>
-              </A>
+              </Flex>
             </ContextMenu>
           </Flex>
         )}

@@ -47,5 +47,8 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
 - `@app/icon-editor`'s route: go back to reading `useSearchParams`' params object once router 2 stops making a memo per key under the router on first read, which shifts hydration ids (2.0.1 does).
-- `useAction` on `@lib/effects-next`: revisit handlers that only fire a command, which now each need `void` because every action returns a promise.
+- `useAction` on `@lib/effects-next`: settle what a call returns. Every call returns a promise today, so each handler that only fires a command drops it with `void`.
+- `@lib/effects-next`'s hooks and `isPending`: work out how they integrate. `isPending` reads `false` on a `useClientValue` accessor that is still waiting, so pages treat an `undefined` value as loading, and `useAction` reports nothing while a call is in flight.
+- `@lib/effects-next`'s test controller: revisit a hold released while its work is still in flight. The release waits for that work, so `await using hold = effects.use($plan)` deadlocks when the test only lets the work finish after the scope ends; `@app/qr-kit`'s camera test releases by hand to get around it.
+- `@app/qr-kit`'s generator and viewer: drop the draft's `generating` flag and the `$loadedResult` cell once `useAction` reports a pending call and its latest result, which is what they stand in for.
 - Dev-mode warnings: fix what Solid 2 logs in each app's dev server and browser console, left until every app has moved.

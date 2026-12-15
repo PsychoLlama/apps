@@ -1,5 +1,5 @@
 import { Match, onCleanup, Show, Switch, type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { CameraSession } from './camera/camera-session';
 import { Landing } from './landing';
 import { ReaderError } from './reader-error';
@@ -29,7 +29,7 @@ export const ScannerPage: Component = () => {
   // say) has to end it. Otherwise it would still want the camera on the
   // next visit and reopen the feed unasked.
   onCleanup(() => {
-    if (wantsCamera(camera())) stop();
+    if (wantsCamera(camera())) void stop();
   });
 
   return (
@@ -41,12 +41,14 @@ export const ScannerPage: Component = () => {
       <Show when={camera().status !== 'streaming'}>
         <Switch>
           <Match when={camera().status === 'error' && camera().error}>
-            {(kind) => <ReaderError kind={kind()} onRetry={start} />}
+            {(kind) => (
+              <ReaderError kind={kind()} onRetry={() => void start()} />
+            )}
           </Match>
           <Match when={true}>
             <Landing
               requesting={camera().status === 'requesting'}
-              onStart={start}
+              onStart={() => void start()}
             />
           </Match>
         </Switch>

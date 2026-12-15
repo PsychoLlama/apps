@@ -1,5 +1,5 @@
 import { type Component } from 'solid-js';
-import { useClientValue } from '@lib/effects/solid';
+import { useClientValue } from '@lib/effects-next/solid';
 import { $decoder } from './decoder';
 
 /**

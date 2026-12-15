@@ -92,7 +92,7 @@ export const FormField: Component<FormFieldProps> = (props) => {
             as="div"
             direction="column"
             gap={1}
-            classList={{
+            class={{
               [css.wide]: props.alone || field().input === 'multiline',
             }}
           >

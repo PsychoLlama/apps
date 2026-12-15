@@ -1,4 +1,5 @@
-import { pipe } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
+import { defineCell, defineCommand } from '@lib/state-next';
 import { createLogger, toError } from '@lib/observability';
 import type { QrGrid, ScanResult } from '../../decoder-worker/rpc';
 import {
@@ -38,21 +39,38 @@ const draw = async (
   }
 };
 
+/** The result loaded last, or `null` before the first. */
+export const $loadedResult = defineCell<LoadedResult | null>(() => null);
+
+const $resultLoaded = defineCommand(
+  [$loadedResult],
+  ([, setLoaded]) =>
+    (result: LoadedResult) => {
+      setLoaded(result);
+    },
+);
+
+const inputs = gather([$decoder, $resultLoaded]);
+
 /**
  * Work out what a scan carries from its text alone, for a result reached
  * by its address and not by the camera, and redraw it as a QR code.
  * Resolves to the scan with both attached, so what's shown always
  * matches what was asked for.
  */
-export const $loadResult = pipe([
-  $decoder,
-  (connection: DecoderConnection) =>
-    async (scan: ScanRef): Promise<LoadedResult> => {
-      const [payload, code] = await Promise.all([
-        requestParse(connection, scan),
-        draw(connection, scan),
-      ]);
+export const $loadResult = seq([
+  inputs,
+  task(
+    ([connection, resultLoaded]: ValueOf<typeof inputs>) =>
+      async (scan: ScanRef): Promise<LoadedResult> => {
+        const [payload, code] = await Promise.all([
+          requestParse(connection, scan),
+          draw(connection, scan),
+        ]);
 
-      return { ...scan, payload, code };
-    },
+        const result = { ...scan, payload, code };
+        resultLoaded(result);
+        return result;
+      },
+  ),
 ]);

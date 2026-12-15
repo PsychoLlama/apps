@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   createDecoder,
   requestEncode,

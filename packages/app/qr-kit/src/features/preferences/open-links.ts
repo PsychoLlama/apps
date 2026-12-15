@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js';
-import { pipe, reactive } from '@lib/effects';
+import { reactive, seq, task } from '@lib/effects-next';
 import {
   environment,
   readEnvironment,
@@ -41,14 +41,15 @@ const writeOpenLinks = (enabled: boolean): Promise<void> =>
  * Whether scanned links open on their own, as a live accessor: the saved
  * choice, or the app's own default where none was made.
  */
-export const $opensLinks = pipe([
-  () => observeOption(openLinks),
-  (option: Accessor<{ enabled: boolean | null }>) =>
+export const $opensLinks = seq([
+  task(() => observeOption(openLinks)),
+  task((option: Accessor<{ enabled: boolean | null }>) =>
     reactive(() => resolveOpenLinks(option())),
+  ),
 ]);
 
 /**
  * Save whether a scanned link opens on its own. The write echoes back
  * through the subscription `$opensLinks` holds.
  */
-export const $setOpenLinks = pipe([() => writeOpenLinks]);
+export const $setOpenLinks = seq([task(() => writeOpenLinks)]);

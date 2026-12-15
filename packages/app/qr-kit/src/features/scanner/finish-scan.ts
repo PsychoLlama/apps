@@ -1,4 +1,4 @@
-import { collect } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
 import { createLogger, toError } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from './device';
@@ -13,6 +13,8 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
 /** A short haptic pulse (ms) confirming a recognized code. */
 const SCAN_HAPTIC_MS = 40;
+
+const inputs = gather([$scanStopped, $recordCode]);
 
 /**
  * Finalize a scan on the first hit:
@@ -40,36 +42,38 @@ const SCAN_HAPTIC_MS = 40;
  * contents stay off every diagnostic surface. The history keeps them, on
  * this device only.
  */
-export const $finishScan = collect(
-  [$scanStopped, $recordCode],
-  (scanStopped, recordCode) =>
-    async (result: ScanResult, navigate: Navigator): Promise<void> => {
-      vibrate(SCAN_HAPTIC_MS);
-      void recordCode({
-        origin: 'scanned',
-        text: result.text,
-        format: result.format,
-      });
-
-      logger.info('Recognized a code.', { format: result.format });
-      scanStopped();
-
-      const opensLinks = await readOpenLinks().catch((error: unknown) => {
-        logger.error('Failed to read the open-links setting.', {
-          error: toError(error),
+export const $finishScan = seq([
+  inputs,
+  task(
+    ([scanStopped, recordCode]: ValueOf<typeof inputs>) =>
+      async (result: ScanResult, navigate: Navigator): Promise<void> => {
+        vibrate(SCAN_HAPTIC_MS);
+        void recordCode({
+          origin: 'scanned',
+          text: result.text,
+          format: result.format,
         });
 
-        return false;
-      });
+        logger.info('Recognized a code.', { format: result.format });
+        scanStopped();
 
-      const target = opensLinks ? resolveScanTarget(result) : undefined;
-      if (target?.kind === 'internal') {
-        navigate(target.path);
-        return;
-      }
+        const opensLinks = await readOpenLinks().catch((error: unknown) => {
+          logger.error('Failed to read the open-links setting.', {
+            error: toError(error),
+          });
 
-      const resultPage = resultHref(result, 'scan');
-      navigate(resultPage);
-      if (target) await openExternalLink(target.href, resultPage);
-    },
-);
+          return false;
+        });
+
+        const target = opensLinks ? resolveScanTarget(result) : undefined;
+        if (target?.kind === 'internal') {
+          navigate(target.path);
+          return;
+        }
+
+        const resultPage = resultHref(result, 'scan');
+        navigate(resultPage);
+        if (target) await openExternalLink(target.href, resultPage);
+      },
+  ),
+]);

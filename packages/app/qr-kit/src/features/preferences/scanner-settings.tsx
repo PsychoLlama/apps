@@ -1,6 +1,6 @@
 import { type Component } from 'solid-js';
 import { SettingsSection } from '@app/settings/components';
-import { useAction, useClientValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '@lib/effects-next/solid';
 import { CheckboxCardsItem, CheckboxCardsRoot } from '@lib/ui';
 import { $autoStart, $setAutoStart } from './auto-start';
 import { $opensLinks, $setOpenLinks } from './open-links';
@@ -19,7 +19,7 @@ export const ScannerSettings: Component = () => {
 
   // The saved choices can't be known during pre-render. A skeleton beats
   // flashing the wrong boxes.
-  const ready = () => autoStart.ready && opensLinks.ready;
+  const ready = () => autoStart() !== undefined && opensLinks() !== undefined;
 
   const checked = (): string[] => [
     ...(autoStart()?.enabled ? ['auto-start'] : []),
@@ -34,10 +34,10 @@ export const ScannerSettings: Component = () => {
     const opens = next.includes('open-links');
 
     if (startsCamera !== before.includes('auto-start')) {
-      setAutoStart(startsCamera);
+      void setAutoStart(startsCamera);
     }
 
-    if (opens !== before.includes('open-links')) setOpenLinks(opens);
+    if (opens !== before.includes('open-links')) void setOpenLinks(opens);
   };
 
   return (

@@ -1,5 +1,5 @@
-import { pipe, reactive } from '@lib/effects';
-import { createCell } from '@lib/state';
+import { seq, task, withTeardown } from '@lib/effects-next';
+import { createCell } from '@lib/state-next';
 import { railUpright } from './camera-view.css';
 
 /**
@@ -8,13 +8,15 @@ import { railUpright } from './camera-view.css';
  * thing a media query can't turn, the zoom slider's axis. Client-only; it
  * reads `matchMedia`.
  */
-export const $railUpright = pipe([
-  () => {
+export const $railUpright = seq([
+  task(() => {
     const media = matchMedia(railUpright);
     const [upright, setUpright] = createCell(media.matches);
     const update = (event: MediaQueryListEvent) => setUpright(event.matches);
 
     media.addEventListener('change', update);
-    return reactive(upright, () => media.removeEventListener('change', update));
-  },
+    return withTeardown(upright, () =>
+      media.removeEventListener('change', update),
+    );
+  }),
 ]);

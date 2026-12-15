@@ -1,4 +1,5 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import { $railUpright } from '../control-rail';
 
 // jsdom has no `matchMedia`. Stub one backed by a real `EventTarget`
@@ -28,8 +29,9 @@ describe('$railUpright', () => {
     stubMatchMedia(false);
     await using effects = createTestController();
 
-    await effects.run($railUpright);
+    effects.run($railUpright);
 
+    flush();
     expect(matchMedia).toHaveBeenCalledWith(
       '(orientation: landscape) and (not (min-width: 1024px))',
     );
@@ -39,18 +41,20 @@ describe('$railUpright', () => {
     stubMatchMedia(true);
     await using effects = createTestController();
 
-    const upright = await effects.run($railUpright);
+    const upright = effects.run($railUpright);
 
+    flush();
     expect(upright()).toBe(true);
   });
 
   it('follows the device as it turns', async () => {
     const { turn } = stubMatchMedia(false);
     await using effects = createTestController();
-    const upright = await effects.run($railUpright);
+    const upright = effects.run($railUpright);
 
     turn(true);
 
+    flush();
     expect(upright()).toBe(true);
   });
 
@@ -60,9 +64,10 @@ describe('$railUpright', () => {
 
     {
       await using effects = createTestController();
-      await effects.run($railUpright);
+      effects.run($railUpright);
     }
 
+    flush();
     expect(removed).toHaveBeenCalledWith('change', expect.any(Function));
   });
 });

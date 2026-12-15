@@ -1,6 +1,6 @@
 import { For, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Frame, FrameBody } from '@lib/shell';
 import { Button, Callout, Container, Flex, Heading, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
@@ -49,7 +49,7 @@ export const GeneratorPage: Component = () => {
             data-testid="generate-form"
             onSubmit={(event) => {
               event.preventDefault();
-              generate(navigate);
+              void generate(navigate);
             }}
           >
             <Heading
@@ -64,7 +64,9 @@ export const GeneratorPage: Component = () => {
 
             <KindPicker
               value={draft().kind}
-              onChange={pickKind}
+              onChange={(kind) => {
+                void pickKind(kind);
+              }}
               labelledBy={headingId}
             />
 
@@ -75,7 +77,9 @@ export const GeneratorPage: Component = () => {
                     field={field}
                     alone={fields().length === 1}
                     value={values()[field.name] ?? ''}
-                    onChange={(value) => edit(field.name, value)}
+                    onChange={(value) => {
+                      void edit(field.name, value);
+                    }}
                   />
                 )}
               </For>
@@ -93,7 +97,7 @@ export const GeneratorPage: Component = () => {
               <Button
                 testId="generate-code"
                 type="submit"
-                disabled={generate.pending}
+                disabled={draft().generating}
               >
                 Generate
               </Button>
