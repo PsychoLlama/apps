@@ -2,6 +2,7 @@ export {
   prerender,
   PrerenderError,
   type PrerenderConfig,
+  type ReportError,
 } from './prerender.ts';
 export {
   planPages,
