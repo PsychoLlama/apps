@@ -11,6 +11,7 @@ export type { WithDefaults } from '../defaults-types.ts';
 export { dynamic, isStatic, type DynamicOptions } from './dynamic.ts';
 export { Errored } from './errored.ts';
 export { For } from './for.ts';
+export { isServer } from './is-server.ts';
 export { merge } from './merge.ts';
 export { NoHydration } from './no-hydration.ts';
 export { omit } from './omit.ts';
