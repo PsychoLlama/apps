@@ -46,8 +46,10 @@ export const ShapeSelector: Component<ShapeSelectorProps> = (props) => {
             role="radio"
             aria-checked={props.value === option.value ? 'true' : 'false'}
             aria-label={option.label}
-            class={css.option}
-            classList={{ [css.optionActive]: props.value === option.value }}
+            class={[
+              css.option,
+              { [css.optionActive]: props.value === option.value },
+            ]}
             onClick={() => props.onChange(option.value)}
           >
             <Flex

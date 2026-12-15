@@ -9,11 +9,10 @@ import {
   Switch,
   createEffect,
   createMemo,
-  on,
-  onMount,
+  onSettled,
 } from 'solid-js';
 import type { Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import {
   Badge,
   Code,
@@ -121,7 +120,6 @@ export const IconGrid: Component<IconGridProps> = (props) => {
       void picker().entriesVersion;
       return iconEntries();
     },
-    undefined,
     { equals: false },
   );
 
@@ -130,7 +128,9 @@ export const IconGrid: Component<IconGridProps> = (props) => {
   // or the page converges here, so none of them has to remember to
   // start its own request.
   const missing = createMemo(() => missingPackDataOf(picker(), view()));
-  createEffect(on(missing, (next) => loadMissing(next)));
+  createEffect(missing, (next) => {
+    void loadMissing(next);
+  });
 
   const getEntry = (packId: string, name: string): IconEntry | undefined =>
     entries().get(entryKey(packId, name));
@@ -161,7 +161,9 @@ export const IconGrid: Component<IconGridProps> = (props) => {
             packs={picker().packs}
             activePackId={picker().activePackId}
             search={picker().packSearch}
-            onSearch={(query) => changePackSearch(query)}
+            onSearch={(query) => {
+              void changePackSearch(query);
+            }}
             onPick={props.onSelectPack}
             onClose={props.onClose}
           />
@@ -172,23 +174,31 @@ export const IconGrid: Component<IconGridProps> = (props) => {
             manifest={view().manifest}
             getEntry={getEntry}
             search={picker().search}
-            onSearch={(query) => changeSearch(query)}
+            onSearch={(query) => {
+              void changeSearch(query);
+            }}
             visible={view().names}
             pageStart={view().start}
             total={view().total}
             currentPage={view().page}
             pageCount={view().pageCount}
-            onPageChange={(page) => changePage(page)}
+            onPageChange={(page) => {
+              void changePage(page);
+            }}
             selected={props.selected}
             onPickIcon={handlePickIcon}
             onClose={props.onClose}
-            onShowInfo={() => changeView('pack-info')}
+            onShowInfo={() => {
+              void changeView('pack-info');
+            }}
           />
         </Match>
         <Match when={picker().view === 'pack-info'}>
           <PackInfoView
             pack={pack()}
-            onShowIcons={() => changeView('pack-detail')}
+            onShowIcons={() => {
+              void changeView('pack-detail');
+            }}
           />
         </Match>
       </Switch>
@@ -221,11 +231,11 @@ const PackListView: Component<PackListViewProps> = (props) => {
   });
 
   // Captured on render via the active card's `ref`; consumed in
-  // `onMount` to land focus on the user's last-picked pack when the
+  // `onSettled` to land focus on the user's last-picked pack when the
   // view is re-entered. `block: 'nearest'` keeps the page (and the
   // ScrollArea) from jumping when the active card is already visible.
   let activeButtonRef: HTMLButtonElement | undefined;
-  onMount(() => {
+  onSettled(() => {
     if (!activeButtonRef) return;
     activeButtonRef.scrollIntoView({ block: 'nearest' });
     activeButtonRef.focus({ preventScroll: true });
@@ -466,8 +476,7 @@ const PackDetailView: Component<PackDetailViewProps> = (props) => {
                       // eslint-disable-next-line custom/require-ui-primitives
                       <button
                         type="button"
-                        class={css.tile}
-                        classList={{ [css.tileActive]: isSelected() }}
+                        class={[css.tile, { [css.tileActive]: isSelected() }]}
                         title={name}
                         aria-label={name}
                         aria-pressed={isSelected() ? 'true' : 'false'}

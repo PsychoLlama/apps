@@ -1,6 +1,7 @@
-import { For, Show, type JSX } from 'solid-js';
+import { For, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { flip, shift, type Middleware, type Placement } from '@floating-ui/dom';
-import { useAction, useClientValue, useValue } from '@lib/effects/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
 import type { RadiusScale } from '@lib/design';
 import clx from '@lib/classnames';
 import { FrameBody, SiteHeader } from '@lib/shell';
@@ -346,10 +347,9 @@ const FloatingUiScratchpad = () => {
   // a skeleton rather than claiming a value it doesn't have. Writes echo back
   // through the subscription, making it the single source of truth. A
   // failed read reaches the error boundary.
-  const persistedTether = useClientValue($tetherEnabled, {
-    enabled: defaultTetherEnabled,
-  });
-  const tetherEnabled = () => persistedTether().enabled;
+  const persistedTether = useClientValue($tetherEnabled);
+  const tetherEnabled = () =>
+    persistedTether()?.enabled ?? defaultTetherEnabled;
 
   /** The middleware cards currently checked, as the group reads them. */
   const enabledMiddleware = (): TetherMiddleware[] =>
@@ -388,7 +388,7 @@ const FloatingUiScratchpad = () => {
     // 1px jump when the tether toggles. Whole pixels keep the two modes
     // reading the same number.
     const bounds = event.currentTarget.getBoundingClientRect();
-    choosePoint({
+    void choosePoint({
       x: Math.round(event.clientX - bounds.left),
       y: Math.round(event.clientY - bounds.top),
     });
@@ -493,47 +493,59 @@ const FloatingUiScratchpad = () => {
                 name="display"
                 value={controls().display}
                 options={DISPLAYS}
-                onValueChange={chooseDisplay}
+                onValueChange={(value) => {
+                  void chooseDisplay(value);
+                }}
               />
               <ChoiceControl
                 label="Side"
                 name="side"
                 value={controls().side}
                 options={SIDES}
-                onValueChange={chooseSide}
+                onValueChange={(value) => {
+                  void chooseSide(value);
+                }}
               />
               <ChoiceControl
                 label="Align"
                 name="align"
                 value={controls().align}
                 options={ALIGNMENTS}
-                onValueChange={chooseAlign}
+                onValueChange={(value) => {
+                  void chooseAlign(value);
+                }}
               />
               <RadiusControl
                 value={controls().radius}
-                onValueChange={chooseRadius}
+                onValueChange={(value) => {
+                  void chooseRadius(value);
+                }}
               />
               <NumberControl
                 label="Side offset"
                 name="side-offset"
                 value={controls().sideOffset}
                 min={0}
-                onValueChange={chooseSideOffset}
+                onValueChange={(value) => {
+                  void chooseSideOffset(value);
+                }}
               />
               <NumberControl
                 label="Align offset"
                 name="align-offset"
                 value={controls().alignOffset}
-                onValueChange={chooseAlignOffset}
+                onValueChange={(value) => {
+                  void chooseAlignOffset(value);
+                }}
               />
               <ToggleControl
                 label="Point mode"
                 name="point"
                 hint="Click the target to move the point."
                 checked={controls().point !== null}
-                onCheckedChange={(checked) =>
-                  choosePoint(checked ? { x: 96, y: 64 } : null)
-                }
+                onCheckedChange={(checked) => {
+                  void choosePoint(checked ? { x: 96, y: 64 } : null);
+                }}
               />
               <ControlSubgroup label="Arrow">
                 <ToggleControl
@@ -541,7 +553,9 @@ const FloatingUiScratchpad = () => {
                   ariaLabel="Arrow visible"
                   name="arrow"
                   checked={controls().arrowVisible}
-                  onCheckedChange={chooseArrowVisible}
+                  onCheckedChange={(checked) => {
+                    void chooseArrowVisible(checked);
+                  }}
                 />
                 <NumberControl
                   label="Base"
@@ -549,7 +563,9 @@ const FloatingUiScratchpad = () => {
                   name="arrow-base"
                   value={controls().arrowBase}
                   min={0}
-                  onValueChange={chooseArrowBase}
+                  onValueChange={(value) => {
+                    void chooseArrowBase(value);
+                  }}
                 />
                 <NumberControl
                   label="Depth"
@@ -557,7 +573,9 @@ const FloatingUiScratchpad = () => {
                   name="arrow-depth"
                   value={controls().arrowDepth}
                   min={0}
-                  onValueChange={chooseArrowDepth}
+                  onValueChange={(value) => {
+                    void chooseArrowDepth(value);
+                  }}
                 />
               </ControlSubgroup>
             </ControlGroup>
@@ -567,8 +585,10 @@ const FloatingUiScratchpad = () => {
                 <Checkbox
                   testId="control-tether-enabled"
                   checked={tetherEnabled()}
-                  skeleton={!persistedTether.ready}
-                  onCheckedChange={chooseTetherEnabled}
+                  skeleton={persistedTether() === undefined}
+                  onCheckedChange={(checked) => {
+                    void chooseTetherEnabled(checked);
+                  }}
                 >
                   Enable tether
                 </Checkbox>
@@ -584,9 +604,11 @@ const FloatingUiScratchpad = () => {
                   columns={1}
                   gap={2}
                   value={enabledMiddleware()}
-                  onValueChange={(enabled) =>
-                    chooseMiddleware(enabled as readonly TetherMiddleware[])
-                  }
+                  onValueChange={(enabled) => {
+                    void chooseMiddleware(
+                      enabled as readonly TetherMiddleware[],
+                    );
+                  }}
                 >
                   <For each={TETHER_MIDDLEWARE_CARDS}>
                     {(card) => (
@@ -625,7 +647,9 @@ const FloatingUiScratchpad = () => {
                   columns={1}
                   gap={2}
                   value={controls().flipMode}
-                  onValueChange={(mode) => chooseFlipMode(mode as FlipMode)}
+                  onValueChange={(mode) => {
+                    void chooseFlipMode(mode as FlipMode);
+                  }}
                   aria-label="Flip fallbacks"
                 >
                   <For each={FLIP_MODE_CARDS}>
@@ -664,7 +688,9 @@ const FloatingUiScratchpad = () => {
               color="danger"
               variant="outline"
               class={css.reset}
-              onClick={() => resetControls()}
+              onClick={() => {
+                void resetControls();
+              }}
             >
               Reset controls
             </Button>

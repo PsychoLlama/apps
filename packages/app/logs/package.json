@@ -17,19 +17,18 @@
   },
   "dependencies": {
     "@lib/design": "workspace:*",
-    "@lib/effects": "workspace:*",
+    "@lib/effects-next": "workspace:*",
     "@lib/holz-idb-backend": "workspace:*",
     "@lib/observability": "workspace:*",
     "@lib/shell": "workspace:*",
-    "@lib/state": "workspace:*",
+    "@lib/state-next": "workspace:*",
     "@lib/ui": "workspace:*",
+    "@solidjs/web": "catalog:solid2",
     "@vanilla-extract/css": "catalog:",
-    "idb": "catalog:"
+    "idb": "catalog:",
+    "solid-js": "catalog:solid2"
   },
   "devDependencies": {
     "@dev/vitest-config": "workspace:*"
-  },
-  "peerDependencies": {
-    "solid-js": "catalog:"
   }
 }

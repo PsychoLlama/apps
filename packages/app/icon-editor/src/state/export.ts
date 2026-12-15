@@ -1,4 +1,4 @@
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 import type { IconRef } from '../icons';
 
 /** File formats the editor exports. */
@@ -35,17 +35,25 @@ export const $exportPanel = defineStore<ExportPanelState>(() => ({
 /** The output format toggled between vector and raster. */
 export const $formatChanged = defineCommand(
   [$exportPanel],
-  (panel) => (format: ExportFormat) => {
-    panel.format = format;
-  },
+  ([, write]) =>
+    (format: ExportFormat) => {
+      write((panel) => {
+        panel.format = format;
+      });
+    },
 );
 
 /** The target pixel size changed — from the input or a preset chip. */
 export const $sizeChanged = defineCommand(
   [$exportPanel],
-  (panel) => (size: number) => {
-    if (Number.isFinite(size)) panel.size = size;
-  },
+  ([, write]) =>
+    (size: number) => {
+      if (!Number.isFinite(size)) return;
+
+      write((panel) => {
+        panel.size = size;
+      });
+    },
 );
 
 // --- Derived ---

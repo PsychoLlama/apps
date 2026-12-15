@@ -1,6 +1,6 @@
-import { createEffect, on } from 'solid-js';
+import { createEffect } from 'solid-js';
 import { useLocation } from '@solidjs/router';
-import { useClientValue } from '@lib/effects/solid';
+import { useClientValue } from '@lib/effects-next/solid';
 import { createLogger } from '@lib/observability';
 import type { ColorSchemeOption } from '@lib/theme';
 import { $appearance } from '@lib/theme/behavior';
@@ -49,30 +49,24 @@ export const NavigationLogger = () => {
   const location = useLocation();
   const appearance = useClientValue($appearance);
 
-  // Keyed on readiness, which flips once after mount, not the value:
-  // switching appearance isn't a page load.
+  // Once, when the appearance first reads: switching it later isn't a
+  // page load.
+  let loaded = false;
   createEffect(
-    on(
-      () => appearance.ready,
-      () => {
-        const colorScheme = appearance();
-        if (colorScheme === undefined) return;
+    () => ({ colorScheme: appearance(), path: location.pathname }),
+    ({ colorScheme, path }) => {
+      if (loaded || colorScheme === undefined) return;
+      loaded = true;
 
-        logger.info('Page loaded.', {
-          path: location.pathname,
-          ...readPageContext(colorScheme),
-        });
-      },
-    ),
+      logger.info('Page loaded.', { path, ...readPageContext(colorScheme) });
+    },
   );
 
   createEffect(
-    on(
-      () => location.pathname,
-      (to, from) => {
-        if (from !== undefined) logger.info('Page navigated.', { from, to });
-      },
-    ),
+    () => location.pathname,
+    (to, from) => {
+      if (from !== undefined) logger.info('Page navigated.', { from, to });
+    },
   );
 
   return null;

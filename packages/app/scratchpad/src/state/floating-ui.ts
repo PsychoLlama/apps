@@ -6,7 +6,7 @@
  * `$tetherEnabled` instead.
  */
 
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 import type { RadiusScale } from '@lib/design';
 import type {
   FloatingAlignment,
@@ -99,81 +99,111 @@ export const $floatingControls = defineStore(defaults);
 /** The anchor swapped between the block box and the inline word. */
 export const $displayChanged = defineCommand(
   [$floatingControls],
-  (controls) => (display: FloatingRootDisplay) => {
-    controls.display = display;
-  },
+  ([, write]) =>
+    (display: FloatingRootDisplay) => {
+      write((controls) => {
+        controls.display = display;
+      });
+    },
 );
 
 /** The window bound to a different edge of the anchor. */
 export const $sideChanged = defineCommand(
   [$floatingControls],
-  (controls) => (side: FloatingSide) => {
-    controls.side = side;
-  },
+  ([, write]) =>
+    (side: FloatingSide) => {
+      write((controls) => {
+        controls.side = side;
+      });
+    },
 );
 
 /** Placement along the bound edge changed. */
 export const $alignChanged = defineCommand(
   [$floatingControls],
-  (controls) => (align: FloatingAlignment) => {
-    controls.align = align;
-  },
+  ([, write]) =>
+    (align: FloatingAlignment) => {
+      write((controls) => {
+        controls.align = align;
+      });
+    },
 );
 
 /** The pointer arrow was shown or hidden. */
 export const $arrowVisibilityChanged = defineCommand(
   [$floatingControls],
-  (controls) => (arrowVisible: boolean) => {
-    controls.arrowVisible = arrowVisible;
-  },
+  ([, write]) =>
+    (arrowVisible: boolean) => {
+      write((controls) => {
+        controls.arrowVisible = arrowVisible;
+      });
+    },
 );
 
 /** The length of the arrow's base edge changed. */
 export const $arrowBaseChanged = defineCommand(
   [$floatingControls],
-  (controls) => (arrowBase: number) => {
-    controls.arrowBase = arrowBase;
-  },
+  ([, write]) =>
+    (arrowBase: number) => {
+      write((controls) => {
+        controls.arrowBase = arrowBase;
+      });
+    },
 );
 
 /** How far the arrow protrudes toward the anchor changed. */
 export const $arrowDepthChanged = defineCommand(
   [$floatingControls],
-  (controls) => (arrowDepth: number) => {
-    controls.arrowDepth = arrowDepth;
-  },
+  ([, write]) =>
+    (arrowDepth: number) => {
+      write((controls) => {
+        controls.arrowDepth = arrowDepth;
+      });
+    },
 );
 
 /** The surface's border radius changed. */
 export const $radiusChanged = defineCommand(
   [$floatingControls],
-  (controls) => (radius: RadiusScale) => {
-    controls.radius = radius;
-  },
+  ([, write]) =>
+    (radius: RadiusScale) => {
+      write((controls) => {
+        controls.radius = radius;
+      });
+    },
 );
 
 /** The gap between the anchor edge (or point) and the window changed. */
 export const $sideOffsetChanged = defineCommand(
   [$floatingControls],
-  (controls) => (sideOffset: number) => {
-    controls.sideOffset = sideOffset;
-  },
+  ([, write]) =>
+    (sideOffset: number) => {
+      write((controls) => {
+        controls.sideOffset = sideOffset;
+      });
+    },
 );
 
 /** The nudge along the bound edge changed. */
 export const $alignOffsetChanged = defineCommand(
   [$floatingControls],
-  (controls) => (alignOffset: number) => {
-    controls.alignOffset = alignOffset;
-  },
+  ([, write]) =>
+    (alignOffset: number) => {
+      write((controls) => {
+        controls.alignOffset = alignOffset;
+      });
+    },
 );
 
 /** The window bound to a point inside the anchor, or `null` for edges. */
 export const $pointChanged = defineCommand(
   [$floatingControls],
-  (controls) => (point: FloatingPoint | null) => {
-    controls.point = point;
-  },
+  ([, write]) =>
+    (point: FloatingPoint | null) => {
+      write((controls) => {
+        controls.point = point;
+      });
+    },
 );
 
 /**
@@ -183,25 +213,34 @@ export const $pointChanged = defineCommand(
  */
 export const $middlewareChanged = defineCommand(
   [$floatingControls],
-  (controls) => (enabled: readonly TetherMiddleware[]) => {
-    for (const name of TETHER_MIDDLEWARE) {
-      controls.middleware[name] = enabled.includes(name);
-    }
-  },
+  ([, write]) =>
+    (enabled: readonly TetherMiddleware[]) => {
+      write((controls) => {
+        for (const name of TETHER_MIDDLEWARE) {
+          controls.middleware[name] = enabled.includes(name);
+        }
+      });
+    },
 );
 
 /** Where `flip` may take the window changed. */
 export const $flipModeChanged = defineCommand(
   [$floatingControls],
-  (controls) => (mode: FlipMode) => {
-    controls.flipMode = mode;
-  },
+  ([, write]) =>
+    (mode: FlipMode) => {
+      write((controls) => {
+        controls.flipMode = mode;
+      });
+    },
 );
 
 /** Every control put back to its default. */
 export const $controlsReset = defineCommand(
   [$floatingControls],
-  (controls) => () => {
-    Object.assign(controls, defaults());
-  },
+  ([, write]) =>
+    () => {
+      write((controls) => {
+        Object.assign(controls, defaults());
+      });
+    },
 );

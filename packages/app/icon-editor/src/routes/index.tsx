@@ -1,14 +1,6 @@
-import {
-  Match,
-  Switch,
-  createEffect,
-  createMemo,
-  on,
-  onCleanup,
-  untrack,
-} from 'solid-js';
-import { useSearchParams } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { Match, Switch, createEffect, createMemo, onCleanup } from 'solid-js';
+import { useLocation, useSearchParams } from '@solidjs/router';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Frame, SiteHeader } from '@lib/shell';
 import { Flex } from '@lib/ui';
 import { IconGrid } from '../components/icon-grid';
@@ -66,7 +58,8 @@ const IconEditor = () => {
   const changePadding = useAction($paddingChanged);
   const reset = useAction($editorReset);
 
-  const [searchParams, setSearchParams] = useSearchParams<IconSearchParams>();
+  const location = useLocation();
+  const [, setSearchParams] = useSearchParams<IconSearchParams>();
 
   // --- Router bridges ---
   //
@@ -76,27 +69,34 @@ const IconEditor = () => {
   // choosing which keys the URL should carry — lives in `state/` and
   // `effects/`; these two effects only move values across the boundary.
 
-  const readParam = (key: IconSearchParamKey): string | undefined => {
-    const value = searchParams[key];
-    return typeof value === 'string' ? value : undefined;
-  };
+  // Parsed from the search string, not read off the router's params
+  // object. That makes a memo for a key the first time it is read, under
+  // the router, and one made while this page hydrates shifts the ids the
+  // rest of the page hydrates by.
+  const search = createMemo(() => new URLSearchParams(location.search));
+  const readParam = (key: IconSearchParamKey): string | undefined =>
+    search().get(key) ?? undefined;
 
-  // URL → state, on mount and on every navigation. Untracked, so only the
-  // params re-run it, never what the handlers read.
-  createEffect(() => {
-    const icon = readParam('icon');
-    const padParam = readParam('pad');
-    const style = resolveStyleHydration({
-      palette: readParam('palette'),
-      shape: readParam('shape'),
-      padding: padParam !== undefined ? Number(padParam) : undefined,
-    });
+  // URL → state, on mount and on every navigation. Only the params
+  // re-run it, never what the handlers read.
+  createEffect(
+    () => {
+      const padParam = readParam('pad');
 
-    untrack(() => {
-      urlHydrated(style, icon);
-      resolveIconParam(icon);
-    });
-  });
+      return {
+        icon: readParam('icon'),
+        style: resolveStyleHydration({
+          palette: readParam('palette'),
+          shape: readParam('shape'),
+          padding: padParam !== undefined ? Number(padParam) : undefined,
+        }),
+      };
+    },
+    ({ icon, style }) => {
+      void urlHydrated(style, icon);
+      void resolveIconParam(icon);
+    },
+  );
 
   // State → URL, debounced so a padding drag doesn't write a history
   // entry per frame. `defer: true` skips the post-hydrate flush, where
@@ -104,16 +104,14 @@ const IconEditor = () => {
   const params = createMemo(() => shareParamsOf(editor(), load()));
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   createEffect(
-    on(
-      params,
-      (next) => {
-        if (timeoutId !== undefined) clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
-          setSearchParams(next, { replace: true });
-        }, URL_DEBOUNCE_MS);
-      },
-      { defer: true },
-    ),
+    params,
+    (next) => {
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        setSearchParams(next, { replace: true });
+      }, URL_DEBOUNCE_MS);
+    },
+    { defer: true },
   );
   onCleanup(() => {
     if (timeoutId !== undefined) clearTimeout(timeoutId);
@@ -146,21 +144,41 @@ const IconEditor = () => {
                 <PropertiesPanel
                   state={editor()}
                   activePack={activePackOf(picker())}
-                  onPalette={changePalette}
-                  onShape={changeShape}
-                  onPadding={changePadding}
-                  onChoosePack={() => openPicker('packs')}
-                  onChooseIcon={() => openPicker('pack-detail')}
-                  onRandomize={() => randomize()}
-                  onReset={() => reset()}
+                  onPalette={(palette) => {
+                    void changePalette(palette);
+                  }}
+                  onShape={(shape) => {
+                    void changeShape(shape);
+                  }}
+                  onPadding={(padding) => {
+                    void changePadding(padding);
+                  }}
+                  onChoosePack={() => {
+                    void openPicker('packs');
+                  }}
+                  onChooseIcon={() => {
+                    void openPicker('pack-detail');
+                  }}
+                  onRandomize={() => {
+                    void randomize();
+                  }}
+                  onReset={() => {
+                    void reset();
+                  }}
                 />
               </Match>
               <Match when={rail() === 'picker'}>
                 <IconGrid
                   selected={editor().icon}
-                  onSelect={pickIcon}
-                  onSelectPack={choosePack}
-                  onClose={() => closePicker()}
+                  onSelect={(icon) => {
+                    void pickIcon(icon);
+                  }}
+                  onSelectPack={(packId) => {
+                    void choosePack(packId);
+                  }}
+                  onClose={() => {
+                    void closePicker();
+                  }}
                 />
               </Match>
             </Switch>

@@ -1,7 +1,7 @@
 /// <reference types="@dev/vite-plugin-icon-packs/types" />
 
 import { assert } from '@lib/assert';
-import { collect } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
 import indexUrl from 'virtual:icon-packs';
 import type {
   IconEntry,
@@ -32,62 +32,89 @@ const fetchJson = async <T>(url: string): Promise<T> => {
  * The pack catalog, landed in `$picker`. Fetched once for as long as
  * anything holds it, so every lookup that needs it shares one request.
  */
-export const $packIndex = collect([$packsLoaded], async (packsLoaded) => {
-  const { packs } = await fetchJson<IconIndexPayload>(indexUrl);
-  packsLoaded(packs);
+export const $packIndex = seq([
+  $packsLoaded,
+  task(async (packsLoaded: ValueOf<typeof $packsLoaded>) => {
+    const { packs } = await fetchJson<IconIndexPayload>(indexUrl);
+    packsLoaded(packs);
 
-  return packs;
-});
+    return packs;
+  }),
+]);
+
+const manifestInputs = gather([$picker, $packAssetsRequested, $manifestLoaded]);
 
 /**
  * Load a pack's manifest — names plus chunk URLs — into `$picker`,
  * fetching only on a miss.
  */
-export const $loadManifest = collect(
-  [$picker, $packAssetsRequested, $manifestLoaded],
-  (picker, packAssetsRequested, manifestLoaded) =>
-    async (pack: IconPackSummary): Promise<IconPackManifest> => {
-      const cached = picker.manifests[pack.id];
-      if (cached) return cached;
+export const $loadManifest = seq([
+  manifestInputs,
+  task(
+    ([picker, packAssetsRequested, manifestLoaded]: ValueOf<
+      typeof manifestInputs
+    >) =>
+      async (pack: IconPackSummary): Promise<IconPackManifest> => {
+        const cached = picker.manifests[pack.id];
+        if (cached) return cached;
 
-      packAssetsRequested(pack.id, [pack.manifestUrl]);
-      const manifest = await fetchJson<IconPackManifest>(pack.manifestUrl);
-      manifestLoaded(manifest);
+        packAssetsRequested(pack.id, [pack.manifestUrl]);
+        const manifest = await fetchJson<IconPackManifest>(pack.manifestUrl);
+        manifestLoaded(manifest);
 
-      return manifest;
-    },
-);
+        return manifest;
+      },
+  ),
+]);
+
+const pageInputs = gather([$picker, $packAssetsRequested, $pageIngested]);
 
 /**
  * Load one body chunk into `$iconEntries`, skipped if it has already been
  * asked for. Callers that want a specific icon read it back from there.
  */
-export const $loadPage = collect(
-  [$picker, $packAssetsRequested, $pageIngested],
-  (picker, packAssetsRequested, pageIngested) =>
-    async (request: IconPageRequest): Promise<void> => {
-      if (picker.requested[request.packId]?.includes(request.pageUrl)) return;
+export const $loadPage = seq([
+  pageInputs,
+  task(
+    ([picker, packAssetsRequested, pageIngested]: ValueOf<
+      typeof pageInputs
+    >) => {
+      // Chunks asked for since the store was last read. A write lands at
+      // the next flush, so the ledger there is one step behind a second
+      // caller in the same tick.
+      const asking = new Set<string>();
 
-      packAssetsRequested(request.packId, [request.pageUrl]);
-      const entries = await fetchJson<IconEntry[]>(request.pageUrl);
-      pageIngested({ ...request, entries });
+      return async (request: IconPageRequest): Promise<void> => {
+        if (picker.requested[request.packId]?.includes(request.pageUrl)) return;
+        if (asking.has(request.pageUrl)) return;
+
+        asking.add(request.pageUrl);
+        packAssetsRequested(request.packId, [request.pageUrl]);
+        const entries = await fetchJson<IconEntry[]>(request.pageUrl);
+        pageIngested({ ...request, entries });
+      };
     },
-);
+  ),
+]);
+
+const missingInputs = gather([$loadManifest, $loadPage]);
 
 /**
  * Fill in whatever the picker's view is missing: the active pack's
  * manifest first, then the body chunks its visible tiles need. Chunks
  * load side by side, each landing as it arrives.
  */
-export const $loadMissingPackData = collect(
-  [$loadManifest, $loadPage],
-  (loadManifest, loadPage) =>
-    async (missing: MissingPackData): Promise<void> => {
-      if (missing.manifest) {
-        await loadManifest(missing.manifest);
-        return;
-      }
+export const $loadMissingPackData = seq([
+  missingInputs,
+  task(
+    ([loadManifest, loadPage]: ValueOf<typeof missingInputs>) =>
+      async (missing: MissingPackData): Promise<void> => {
+        if (missing.manifest) {
+          await loadManifest(missing.manifest);
+          return;
+        }
 
-      await Promise.all(missing.pages.map(loadPage));
-    },
-);
+        await Promise.all(missing.pages.map(loadPage));
+      },
+  ),
+]);

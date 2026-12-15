@@ -1,4 +1,4 @@
-import { pipe } from '@lib/effects';
+import { seq, task } from '@lib/effects-next';
 import { openDatabase } from '@lib/holz-idb-backend/database';
 import type { Log } from '@lib/observability';
 import { LOGS_DATABASE, TIMESTAMP_INDEX } from '@lib/observability/storage';
@@ -14,8 +14,8 @@ export interface ArchivedLog extends Log {
  * Every persisted log, newest-first, read once from IndexedDB when first held.
  * Client-only, since IndexedDB doesn't exist during SSG.
  */
-export const $archivedLogs = pipe([
-  async (): Promise<ArchivedLog[]> => {
+export const $archivedLogs = seq([
+  task(async (): Promise<ArchivedLog[]> => {
     const db = wrap(await openDatabase(LOGS_DATABASE));
 
     try {
@@ -38,5 +38,5 @@ export const $archivedLogs = pipe([
     } finally {
       db.close();
     }
-  },
+  }),
 ]);

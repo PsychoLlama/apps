@@ -1,4 +1,9 @@
-import { defineCell, defineCommand, defineStore } from '@lib/state';
+import {
+  defineCell,
+  defineCommand,
+  defineStore,
+  type WritableStore,
+} from '@lib/state-next';
 import type { IconEntry, IconRef } from '../icons';
 import { encodeIconRef } from '../icons';
 import type { PaletteName } from '../palette';
@@ -71,7 +76,7 @@ export const $rail = defineCell<RailView>(() => 'properties');
 /**
  * Tracks every async icon resolution. Components show a skeleton while
  * `pending > 0`; a resolution detects its own supersession by comparing
- * the `requestId` it captured at start against the live value.
+ * the `requestId` it started under against the live value.
  */
 export interface LoadingState {
   /**
@@ -81,35 +86,52 @@ export interface LoadingState {
   pending: number;
 
   /**
-   * Bumped on every event that supersedes a pending icon resolution
-   * (start of resolve, user pick, reset).
+   * The resolution whose icon will be taken when it lands: the id the
+   * latest one started under. `undefined` once a user pick or a reset
+   * has superseded it, and before any has started.
    */
-  requestId: number;
+  requestId: number | undefined;
 }
 
 /** In-flight icon resolutions. */
 export const $loading = defineStore<LoadingState>(() => ({
   pending: 0,
-  requestId: 0,
+  requestId: undefined,
 }));
 
 /**
- * Write the chosen icon, or clear it with `undefined`. Zeroing `pending`
- * and bumping `requestId` makes any in-flight resolve discard itself
- * instead of clobbering the pick — and lets the URL mirror see a settled
- * icon immediately, without waiting for the stale fetch to land.
+ * Supersede every pending resolution. Zeroing `pending` and clearing
+ * `requestId` makes any in-flight resolve discard itself instead of
+ * clobbering what the user just did — and lets the URL mirror see a
+ * settled icon immediately, without waiting for the stale fetch to land.
+ */
+const supersede = (load: LoadingState): void => {
+  load.pending = 0;
+  load.requestId = undefined;
+};
+
+/**
+ * Write the chosen icon, or clear it with `undefined`, superseding any
+ * pending resolution.
  */
 const pickIcon = (
-  editor: IconEditorState,
-  load: LoadingState,
-  picker: PickerState,
+  [, writeEditor]: WritableStore<IconEditorState>,
+  [, writeLoad]: WritableStore<LoadingState>,
+  [, writePicker]: WritableStore<PickerState>,
   entries: Map<string, IconEntry>,
   icon: IconRef | undefined,
 ): void => {
-  editor.icon = icon;
-  load.pending = 0;
-  load.requestId += 1;
-  if (icon) adoptIcon(picker, entries, icon);
+  writeEditor((editor) => {
+    editor.icon = icon;
+  });
+
+  writeLoad(supersede);
+
+  if (icon) {
+    writePicker((picker) => {
+      adoptIcon(picker, entries, icon);
+    });
+  }
 };
 
 // --- Style + icon writes ---
@@ -131,25 +153,34 @@ export const $iconPicked = defineCommand(
 /** A palette was picked from the curated set. */
 export const $paletteChanged = defineCommand(
   [$editor],
-  (editor) => (palette: PaletteName) => {
-    editor.palette = palette;
-  },
+  ([, write]) =>
+    (palette: PaletteName) => {
+      write((editor) => {
+        editor.palette = palette;
+      });
+    },
 );
 
 /** A different canvas mask was selected. */
 export const $shapeChanged = defineCommand(
   [$editor],
-  (editor) => (shape: IconEditorShape) => {
-    editor.shape = shape;
-  },
+  ([, write]) =>
+    (shape: IconEditorShape) => {
+      write((editor) => {
+        editor.shape = shape;
+      });
+    },
 );
 
 /** The padding slider moved. */
 export const $paddingChanged = defineCommand(
   [$editor],
-  (editor) => (padding: number) => {
-    editor.padding = padding;
-  },
+  ([, write]) =>
+    (padding: number) => {
+      write((editor) => {
+        editor.padding = padding;
+      });
+    },
 );
 
 /**
@@ -159,12 +190,17 @@ export const $paddingChanged = defineCommand(
  */
 export const $editorReset = defineCommand(
   [$editor, $loading, $picker, $iconEntries],
-  (editor, load, picker, [entries]) =>
+  ([, writeEditor], [, writeLoad], [, writePicker], [entries]) =>
     () => {
-      Object.assign(editor, DEFAULT_ICON_EDITOR_STATE);
-      load.pending = 0;
-      load.requestId += 1;
-      openPack(picker, entries(), DEFAULT_PACK_ID);
+      writeEditor((editor) => {
+        Object.assign(editor, DEFAULT_ICON_EDITOR_STATE);
+      });
+
+      writeLoad(supersede);
+
+      writePicker((picker) => {
+        openPack(picker, entries(), DEFAULT_PACK_ID);
+      });
     },
 );
 
@@ -178,19 +214,29 @@ export const $urlHydrated = defineCommand(
   [$editor, $loading, $picker, $iconEntries],
   (editor, load, picker, [entries]) =>
     (style: IconEditorStyle, icon: string | undefined) => {
-      editor.palette = style.palette;
-      editor.shape = style.shape;
-      editor.padding = style.padding;
+      const [, writeEditor] = editor;
+      const [, writeLoad] = load;
+
+      // Read from the drafts, which see what this event already wrote.
+      let hasIcon = false;
+      let settled = false;
+
+      writeEditor((draft) => {
+        draft.palette = style.palette;
+        draft.shape = style.shape;
+        draft.padding = style.padding;
+        hasIcon = draft.icon !== undefined;
+      });
+
+      writeLoad((draft) => {
+        settled = draft.pending === 0;
+      });
 
       // An absent `icon` param is ambiguous: the mirror omits the key
       // while a resolve is in flight, so a Randomize round-trip arrives
       // back here looking exactly like a deliberate clear. Only treat it
       // as one once nothing is pending.
-      if (
-        icon === undefined &&
-        editor.icon !== undefined &&
-        load.pending === 0
-      ) {
+      if (icon === undefined && hasIcon && settled) {
         pickIcon(editor, load, picker, entries(), undefined);
       }
     },
@@ -199,20 +245,20 @@ export const $urlHydrated = defineCommand(
 /** The rail swapped to the icon browser, showing `view`. */
 export const $pickerOpened = defineCommand(
   [$picker, $rail],
-  (picker, [, setRail]) =>
+  ([, writePicker], [, setRail]) =>
     (view: PickerView) => {
-      picker.view = view;
+      writePicker((picker) => {
+        picker.view = view;
+      });
+
       setRail('picker');
     },
 );
 
 /** The rail returned to the always-on properties inspector. */
-export const $pickerClosed = defineCommand(
-  [$rail],
-  ([, setRail]) =>
-    () =>
-      setRail('properties'),
-);
+export const $pickerClosed = defineCommand([$rail], ([, setRail]) => () => {
+  setRail('properties');
+});
 
 /**
  * Commit to a pack from the picker's list. Switching packs strands the
@@ -224,40 +270,74 @@ export const $packChosen = defineCommand(
   [$editor, $loading, $picker, $iconEntries, $rail],
   (editor, load, picker, [entries], [, setRail]) =>
     (packId: string) => {
-      if (editor.icon && editor.icon.pack !== packId) {
-        pickIcon(editor, load, picker, entries(), undefined);
-      }
+      const [, writeEditor] = editor;
+      const [, writePicker] = picker;
 
-      openPack(picker, entries(), packId);
+      // Read from the draft, which sees what this event already wrote.
+      let stranded = false;
+
+      writeEditor((draft) => {
+        stranded = draft.icon !== undefined && draft.icon.pack !== packId;
+      });
+
+      if (stranded) pickIcon(editor, load, picker, entries(), undefined);
+
+      writePicker((draft) => {
+        openPack(draft, entries(), packId);
+      });
+
       setRail('properties');
     },
 );
 
 // --- Async icon resolution lifecycle ---
 
-/** An icon resolution began. Supersedes whatever was already in flight. */
-export const $iconResolveStarted = defineCommand([$loading], (load) => () => {
-  load.pending += 1;
-  load.requestId += 1;
-});
+/**
+ * An icon resolution began under `requestId`. Supersedes whatever was
+ * already in flight.
+ *
+ * Whoever starts the resolution makes the id, unique among them. A write
+ * lands at the next flush, so an id made here could not be read back.
+ */
+export const $iconResolveStarted = defineCommand(
+  [$loading],
+  ([, write]) =>
+    (requestId: number) => {
+      write((load) => {
+        load.pending += 1;
+        load.requestId = requestId;
+      });
+    },
+);
 
 /**
  * The resolution started under `requestId` landed. Latest wins: anything
  * that superseded it since — a user pick, a reset, a newer resolve —
- * bumped the live id, and the stale icon is dropped rather than
+ * changed the live id, and the stale icon is dropped rather than
  * clobbering the newer one. `undefined` means the reference no longer
  * exists, usually a stale shared link, and leaves the icon untouched.
  * Either way the loading counter unwinds.
  */
 export const $iconResolved = defineCommand(
   [$editor, $loading, $picker, $iconEntries],
-  (editor, load, picker, [entries]) =>
+  ([, writeEditor], [, writeLoad], [, writePicker], [entries]) =>
     (requestId: number, icon: IconRef | undefined) => {
-      load.pending = Math.max(0, load.pending - 1);
-      if (load.requestId !== requestId || !icon) return;
+      let latest = false;
 
-      editor.icon = icon;
-      adoptIcon(picker, entries(), icon);
+      writeLoad((load) => {
+        load.pending = Math.max(0, load.pending - 1);
+        latest = load.requestId === requestId;
+      });
+
+      if (!latest || !icon) return;
+
+      writeEditor((editor) => {
+        editor.icon = icon;
+      });
+
+      writePicker((picker) => {
+        adoptIcon(picker, entries(), icon);
+      });
     },
 );
 

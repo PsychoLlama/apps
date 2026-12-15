@@ -1,4 +1,4 @@
-import { defineCell, defineCommand, defineStore } from '@lib/state';
+import { defineCell, defineCommand, defineStore } from '@lib/state-next';
 import type {
   IconEntry,
   IconPackManifest,
@@ -194,9 +194,12 @@ export const adoptIcon = (
 /** The picker swapped surfaces — pack list, icon grid, or pack info. */
 export const $pickerViewChanged = defineCommand(
   [$picker],
-  (state) => (view: PickerView) => {
-    state.view = view;
-  },
+  ([, write]) =>
+    (view: PickerView) => {
+      write((state) => {
+        state.view = view;
+      });
+    },
 );
 
 /**
@@ -205,26 +208,35 @@ export const $pickerViewChanged = defineCommand(
  */
 export const $searchChanged = defineCommand(
   [$picker],
-  (state) => (query: string) => {
-    state.search = query;
-    state.currentPage = 0;
-  },
+  ([, write]) =>
+    (query: string) => {
+      write((state) => {
+        state.search = query;
+        state.currentPage = 0;
+      });
+    },
 );
 
 /** The pack-list search filter changed. */
 export const $packSearchChanged = defineCommand(
   [$picker],
-  (state) => (query: string) => {
-    state.packSearch = query;
-  },
+  ([, write]) =>
+    (query: string) => {
+      write((state) => {
+        state.packSearch = query;
+      });
+    },
 );
 
 /** The user paged through the active pack's grid. */
 export const $pageChanged = defineCommand(
   [$picker],
-  (state) => (page: number) => {
-    state.currentPage = page;
-  },
+  ([, write]) =>
+    (page: number) => {
+      write((state) => {
+        state.currentPage = page;
+      });
+    },
 );
 
 // --- Fetched data ---
@@ -247,25 +259,34 @@ const markRequested = (
  */
 export const $packAssetsRequested = defineCommand(
   [$picker],
-  (state) => (packId: string, urls: ReadonlyArray<string>) => {
-    markRequested(state, packId, urls);
-  },
+  ([, write]) =>
+    (packId: string, urls: ReadonlyArray<string>) => {
+      write((state) => {
+        markRequested(state, packId, urls);
+      });
+    },
 );
 
 /** The pack catalog landed. */
 export const $packsLoaded = defineCommand(
   [$picker],
-  (state) => (packs: ReadonlyArray<IconPackSummary>) => {
-    state.packs = packs;
-  },
+  ([, write]) =>
+    (packs: ReadonlyArray<IconPackSummary>) => {
+      write((state) => {
+        state.packs = packs;
+      });
+    },
 );
 
 /** A pack's manifest landed. */
 export const $manifestLoaded = defineCommand(
   [$picker],
-  (state) => (manifest: IconPackManifest) => {
-    state.manifests[manifest.id] = manifest;
-  },
+  ([, write]) =>
+    (manifest: IconPackManifest) => {
+      write((state) => {
+        state.manifests[manifest.id] = manifest;
+      });
+    },
 );
 
 /**
@@ -275,18 +296,20 @@ export const $manifestLoaded = defineCommand(
  */
 export const $pageIngested = defineCommand(
   [$picker, $iconEntries],
-  (state, [entries]) =>
+  ([, write], [entries]) =>
     (ingest: IconPageResult) => {
-      // A chunk pulled in by a resolve never went through the derived
-      // trigger, so record it here too — otherwise the grid would fetch
-      // the same chunk again the first time it displays it.
-      markRequested(state, ingest.packId, [ingest.pageUrl]);
+      write((state) => {
+        // A chunk pulled in by a resolve never went through the derived
+        // trigger, so record it here too — otherwise the grid would fetch
+        // the same chunk again the first time it displays it.
+        markRequested(state, ingest.packId, [ingest.pageUrl]);
 
-      let added = false;
-      for (const entry of ingest.entries) {
-        added = insertEntry(entries(), ingest.packId, entry) || added;
-      }
-      if (added) state.entriesVersion += 1;
+        let added = false;
+        for (const entry of ingest.entries) {
+          added = insertEntry(entries(), ingest.packId, entry) || added;
+        }
+        if (added) state.entriesVersion += 1;
+      });
     },
 );
 

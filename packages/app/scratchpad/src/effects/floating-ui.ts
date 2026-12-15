@@ -1,4 +1,4 @@
-import { collect, pipe } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
 import {
   environment,
   getDefaultValue,
@@ -21,17 +21,21 @@ export const defaultTetherEnabled = getDefaultValue(tetherEnabled).enabled;
  * browsing context land here, this tab's own writes included. Releasing
  * the plan drops the subscription.
  */
-export const $tetherEnabled = pipe([() => observeOption(tetherEnabled)]);
+export const $tetherEnabled = seq([task(() => observeOption(tetherEnabled))]);
 
 /**
  * Persist the tether toggle as the active environment's override. The
  * write echoes back through the subscription `$tetherEnabled` holds.
  */
-export const $setTetherEnabled = pipe([
-  () =>
-    (enabled: boolean): Promise<void> =>
-      updateConfig(tetherEnabled, { [environment]: { enabled } }),
+export const $setTetherEnabled = seq([
+  task(
+    () =>
+      (enabled: boolean): Promise<void> =>
+        updateConfig(tetherEnabled, { [environment]: { enabled } }),
+  ),
 ]);
+
+const commands = gather([$controlsReset]);
 
 /**
  * Put every control back to its default and clear the tether override
@@ -39,10 +43,10 @@ export const $setTetherEnabled = pipe([
  * rather than surviving the button that claims to reset everything. The
  * clear echoes back through `$tetherEnabled`.
  */
-export const $resetControls = collect(
-  [$controlsReset],
-  (controlsReset) => (): Promise<void> => {
+export const $resetControls = seq([
+  commands,
+  task(([controlsReset]: ValueOf<typeof commands>) => (): Promise<void> => {
     controlsReset();
     return reset(tetherEnabled, [environment]);
-  },
-);
+  }),
+]);

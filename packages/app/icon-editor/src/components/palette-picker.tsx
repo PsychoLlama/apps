@@ -41,8 +41,7 @@ export const PalettePicker: Component<PalettePickerProps> = (props) => {
                   type="button"
                   role="radio"
                   aria-checked={selected() ? 'true' : 'false'}
-                  class={css.swatch}
-                  classList={{ [css.swatchActive]: selected() }}
+                  class={[css.swatch, { [css.swatchActive]: selected() }]}
                   style={{ 'background-color': option.bg }}
                   onClick={() => props.onChange(option.name)}
                 />
