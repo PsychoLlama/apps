@@ -1,4 +1,4 @@
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 
 /** Which log entries are open, by log id. */
 export interface ExpansionState {
@@ -16,8 +16,11 @@ export const $expansion = defineStore<ExpansionState>(() => ({ open: {} }));
 /** An entry opened or closed. */
 export const $entryToggled = defineCommand(
   [$expansion],
-  (expansion) => (id: number, open: boolean) => {
-    if (open) expansion.open[id] = true;
-    else delete expansion.open[id];
-  },
+  ([, write]) =>
+    (id: number, open: boolean) => {
+      write((expansion) => {
+        if (open) expansion.open[id] = true;
+        else delete expansion.open[id];
+      });
+    },
 );

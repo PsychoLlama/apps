@@ -54,7 +54,8 @@ const config: KnipConfig = {
       entry: [
         'src/routes/**/*.tsx!',
         'src/app.tsx!',
-        'src/entry-{client,server}.tsx!',
+        'src/document.tsx!',
+        'src/client-setup.ts!',
         'src/service-worker/index.ts!',
         'src/**/*.css.ts!',
         'vite.config.ts',
@@ -76,9 +77,10 @@ const config: KnipConfig = {
         '@vanilla-extract/dynamic',
       ],
 
-      // `@solidjs/start` reads app.tsx from cwd, which points at the
-      // workspace root when knip runs holistically. Skip knip's vite
-      // auto-discovery; the entry list above is the source of truth.
+      // On Solid 2: its build makes the entries, from the app, the
+      // document around it and what runs before it hydrates. Skip
+      // knip's vite auto-discovery; the entry list above is the source
+      // of truth.
       vite: false,
     },
     'packages/app/icon-editor': {

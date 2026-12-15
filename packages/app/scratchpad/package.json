@@ -20,14 +20,13 @@
     "@floating-ui/dom": "catalog:",
     "@lib/classnames": "workspace:*",
     "@lib/design": "workspace:*",
-    "@lib/effects": "workspace:*",
+    "@lib/effects-next": "workspace:*",
     "@lib/runtime-config": "workspace:*",
     "@lib/shell": "workspace:*",
-    "@lib/state": "workspace:*",
+    "@lib/state-next": "workspace:*",
     "@lib/ui": "workspace:*",
-    "@vanilla-extract/css": "catalog:"
-  },
-  "peerDependencies": {
-    "solid-js": "catalog:"
+    "@solidjs/web": "catalog:solid2",
+    "@vanilla-extract/css": "catalog:",
+    "solid-js": "catalog:solid2"
   }
 }
