@@ -298,6 +298,17 @@ describe('gather', () => {
       expectTypeOf($both).not.toExtend<Plan<string, unknown>>();
     });
 
+    it('takes all of what each branch asks for', () => {
+      const $id = task((input: { id: string }) => input.id);
+      const $name = task((input: { name: string }) => input.name);
+      const $both = gather([$id, $name]);
+
+      expectTypeOf($both).toExtend<
+        Plan<{ id: string; name: string }, [string, string]>
+      >();
+      expectTypeOf($both).not.toExtend<Plan<{ id: string }, unknown>>();
+    });
+
     it('is async when any branch is', () => {
       const effects = createTestController();
       const $both = gather([task(() => 'socket'), task(async () => 1)]);
