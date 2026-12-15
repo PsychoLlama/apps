@@ -1,6 +1,12 @@
 import { createSignal } from 'solid-js';
-import { collect, pipe, reactive } from '@lib/effects';
-import { createCell, defineCommand } from '@lib/state';
+import {
+  createCell,
+  defineCommand,
+  reactive,
+  seq,
+  task,
+  withTeardown,
+} from '#effects';
 import {
   COLOR_SCHEME_IDS,
   COLOR_SCHEME_STORAGE_KEY,
@@ -17,18 +23,16 @@ const parse = (stored: string | null): ColorSchemeOption =>
  * The light/dark/system appearance, hydrated from storage and kept in
  * step with other tabs. Client-only; it reads `localStorage`.
  */
-export const $appearance = pipe([
-  () => {
-    const [appearance, setAppearance] = createCell(
-      parse(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)),
-    );
+export const $appearance = task(() => {
+  const [appearance, setAppearance] = createCell(
+    parse(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)),
+  );
 
-    return reactive(
-      appearance,
-      watchStorage(COLOR_SCHEME_STORAGE_KEY, parse, setAppearance),
-    );
-  },
-]);
+  return withTeardown(
+    appearance,
+    watchStorage(COLOR_SCHEME_STORAGE_KEY, parse, setAppearance),
+  );
+});
 
 /** The appearance changed. */
 export const $appearanceChanged = defineCommand(
@@ -43,32 +47,35 @@ export const $appearanceChanged = defineCommand(
  * Storage that refuses access is skipped. Storage goes last: if it fails
  * otherwise, the switch still shows.
  */
-export const $setAppearance = collect(
-  [$appearanceChanged],
-  (appearanceChanged) => (appearance: ColorSchemeOption) => {
-    appearanceChanged(appearance);
+export const $setAppearance = seq([
+  $appearanceChanged,
+  task(
+    (appearanceChanged: (appearance: ColorSchemeOption) => void) =>
+      (appearance: ColorSchemeOption) => {
+        appearanceChanged(appearance);
 
-    if (appearance === 'system') removeItem(COLOR_SCHEME_STORAGE_KEY);
-    else setItem(COLOR_SCHEME_STORAGE_KEY, appearance);
-  },
-);
+        if (appearance === 'system') removeItem(COLOR_SCHEME_STORAGE_KEY);
+        else setItem(COLOR_SCHEME_STORAGE_KEY, appearance);
+      },
+  ),
+]);
 
 /**
  * The OS color-scheme preference, as a live accessor. Ignores the app's
  * override; pair it with `$appearance` for the scheme on screen.
  * Client-only; it reads `matchMedia`.
  */
-export const $systemColorScheme = pipe([
-  () => {
-    const media = matchMedia('(prefers-color-scheme: dark)');
-    const read = (matches: boolean): ColorSchemeId =>
-      matches ? 'dark' : 'light';
+export const $systemColorScheme = task(() => {
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const read = (matches: boolean): ColorSchemeId =>
+    matches ? 'dark' : 'light';
 
-    const [scheme, setScheme] = createSignal(read(media.matches));
-    const update = (event: MediaQueryListEvent) =>
-      setScheme(read(event.matches));
+  const [scheme, setScheme] = createSignal(read(media.matches));
+  const update = (event: MediaQueryListEvent) => setScheme(read(event.matches));
 
-    media.addEventListener('change', update);
-    return reactive(scheme, () => media.removeEventListener('change', update));
-  },
-]);
+  media.addEventListener('change', update);
+
+  return withTeardown(reactive(scheme), () =>
+    media.removeEventListener('change', update),
+  );
+});

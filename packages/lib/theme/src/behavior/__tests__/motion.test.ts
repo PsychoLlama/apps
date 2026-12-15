@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController, flush } from '#effects/testing';
 import { MOTION_STORAGE_KEY } from '../../constants';
 import { $motion, $motionChanged, $setMotion } from '../motion';
 
@@ -44,9 +44,11 @@ describe('$motion', () => {
     const motion = await effects.run($motion);
 
     storageEvent({ key: MOTION_STORAGE_KEY, newValue: 'reduce' });
+    flush();
     expect(motion()).toBe('reduce');
 
     storageEvent({ key: MOTION_STORAGE_KEY, newValue: null });
+    flush();
     expect(motion()).toBe('system');
   });
 });
@@ -58,6 +60,7 @@ describe('$motionChanged', () => {
     const motionChanged = await effects.run($motionChanged);
 
     motionChanged('reduce');
+    flush();
 
     expect(motion()).toBe('reduce');
   });
@@ -70,6 +73,7 @@ describe('$setMotion', () => {
     const setMotion = await effects.run($setMotion);
 
     setMotion('reduce');
+    flush();
 
     expect(motion()).toBe('reduce');
     expect(localStorage.getItem(MOTION_STORAGE_KEY)).toBe('reduce');
@@ -80,8 +84,10 @@ describe('$setMotion', () => {
     const motion = await effects.run($motion);
     const setMotion = await effects.run($setMotion);
     setMotion('reduce');
+    flush();
 
     setMotion('system');
+    flush();
 
     expect(motion()).toBe('system');
     expect(localStorage.getItem(MOTION_STORAGE_KEY)).toBeNull();
@@ -98,6 +104,7 @@ describe('$setMotion', () => {
       });
 
     setMotion('reduce');
+    flush();
 
     expect(setItem).toHaveBeenCalledWith(MOTION_STORAGE_KEY, 'reduce');
     expect(motion()).toBe('reduce');
@@ -115,6 +122,7 @@ describe('$setMotion', () => {
       });
 
     expect(() => setMotion('reduce')).toThrow(error);
+    flush();
     expect(setItem).toHaveBeenCalledWith(MOTION_STORAGE_KEY, 'reduce');
     expect(motion()).toBe('reduce');
   });

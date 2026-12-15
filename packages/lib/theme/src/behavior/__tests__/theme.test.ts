@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController, flush } from '#effects/testing';
 import { DEFAULT_THEME_ID, THEME_STORAGE_KEY } from '../../constants';
 import { $setTheme, $theme, $themeChanged } from '../theme';
 
@@ -44,9 +44,11 @@ describe('$theme', () => {
     const theme = await effects.run($theme);
 
     storageEvent({ key: THEME_STORAGE_KEY, newValue: 'jade' });
+    flush();
     expect(theme()).toBe('jade');
 
     storageEvent({ key: THEME_STORAGE_KEY, newValue: null });
+    flush();
     expect(theme()).toBe(DEFAULT_THEME_ID);
   });
 });
@@ -58,6 +60,7 @@ describe('$themeChanged', () => {
     const themeChanged = await effects.run($themeChanged);
 
     themeChanged('jade');
+    flush();
 
     expect(theme()).toBe('jade');
   });
@@ -70,6 +73,7 @@ describe('$setTheme', () => {
     const setTheme = await effects.run($setTheme);
 
     setTheme('jade');
+    flush();
 
     expect(theme()).toBe('jade');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('jade');
@@ -80,8 +84,10 @@ describe('$setTheme', () => {
     const theme = await effects.run($theme);
     const setTheme = await effects.run($setTheme);
     setTheme('jade');
+    flush();
 
     setTheme(DEFAULT_THEME_ID);
+    flush();
 
     expect(theme()).toBe(DEFAULT_THEME_ID);
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
@@ -98,6 +104,7 @@ describe('$setTheme', () => {
       });
 
     setTheme('jade');
+    flush();
 
     expect(setItem).toHaveBeenCalledWith(THEME_STORAGE_KEY, 'jade');
     expect(theme()).toBe('jade');
@@ -115,6 +122,7 @@ describe('$setTheme', () => {
       });
 
     expect(() => setTheme('jade')).toThrow(error);
+    flush();
     expect(setItem).toHaveBeenCalledWith(THEME_STORAGE_KEY, 'jade');
     expect(theme()).toBe('jade');
   });

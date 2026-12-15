@@ -13,7 +13,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 - `@dev/vitest-config`: delete the `unit-dual` and `browser-dual` presets and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
 - `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig`, `unitConfig` and `browserConfig`, and turn Vitest's typecheck back on unconditionally.
-- `@lib/ui` and `@lib/runtime-config`: go back to `@dev/vitest-config/unit` and `/browser` from the dual presets.
+- `@lib/ui`, `@lib/runtime-config` and `@lib/theme`: go back to `@dev/vitest-config/unit` and `/browser` from the dual presets.
 - `@lib/effects-next`: replace its standalone Vitest config with the shared presets.
 
 ## Types
@@ -34,5 +34,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/runtime-config`: delete `src/effects/v1`, fold `src/effects/v2` into `observe-option.ts` and its test, and drop the `#effects` imports.
+- `@lib/theme`: delete `src/behavior/v1` and `v2`, importing `@lib/effects` and `@lib/state` directly in the behaviors and their tests, and drop the `#effects` imports.
 - `@lib/ui` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.

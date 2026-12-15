@@ -1479,9 +1479,15 @@ importers:
       '@lib/effects':
         specifier: workspace:*
         version: link:../effects
+      '@lib/effects-next':
+        specifier: workspace:*
+        version: link:../effects-next
       '@lib/state':
         specifier: workspace:*
         version: link:../state
+      '@lib/state-next':
+        specifier: workspace:*
+        version: link:../state-next
       '@solidjs/meta':
         specifier: ^0.29.4
         version: 0.29.4(solid-js@1.9.20)

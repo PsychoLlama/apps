@@ -211,6 +211,10 @@ const config: KnipConfig = {
       // Same again: the test half of its `#effects` self-import.
       project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
     },
+    'packages/lib/theme': {
+      // As in `@lib/runtime-config`.
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
+    },
     'packages/lib/holz-idb-backend': {
       // Test tooling beside the database code: only tests import these.
       project: ['src/**/*.ts!', '!src/database/testing.ts!'],

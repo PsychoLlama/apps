@@ -17,14 +17,27 @@
     "./package.json": "./package.json",
     "./meta": "./src/components/meta/index.tsx"
   },
+  "imports": {
+    "#effects": {
+      "solid2": "./src/behavior/v2/effects.ts",
+      "default": "./src/behavior/v1/effects.ts"
+    },
+    "#effects/testing": {
+      "solid2": "./src/behavior/__tests__/v2/harness.ts",
+      "default": "./src/behavior/__tests__/v1/harness.ts"
+    }
+  },
   "scripts": {
     "typecheck": "tsc",
+    "typecheck:solid2": "tsc -p tsconfig.solid2.json",
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
+    "@lib/effects-next": "workspace:*",
     "@lib/state": "workspace:*",
+    "@lib/state-next": "workspace:*",
     "@solidjs/meta": "catalog:",
     "@vanilla-extract/css": "catalog:"
   },
