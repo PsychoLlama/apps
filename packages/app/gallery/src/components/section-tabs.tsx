@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '@lib/ui';
 import type { GalleryListing, GallerySection } from '@lib/gallery';
 import { $gallery, $sectionSelected, FIRST_SECTION } from '../state';
@@ -29,7 +29,9 @@ export const SectionTabs = (props: {
   return (
     <TabsRoot
       value={active()}
-      onValueChange={(section) => selectSection(props.listing.title, section)}
+      onValueChange={(section) => {
+        void selectSection(props.listing.title, section);
+      }}
       testId={`gallery-tabs-${slug()}`}
     >
       <TabsList testId={`gallery-tabs-list-${slug()}`}>

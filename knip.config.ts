@@ -105,11 +105,13 @@ const config: KnipConfig = {
       vite: false,
     },
     'packages/app/gallery': {
-      // Same shape as the icon editor, plus the service worker.
+      // On Solid 2: its build makes the entries, from the app, the
+      // document around it and what runs before it hydrates.
       entry: [
         'src/routes/**/*.tsx!',
         'src/app.tsx!',
-        'src/entry-{client,server}.tsx!',
+        'src/document.tsx!',
+        'src/client-setup.ts!',
 
         // Its own bundle, built and registered separately from the app.
         'src/service-worker/index.ts!',

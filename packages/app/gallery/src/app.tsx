@@ -1,11 +1,10 @@
 import '@lib/theme';
 
-import { MetaProvider } from '@solidjs/meta';
-import { Router } from '@solidjs/router';
+import { createRouter } from '@solidjs/router';
+import { fileRoutes } from '@solidjs/router/fs';
 import { pageRoutes } from 'virtual:file-routes';
-import { ErrorBoundary, onMount, Suspense } from 'solid-js';
-import { EffectsRoot } from '@lib/effects/solid';
-import { FileRoutes } from '@lib/solid-compat/file-routes';
+import { Loading, onSettled } from 'solid-js';
+import { EffectsRoot, ErrorBoundary } from '@lib/effects-next/solid';
 import { installServiceWorker } from '@lib/service-worker/client';
 import { ErrorBoundaryFallback } from '@lib/shell';
 import { Branding } from '@lib/shell/branding';
@@ -21,34 +20,33 @@ import touchIcon from './branding/brandmark.svg?to-png=180';
 
 const config: AppConfig = { name };
 
+/** Every page under `src/routes`, each in a chunk of its own. */
+const Router = createRouter({ routes: fileRoutes(pageRoutes) });
+
 export default function App() {
+  onSettled(() => {
+    runStartupTasks();
+    installServiceWorker();
+  });
+
   return (
-    <Router
-      root={(props) => {
-        onMount(runStartupTasks);
-        onMount(installServiceWorker);
+    <Router>
+      {(page) => (
+        <EffectsRoot>
+          <AppProvider value={config}>
+            <Branding svg={brandmarkSvg} touchIcon={touchIcon} />
+            <ThemeMeta />
 
-        return (
-          <EffectsRoot>
-            <AppProvider value={config}>
-              <MetaProvider>
-                <Branding svg={brandmarkSvg} touchIcon={touchIcon} />
-                <ThemeMeta />
-
-                <ErrorBoundary
-                  fallback={(error: unknown, reset) => (
-                    <ErrorBoundaryFallback error={error} reset={reset} />
-                  )}
-                >
-                  <Suspense>{props.children}</Suspense>
-                </ErrorBoundary>
-              </MetaProvider>
-            </AppProvider>
-          </EffectsRoot>
-        );
-      }}
-    >
-      <FileRoutes entries={pageRoutes} />
+            <ErrorBoundary
+              fallback={(error, reset) => (
+                <ErrorBoundaryFallback error={error()} reset={reset} />
+              )}
+            >
+              <Loading>{page.children}</Loading>
+            </ErrorBoundary>
+          </AppProvider>
+        </EffectsRoot>
+      )}
     </Router>
   );
 }

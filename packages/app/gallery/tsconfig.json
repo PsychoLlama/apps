@@ -1,5 +1,5 @@
 {
-  "extends": "../../../tsconfig.web.json",
+  "extends": "../../../tsconfig.solid2.json",
   "include": ["src", "*.ts"],
   // The service worker is typed for its own global scope, not the DOM —
   // see `src/service-worker/tsconfig.json`.

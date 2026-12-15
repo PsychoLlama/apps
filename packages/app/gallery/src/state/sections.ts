@@ -1,4 +1,4 @@
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 
 /** The gallery's per-listing view state. */
 export interface GalleryState {
@@ -33,7 +33,10 @@ export const $gallery = defineStore<GalleryState>(() => ({
  */
 export const $sectionSelected = defineCommand(
   [$gallery],
-  (gallery) => (listing: string, section: string) => {
-    gallery.activeSections[listing] = section;
-  },
+  ([, write]) =>
+    (listing: string, section: string) => {
+      write((gallery) => {
+        gallery.activeSections[listing] = section;
+      });
+    },
 );
