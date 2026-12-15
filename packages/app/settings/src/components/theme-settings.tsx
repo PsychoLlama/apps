@@ -28,7 +28,7 @@ export const ThemeSettings = () => (
 
 // One `RadioCards` card per built-in theme.
 const ThemePicker = () => {
-  const theme = useClientValue($theme, { initial: null });
+  const theme = useClientValue($theme, null);
   const setTheme = useAction($setTheme);
 
   // The server can't know the persisted preference. A skeleton beats

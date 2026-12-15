@@ -39,7 +39,7 @@ export const AppearanceSettings = () => (
 );
 
 const AppearancePicker = () => {
-  const appearance = useClientValue($appearance, { initial: null });
+  const appearance = useClientValue($appearance, null);
   const setAppearance = useAction($setAppearance);
 
   // The server can't know the persisted preference. A skeleton beats

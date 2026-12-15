@@ -347,7 +347,7 @@ const FloatingUiScratchpad = () => {
   // through the subscription, making it the single source of truth. A
   // failed read reaches the error boundary.
   const persistedTether = useClientValue($tetherEnabled, {
-    initial: { enabled: defaultTetherEnabled },
+    enabled: defaultTetherEnabled,
   });
   const tetherEnabled = () => persistedTether().enabled;
 

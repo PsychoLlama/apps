@@ -41,7 +41,7 @@ export const MotionSettings = () => (
 );
 
 const MotionPicker = () => {
-  const motion = useClientValue($motion, { initial: null });
+  const motion = useClientValue($motion, null);
   const setMotion = useAction($setMotion);
 
   // The server can't know the persisted preference. A skeleton beats
