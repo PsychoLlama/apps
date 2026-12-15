@@ -1,5 +1,5 @@
 import { Script } from '@solidjs/meta';
-import prelude from '../../../prelude.ts?inline-script';
+import prelude from '../../prelude.ts?inline-script';
 
 /**
  * Render-blocking and inlined (no extra fetch): restamps the `<html>`

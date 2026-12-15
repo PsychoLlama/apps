@@ -1,14 +1,14 @@
 import { Meta } from '@solidjs/meta';
 import { useClientValue } from '@lib/effects-next/solid';
-import { $appearance } from '../../../behavior/appearance';
-import { $theme } from '../../../behavior/theme';
+import { $appearance } from '../../behavior/appearance';
+import { $theme } from '../../behavior/theme';
 import {
   type ColorSchemeId,
   type ColorSchemeOption,
   DEFAULT_THEME_ID,
   THEME_COLOR_META_ID,
   THEME_COLORS,
-} from '../../../constants';
+} from '../../constants';
 
 // No forced appearance: each tag keeps its own scheme.
 const FOLLOW_SYSTEM: ColorSchemeOption = 'system';

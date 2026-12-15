@@ -37,7 +37,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/ui`'s `native` link prop: revisit whether `Link` and `LinkButton` still need it, its scheme inference and its `rel="external"`, since router 2 already leaves `mailto:`, `tel:` and `sms:` alone and only same-origin `blob:` links need to opt out.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
-- `@lib/theme`: move `src/components/meta/v2`'s `Appearance` and `Prelude` up beside `ThemeMeta`.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
