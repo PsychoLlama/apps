@@ -28,7 +28,6 @@
   },
   "devDependencies": {
     "@lib/gallery": "workspace:*",
-    "@lib/solid-compat": "workspace:*",
     "@vanilla-extract/dynamic": "catalog:",
     "solid-js": "catalog:solid2"
   },
