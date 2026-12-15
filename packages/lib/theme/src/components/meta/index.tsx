@@ -1,7 +1,7 @@
 import { Meta } from '@solidjs/meta';
 import { DEFAULT_THEME_ID } from '../../constants';
-import { Appearance } from './appearance';
-import { Prelude } from './prelude';
+import { Appearance } from '#meta/appearance';
+import { Prelude } from '#meta/prelude';
 import { RootAttributes } from './root-attributes';
 
 // For stamping `<html data-theme>` alongside `<ThemeMeta />`.
@@ -9,9 +9,9 @@ export { DEFAULT_THEME_ID };
 
 /**
  * Head tags that set up the page's appearance before first paint: the
- * viewport, browser-chrome colors, and the persisted theme. Render under
- * the app's `<MetaProvider>`, on a page whose `<html>` carries
- * `data-theme={DEFAULT_THEME_ID}`.
+ * viewport, browser-chrome colors, and the persisted theme. Render
+ * on a page whose `<html>` carries `data-theme={DEFAULT_THEME_ID}`, and
+ * on Solid 1 under the app's `<MetaProvider>`.
  */
 export const ThemeMeta = () => (
   <>

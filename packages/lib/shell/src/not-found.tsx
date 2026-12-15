@@ -1,6 +1,6 @@
-import { onMount } from 'solid-js';
 import { useLocation } from '@solidjs/router';
 import { createLogger } from '@lib/observability';
+import { onSettled } from '@lib/solid-compat';
 import { Container, Flex, Heading, Link, Text } from '@lib/ui';
 import { useAppConfig } from './context';
 import { Frame, FrameBody } from './frame';
@@ -20,7 +20,7 @@ export default function NotFound() {
 
   // Report the miss once the fallback mounts. The full requested URL
   // is what lets us spot dead links and stale bookmarks in the logs.
-  onMount(() => {
+  onSettled(() => {
     logger.warn('No route matched.', {
       pathname: location.pathname,
       search: location.search,

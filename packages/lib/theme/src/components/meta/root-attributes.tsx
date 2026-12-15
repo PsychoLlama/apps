@@ -1,5 +1,5 @@
-import { createEffect } from 'solid-js';
-import { useClientValue } from '@lib/effects/solid';
+import { useClientValue } from '#effects/solid';
+import { createEffect } from '@lib/solid-compat';
 import { $appearance } from '../../behavior/appearance';
 import { $motion } from '../../behavior/motion';
 import { $theme } from '../../behavior/theme';
@@ -22,8 +22,7 @@ export const RootAttributes = () => {
 
   // `'system'` drops the attribute so media queries take over.
   const follow = (key: string, value: () => string | undefined) => {
-    createEffect(() => {
-      const current = value();
+    createEffect(value, (current) => {
       if (current === undefined) return;
 
       const { dataset } = document.documentElement;

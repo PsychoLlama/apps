@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController, flush } from '#effects/testing';
 import { COLOR_SCHEME_STORAGE_KEY } from '../../constants';
 import {
   $appearance,
@@ -79,9 +79,11 @@ describe('$appearance', () => {
     const appearance = await effects.run($appearance);
 
     storageEvent({ key: COLOR_SCHEME_STORAGE_KEY, newValue: 'dark' });
+    flush();
     expect(appearance()).toBe('dark');
 
     storageEvent({ key: COLOR_SCHEME_STORAGE_KEY, newValue: null });
+    flush();
     expect(appearance()).toBe('system');
   });
 });
@@ -93,6 +95,7 @@ describe('$appearanceChanged', () => {
     const appearanceChanged = await effects.run($appearanceChanged);
 
     appearanceChanged('dark');
+    flush();
 
     expect(appearance()).toBe('dark');
   });
@@ -105,6 +108,7 @@ describe('$setAppearance', () => {
     const setAppearance = await effects.run($setAppearance);
 
     setAppearance('dark');
+    flush();
 
     expect(appearance()).toBe('dark');
     expect(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)).toBe('dark');
@@ -115,8 +119,10 @@ describe('$setAppearance', () => {
     const appearance = await effects.run($appearance);
     const setAppearance = await effects.run($setAppearance);
     setAppearance('dark');
+    flush();
 
     setAppearance('system');
+    flush();
 
     expect(appearance()).toBe('system');
     expect(localStorage.getItem(COLOR_SCHEME_STORAGE_KEY)).toBeNull();
@@ -133,6 +139,7 @@ describe('$setAppearance', () => {
       });
 
     setAppearance('dark');
+    flush();
 
     expect(setItem).toHaveBeenCalledWith(COLOR_SCHEME_STORAGE_KEY, 'dark');
     expect(appearance()).toBe('dark');
@@ -150,6 +157,7 @@ describe('$setAppearance', () => {
       });
 
     expect(() => setAppearance('dark')).toThrow(error);
+    flush();
     expect(setItem).toHaveBeenCalledWith(COLOR_SCHEME_STORAGE_KEY, 'dark');
     expect(appearance()).toBe('dark');
   });
@@ -171,9 +179,11 @@ describe('$systemColorScheme', () => {
     const scheme = await effects.run($systemColorScheme);
 
     prefer('dark');
+    flush();
     expect(scheme()).toBe('dark');
 
     prefer('light');
+    flush();
     expect(scheme()).toBe('light');
   });
 

@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Gallery listing model — types and helpers each package's *.gallery.tsx files build on.",
+  "description": "Gallery listing model \u2014 types and helpers each package's *.gallery.tsx files build on.",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "typecheck:solid2": "tsc -p tsconfig.solid2.json"
   },
   "dependencies": {
     "@lib/solid-compat": "workspace:*"

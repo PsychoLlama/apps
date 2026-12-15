@@ -1,8 +1,6 @@
-import { MetaProvider } from '@solidjs/meta';
-import { MemoryRouter, Route } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import type { Component } from 'solid-js';
+import { Host } from '#testing';
 import { AppProvider } from '../context';
 import ErrorBoundaryFallback from '../error-boundary';
 
@@ -10,21 +8,14 @@ import ErrorBoundaryFallback from '../error-boundary';
 // its breadcrumb through `@solidjs/router` and reads the app name from
 // `AppProvider`, so the fallback mounts under all three — the same
 // context the host app supplies.
-const mount = (error: unknown, reset?: () => void) => {
-  const page: Component = () => (
-    <ErrorBoundaryFallback error={error} reset={reset} />
-  );
-
-  return render(() => (
+const mount = (error: unknown, reset?: () => void) =>
+  render(() => (
     <AppProvider value={{ name: 'Apps' }}>
-      <MetaProvider>
-        <MemoryRouter>
-          <Route path="*" component={page} />
-        </MemoryRouter>
-      </MetaProvider>
+      <Host>
+        <ErrorBoundaryFallback error={error} reset={reset} />
+      </Host>
     </AppProvider>
   ));
-};
 
 describe('ErrorBoundaryFallback', () => {
   it('renders the hero heading and supporting copy', () => {

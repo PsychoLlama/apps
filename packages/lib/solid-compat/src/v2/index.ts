@@ -15,11 +15,12 @@ export {
   merge,
   NoHydration,
   omit,
+  onSettled,
   type Context,
   type DynamicOptions,
   type EffectOptions,
 } from 'solid-js';
-export { dynamic } from '@solidjs/web';
+export { dynamic, isServer } from '@solidjs/web';
 export type { ComponentProps, JSX, ValidComponent } from '@solidjs/web';
 export type { WithDefaults } from '../defaults-types.ts';
 

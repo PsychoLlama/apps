@@ -1,5 +1,4 @@
-import { createSignal } from 'solid-js';
-import { reactive, type Reactive } from '@lib/effects';
+import { createValue, live, type Live } from '#effects';
 import { getDefaultValue, readEnvironment, subscribe } from '../config';
 import type { JsonValue, Option } from '../define-config';
 
@@ -7,14 +6,17 @@ import type { JsonValue, Option } from '../define-config';
  * An option's value for the active environment as a live accessor, with
  * any persisted OPFS override layered over the default. Changes from any
  * browsing context land here, this tab's own writes included. Resolves
- * once the override has been read; disposing the resource unsubscribes.
+ * once the override has been read, and unsubscribes once nothing holds
+ * it.
  *
- * Reach for it as a plan step: `pipe([() => observeOption(option)])`.
+ * Reach for it as a plan step: `pipe([() => observeOption(option)])` on
+ * `@lib/effects`, `task(() => observeOption(option))` on
+ * `@lib/effects-next`.
  */
 export const observeOption = async <Value extends JsonValue>(
   option: Option<Value>,
-): Promise<Reactive<Value>> => {
-  const [value, setValue] = createSignal(getDefaultValue(option));
+): Promise<Live<Value>> => {
+  const [value, setValue] = createValue(getDefaultValue(option));
   const unsubscribe = subscribe(option, setValue);
 
   // Subscribed before reading. A change landing mid-read is at least as
@@ -25,7 +27,7 @@ export const observeOption = async <Value extends JsonValue>(
 
   try {
     const read = await readEnvironment(option);
-    if (!stale) setValue(() => read);
+    if (!stale) setValue(read);
   } catch (error) {
     unsubscribe();
     throw error;
@@ -33,5 +35,5 @@ export const observeOption = async <Value extends JsonValue>(
     stopStaleWatcher();
   }
 
-  return reactive(value, unsubscribe);
+  return live(value, unsubscribe);
 };

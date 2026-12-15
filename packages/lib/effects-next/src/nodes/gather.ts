@@ -31,17 +31,6 @@ export interface Gather<
 /** At least one plan. */
 type Branches = readonly [AnyPlan, ...AnyPlan[]];
 
-/** An input every branch accepts: all of what each one asks for. */
-type InputOfAll<Plans extends Branches> = (
-  Plans[number] extends infer Branch
-    ? Branch extends unknown
-      ? (input: InputOf<Branch>) => void
-      : never
-    : never
-) extends (input: infer Input) => void
-  ? Input
-  : never;
-
 /**
  * The value of each branch, position by position. A reactive value is
  * given as its accessor.
@@ -56,7 +45,9 @@ type ValuesOf<Plans extends Branches> = {
  */
 export const gather = <const Plans extends Branches>(
   branches: Plans,
-): Gather<InputOfAll<Plans>, ValuesOf<Plans>, ModeOfAll<Plans>> => ({
+  // The branches as one union, whose input is what every one of them
+  // accepts.
+): Gather<InputOf<Plans[number]>, ValuesOf<Plans>, ModeOfAll<Plans>> => ({
   kind: 'gather',
   branches,
 });

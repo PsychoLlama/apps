@@ -1,8 +1,11 @@
 import { useHead } from '@solidjs/meta';
 import { createUniqueId } from 'solid-js';
-import prelude from '../../prelude.ts?inline-script';
+import prelude from '../../../prelude.ts?inline-script';
 
 /**
+ * The Solid 1 half of `#meta/prelude`. `../v2/prelude.tsx` is the other
+ * half.
+ *
  * Render-blocking and inlined (no extra fetch): restamps the `<html>`
  * preference attributes from their persisted values, falling through to
  * the SSG defaults on missing/invalid storage or when JS is disabled.

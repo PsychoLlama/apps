@@ -1,7 +1,7 @@
-import { onMount, Show, untrack } from 'solid-js';
-import { isServer } from 'solid-js/web';
+import { Show, untrack } from 'solid-js';
 import { useLocation } from '@solidjs/router';
 import { createLogger, toError } from '@lib/observability';
+import { isServer, onSettled } from '@lib/solid-compat';
 import {
   Button,
   Card,
@@ -68,9 +68,10 @@ export default function ErrorBoundaryFallback(
   // Report the failure once the fallback mounts. The route is what lets
   // us correlate a production occurrence back to a page; the browser
   // environment is already captured by the page-load breadcrumb.
-  onMount(() => {
+  onSettled(() => {
     logger.error('Uncaught render error.', {
-      error: toError(props.error),
+      // Once, for the error that brought the fallback up.
+      error: toError(untrack(() => props.error)),
       route: location.pathname,
     });
   });

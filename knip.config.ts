@@ -207,6 +207,18 @@ const config: KnipConfig = {
       // Same as `@dev/gitignore`: shared fixtures beside the tests.
       project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
     },
+    'packages/lib/runtime-config': {
+      // Same again: the test half of its `#effects` self-import.
+      project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
+    },
+    'packages/lib/theme': {
+      // As in `@lib/runtime-config`.
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
+    },
+    'packages/lib/shell': {
+      // The two halves of its `#testing` self-import.
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
+    },
     'packages/lib/holz-idb-backend': {
       // Test tooling beside the database code: only tests import these.
       project: ['src/**/*.ts!', '!src/database/testing.ts!'],
@@ -219,11 +231,12 @@ const config: KnipConfig = {
         '@vitest/browser',
         '@iconify/json',
 
-        // Solid 2's testing library and router. Packages that run on both
-        // Solid versions import them by name, and `resolveSolid2` points
-        // them at these copies.
+        // Solid 2's testing library, router and meta. Packages that run
+        // on both Solid versions import them by name, and `resolveSolid2`
+        // points them at these copies.
         '@solidjs/testing-library',
         '@solidjs/router',
+        '@solidjs/meta',
       ],
     },
   },

@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
  * a path beneath it.
  */
 const SOLID_2 =
-  /^(?:solid-js|@solidjs\/web|@solidjs\/router|@solidjs\/testing-library)(?:\/|$)/;
+  /^(?:solid-js|@solidjs\/web|@solidjs\/meta|@solidjs\/router|@solidjs\/testing-library)(?:\/|$)/;
 
 /**
  * The ones Vite must not bundle ahead of time. The testing library

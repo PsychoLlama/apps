@@ -31,12 +31,12 @@ allowBuilds:
 # transitive dependents. Duplicate copies of solid-js break reactivity and
 # duplicate vite breaks plugin identity, so they must resolve once.
 #
-# `solid-js` and the router are forced only where a 1.x range asks for
-# them. Packages already on Solid 2 ask for the `solid2` catalog below
-# and resolve to that instead, so both majors install side by side while
-# apps migrate.
+# `solid-js`, the router and meta are forced only where a range for
+# their Solid 1 release asks for them. Packages already on Solid 2 ask
+# for the `solid2` catalog below and resolve to that instead, so both
+# install side by side while apps migrate.
 overrides:
-  '@solidjs/meta': 'catalog:'
+  '@solidjs/meta@0': 'catalog:'
   '@solidjs/router@1': 'catalog:'
   'solid-js@1': 'catalog:'
   vite: 'catalog:'
@@ -106,6 +106,7 @@ catalog:
 # Pinned exact for the same reason as Solid 1 above: one copy per bundle.
 catalogs:
   solid2:
+    '@solidjs/meta': 2.0.0
     '@solidjs/router': 2.0.1
     '@solidjs/testing-library': 1.0.0-rc.2
     '@solidjs/vite-plugin': ^3.0.1

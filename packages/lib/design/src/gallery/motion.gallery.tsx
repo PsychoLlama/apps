@@ -1,7 +1,8 @@
-import { createSignal, onCleanup, onMount, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import type { GalleryAxis, Listing } from '#gallery';
 import { entrance, exit, standard } from '@lib/design';
+import { onSettled } from '@lib/solid-compat';
 import { durationValues } from '../tokens/motion.css';
 import * as css from './motion.gallery.css';
 
@@ -65,13 +66,13 @@ const easeDuration = `calc(${durationValues.slow[2]} * 2)`;
 //
 // Every duration swatch reads one signal so they flip in lockstep; each then
 // transitions to the new state at its own token speed and holds until the next
-// flip. A single timer drives the signal, ref-counted across the mounted
+// flip. A single timer drives the signal, counted across the mounted
 // swatches so it only runs while the section is on screen.
 
 const [lit, setLit] = createSignal(false);
 
 let timer: ReturnType<typeof setInterval> | undefined;
-let mounted = 0;
+let watching = 0;
 
 /**
  * The shared clock's flip interval, in milliseconds: the slowest duration token
@@ -86,30 +87,30 @@ const periodMs =
     ),
   ) * 2;
 
-/** Start the shared clock on first mount. */
-const startClock = (): void => {
-  mounted += 1;
-  if (timer) return;
-  timer = setInterval(() => setLit((on) => !on), periodMs);
-};
+/**
+ * Watch the shared clock, starting it for the first swatch. Returns how
+ * to stop watching, which stops the clock after the last one.
+ */
+const watchClock = (): (() => void) => {
+  watching += 1;
+  timer ??= setInterval(() => setLit((on) => !on), periodMs);
 
-/** Stop the clock once the last swatch unmounts. */
-const stopClock = (): void => {
-  mounted -= 1;
-  if (mounted === 0 && timer) {
+  return () => {
+    watching -= 1;
+    if (watching > 0) return;
+
     clearInterval(timer);
     timer = undefined;
-  }
+  };
 };
 
 /** A duration swatch that eases to the shared lit state at its own token speed. */
 const DurationSwatch = (props: { duration: string }) => {
-  onMount(startClock);
-  onCleanup(stopClock);
+  onSettled(watchClock);
+
   return (
     <div
-      class={css.swatch}
-      classList={{ [css.swatchLit]: lit() }}
+      class={lit() ? `${css.swatch} ${css.swatchLit}` : css.swatch}
       style={assignInlineVars({ [css.durationVar]: props.duration })}
     />
   );

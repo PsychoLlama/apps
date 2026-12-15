@@ -1,5 +1,4 @@
-import { collect, pipe, reactive } from '@lib/effects';
-import { createCell, defineCommand } from '@lib/state';
+import { createCell, defineCommand, seq, task, withTeardown } from '#effects';
 import {
   DEFAULT_THEME_ID,
   THEME_IDS,
@@ -16,15 +15,13 @@ const parse = (stored: string | null): ThemeId =>
  * The active theme, hydrated from storage and kept in step with other
  * tabs. Client-only; it reads `localStorage`.
  */
-export const $theme = pipe([
-  () => {
-    const [theme, setTheme] = createCell(
-      parse(localStorage.getItem(THEME_STORAGE_KEY)),
-    );
+export const $theme = task(() => {
+  const [theme, setTheme] = createCell(
+    parse(localStorage.getItem(THEME_STORAGE_KEY)),
+  );
 
-    return reactive(theme, watchStorage(THEME_STORAGE_KEY, parse, setTheme));
-  },
-]);
+  return withTeardown(theme, watchStorage(THEME_STORAGE_KEY, parse, setTheme));
+});
 
 /** The theme changed. */
 export const $themeChanged = defineCommand(
@@ -40,12 +37,12 @@ export const $themeChanged = defineCommand(
  * access is skipped. Storage goes last: if it fails otherwise, the
  * switch still shows.
  */
-export const $setTheme = collect(
-  [$themeChanged],
-  (themeChanged) => (theme: ThemeId) => {
+export const $setTheme = seq([
+  $themeChanged,
+  task((themeChanged: (theme: ThemeId) => void) => (theme: ThemeId) => {
     themeChanged(theme);
 
     if (theme === DEFAULT_THEME_ID) removeItem(THEME_STORAGE_KEY);
     else setItem(THEME_STORAGE_KEY, theme);
-  },
-);
+  }),
+]);

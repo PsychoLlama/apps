@@ -40,8 +40,9 @@ export type Plan<Input, Value, PlanMode extends Mode = Mode> =
 export type AnyPlan = Plan<never, unknown>;
 
 /** The input a plan takes. */
-export type InputOf<Subject> =
-  Subject extends Typed<infer Input, unknown> ? Input : never;
+export type InputOf<Subject> = [Subject] extends [Typed<infer Input, unknown>]
+  ? Input
+  : never;
 
 /** The value a plan produces. */
 export type ValueOf<Subject> =

@@ -1,5 +1,4 @@
-import { pipe } from '@lib/effects';
-import { createTestController } from '@lib/effects/testing';
+import { createTestController, planOf } from '#effects/testing';
 import { readEnvironment, subscribe } from '../../config';
 import type * as Config from '../../config';
 import { defineConfig } from '../../define-config';
@@ -17,7 +16,7 @@ const filter = defineConfig<{ pattern: string }>('observe-option', {
   production: { pattern: '' },
 });
 
-const $filter = pipe([() => observeOption(filter)]);
+const $filter = planOf(() => observeOption(filter));
 
 type Listener = (value: { pattern: string }) => void;
 
@@ -68,7 +67,8 @@ describe('observeOption', () => {
     const value = await effects.run($filter);
     push('*');
 
-    expect(value().pattern).toBe('*');
+    // Solid 2 applies a write on its next flush.
+    await vi.waitFor(() => expect(value().pattern).toBe('*'));
   });
 
   it('keeps a change that lands mid-read', async () => {

@@ -5,7 +5,8 @@
  */
 
 import { assert } from '@lib/assert';
-import { createContext, useContext } from 'solid-js';
+import { useContext } from 'solid-js';
+import { createContext } from '@lib/solid-compat';
 
 /** Standard fields every app hands the shell. */
 export interface AppConfig {
@@ -13,13 +14,13 @@ export interface AppConfig {
   name: string;
 }
 
-const AppContext = createContext<AppConfig>();
+const AppContext = createContext<AppConfig | null>(null);
 
 /**
  * Provide the app's config to every shell component beneath it. Read
  * once at mount: pass a static object.
  */
-export const AppProvider = AppContext.Provider;
+export const AppProvider = AppContext;
 
 /** Read the config from the nearest `<AppProvider>`. */
 export const useAppConfig = (): AppConfig => {

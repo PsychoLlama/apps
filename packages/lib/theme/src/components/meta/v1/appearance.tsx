@@ -1,18 +1,21 @@
 import { Meta } from '@solidjs/meta';
 import { createEffect } from 'solid-js';
 import { useClientValue } from '@lib/effects/solid';
-import { $appearance } from '../../behavior/appearance';
-import { $theme } from '../../behavior/theme';
+import { $appearance } from '../../../behavior/appearance';
+import { $theme } from '../../../behavior/theme';
 import {
   type ColorSchemeId,
   DEFAULT_THEME_ID,
   THEME_COLOR_META_ID,
   THEME_COLORS,
-} from '../../constants';
+} from '../../../constants';
 
 const defaultColors = THEME_COLORS[DEFAULT_THEME_ID];
 
 /**
+ * The Solid 1 half of `#meta/appearance`. `../v2/appearance.tsx` is the
+ * other half.
+ *
  * Paired `theme-color` meta tags drive the browser-chrome color per OS
  * scheme. SSG-seeded with the `DEFAULT_THEME_ID` variant's page
  * background; the prelude swaps both to the persisted theme before paint
