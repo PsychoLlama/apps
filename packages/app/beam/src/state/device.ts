@@ -1,4 +1,4 @@
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 
 /**
  * Where this device sits in coming up.
@@ -71,29 +71,43 @@ export const connectionOf = (device: {
 /** The device opened, under the identity its store holds. */
 export const $deviceOpened = defineCommand(
   [$device],
-  (device) => (id: string) => {
-    device.status = 'open';
-    device.id = id;
-  },
+  ([, write]) =>
+    (id: string) => {
+      write((device) => {
+        device.status = 'open';
+        device.id = id;
+      });
+    },
 );
 
 /** Another tab holds the device. This one is waiting for it. */
-export const $deviceHeldElsewhere = defineCommand([$device], (device) => () => {
-  device.status = 'elsewhere';
-});
+export const $deviceHeldElsewhere = defineCommand(
+  [$device],
+  ([, write]) =>
+    () => {
+      write((device) => {
+        device.status = 'elsewhere';
+      });
+    },
+);
 
 /** The device couldn't be opened, or the thread running it died. */
-export const $deviceFailed = defineCommand([$device], (device) => () => {
-  device.status = 'failed';
-  device.relay = null;
-  device.reached = false;
+export const $deviceFailed = defineCommand([$device], ([, write]) => () => {
+  write((device) => {
+    device.status = 'failed';
+    device.relay = null;
+    device.reached = false;
+  });
 });
 
 /** The relay carrying this device changed, or went away. */
 export const $relayChanged = defineCommand(
   [$device],
-  (device) => (relay: string | null) => {
-    device.relay = relay;
-    if (relay !== null) device.reached = true;
-  },
+  ([, write]) =>
+    (relay: string | null) => {
+      write((device) => {
+        device.relay = relay;
+        if (relay !== null) device.reached = true;
+      });
+    },
 );

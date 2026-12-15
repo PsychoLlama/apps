@@ -1,6 +1,6 @@
-import { createEffect, onCleanup, Show } from 'solid-js';
+import { createEffect, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Container } from '@lib/ui';
 import { BeamFrame } from '../../../components/beam-frame';
 import { GroupMissing } from '../../../components/group-missing';
@@ -15,11 +15,16 @@ import { $groups, groupLabel } from '../../../state';
 const BeamGroupSettings = () => {
   const params = useParams<{ id: string }>();
   const groups = useValue($groups);
-  const viewGroup = useAction($viewGroup);
+  const [viewGroup] = useAction($viewGroup);
 
   // The group's devices come with its feed.
-  createEffect(() => viewGroup(params.id));
-  onCleanup(() => viewGroup(null));
+  createEffect(
+    () => params.id,
+    (id) => {
+      viewGroup(id);
+      return () => viewGroup(null);
+    },
+  );
 
   /** This group, once this device's database has listed it. */
   const group = () => groups().list.find((it) => it.id === params.id);

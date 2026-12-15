@@ -1,11 +1,11 @@
 import type { SharedFile } from '@crate/beam';
-import { createEffect, onCleanup, Show } from 'solid-js';
-import { useAction } from '@lib/effects/solid';
+import { createEffect, Show } from 'solid-js';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Flex, IconButton, Progress, Text } from '@lib/ui';
 import IconDownload from 'virtual:icons/mdi/download';
 import IconFile from 'virtual:icons/mdi/file-outline';
-import { $openFile, $previewFile, $saveFile } from '../effects';
-import { formatBytes, isPreviewable, openableType } from '../state';
+import { $forgetPreview, $openFile, $previewFile, $saveFile } from '../effects';
+import { $previews, formatBytes, isPreviewable, openableType } from '../state';
 import * as styles from './feed-file.css';
 
 /**
@@ -32,33 +32,36 @@ export const FeedFile = (props: {
   /** The file. */
   file: SharedFile;
 }) => {
-  const previewFile = useAction($previewFile);
-  const saveFile = useAction($saveFile);
-  const openFile = useAction($openFile);
+  const previews = useValue($previews);
+  const [previewFile] = useAction($previewFile);
+  const [forgetPreview] = useAction($forgetPreview);
+  const [saveFile, saving] = useAction($saveFile);
+  const [openFile, opening] = useAction($openFile);
 
   const here = () => props.file.held >= props.file.size;
   const name = () => props.file.name || 'Unnamed file';
 
   const open = () => {
-    if (!openFile.pending) openFile(props.groupId, props.itemId, props.file);
+    if (!opening()) openFile(props.groupId, props.itemId, props.file);
   };
 
   /** What pressing the preview does, said for whoever can't see it. */
   const pressLabel = () =>
     `${openableType(props.file) === null ? 'Download' : 'Open'} ${name()}`;
 
-  // Read the picture back once, when the last of it lands.
-  let asked = false;
-  createEffect(() => {
-    if (asked || !here() || !isPreviewable(props.file)) return;
+  // Read the picture back when the last of it lands, and give it up when
+  // the tile goes.
+  createEffect(
+    () => here() && isPreviewable(props.file),
+    (shown) => {
+      if (!shown) return;
 
-    asked = true;
-    previewFile(props.groupId, props.itemId, props.file);
-  });
+      const { itemId } = props;
+      previewFile(props.groupId, itemId, props.file);
 
-  onCleanup(() => {
-    if (previewFile.latest) URL.revokeObjectURL(previewFile.latest);
-  });
+      return () => forgetPreview(itemId);
+    },
+  );
 
   return (
     <Flex as="figure" direction="column" class={styles.tile} testId="feed-file">
@@ -95,7 +98,7 @@ export const FeedFile = (props: {
           tabindex={0}
           class={styles.open}
           aria-label={pressLabel()}
-          aria-disabled={openFile.pending ? 'true' : 'false'}
+          aria-disabled={opening() ? 'true' : 'false'}
           title={pressLabel()}
           testId="feed-file-open"
           onClick={open}
@@ -107,7 +110,7 @@ export const FeedFile = (props: {
           }}
         >
           <Show
-            when={previewFile.latest}
+            when={previews()[props.itemId]}
             fallback={
               <Flex
                 as="div"
@@ -163,7 +166,7 @@ export const FeedFile = (props: {
             aria-label="Download"
             variant="ghost"
             color="neutral"
-            disabled={saveFile.pending}
+            disabled={saving()}
             onClick={() => saveFile(props.groupId, props.itemId, props.file)}
           >
             <IconDownload aria-hidden="true" />

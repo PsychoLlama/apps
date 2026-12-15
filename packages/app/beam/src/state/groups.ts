@@ -1,5 +1,5 @@
 import type { Group } from '@crate/beam';
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 
 /** Longest name a group can be given. A label, not a description. */
 export const GROUP_NAME_MAX_LENGTH = 60;
@@ -25,10 +25,13 @@ export const $groups = defineStore<GroupsState>(() => ({
 /** The database listed its groups again. Replaces the list whole. */
 export const $groupsChanged = defineCommand(
   [$groups],
-  (groups) => (list: Group[]) => {
-    groups.loaded = true;
-    groups.list = list;
-  },
+  ([, write]) =>
+    (list: Group[]) => {
+      write((groups) => {
+        groups.loaded = true;
+        groups.list = list;
+      });
+    },
 );
 
 /**

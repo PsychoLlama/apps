@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '@lib/state';
+import { defineCell, defineCommand } from '@lib/state-next';
 
 /** How long an item says it was copied, in milliseconds. */
 export const COPIED_FOR = 1500;

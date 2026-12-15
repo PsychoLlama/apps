@@ -4,6 +4,7 @@ export {
   $createGroup,
   $deleteItem,
   $openFile,
+  $forgetPreview,
   $previewFile,
   $saveFile,
   $shareFiles,

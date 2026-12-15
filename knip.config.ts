@@ -153,7 +153,8 @@ const config: KnipConfig = {
       entry: [
         'src/routes/**/*.tsx!',
         'src/app.tsx!',
-        'src/entry-{client,server}.tsx!',
+        'src/document.tsx!',
+        'src/client-setup.ts!',
 
         // Imported as `../worker/index?worker`; the query suffix hides
         // the specifier from knip's resolver.

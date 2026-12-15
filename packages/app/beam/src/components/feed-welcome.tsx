@@ -1,4 +1,4 @@
-import { useAction } from '@lib/effects/solid';
+import { useAction } from '@lib/effects-next/solid';
 import { Button, Flex, Text } from '@lib/ui';
 import IconLink from 'virtual:icons/mdi/cellphone-link';
 import { $deleteItem, $openInvite } from '../effects';
@@ -26,8 +26,8 @@ export const FeedWelcome = (props: {
   /** The item itself, to delete when it's dismissed. */
   itemId: string;
 }) => {
-  const openInvite = useAction($openInvite);
-  const deleteItem = useAction($deleteItem);
+  const [openInvite, openingInvite] = useAction($openInvite);
+  const [deleteItem, deleting] = useAction($deleteItem);
 
   return (
     <Flex
@@ -48,7 +48,7 @@ export const FeedWelcome = (props: {
           testId="feed-welcome-invite"
           variant="solid"
           size={2}
-          disabled={openInvite.pending}
+          disabled={openingInvite()}
           onClick={() => openInvite(props.groupId)}
         >
           <IconLink width="18" height="18" aria-hidden="true" />
@@ -60,7 +60,7 @@ export const FeedWelcome = (props: {
           variant="soft"
           color="neutral"
           size={2}
-          disabled={deleteItem.pending}
+          disabled={deleting()}
           onClick={() => deleteItem(props.groupId, props.itemId)}
         >
           Dismiss

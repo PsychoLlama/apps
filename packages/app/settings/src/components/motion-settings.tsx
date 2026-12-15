@@ -42,7 +42,7 @@ export const MotionSettings = () => (
 
 const MotionPicker = () => {
   const motion = useClientValue($motion, null);
-  const setMotion = useAction($setMotion);
+  const [setMotion] = useAction($setMotion);
 
   // The server can't know the persisted preference. A skeleton beats
   // flashing the wrong selection.
@@ -76,7 +76,7 @@ const MotionPicker = () => {
 // preference is read off `<html>`, like the log filter's reset.
 const ResetMotion = () => {
   const motion = useClientValue($motion);
-  const setMotion = useAction($setMotion);
+  const [setMotion] = useAction($setMotion);
 
   return (
     <ResetButton

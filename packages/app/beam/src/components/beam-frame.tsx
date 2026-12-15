@@ -1,5 +1,6 @@
-import { children, Show, type JSX } from 'solid-js';
-import { useValue } from '@lib/effects/solid';
+import { children, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { useValue } from '@lib/effects-next/solid';
 import { Frame, FrameBody, SiteHeader, type SiteHeaderCrumb } from '@lib/shell';
 import { Flex } from '@lib/ui';
 import { $device } from '../state';

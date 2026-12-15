@@ -14,8 +14,8 @@ const headingId = 'settings-scanner-heading';
 export const ScannerSettings: Component = () => {
   const autoStart = useClientValue($autoStart);
   const opensLinks = useClientValue($opensLinks);
-  const setAutoStart = useAction($setAutoStart);
-  const setOpenLinks = useAction($setOpenLinks);
+  const [setAutoStart] = useAction($setAutoStart);
+  const [setOpenLinks] = useAction($setOpenLinks);
 
   // The saved choices can't be known during pre-render. A skeleton beats
   // flashing the wrong boxes.
@@ -34,10 +34,10 @@ export const ScannerSettings: Component = () => {
     const opens = next.includes('open-links');
 
     if (startsCamera !== before.includes('auto-start')) {
-      void setAutoStart(startsCamera);
+      setAutoStart(startsCamera);
     }
 
-    if (opens !== before.includes('open-links')) void setOpenLinks(opens);
+    if (opens !== before.includes('open-links')) setOpenLinks(opens);
   };
 
   return (

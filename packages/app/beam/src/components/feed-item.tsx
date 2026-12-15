@@ -1,6 +1,6 @@
 import type { Item } from '@crate/beam';
 import { onCleanup, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import {
   ContextMenu,
   ContextMenuItem,
@@ -54,12 +54,12 @@ export const FeedItem = (props: {
   item: Item;
 }) => {
   const itemMenu = useValue($itemMenu);
-  const toggleMenu = useAction($itemMenuToggled);
-  const deleteItem = useAction($deleteItem);
-  const saveFile = useAction($saveFile);
+  const [toggleMenu] = useAction($itemMenuToggled);
+  const [deleteItem] = useAction($deleteItem);
+  const [saveFile, saving] = useAction($saveFile);
 
   const copiedItem = useValue($copied);
-  const markCopied = useAction($copyMarked);
+  const [markCopied] = useAction($copyMarked);
 
   /** Whether this item was copied a moment ago, and is still saying so. */
   const copied = () => copiedItem() === props.item.id;
@@ -114,7 +114,7 @@ export const FeedItem = (props: {
           <Show when={props.item.file}>
             <ContextMenuItem
               testId="feed-item-menu-save"
-              disabled={!held() || saveFile.pending}
+              disabled={!held() || saving()}
               onSelect={save}
             >
               Download
@@ -243,7 +243,7 @@ export const FeedItem = (props: {
                     color="neutral"
                     size={1}
                     m={1}
-                    disabled={saveFile.pending}
+                    disabled={saving()}
                     onClick={save}
                   >
                     <IconDownload width="18" height="18" aria-hidden="true" />

@@ -22,14 +22,14 @@ import {
  */
 export const ScannerPage: Component = () => {
   const camera = useValue($camera);
-  const start = useAction($scanRequested);
-  const stop = useAction($scanStopped);
+  const [start] = useAction($scanRequested);
+  const [stop] = useAction($scanStopped);
 
   // The session outlives this page, so leaving mid-scan (the back button,
   // say) has to end it. Otherwise it would still want the camera on the
   // next visit and reopen the feed unasked.
   onCleanup(() => {
-    if (wantsCamera(camera())) void stop();
+    if (wantsCamera(camera())) stop();
   });
 
   return (
@@ -41,14 +41,12 @@ export const ScannerPage: Component = () => {
       <Show when={camera().status !== 'streaming'}>
         <Switch>
           <Match when={camera().status === 'error' && camera().error}>
-            {(kind) => (
-              <ReaderError kind={kind()} onRetry={() => void start()} />
-            )}
+            {(kind) => <ReaderError kind={kind()} onRetry={start} />}
           </Match>
           <Match when={true}>
             <Landing
               requesting={camera().status === 'requesting'}
-              onStart={() => void start()}
+              onStart={start}
             />
           </Match>
         </Switch>

@@ -1,5 +1,5 @@
 import { Show } from 'solid-js';
-import { useValue } from '@lib/effects/solid';
+import { useValue } from '@lib/effects-next/solid';
 import { Badge, Text } from '@lib/ui';
 import { $device, connectionOf, type Connection } from '../state';
 import * as styles from './device-status.css';

@@ -1,7 +1,8 @@
 /** Unit tests for the feed of the group on screen. */
 
+import { flush } from 'solid-js';
 import type { Item } from '@crate/beam';
-import { createTestController } from '@lib/effects/testing';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   $feed,
   $feedChanged,
@@ -47,7 +48,7 @@ describe('isPreviewable', () => {
 describe('$feed', () => {
   it('starts out looking at nothing', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
+    const feed = effects.run($feed);
 
     expect(feed).toEqual({
       groupId: null,
@@ -61,11 +62,12 @@ describe('$feed', () => {
 describe('$groupViewed', () => {
   it('turns to a group, unanswered', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
 
     groupViewed(GROUP);
 
+    flush();
     expect(feed).toEqual({
       groupId: GROUP,
       loaded: false,
@@ -76,14 +78,15 @@ describe('$groupViewed', () => {
 
   it('empties the feed when the group changes', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
-    const feedChanged = await effects.run($feedChanged);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
+    const feedChanged = effects.run($feedChanged);
 
     groupViewed(GROUP);
     feedChanged(GROUP, [item('1', 'hello')]);
     groupViewed(OTHER);
 
+    flush();
     expect(feed).toEqual({
       groupId: OTHER,
       loaded: false,
@@ -94,14 +97,15 @@ describe('$groupViewed', () => {
 
   it('keeps the feed when asked for the group it already shows', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
-    const feedChanged = await effects.run($feedChanged);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
+    const feedChanged = effects.run($feedChanged);
 
     groupViewed(GROUP);
     feedChanged(GROUP, [item('1', 'hello')]);
     groupViewed(GROUP);
 
+    flush();
     expect(feed.loaded).toBe(true);
     expect(feed.items).toHaveLength(1);
   });
@@ -110,27 +114,29 @@ describe('$groupViewed', () => {
 describe('$feedChanged', () => {
   it('replaces the items of the group on screen', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
-    const feedChanged = await effects.run($feedChanged);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
+    const feedChanged = effects.run($feedChanged);
 
     groupViewed(GROUP);
     feedChanged(GROUP, [item('1', 'first')]);
     feedChanged(GROUP, [item('2', 'second')]);
 
+    flush();
     expect(feed.loaded).toBe(true);
     expect(feed.items.map((it) => it.body)).toEqual(['second']);
   });
 
   it('ignores an answer for a group the page has left', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
-    const feedChanged = await effects.run($feedChanged);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
+    const feedChanged = effects.run($feedChanged);
 
     groupViewed(OTHER);
     feedChanged(GROUP, [item('1', 'stale')]);
 
+    flush();
     expect(feed).toEqual({
       groupId: OTHER,
       loaded: false,
@@ -182,6 +188,7 @@ describe('firstPending', () => {
       written('c', 'me', false),
     ];
 
+    flush();
     expect(firstPending(items, 'me')).toBe('b');
   });
 
@@ -251,27 +258,29 @@ describe('$membersChanged', () => {
 
   it('replaces the devices of the group on screen', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
-    const membersChanged = await effects.run($membersChanged);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
+    const membersChanged = effects.run($membersChanged);
 
     groupViewed(GROUP);
     membersChanged(GROUP, [laptop]);
 
+    flush();
     expect(feed.members).toEqual([laptop]);
   });
 
   it('ignores an answer for a group the page has left', async () => {
     await using effects = createTestController();
-    const feed = await effects.run($feed);
-    const groupViewed = await effects.run($groupViewed);
-    const membersChanged = await effects.run($membersChanged);
+    const feed = effects.run($feed);
+    const groupViewed = effects.run($groupViewed);
+    const membersChanged = effects.run($membersChanged);
 
     groupViewed(GROUP);
     membersChanged(GROUP, [laptop]);
     groupViewed(OTHER);
     membersChanged(GROUP, [laptop]);
 
+    flush();
     expect(feed.members).toEqual([]);
   });
 });

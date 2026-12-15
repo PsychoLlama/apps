@@ -44,9 +44,9 @@ const SIZE_PRESETS = [32, 192, 512] as const;
  */
 export const ExportActions: Component<ExportActionsProps> = (props) => {
   const panel = useValue($exportPanel);
-  const changeFormat = useAction($formatChanged);
-  const changeSize = useAction($sizeChanged);
-  const exportIcon = useAction($exportIcon);
+  const [changeFormat] = useAction($formatChanged);
+  const [changeSize] = useAction($sizeChanged);
+  const [exportIcon] = useAction($exportIcon);
 
   const effectiveSize = () => exportSizeOf(panel());
 
@@ -59,9 +59,7 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
           size={1}
           columns={2}
           value={panel().format}
-          onValueChange={(value) => {
-            void changeFormat(value as ExportFormat);
-          }}
+          onValueChange={(value) => changeFormat(value as ExportFormat)}
           aria-label="Format"
         >
           <For each={FORMATS}>
@@ -93,7 +91,7 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
               value={String(panel().size)}
               onInput={(event) => {
                 const next = Number(event.currentTarget.value);
-                if (Number.isFinite(next)) void changeSize(next);
+                if (Number.isFinite(next)) changeSize(next);
               }}
             />
             <Flex as="div" gap={1} wrap="wrap">
@@ -104,9 +102,7 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
                     size={1}
                     variant="soft"
                     color={effectiveSize() === preset ? 'accent' : 'neutral'}
-                    onClick={() => {
-                      void changeSize(preset);
-                    }}
+                    onClick={() => changeSize(preset)}
                   >
                     {preset}
                   </Button>
@@ -123,9 +119,7 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
         variant="solid"
         color="accent"
         disabled={!props.state.icon}
-        onClick={() => {
-          void exportIcon(props.state);
-        }}
+        onClick={() => exportIcon(props.state)}
         aria-label={
           props.state.icon
             ? `Export ${exportFilenameOf(panel(), props.state.icon)}`

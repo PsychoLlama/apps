@@ -40,15 +40,12 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/runtime-config`: delete `src/effects/v1`, fold `src/effects/v2` into `observe-option.ts` and its test, and drop the `#effects` imports.
 - `@lib/theme`: delete `src/behavior/v1` and `v2`, importing `@lib/effects` and `@lib/state` directly in the behaviors and their tests, and drop the `#effects` imports.
 - `@lib/theme`: delete `src/components/meta/v1`, move `v2`'s `Appearance` and `Prelude` up beside `ThemeMeta`, and drop the `#meta` imports.
-- `@app/settings`'s log filter: disable Reset again while a reset is in flight, which it lost when `@lib/effects`'s `pending` had no counterpart on `@lib/effects-next`'s `useAction`; how an action reports that is still to be designed.
 - `@app/settings`: delete `src/effects/v1` and `v2`, importing `@lib/effects` and `@lib/state` directly in the plans, their tests and the controls, and drop the `#effects` imports.
 - `@lib/shell`: delete `src/__tests__/v1`, fold `v2`'s `Host` into the test that uses it, and drop the `#testing` import.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
 - `@app/icon-editor`'s route: go back to reading `useSearchParams`' params object once router 2 stops making a memo per key under the router on first read, which shifts hydration ids (2.0.1 does).
-- `useAction` on `@lib/effects-next`: settle what a call returns. Every call returns a promise today, so each handler that only fires a command drops it with `void`.
-- `@lib/effects-next`'s hooks and `isPending`: work out how they integrate. `isPending` reads `false` on a `useClientValue` accessor that is still waiting, so pages treat an `undefined` value as loading, and `useAction` reports nothing while a call is in flight.
+- `@lib/effects-next`'s `useClientValue` and `isPending`: work out how they integrate. `isPending` reads `false` on an accessor that is still waiting, so pages treat an `undefined` value as loading.
 - `@lib/effects-next`'s test controller: revisit a hold released while its work is still in flight. The release waits for that work, so `await using hold = effects.use($plan)` deadlocks when the test only lets the work finish after the scope ends; `@app/qr-kit`'s camera test releases by hand to get around it.
-- `@app/qr-kit`'s generator and viewer: drop the draft's `generating` flag and the `$loadedResult` cell once `useAction` reports a pending call and its latest result, which is what they stand in for.
 - Dev-mode warnings: fix what Solid 2 logs in each app's dev server and browser console, left until every app has moved.

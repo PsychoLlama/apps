@@ -1,7 +1,13 @@
 import { createSignal, flush, Show } from 'solid-js';
 import { render, type JSX } from '@solidjs/web';
 import { task, withTeardown } from '../../index';
-import { EffectsRoot, useAction, useValue } from '../index';
+import {
+  EffectsRoot,
+  ErrorBoundary,
+  useAction,
+  useValue,
+  type Action,
+} from '../index';
 
 /** Render into a detached element. Returns it with a way to unmount. */
 const mount = (view: () => JSX.Element): [HTMLElement, () => void] => {
@@ -9,55 +15,138 @@ const mount = (view: () => JSX.Element): [HTMLElement, () => void] => {
   return [root, render(view, root)];
 };
 
+/** Let whatever is under way finish, and the page catch up with it. */
+const settle = async (): Promise<void> => {
+  flush();
+  await new Promise((resolve) => setTimeout(resolve));
+  flush();
+};
+
 /**
- * Render a component that gets an action for `plan`, and return the
- * action, as an event handler would have it.
+ * Render a component that gets an action for `plan` and shows whether
+ * it is running. Returns the function, as an event handler would have
+ * it, and the element rendered into.
  */
-const obtain = <Args extends unknown[], Result>(
-  plan: Parameters<typeof useAction<Args, Result>>[0],
+const obtain = <Args extends unknown[]>(
+  plan: Parameters<typeof useAction<Args>>[0],
   beside?: () => JSX.Element,
-): ((...args: Args) => Promise<Awaited<Result>>) => {
-  let obtained!: (...args: Args) => Promise<Awaited<Result>>;
+): [run: Action<Args>[0], root: HTMLElement] => {
+  let obtained!: Action<Args>[0];
   const Control = () => {
-    obtained = useAction(plan);
-    return <button>send</button>;
+    const [run, running] = useAction(plan);
+    obtained = run;
+    return <button>{running() ? 'sending' : 'send'}</button>;
   };
 
-  mount(() => (
+  const [root] = mount(() => (
     <EffectsRoot>
-      <Control />
-      {beside?.()}
+      <ErrorBoundary fallback={(error) => <p>failed: {String(error())}</p>}>
+        <Control />
+        {beside?.()}
+      </ErrorBoundary>
     </EffectsRoot>
   ));
 
-  return obtained;
+  return [obtained, root];
 };
 
 describe('useAction', () => {
-  it('calls what the plan produced, with the arguments given', async () => {
-    const $send = task(() => (text: string, times: number) => {
-      return text.repeat(times);
-    });
+  it('calls what the plan produced, with the arguments given', () => {
+    const sent = vi.fn();
+    const $send = task(() => sent);
 
-    const send = obtain($send);
+    const [send] = obtain($send);
+    send('ab', 2);
 
-    await expect(send('ab', 2)).resolves.toBe('abab');
+    expect(sent).toHaveBeenCalledWith('ab', 2);
   });
 
-  it('waits for a function that waits', async () => {
-    const $send = task(() => (text: string) => Promise.resolve(`sent ${text}`));
+  it('calls at once when the plan is ready', () => {
+    const sent = vi.fn();
+    const $send = task(() => sent);
 
-    const send = obtain($send);
+    const [send] = obtain($send);
+    send();
 
-    await expect(send('hello')).resolves.toBe('sent hello');
+    expect(sent).toHaveBeenCalledTimes(1);
   });
 
   it('waits for a plan that waits', async () => {
-    const $send = task(() => Promise.resolve((text: string) => `sent ${text}`));
+    const sent = vi.fn();
+    const $send = task(() => Promise.resolve(sent));
 
-    const send = obtain($send);
+    const [send] = obtain($send);
+    send('hello');
+    expect(sent).not.toHaveBeenCalled();
 
-    await expect(send('hello')).resolves.toBe('sent hello');
+    await settle();
+
+    expect(sent).toHaveBeenCalledWith('hello');
+  });
+
+  it('returns nothing', () => {
+    const $send = task(() => () => Promise.resolve('sent'));
+
+    const [send] = obtain($send);
+
+    expect(send()).toBeUndefined();
+  });
+
+  describe('running', () => {
+    it('is true from a call until it settles', async () => {
+      const sending = Promise.withResolvers<void>();
+      const $send = task(() => () => sending.promise);
+
+      const [send, root] = obtain($send);
+      expect(root.textContent).toBe('send');
+
+      send();
+      flush();
+      expect(root.textContent).toBe('sending');
+
+      sending.resolve();
+      await settle();
+      expect(root.textContent).toBe('send');
+    });
+
+    it('stays true until the last overlapping call settles', async () => {
+      const sending = [
+        Promise.withResolvers<void>(),
+        Promise.withResolvers<void>(),
+      ];
+      const $send = task(() => (index: number) => sending[index]?.promise);
+
+      const [send, root] = obtain($send);
+      send(0);
+      send(1);
+
+      sending[0]?.resolve();
+      await settle();
+      expect(root.textContent).toBe('sending');
+
+      sending[1]?.resolve();
+      await settle();
+      expect(root.textContent).toBe('send');
+    });
+
+    it('shows what the function wrote before it settles', async () => {
+      const sending = Promise.withResolvers<void>();
+      const [progress, setProgress] = createSignal('idle');
+      const $send = task(() => async () => {
+        setProgress('started');
+        await sending.promise;
+        setProgress('done');
+      });
+
+      const [send, root] = obtain($send, () => <p>{progress()}</p>);
+      send();
+      flush();
+      expect(root.textContent).toBe('sendingstarted');
+
+      sending.resolve();
+      await settle();
+      expect(root.textContent).toBe('senddone');
+    });
   });
 
   describe('lifetime', () => {
@@ -75,12 +164,12 @@ describe('useAction', () => {
       const close = vi.fn();
       const $send = task(() => withTeardown(() => sending.promise, close));
 
-      const send = obtain($send);
-      const sent = send();
+      const [send] = obtain($send);
+      send();
       expect(close).not.toHaveBeenCalled();
 
       sending.resolve('sent');
-      await sent;
+      await settle();
 
       expect(close).toHaveBeenCalledTimes(1);
     });
@@ -94,34 +183,40 @@ describe('useAction', () => {
       };
       const $send = task(() => () => 'sent');
 
-      const send = obtain($send, () => <Reader />);
-      await send();
+      const [send] = obtain($send, () => <Reader />);
+      send();
+      await settle();
 
       expect(connect).toHaveBeenCalledTimes(1);
     });
 
     it('never keeps what an earlier call acted on', async () => {
+      const seen: number[] = [];
       let made = 0;
       const $send = task(() => {
         const id = ++made;
         return withTeardown(
-          () => id,
+          () => seen.push(id),
           () => {},
         );
       });
 
-      const send = obtain($send);
+      const [send] = obtain($send);
+      send();
+      await settle();
+      send();
+      await settle();
 
-      await expect(send()).resolves.toBe(1);
-      await expect(send()).resolves.toBe(2);
+      expect(seen).toEqual([1, 2]);
     });
 
     it('shares what a mounted component holds, and follows it', async () => {
+      const seen: number[] = [];
       let made = 0;
       const $send = task(() => {
         const id = ++made;
         return withTeardown(
-          () => id,
+          () => seen.push(id),
           () => {},
         );
       });
@@ -131,44 +226,53 @@ describe('useAction', () => {
         return <p>held</p>;
       };
 
-      const send = obtain($send, () => (
+      const [send] = obtain($send, () => (
         <Show when={held()}>
           <Holder />
         </Show>
       ));
 
-      await expect(send()).resolves.toBe(1);
-      await expect(send()).resolves.toBe(1);
+      send();
+      await settle();
+      send();
+      await settle();
 
       setHeld(false);
       flush();
 
-      await expect(send()).resolves.toBe(2);
+      send();
+      await settle();
+
+      expect(seen).toEqual([1, 1, 2]);
     });
   });
 
   describe('failure', () => {
-    it('rejects when the plan failed', async () => {
+    it('reaches the error boundary when the plan failed', async () => {
       const $send = task((): (() => string) => {
         throw new Error('refused');
       });
 
-      const send = obtain($send);
+      const [send, root] = obtain($send);
+      send();
+      await settle();
 
-      await expect(send()).rejects.toThrow('refused');
+      expect(root.textContent).toBe('failed: Error: refused');
     });
 
-    it('rejects when the function failed, and still releases', async () => {
+    it('reaches the error boundary when the function failed', async () => {
       const close = vi.fn();
       const $send = task(() =>
-        withTeardown((): string => {
-          throw new Error('dropped');
+        withTeardown((): Promise<string> => {
+          return Promise.reject(new Error('dropped'));
         }, close),
       );
 
-      const send = obtain($send);
+      const [send, root] = obtain($send);
+      send();
+      await settle();
 
-      await expect(send()).rejects.toThrow('dropped');
+      expect(root.textContent).toBe('failed: Error: dropped');
       expect(close).toHaveBeenCalledTimes(1);
     });
   });

@@ -18,8 +18,8 @@ const headingId = 'settings-log-filter-heading';
  * `h3`, since it sits under an "Advanced" heading.
  */
 export const LogFilterSettings = () => {
-  const updateFilter = useAction($updateFilter);
-  const resetFilter = useAction($resetFilter);
+  const [updateFilter] = useAction($updateFilter);
+  const [resetFilter, resetting] = useAction($resetFilter);
   const logFilter = useClientValue($logFilter);
 
   return (
@@ -39,7 +39,7 @@ export const LogFilterSettings = () => {
             testId="advanced-log-filter-reset"
             label="Reset log filter"
             ready={logFilter() !== undefined}
-            disabled={logFilter()?.pattern === defaultLogFilter}
+            disabled={resetting() || logFilter()?.pattern === defaultLogFilter}
             onReset={resetFilter}
           />
         </Flex>

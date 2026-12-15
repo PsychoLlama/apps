@@ -1,6 +1,7 @@
 /** Unit tests for the invitation on screen and the link that carries it. */
 
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   $invite,
   $inviteClosed,
@@ -22,21 +23,23 @@ const invite: Invite = {
 describe('$invite', () => {
   it('starts out showing nothing', async () => {
     await using effects = createTestController();
-    const shown = await effects.run($invite);
+    const shown = effects.run($invite);
 
     expect(shown()).toBeNull();
   });
 
   it('shows an invitation, then puts it away', async () => {
     await using effects = createTestController();
-    const shown = await effects.run($invite);
-    const inviteOpened = await effects.run($inviteOpened);
-    const inviteClosed = await effects.run($inviteClosed);
+    const shown = effects.run($invite);
+    const inviteOpened = effects.run($inviteOpened);
+    const inviteClosed = effects.run($inviteClosed);
 
     inviteOpened(invite);
+    flush();
     expect(shown()).toEqual(invite);
 
     inviteClosed();
+    flush();
     expect(shown()).toBeNull();
   });
 });

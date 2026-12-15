@@ -28,9 +28,9 @@ const headingId = 'generate-heading';
  */
 export const GeneratorPage: Component = () => {
   const draft = useValue($draft);
-  const pickKind = useAction($draftKindChanged);
-  const edit = useAction($draftFieldChanged);
-  const generate = useAction($generateCode);
+  const [pickKind] = useAction($draftKindChanged);
+  const [edit] = useAction($draftFieldChanged);
+  const [generate, generating] = useAction($generateCode);
   const navigate = useNavigate();
 
   const values = () => draft().values[draft().kind];
@@ -49,7 +49,7 @@ export const GeneratorPage: Component = () => {
             data-testid="generate-form"
             onSubmit={(event) => {
               event.preventDefault();
-              void generate(navigate);
+              generate(navigate);
             }}
           >
             <Heading
@@ -64,9 +64,7 @@ export const GeneratorPage: Component = () => {
 
             <KindPicker
               value={draft().kind}
-              onChange={(kind) => {
-                void pickKind(kind);
-              }}
+              onChange={pickKind}
               labelledBy={headingId}
             />
 
@@ -77,9 +75,7 @@ export const GeneratorPage: Component = () => {
                     field={field}
                     alone={fields().length === 1}
                     value={values()[field.name] ?? ''}
-                    onChange={(value) => {
-                      void edit(field.name, value);
-                    }}
+                    onChange={(value) => edit(field.name, value)}
                   />
                 )}
               </For>
@@ -97,7 +93,7 @@ export const GeneratorPage: Component = () => {
               <Button
                 testId="generate-code"
                 type="submit"
-                disabled={draft().generating}
+                disabled={generating()}
               >
                 Generate
               </Button>

@@ -15,8 +15,8 @@ const logStorageHeadingId = 'settings-log-storage-heading';
  */
 export const LogStorageSettings = () => {
   const deletedNoticeOpen = useValue($deletedNoticeOpen);
-  const deleteLogs = useAction($deleteLogs);
-  const closeNotice = useAction($closeDeletedNotice);
+  const [deleteLogs] = useAction($deleteLogs);
+  const [closeNotice] = useAction($closeDeletedNotice);
   const serviceWorkerActive = useValue($serviceWorkerActive);
 
   return (

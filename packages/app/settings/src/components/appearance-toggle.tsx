@@ -37,7 +37,7 @@ const label = (showing: ColorSchemeId): string =>
  * prerender — no skeleton, no hydration flash.
  */
 export const AppearanceToggle = () => {
-  const setAppearance = useAction($setAppearance);
+  const [setAppearance] = useAction($setAppearance);
   const appearance = useClientValue($appearance);
   const systemColorScheme = useClientValue($systemColorScheme);
 

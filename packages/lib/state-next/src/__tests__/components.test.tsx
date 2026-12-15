@@ -23,9 +23,9 @@ describe('state in components', () => {
     });
     const Counter = () => {
       const count = useValue($count);
-      const increment = useAction($increment);
+      const [increment] = useAction($increment);
 
-      return <button onClick={() => void increment()}>{count()}</button>;
+      return <button onClick={increment}>{count()}</button>;
     };
 
     const [root, unmount] = mount(() => (
@@ -52,10 +52,10 @@ describe('state in components', () => {
     });
     const Log = () => {
       const store = useValue($store);
-      const send = useAction($send);
+      const [send] = useAction($send);
 
       return (
-        <button onClick={() => void send('hello')}>
+        <button onClick={() => send('hello')}>
           {store().messages.join(', ')}
         </button>
       );

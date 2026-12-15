@@ -1,5 +1,5 @@
 import type { Item, Member } from '@crate/beam';
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 
 /**
  * Longest note or link that can be shared, in characters. Anything bigger
@@ -39,14 +39,17 @@ export const $feed = defineStore<FeedState>(() => ({
  */
 export const $groupViewed = defineCommand(
   [$feed],
-  (feed) => (groupId: string | null) => {
-    if (feed.groupId === groupId) return;
+  ([, write]) =>
+    (groupId: string | null) => {
+      write((feed) => {
+        if (feed.groupId === groupId) return;
 
-    feed.groupId = groupId;
-    feed.loaded = false;
-    feed.items = [];
-    feed.members = [];
-  },
+        feed.groupId = groupId;
+        feed.loaded = false;
+        feed.items = [];
+        feed.members = [];
+      });
+    },
 );
 
 /**
@@ -55,12 +58,15 @@ export const $groupViewed = defineCommand(
  */
 export const $feedChanged = defineCommand(
   [$feed],
-  (feed) => (groupId: string, items: Item[]) => {
-    if (feed.groupId !== groupId) return;
+  ([, write]) =>
+    (groupId: string, items: Item[]) => {
+      write((feed) => {
+        if (feed.groupId !== groupId) return;
 
-    feed.loaded = true;
-    feed.items = items;
-  },
+        feed.loaded = true;
+        feed.items = items;
+      });
+    },
 );
 
 /**
@@ -69,11 +75,14 @@ export const $feedChanged = defineCommand(
  */
 export const $membersChanged = defineCommand(
   [$feed],
-  (feed) => (groupId: string, members: Member[]) => {
-    if (feed.groupId !== groupId) return;
+  ([, write]) =>
+    (groupId: string, members: Member[]) => {
+      write((feed) => {
+        if (feed.groupId !== groupId) return;
 
-    feed.members = members;
-  },
+        feed.members = members;
+      });
+    },
 );
 
 /** The kinds of item the app writes for itself that this build can show. */

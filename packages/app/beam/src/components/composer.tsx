@@ -1,4 +1,4 @@
-import { useAction } from '@lib/effects/solid';
+import { useAction } from '@lib/effects-next/solid';
 import { Flex, IconButton, TextField } from '@lib/ui';
 import IconAttach from 'virtual:icons/mdi/paperclip';
 import IconSend from 'virtual:icons/mdi/send-outline';
@@ -27,8 +27,8 @@ export const Composer = (props: {
   /** The group this shares to. */
   groupId: string;
 }) => {
-  const shareItem = useAction($shareItem);
-  const shareFiles = useAction($shareFiles);
+  const [shareItem] = useAction($shareItem);
+  const [shareFiles, sharing] = useAction($shareFiles);
 
   let picker: HTMLInputElement | undefined;
 
@@ -78,7 +78,7 @@ export const Composer = (props: {
             variant="ghost"
             color="neutral"
             // One batch at a time: they're read in one after another.
-            disabled={shareFiles.pending}
+            disabled={sharing()}
             onClick={() => picker?.click()}
           >
             <IconAttach aria-hidden="true" />

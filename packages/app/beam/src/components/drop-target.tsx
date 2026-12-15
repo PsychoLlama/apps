@@ -1,5 +1,5 @@
-import { onCleanup, onMount, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { onSettled, Show } from 'solid-js';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Flex, Text } from '@lib/ui';
 import IconDrop from 'virtual:icons/mdi/tray-arrow-down';
 import { $shareFiles, $shareItem } from '../effects';
@@ -22,11 +22,11 @@ export const DropTarget = (props: {
   groupId: string;
 }) => {
   const dropping = useValue($dropping);
-  const dropHovered = useAction($dropHovered);
-  const shareFiles = useAction($shareFiles);
-  const shareItem = useAction($shareItem);
+  const [dropHovered] = useAction($dropHovered);
+  const [shareFiles] = useAction($shareFiles);
+  const [shareItem] = useAction($shareItem);
 
-  onMount(() => {
+  onSettled(() => {
     // How many elements the drag is inside. Entering a child fires before
     // leaving its parent, so a count is what tells a drag that has left
     // the page from one that has moved within it.
@@ -98,13 +98,13 @@ export const DropTarget = (props: {
       document.addEventListener(type, listener);
     }
 
-    onCleanup(() => {
+    return () => {
       for (const [type, listener] of listeners) {
         document.removeEventListener(type, listener);
       }
 
       settle();
-    });
+    };
   });
 
   return (

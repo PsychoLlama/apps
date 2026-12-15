@@ -46,17 +46,17 @@ const IconEditor = () => {
   const rail = useValue($rail);
   const picker = useValue($picker);
 
-  const urlHydrated = useAction($urlHydrated);
-  const resolveIconParam = useAction($resolveIconParam);
-  const randomize = useAction($randomizeIcon);
-  const pickIcon = useAction($iconPicked);
-  const choosePack = useAction($packChosen);
-  const openPicker = useAction($pickerOpened);
-  const closePicker = useAction($pickerClosed);
-  const changePalette = useAction($paletteChanged);
-  const changeShape = useAction($shapeChanged);
-  const changePadding = useAction($paddingChanged);
-  const reset = useAction($editorReset);
+  const [urlHydrated] = useAction($urlHydrated);
+  const [resolveIconParam] = useAction($resolveIconParam);
+  const [randomize] = useAction($randomizeIcon);
+  const [pickIcon] = useAction($iconPicked);
+  const [choosePack] = useAction($packChosen);
+  const [openPicker] = useAction($pickerOpened);
+  const [closePicker] = useAction($pickerClosed);
+  const [changePalette] = useAction($paletteChanged);
+  const [changeShape] = useAction($shapeChanged);
+  const [changePadding] = useAction($paddingChanged);
+  const [reset] = useAction($editorReset);
 
   const location = useLocation();
   const [, setSearchParams] = useSearchParams<IconSearchParams>();
@@ -93,8 +93,8 @@ const IconEditor = () => {
       };
     },
     ({ icon, style }) => {
-      void urlHydrated(style, icon);
-      void resolveIconParam(icon);
+      urlHydrated(style, icon);
+      resolveIconParam(icon);
     },
   );
 
@@ -144,41 +144,21 @@ const IconEditor = () => {
                 <PropertiesPanel
                   state={editor()}
                   activePack={activePackOf(picker())}
-                  onPalette={(palette) => {
-                    void changePalette(palette);
-                  }}
-                  onShape={(shape) => {
-                    void changeShape(shape);
-                  }}
-                  onPadding={(padding) => {
-                    void changePadding(padding);
-                  }}
-                  onChoosePack={() => {
-                    void openPicker('packs');
-                  }}
-                  onChooseIcon={() => {
-                    void openPicker('pack-detail');
-                  }}
-                  onRandomize={() => {
-                    void randomize();
-                  }}
-                  onReset={() => {
-                    void reset();
-                  }}
+                  onPalette={changePalette}
+                  onShape={changeShape}
+                  onPadding={changePadding}
+                  onChoosePack={() => openPicker('packs')}
+                  onChooseIcon={() => openPicker('pack-detail')}
+                  onRandomize={randomize}
+                  onReset={reset}
                 />
               </Match>
               <Match when={rail() === 'picker'}>
                 <IconGrid
                   selected={editor().icon}
-                  onSelect={(icon) => {
-                    void pickIcon(icon);
-                  }}
-                  onSelectPack={(packId) => {
-                    void choosePack(packId);
-                  }}
-                  onClose={() => {
-                    void closePicker();
-                  }}
+                  onSelect={pickIcon}
+                  onSelectPack={choosePack}
+                  onClose={closePicker}
                 />
               </Match>
             </Switch>

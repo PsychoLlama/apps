@@ -1,6 +1,6 @@
 import { createEffect, For, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Flex, Link, Text } from '@lib/ui';
 import IconChevronRight from 'virtual:icons/mdi/chevron-right';
 import { $createGroup } from '../effects';
@@ -22,23 +22,23 @@ import { NewGroupButton } from './new-group-button';
 export const GroupList = () => {
   const navigate = useNavigate();
   const groups = useValue($groups);
-  const createGroup = useAction($createGroup);
+  const [createGroup] = useAction($createGroup);
 
   /** Whether this device's first group has been asked for. Once. */
   let founding = false;
 
-  createEffect(() => {
-    if (founding || !groups().loaded || groups().list.length > 0) return;
+  createEffect(
+    () => groups().loaded && groups().list.length === 0,
+    (empty) => {
+      if (founding || !empty) return;
 
-    founding = true;
-    createGroup();
-  });
+      founding = true;
 
-  // Replaces the empty home in history: there's nothing there to go back to.
-  createEffect(() => {
-    const id = createGroup.latest;
-    if (id) navigate(`/group/${id}`, { replace: true });
-  });
+      // Replaces the empty home in history: there's nothing there to go
+      // back to.
+      createGroup('', (id) => navigate(`/group/${id}`, { replace: true }));
+    },
+  );
 
   return (
     <Show when={groups().loaded && groups().list.length > 0}>
