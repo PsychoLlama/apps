@@ -165,14 +165,18 @@ export const item = style({
 // (defined in `checkbox.css.ts`). The card's `:has(input:focus-visible)`
 // rule above paints the focus cue at the wrapper level — showing both
 // produces a doubled ring, where upstream's BaseCheckbox has no
-// focus rule of its own inside CheckboxCards. CheckboxCards' CSS
-// loads after the Checkbox's so this same-specificity `:where`
-// selector wins by source order.
+// focus rule of its own inside CheckboxCards.
+//
+// Both override rules the Checkbox sets at the same specificity, and a
+// build splits the two stylesheets into chunks that load in either
+// order. The compound `&&` wins whichever comes last.
 export const checkbox = style({
-  position: 'absolute',
-  right: itemPaddingX,
   selectors: {
-    '&:where(:focus-visible)::before': {
+    '&&': {
+      position: 'absolute',
+      right: itemPaddingX,
+    },
+    '&&:where(:focus-visible)::before': {
       outline: 'none',
     },
   },
