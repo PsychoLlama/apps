@@ -7,7 +7,6 @@ import type * as RuntimeConfig from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
 import { assert } from '@lib/assert';
 import { filter } from '@lib/observability/config';
-import { StandaloneRouter } from '@lib/solid-compat/router';
 import { defaultLogFilter } from '../../effects/log-filter';
 import { LogFilterSettings } from '../log-filter-settings';
 
@@ -38,10 +37,7 @@ const mount = (
 
   return render(() => (
     <Effects>
-      {/* The group links to the syntax guide. */}
-      <StandaloneRouter>
-        <LogFilterSettings />
-      </StandaloneRouter>
+      <LogFilterSettings />
     </Effects>
   ));
 };

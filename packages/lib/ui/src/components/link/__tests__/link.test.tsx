@@ -7,7 +7,6 @@
  * leave it alone, and a router link does not: that's our discriminator.
  */
 
-import { StandaloneRouter } from '@lib/solid-compat/router';
 import { render, screen } from '@solidjs/testing-library';
 import Link from '../link';
 
@@ -19,11 +18,9 @@ describe('Link', () => {
 
   it('renders a native anchor for an inferred scheme, preserving the href verbatim', () => {
     render(() => (
-      <StandaloneRouter>
-        <Link testId="link" href="mailto:hi@example.com">
-          Email
-        </Link>
-      </StandaloneRouter>
+      <Link testId="link" href="mailto:hi@example.com">
+        Email
+      </Link>
     ));
 
     const link = screen.getByTestId('link');
@@ -33,11 +30,9 @@ describe('Link', () => {
 
   it('renders the router link for an in-app path', () => {
     render(() => (
-      <StandaloneRouter>
-        <Link testId="link" href="/about">
-          About
-        </Link>
-      </StandaloneRouter>
+      <Link testId="link" href="/about">
+        About
+      </Link>
     ));
 
     expect(screen.getByTestId('link')).toHaveAttribute('href', '/about');
@@ -46,11 +41,9 @@ describe('Link', () => {
 
   it('honors an explicit `native` over the inferred default', () => {
     render(() => (
-      <StandaloneRouter>
-        <Link testId="link" href="/about" native>
-          About
-        </Link>
-      </StandaloneRouter>
+      <Link testId="link" href="/about" native>
+        About
+      </Link>
     ));
 
     expect(renderedNatively('link')).toBe(true);
@@ -58,11 +51,9 @@ describe('Link', () => {
 
   it('keeps a `rel` passed to a native link beside its own', () => {
     render(() => (
-      <StandaloneRouter>
-        <Link testId="link" href="/report.pdf" native rel="noopener">
-          Report
-        </Link>
-      </StandaloneRouter>
+      <Link testId="link" href="/report.pdf" native rel="noopener">
+        Report
+      </Link>
     ));
 
     expect(screen.getByTestId('link')).toHaveAttribute(
@@ -73,13 +64,11 @@ describe('Link', () => {
 
   it('drops an href that would run script', () => {
     render(() => (
-      <StandaloneRouter>
-        {/* The guard against exactly this is what is under test. */}
-        {/* eslint-disable-next-line solid/jsx-no-script-url */}
-        <Link testId="link" href="javascript:alert(1)">
-          Run
-        </Link>
-      </StandaloneRouter>
+      // The guard against exactly this is what is under test.
+      // eslint-disable-next-line solid/jsx-no-script-url
+      <Link testId="link" href="javascript:alert(1)">
+        Run
+      </Link>
     ));
 
     expect(screen.getByTestId('link')).not.toHaveAttribute('href');

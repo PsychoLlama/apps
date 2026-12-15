@@ -1,15 +1,5 @@
-import { StandaloneRouter } from '@lib/solid-compat/router';
 import type { Listing } from '#gallery';
 import Link, { type LinkProps } from './link';
-
-// Each cell gets its own router, which Link needs above it on Solid 1.
-// An inert hash href keeps the showcase links from looking like real
-// routes.
-const Demo = (props: LinkProps) => (
-  <StandaloneRouter>
-    <Link {...props} />
-  </StandaloneRouter>
-);
 
 /**
  * Gallery listing for `Link`. Enumerates the component across its visual
@@ -18,10 +8,13 @@ const Demo = (props: LinkProps) => (
 export default {
   title: 'Link',
   group: 'navigation',
+
+  // An inert hash href keeps the showcase links from looking like real
+  // routes.
   render: (props) => (
-    <Demo href="#" testId="link" {...props}>
+    <Link href="#" testId="link" {...props}>
       Learn more
-    </Demo>
+    </Link>
   ),
   sections: [
     {

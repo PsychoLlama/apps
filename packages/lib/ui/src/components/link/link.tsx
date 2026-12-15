@@ -10,11 +10,10 @@
  * @see https://www.radix-ui.com/themes/docs/components/link
  */
 
-import { RouterLink, type RouterLinkProps } from '@lib/solid-compat/router';
 import type { FontWeight, TypeScale } from '@lib/design';
 import clx from '@lib/classnames';
 import { omit } from 'solid-js';
-import { dynamic, type JSX } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import {
   type MarginProps,
@@ -22,6 +21,7 @@ import {
   resolveMarginClasses,
 } from '../../props/margin';
 import {
+  type AnchorProps,
   type NativeProps,
   nativePropKeys,
   resolveNative,
@@ -69,7 +69,7 @@ export interface LinkProps
     SkeletonProps,
     NativeProps,
     RequiredTestIdProps,
-    RouterLinkProps {
+    AnchorProps {
   /** Visual size on a 1–9 scale. Inherits from parent when omitted. */
   size?: TypeScale;
 
@@ -129,12 +129,6 @@ const Link = (rawProps: LinkProps): JSX.Element => {
   const native = () => resolveNative(props.native, props.href);
   const href = () => (native() ? props.href : resolveRouterHref(props.href));
 
-  // A router link with its `href` taken away has nowhere to go, and
-  // router 1's link throws without one.
-  const Tag = dynamic(() =>
-    native() || href() === undefined ? 'a' : RouterLink,
-  );
-
   const autoAlways = () =>
     props.underline === 'auto' &&
     (props.highContrast || props.color === 'neutral');
@@ -157,7 +151,7 @@ const Link = (rawProps: LinkProps): JSX.Element => {
     );
 
   return (
-    <Tag
+    <a
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
@@ -165,7 +159,7 @@ const Link = (rawProps: LinkProps): JSX.Element => {
       rel={resolveNativeRel(native(), props.rel)}
     >
       {props.children}
-    </Tag>
+    </a>
   );
 };
 
