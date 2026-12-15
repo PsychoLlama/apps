@@ -1,0 +1,70 @@
+import { render, screen } from '@solidjs/testing-library';
+import userEvent from '@testing-library/user-event';
+import { createTestController } from '#effects/testing';
+import { DEFAULT_THEME_ID, THEME_STORAGE_KEY } from '@lib/theme';
+import { ThemeSettings } from '../theme-settings';
+
+// Mount the section the way a page does, on a graph the test owns.
+const mount = (effects: ReturnType<typeof createTestController>) => {
+  const Effects = effects.createRenderContext();
+
+  return render(() => (
+    <Effects>
+      <ThemeSettings />
+    </Effects>
+  ));
+};
+
+const card = (id: string) =>
+  screen.getByTestId<HTMLInputElement>(`theme-picker-${id}`);
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+describe('ThemeSettings', () => {
+  it('selects the default theme when none is stored', async () => {
+    await using effects = createTestController();
+    const { unmount } = mount(effects);
+
+    await vi.waitFor(() => expect(card(DEFAULT_THEME_ID)).toBeChecked());
+    unmount();
+  });
+
+  it('selects the stored theme', async () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'jade');
+    await using effects = createTestController();
+    const { unmount } = mount(effects);
+
+    await vi.waitFor(() => expect(card('jade')).toBeChecked());
+    unmount();
+  });
+
+  it('stores the theme picked', async () => {
+    const user = userEvent.setup();
+    await using effects = createTestController();
+    const { unmount } = mount(effects);
+    await vi.waitFor(() => expect(card(DEFAULT_THEME_ID)).toBeChecked());
+
+    await user.click(card('jade'));
+
+    await vi.waitFor(() => expect(card('jade')).toBeChecked());
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('jade');
+    unmount();
+  });
+
+  it('offers a reset only away from the default', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(THEME_STORAGE_KEY, 'jade');
+    await using effects = createTestController();
+    const { unmount } = mount(effects);
+    const reset = await screen.findByTestId('theme-picker-reset');
+    expect(reset).toBeEnabled();
+
+    await user.click(reset);
+
+    await vi.waitFor(() => expect(card(DEFAULT_THEME_ID)).toBeChecked());
+    expect(reset).toBeDisabled();
+    unmount();
+  });
+});

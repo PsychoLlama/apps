@@ -891,6 +891,9 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../../lib/solid-compat
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -913,6 +916,15 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+      '@lib/assert':
+        specifier: workspace:*
+        version: link:../../lib/assert
+      '@solidjs/testing-library':
+        specifier: 'catalog:'
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.15(@testing-library/dom@10.4.2)
 
   packages/dev/babel-plugin-erase-overload-signatures: {}
 
@@ -3219,10 +3231,6 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
-
-  '@testing-library/dom@10.4.1':
-    resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}
-    engines: {node: '>=18'}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -6695,7 +6703,7 @@ snapshots:
 
   '@solidjs/testing-library@0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)':
     dependencies:
-      '@testing-library/dom': 10.4.1
+      '@testing-library/dom': 10.4.2
       solid-js: 1.9.21
     optionalDependencies:
       '@solidjs/router': 1.0.3(solid-js@1.9.21)
@@ -6751,17 +6759,6 @@ snapshots:
   '@speed-highlight/core@1.2.24': {}
 
   '@standard-schema/spec@1.1.0': {}
-
-  '@testing-library/dom@10.4.1':
-    dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.7
-      '@types/aria-query': 5.0.4
-      aria-query: 5.3.0
-      dom-accessibility-api: 0.5.16
-      lz-string: 1.5.0
-      picocolors: 1.1.1
-      pretty-format: 27.5.1
 
   '@testing-library/dom@10.4.2':
     dependencies:

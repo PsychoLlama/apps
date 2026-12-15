@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useClientValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '#effects/solid';
 import { SegmentedControlItem, SegmentedControlRoot } from '@lib/ui';
 import type { MotionOption } from '@lib/theme';
 import { $motion, $setMotion } from '@lib/theme/behavior';
@@ -51,7 +51,7 @@ const MotionPicker = () => {
       testId="motion-picker"
       name="motion"
       value={motion()}
-      skeleton={!motion.ready}
+      skeleton={motion() === null}
       onValueChange={(next) => setMotion(next as MotionOption)}
       class={css.control}
       aria-labelledby={headingId}
@@ -82,7 +82,7 @@ const ResetMotion = () => {
     <ResetButton
       testId="motion-picker-reset"
       label="Reset motion"
-      ready={motion.ready}
+      ready={motion() !== undefined}
       disabled={motion() === 'system'}
       onReset={() => setMotion('system')}
     />
