@@ -21,13 +21,15 @@
     "#gallery": "./src/gallery.ts"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "typecheck:solid2": "tsc -p tsconfig.solid2.json"
   },
   "dependencies": {
     "@vanilla-extract/css": "catalog:"
   },
   "devDependencies": {
     "@lib/gallery": "workspace:*",
+    "@lib/solid-compat": "workspace:*",
     "@vanilla-extract/dynamic": "catalog:",
     "solid-js": "catalog:"
   },

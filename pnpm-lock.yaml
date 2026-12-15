@@ -1174,6 +1174,9 @@ importers:
       '@lib/gallery':
         specifier: workspace:*
         version: link:../gallery
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../solid-compat
       '@vanilla-extract/dynamic':
         specifier: 'catalog:'
         version: 2.1.5
