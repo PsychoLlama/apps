@@ -21,6 +21,7 @@
   "devDependencies": {
     "@dev/vite-plugin-substrate": "workspace:*",
     "@iconify/json": "catalog:",
+    "@solidjs/router": "catalog:solid2",
     "@solidjs/testing-library": "catalog:solid2",
     "@solidjs/web": "catalog:solid2",
     "@vitest/browser": "catalog:",

@@ -219,10 +219,11 @@ const config: KnipConfig = {
         '@vitest/browser',
         '@iconify/json',
 
-        // Solid 2's testing library. Tests in packages that run on both
-        // Solid versions import it by name, and `resolveSolid2` points
-        // them at this copy.
+        // Solid 2's testing library and router. Packages that run on both
+        // Solid versions import them by name, and `resolveSolid2` points
+        // them at these copies.
         '@solidjs/testing-library',
+        '@solidjs/router',
       ],
     },
   },

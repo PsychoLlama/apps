@@ -5,7 +5,8 @@ import type { Plugin } from 'vite';
  * Solid 2's packages, as an import names them: the package itself, or
  * a path beneath it.
  */
-const SOLID_2 = /^(?:solid-js|@solidjs\/web|@solidjs\/testing-library)(?:\/|$)/;
+const SOLID_2 =
+  /^(?:solid-js|@solidjs\/web|@solidjs\/router|@solidjs\/testing-library)(?:\/|$)/;
 
 /**
  * The ones Vite must not bundle ahead of time. The testing library
