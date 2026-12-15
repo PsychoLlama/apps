@@ -208,7 +208,7 @@ catalogs:
       version: 2.6.2
     '@solidjs/router':
       specifier: ^1.0.0
-      version: 1.0.0
+      version: 1.0.3
     '@solidjs/start':
       specifier: 2.2.5
       version: 2.2.5
@@ -470,10 +470,10 @@ importers:
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -543,10 +543,10 @@ importers:
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -610,10 +610,10 @@ importers:
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -720,10 +720,10 @@ importers:
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -793,10 +793,10 @@ importers:
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -1077,7 +1077,7 @@ importers:
         version: link:../../lib/holz-vite-backend
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@solidjs/vite-plugin':
         specifier: catalog:solid2
         version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@1.9.20)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
@@ -1195,7 +1195,7 @@ importers:
         version: link:../../dev/vitest-config
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.0(solid-js@1.9.20))(solid-js@1.9.20)
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.20))(solid-js@1.9.20)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -1391,10 +1391,10 @@ importers:
         version: 0.29.4(solid-js@1.9.20)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.0(solid-js@1.9.20))(solid-js@1.9.20)
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.20))(solid-js@1.9.20)
       '@testing-library/user-event':
         specifier: 'catalog:'
         version: 14.6.15(@testing-library/dom@10.4.2)
@@ -1413,13 +1413,13 @@ importers:
         version: link:../../dev/vitest-config
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/start':
         specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.0(solid-js@1.9.20))(solid-js@1.9.20)
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.20))(solid-js@1.9.20)
       '@solidjs/web':
         specifier: catalog:solid2
         version: 2.0.5(solid-js@1.9.20)
@@ -1491,7 +1491,7 @@ importers:
         version: link:../../dev/vitest-config
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.0(solid-js@1.9.20))(solid-js@1.9.20)
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.20))(solid-js@1.9.20)
 
   packages/lib/to-error:
     devDependencies:
@@ -1544,10 +1544,10 @@ importers:
         version: link:../gallery
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 1.0.0(solid-js@1.9.20)
+        version: 1.0.3(solid-js@1.9.20)
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.0(solid-js@1.9.20))(solid-js@1.9.20)
+        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.20))(solid-js@1.9.20)
       solid-js:
         specifier: 'catalog:'
         version: 1.9.20
@@ -3101,8 +3101,8 @@ packages:
     peerDependencies:
       solid-js: 1.9.20
 
-  '@solidjs/router@1.0.0':
-    resolution: {integrity: sha512-cCSk1hvgCowiMa9bzzYWHiLu1U4E22+DfJe6/rOwAyECKrxc3jrd5QnoW3sDDJtW+e077cz/M67bPl3DqOBw1Q==}
+  '@solidjs/router@1.0.3':
+    resolution: {integrity: sha512-EULOxZNMGISNgQU+uXLtt6o4X5bIE+0HiPW0gGSOyl3HJmyClSDDHLGJ5JTHkbiyUSc6DttVvnVZYfK1a+70BA==}
     peerDependencies:
       solid-js: 1.9.20
 
@@ -6600,7 +6600,7 @@ snapshots:
     dependencies:
       solid-js: 1.9.20
 
-  '@solidjs/router@1.0.0(solid-js@1.9.20)':
+  '@solidjs/router@1.0.3(solid-js@1.9.20)':
     dependencies:
       solid-js: 1.9.20
 
@@ -6613,7 +6613,7 @@ snapshots:
 
   '@solidjs/signals@2.0.5': {}
 
-  '@solidjs/start@2.2.5(@solidjs/router@1.0.0(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
+  '@solidjs/start@2.2.5(@solidjs/router@1.0.3(solid-js@1.9.20))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/traverse': 7.29.7(supports-color@10.2.2)
@@ -6642,19 +6642,19 @@ snapshots:
       vite: 8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       vite-plugin-solid: 2.11.17(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@1.9.20)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     optionalDependencies:
-      '@solidjs/router': 1.0.0(solid-js@1.9.20)
+      '@solidjs/router': 1.0.3(solid-js@1.9.20)
     transitivePeerDependencies:
       - '@testing-library/jest-dom'
       - crossws
       - ocache
       - supports-color
 
-  '@solidjs/testing-library@0.8.10(@solidjs/router@1.0.0(solid-js@1.9.20))(solid-js@1.9.20)':
+  '@solidjs/testing-library@0.8.10(@solidjs/router@1.0.3(solid-js@1.9.20))(solid-js@1.9.20)':
     dependencies:
       '@testing-library/dom': 10.4.1
       solid-js: 1.9.20
     optionalDependencies:
-      '@solidjs/router': 1.0.0(solid-js@1.9.20)
+      '@solidjs/router': 1.0.3(solid-js@1.9.20)
 
   '@solidjs/testing-library@1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)':
     dependencies:
