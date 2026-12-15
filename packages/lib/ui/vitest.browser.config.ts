@@ -1,4 +1,3 @@
-import { dualBrowserConfig } from '@dev/vitest-config/browser-dual';
+import { browserConfig } from '@dev/vitest-config/browser';
 
-// Every test runs on both Solid 1 and Solid 2. See `docs/solid-2.md`.
-export default dualBrowserConfig();
+export default browserConfig(2);

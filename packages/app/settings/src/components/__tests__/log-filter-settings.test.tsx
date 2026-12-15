@@ -1,6 +1,7 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { createTestController, live } from '#effects/testing';
+import { reactive, withTeardown } from '@lib/effects-next';
+import { createTestController } from '@lib/effects-next/testing';
 import { environment, reset, updateConfig } from '@lib/runtime-config';
 import type * as RuntimeConfig from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
@@ -28,8 +29,8 @@ const mount = (
   pattern: string,
 ) => {
   vi.mocked(observeOption).mockResolvedValue(
-    live(
-      () => ({ pattern }),
+    withTeardown(
+      reactive(() => ({ pattern })),
       () => {},
     ),
   );

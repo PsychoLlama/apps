@@ -1,4 +1,5 @@
-import { createTestController, flush } from '#effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import { MOTION_STORAGE_KEY } from '../../constants';
 import { $motion, $motionChanged, $setMotion } from '../motion';
 
@@ -17,7 +18,7 @@ describe('$motion', () => {
     localStorage.setItem(MOTION_STORAGE_KEY, 'reduce');
     await using effects = createTestController();
 
-    const motion = await effects.run($motion);
+    const motion = effects.run($motion);
 
     expect(motion()).toBe('reduce');
   });
@@ -25,7 +26,7 @@ describe('$motion', () => {
   it('reads system when nothing is stored', async () => {
     await using effects = createTestController();
 
-    const motion = await effects.run($motion);
+    const motion = effects.run($motion);
 
     expect(motion()).toBe('system');
   });
@@ -34,14 +35,14 @@ describe('$motion', () => {
     localStorage.setItem(MOTION_STORAGE_KEY, 'jerky');
     await using effects = createTestController();
 
-    const motion = await effects.run($motion);
+    const motion = effects.run($motion);
 
     expect(motion()).toBe('system');
   });
 
   it('follows writes from other tabs', async () => {
     await using effects = createTestController();
-    const motion = await effects.run($motion);
+    const motion = effects.run($motion);
 
     storageEvent({ key: MOTION_STORAGE_KEY, newValue: 'reduce' });
     flush();
@@ -56,8 +57,8 @@ describe('$motion', () => {
 describe('$motionChanged', () => {
   it('sets the motion preference', async () => {
     await using effects = createTestController();
-    const motion = await effects.run($motion);
-    const motionChanged = await effects.run($motionChanged);
+    const motion = effects.run($motion);
+    const motionChanged = effects.run($motionChanged);
 
     motionChanged('reduce');
     flush();
@@ -69,8 +70,8 @@ describe('$motionChanged', () => {
 describe('$setMotion', () => {
   it('writes the cell and storage', async () => {
     await using effects = createTestController();
-    const motion = await effects.run($motion);
-    const setMotion = await effects.run($setMotion);
+    const motion = effects.run($motion);
+    const setMotion = effects.run($setMotion);
 
     setMotion('reduce');
     flush();
@@ -81,8 +82,8 @@ describe('$setMotion', () => {
 
   it("clears the stored value for 'system'", async () => {
     await using effects = createTestController();
-    const motion = await effects.run($motion);
-    const setMotion = await effects.run($setMotion);
+    const motion = effects.run($motion);
+    const setMotion = effects.run($setMotion);
     setMotion('reduce');
     flush();
 
@@ -95,8 +96,8 @@ describe('$setMotion', () => {
 
   it('switches when storage refuses access', async () => {
     await using effects = createTestController();
-    const motion = await effects.run($motion);
-    const setMotion = await effects.run($setMotion);
+    const motion = effects.run($motion);
+    const setMotion = effects.run($setMotion);
     using setItem = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
@@ -112,8 +113,8 @@ describe('$setMotion', () => {
 
   it('switches before a storage failure throws', async () => {
     await using effects = createTestController();
-    const motion = await effects.run($motion);
-    const setMotion = await effects.run($setMotion);
+    const motion = effects.run($motion);
+    const setMotion = effects.run($setMotion);
     const error = new Error('Broken.');
     using setItem = vi
       .spyOn(Storage.prototype, 'setItem')

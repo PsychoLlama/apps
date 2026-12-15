@@ -1,4 +1,5 @@
-import { createTestController, live } from '#effects/testing';
+import { reactive, withTeardown } from '@lib/effects-next';
+import { createTestController } from '@lib/effects-next/testing';
 import { environment, reset, updateConfig } from '@lib/runtime-config';
 import type * as RuntimeConfig from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
@@ -25,9 +26,12 @@ beforeEach(() => {
 
 describe('$logFilter', () => {
   it('observes the log filter option', async () => {
-    const unsubscribe = vi.fn();
+    const unsubscribe = vi.fn<() => void>();
     vi.mocked(observeOption).mockResolvedValue(
-      live(() => ({ pattern: 'app:*' }), unsubscribe),
+      withTeardown(
+        reactive(() => ({ pattern: 'app:*' })),
+        unsubscribe,
+      ),
     );
     await using effects = createTestController();
 
@@ -47,7 +51,7 @@ describe('$updateFilter', () => {
   it("overrides the active environment's pattern", async () => {
     await using effects = createTestController();
 
-    const updateFilter = await effects.run($updateFilter);
+    const updateFilter = effects.run($updateFilter);
     await updateFilter('app:*');
 
     expect(updateConfig).toHaveBeenCalledWith(filter, {
@@ -60,7 +64,7 @@ describe('$resetFilter', () => {
   it("clears only the active environment's override", async () => {
     await using effects = createTestController();
 
-    const resetFilter = await effects.run($resetFilter);
+    const resetFilter = effects.run($resetFilter);
     await resetFilter();
 
     expect(reset).toHaveBeenCalledWith(filter, [environment]);

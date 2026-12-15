@@ -1,9 +1,9 @@
 import { render } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import {
   createTestController,
-  flush,
   type TestController,
-} from '#effects/testing';
+} from '@lib/effects-next/testing';
 import { $setAppearance } from '../../../behavior/appearance';
 import { $setMotion } from '../../../behavior/motion';
 import { $setTheme } from '../../../behavior/theme';
@@ -66,9 +66,9 @@ describe('RootAttributes', () => {
   it('follows changes made here', async () => {
     await using effects = createTestController();
     const { unmount } = await renderRoot(effects);
-    const setTheme = await effects.run($setTheme);
-    const setAppearance = await effects.run($setAppearance);
-    const setMotion = await effects.run($setMotion);
+    const setTheme = effects.run($setTheme);
+    const setAppearance = effects.run($setAppearance);
+    const setMotion = effects.run($setMotion);
 
     setTheme('jade');
     setAppearance('dark');

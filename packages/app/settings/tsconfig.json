@@ -1,5 +1,4 @@
 {
-  "extends": "../../../tsconfig.web.json",
-  "include": ["src", "*.ts"],
-  "exclude": ["src/effects/v2", "src/effects/__tests__/v2"]
+  "extends": "../../../tsconfig.solid2.json",
+  "include": ["src", "*.ts"]
 }

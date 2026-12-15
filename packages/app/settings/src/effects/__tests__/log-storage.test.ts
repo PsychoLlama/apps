@@ -1,4 +1,5 @@
-import { createTestController, flush } from '#effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';
 import { $deletedNoticeOpen } from '../../state/log-storage';
@@ -16,8 +17,8 @@ describe('$deleteLogs', () => {
   it('deletes the logs, then shows the notice', async () => {
     vi.mocked(deleteDatabase).mockResolvedValue();
     await using effects = createTestController();
-    const deleteLogs = await effects.run($deleteLogs);
-    const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
+    const deleteLogs = effects.run($deleteLogs);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
 
     await deleteLogs();
     flush();
@@ -30,8 +31,8 @@ describe('$deleteLogs', () => {
     const error = new Error('Testing failures');
     vi.mocked(deleteDatabase).mockRejectedValue(error);
     await using effects = createTestController();
-    const deleteLogs = await effects.run($deleteLogs);
-    const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
+    const deleteLogs = effects.run($deleteLogs);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
 
     const failure = deleteLogs();
 

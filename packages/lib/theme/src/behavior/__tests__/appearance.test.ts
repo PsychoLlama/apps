@@ -1,4 +1,5 @@
-import { createTestController, flush } from '#effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import { COLOR_SCHEME_STORAGE_KEY } from '../../constants';
 import {
   $appearance,
@@ -52,7 +53,7 @@ describe('$appearance', () => {
     localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'dark');
     await using effects = createTestController();
 
-    const appearance = await effects.run($appearance);
+    const appearance = effects.run($appearance);
 
     expect(appearance()).toBe('dark');
   });
@@ -60,7 +61,7 @@ describe('$appearance', () => {
   it('reads system when nothing is stored', async () => {
     await using effects = createTestController();
 
-    const appearance = await effects.run($appearance);
+    const appearance = effects.run($appearance);
 
     expect(appearance()).toBe('system');
   });
@@ -69,14 +70,14 @@ describe('$appearance', () => {
     localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, 'sepia');
     await using effects = createTestController();
 
-    const appearance = await effects.run($appearance);
+    const appearance = effects.run($appearance);
 
     expect(appearance()).toBe('system');
   });
 
   it('follows writes from other tabs', async () => {
     await using effects = createTestController();
-    const appearance = await effects.run($appearance);
+    const appearance = effects.run($appearance);
 
     storageEvent({ key: COLOR_SCHEME_STORAGE_KEY, newValue: 'dark' });
     flush();
@@ -91,8 +92,8 @@ describe('$appearance', () => {
 describe('$appearanceChanged', () => {
   it('sets the appearance', async () => {
     await using effects = createTestController();
-    const appearance = await effects.run($appearance);
-    const appearanceChanged = await effects.run($appearanceChanged);
+    const appearance = effects.run($appearance);
+    const appearanceChanged = effects.run($appearanceChanged);
 
     appearanceChanged('dark');
     flush();
@@ -104,8 +105,8 @@ describe('$appearanceChanged', () => {
 describe('$setAppearance', () => {
   it('writes the cell and storage', async () => {
     await using effects = createTestController();
-    const appearance = await effects.run($appearance);
-    const setAppearance = await effects.run($setAppearance);
+    const appearance = effects.run($appearance);
+    const setAppearance = effects.run($setAppearance);
 
     setAppearance('dark');
     flush();
@@ -116,8 +117,8 @@ describe('$setAppearance', () => {
 
   it("clears the stored value for 'system'", async () => {
     await using effects = createTestController();
-    const appearance = await effects.run($appearance);
-    const setAppearance = await effects.run($setAppearance);
+    const appearance = effects.run($appearance);
+    const setAppearance = effects.run($setAppearance);
     setAppearance('dark');
     flush();
 
@@ -130,8 +131,8 @@ describe('$setAppearance', () => {
 
   it('switches when storage refuses access', async () => {
     await using effects = createTestController();
-    const appearance = await effects.run($appearance);
-    const setAppearance = await effects.run($setAppearance);
+    const appearance = effects.run($appearance);
+    const setAppearance = effects.run($setAppearance);
     using setItem = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
@@ -147,8 +148,8 @@ describe('$setAppearance', () => {
 
   it('switches before a storage failure throws', async () => {
     await using effects = createTestController();
-    const appearance = await effects.run($appearance);
-    const setAppearance = await effects.run($setAppearance);
+    const appearance = effects.run($appearance);
+    const setAppearance = effects.run($setAppearance);
     const error = new Error('Broken.');
     using setItem = vi
       .spyOn(Storage.prototype, 'setItem')
@@ -168,7 +169,7 @@ describe('$systemColorScheme', () => {
     stubMatchMedia('dark');
     await using effects = createTestController();
 
-    const scheme = await effects.run($systemColorScheme);
+    const scheme = effects.run($systemColorScheme);
 
     expect(scheme()).toBe('dark');
   });
@@ -176,7 +177,7 @@ describe('$systemColorScheme', () => {
   it('follows changes to the OS preference', async () => {
     const { prefer } = stubMatchMedia('light');
     await using effects = createTestController();
-    const scheme = await effects.run($systemColorScheme);
+    const scheme = effects.run($systemColorScheme);
 
     prefer('dark');
     flush();
@@ -194,7 +195,7 @@ describe('$systemColorScheme', () => {
 
     {
       await using effects = createTestController();
-      await effects.run($systemColorScheme);
+      effects.run($systemColorScheme);
       expect(remove).not.toHaveBeenCalled();
     }
 

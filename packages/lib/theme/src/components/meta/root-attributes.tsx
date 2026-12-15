@@ -1,4 +1,4 @@
-import { useClientValue } from '#effects/solid';
+import { useClientValue } from '@lib/effects-next/solid';
 import { createEffect } from '@lib/solid-compat';
 import { $appearance } from '../../behavior/appearance';
 import { $motion } from '../../behavior/motion';

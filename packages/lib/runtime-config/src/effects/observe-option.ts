@@ -1,4 +1,10 @@
-import { createValue, live, type Live } from '#effects';
+import { createSignal, type NoFn } from 'solid-js';
+import {
+  reactive,
+  withTeardown,
+  type Reactive,
+  type WithTeardown,
+} from '@lib/effects-next';
 import { getDefaultValue, readEnvironment, subscribe } from '../config';
 import type { JsonValue, Option } from '../define-config';
 
@@ -9,14 +15,15 @@ import type { JsonValue, Option } from '../define-config';
  * once the override has been read, and unsubscribes once nothing holds
  * it.
  *
- * Reach for it as a plan step: `pipe([() => observeOption(option)])` on
- * `@lib/effects`, `task(() => observeOption(option))` on
- * `@lib/effects-next`.
+ * Reach for it as a plan step: `task(() => observeOption(option))`.
  */
 export const observeOption = async <Value extends JsonValue>(
   option: Option<Value>,
-): Promise<Live<Value>> => {
-  const [value, setValue] = createValue(getDefaultValue(option));
+): Promise<WithTeardown<Reactive<Value>, void>> => {
+  const [value, write] = createSignal<Value>(
+    getDefaultValue(option) as NoFn<Value>,
+  );
+  const setValue = (next: Value) => write(() => next);
   const unsubscribe = subscribe(option, setValue);
 
   // Subscribed before reading. A change landing mid-read is at least as
@@ -35,5 +42,5 @@ export const observeOption = async <Value extends JsonValue>(
     stopStaleWatcher();
   }
 
-  return live(value, unsubscribe);
+  return withTeardown(reactive(value), unsubscribe);
 };

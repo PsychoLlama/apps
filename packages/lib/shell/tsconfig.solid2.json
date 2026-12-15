@@ -1,5 +1,0 @@
-{
-  "extends": "../../../tsconfig.solid2.json",
-  "include": ["src", "*.ts"],
-  "exclude": ["src/__tests__/v1"]
-}

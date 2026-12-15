@@ -1,8 +1,8 @@
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects-next/testing';
-import { $setAppearance } from '../../../../behavior/appearance';
-import { $setTheme } from '../../../../behavior/theme';
+import { $setAppearance } from '../../../behavior/appearance';
+import { $setTheme } from '../../../behavior/theme';
 import {
   COLOR_SCHEME_STORAGE_KEY,
   DEFAULT_THEME_ID,
@@ -10,7 +10,7 @@ import {
   THEME_COLORS,
   THEME_STORAGE_KEY,
   type ColorSchemeId,
-} from '../../../../constants';
+} from '../../../constants';
 import { Appearance } from '../appearance';
 
 // The tag's color, as the browser reads it.

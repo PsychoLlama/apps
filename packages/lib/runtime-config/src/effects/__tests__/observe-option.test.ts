@@ -1,4 +1,5 @@
-import { createTestController, planOf } from '#effects/testing';
+import { task } from '@lib/effects-next';
+import { createTestController } from '@lib/effects-next/testing';
 import { readEnvironment, subscribe } from '../../config';
 import type * as Config from '../../config';
 import { defineConfig } from '../../define-config';
@@ -16,7 +17,7 @@ const filter = defineConfig<{ pattern: string }>('observe-option', {
   production: { pattern: '' },
 });
 
-const $filter = planOf(() => observeOption(filter));
+const $filter = task(() => observeOption(filter));
 
 type Listener = (value: { pattern: string }) => void;
 

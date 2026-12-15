@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '#effects';
+import { defineCell, defineCommand } from '@lib/state-next';
 
 /**
  * Whether the notice confirming a delete is showing, live while anything

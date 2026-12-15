@@ -206,9 +206,6 @@ catalogs:
     '@resvg/resvg-wasm':
       specifier: ^2.6.2
       version: 2.6.2
-    '@solidjs/meta':
-      specifier: ^0.29.4
-      version: 0.29.8
     '@solidjs/router':
       specifier: ^1.0.0
       version: 1.0.3
@@ -882,9 +879,6 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects':
-        specifier: workspace:*
-        version: link:../../lib/effects
       '@lib/effects-next':
         specifier: workspace:*
         version: link:../../lib/effects-next
@@ -900,9 +894,6 @@ importers:
       '@lib/solid-compat':
         specifier: workspace:*
         version: link:../../lib/solid-compat
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../../lib/state
       '@lib/state-next':
         specifier: workspace:*
         version: link:../../lib/state-next
@@ -916,8 +907,8 @@ importers:
         specifier: 'catalog:'
         version: 1.21.3
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
     devDependencies:
       '@dev/vitest-config':
         specifier: workspace:*
@@ -927,7 +918,7 @@ importers:
         version: link:../../lib/assert
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
+        version: 0.8.10(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5))(solid-js@2.0.5)
       '@testing-library/user-event':
         specifier: 'catalog:'
         version: 14.6.15(@testing-library/dom@10.4.2)
@@ -1214,8 +1205,8 @@ importers:
         specifier: 'catalog:'
         version: 2.1.5
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
 
   packages/lib/effects:
     dependencies:
@@ -1255,8 +1246,8 @@ importers:
         version: link:../solid-compat
     devDependencies:
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
 
   packages/lib/holz-config-filter:
     dependencies:
@@ -1353,9 +1344,6 @@ importers:
 
   packages/lib/runtime-config:
     dependencies:
-      '@lib/effects':
-        specifier: workspace:*
-        version: link:../effects
       '@lib/effects-next':
         specifier: workspace:*
         version: link:../effects-next
@@ -1363,8 +1351,8 @@ importers:
         specifier: workspace:*
         version: link:../messaging
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
     devDependencies:
       '@dev/vitest-config':
         specifier: workspace:*
@@ -1429,20 +1417,20 @@ importers:
         specifier: workspace:*
         version: link:../../dev/vitest-config
       '@solidjs/meta':
-        specifier: 'catalog:'
-        version: 0.29.8(solid-js@1.9.21)
+        specifier: catalog:solid2
+        version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
-        specifier: 'catalog:'
-        version: 1.0.3(solid-js@1.9.21)
+        specifier: catalog:solid2
+        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
+        version: 0.8.10(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5))(solid-js@2.0.5)
       '@testing-library/user-event':
         specifier: 'catalog:'
         version: 14.6.15(@testing-library/dom@10.4.2)
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
 
   packages/lib/solid-compat:
     dependencies:
@@ -1512,37 +1500,31 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../design
-      '@lib/effects':
-        specifier: workspace:*
-        version: link:../effects
       '@lib/effects-next':
         specifier: workspace:*
         version: link:../effects-next
       '@lib/solid-compat':
         specifier: workspace:*
         version: link:../solid-compat
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../state
       '@lib/state-next':
         specifier: workspace:*
         version: link:../state-next
       '@solidjs/meta':
-        specifier: 'catalog:'
-        version: 0.29.8(solid-js@1.9.21)
+        specifier: catalog:solid2
+        version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
     devDependencies:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
+        version: 0.8.10(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5))(solid-js@2.0.5)
 
   packages/lib/to-error:
     devDependencies:
@@ -1594,14 +1576,14 @@ importers:
         specifier: workspace:*
         version: link:../gallery
       '@solidjs/router':
-        specifier: 'catalog:'
-        version: 1.0.3(solid-js@1.9.21)
+        specifier: catalog:solid2
+        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/testing-library':
         specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
+        version: 0.8.10(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5))(solid-js@2.0.5)
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
+        specifier: catalog:solid2
+        version: 2.0.5
 
   packages/lib/url-pattern: {}
 
@@ -6713,6 +6695,13 @@ snapshots:
       solid-js: 1.9.21
     optionalDependencies:
       '@solidjs/router': 1.0.3(solid-js@1.9.21)
+
+  '@solidjs/testing-library@0.8.10(@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5))(solid-js@2.0.5)':
+    dependencies:
+      '@testing-library/dom': 10.4.2
+      solid-js: 2.0.5
+    optionalDependencies:
+      '@solidjs/router': 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
 
   '@solidjs/testing-library@1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)':
     dependencies:
