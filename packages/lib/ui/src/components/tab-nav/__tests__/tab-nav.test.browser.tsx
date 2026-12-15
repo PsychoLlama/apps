@@ -1,22 +1,12 @@
-import type { JSX } from '@lib/solid-compat';
-
 /**
  * Behavioral tests for TabNav. Runs in a real browser via
  * `@vitest/browser` so focus and keyboard semantics match production.
  * DOM-shape coverage stays in the sibling `tab-nav.test.tsx` (jsdom).
  */
 
-import { MemoryRouter, Route } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
 import { userEvent } from 'vitest/browser';
 import { TabNavLink, TabNavRoot } from '../tab-nav';
-
-const mount = (page: () => JSX.Element) =>
-  render(() => (
-    <MemoryRouter>
-      <Route path="*" component={page} />
-    </MemoryRouter>
-  ));
 
 const Nav = () => (
   <TabNavRoot testId="tab-nav" aria-label="Primary navigation">
@@ -37,7 +27,7 @@ const Nav = () => (
 
 describe('TabNav', () => {
   it('ArrowRight and ArrowDown move focus forward', async () => {
-    mount(() => <Nav />);
+    render(() => <Nav />);
     const home = screen.getByTestId('tab-nav-home');
     const projects = screen.getByTestId('tab-nav-projects');
     const team = screen.getByTestId('tab-nav-team');
@@ -51,7 +41,7 @@ describe('TabNav', () => {
   });
 
   it('ArrowLeft and ArrowUp move focus backward', async () => {
-    mount(() => <Nav />);
+    render(() => <Nav />);
     const projects = screen.getByTestId('tab-nav-projects');
     const team = screen.getByTestId('tab-nav-team');
     const settings = screen.getByTestId('tab-nav-settings');
@@ -65,7 +55,7 @@ describe('TabNav', () => {
   });
 
   it('Home jumps to the first link', async () => {
-    mount(() => <Nav />);
+    render(() => <Nav />);
     const home = screen.getByTestId('tab-nav-home');
     const settings = screen.getByTestId('tab-nav-settings');
 
@@ -75,7 +65,7 @@ describe('TabNav', () => {
   });
 
   it('End jumps to the last link', async () => {
-    mount(() => <Nav />);
+    render(() => <Nav />);
     const home = screen.getByTestId('tab-nav-home');
     const settings = screen.getByTestId('tab-nav-settings');
 
@@ -85,7 +75,7 @@ describe('TabNav', () => {
   });
 
   it('ArrowRight at the last link stays put — no looping', async () => {
-    mount(() => <Nav />);
+    render(() => <Nav />);
     const settings = screen.getByTestId('tab-nav-settings');
 
     settings.focus();
@@ -94,7 +84,7 @@ describe('TabNav', () => {
   });
 
   it('ArrowLeft at the first link stays put — no looping', async () => {
-    mount(() => <Nav />);
+    render(() => <Nav />);
     const home = screen.getByTestId('tab-nav-home');
 
     home.focus();

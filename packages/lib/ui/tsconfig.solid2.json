@@ -1,9 +1,4 @@
 {
   "extends": "../../../tsconfig.solid2.json",
-  "include": ["src"],
-  "exclude": [
-    "src/index.ts",
-    "src/components/tab-nav",
-    "src/components/hover-card/hover-card.gallery.tsx"
-  ]
+  "include": ["src"]
 }
