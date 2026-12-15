@@ -1,4 +1,4 @@
-import { type JSX } from 'solid-js';
+import type { JSX } from '@lib/solid-compat';
 import { Flex, type HtmlBoxTag } from '@lib/ui';
 import * as css from './frame.css';
 

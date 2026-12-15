@@ -8,6 +8,12 @@
   "sideEffects": [
     "**/*.css.ts"
   ],
+  "imports": {
+    "#testing": {
+      "solid2": "./src/__tests__/v2/harness.tsx",
+      "default": "./src/__tests__/v1/harness.tsx"
+    }
+  },
   "exports": {
     ".": "./src/index.ts",
     "./frame.css": "./src/frame.css.ts",
@@ -18,6 +24,7 @@
   },
   "scripts": {
     "typecheck": "tsc",
+    "typecheck:solid2": "tsc -p tsconfig.solid2.json",
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
@@ -25,6 +32,7 @@
     "@lib/design": "workspace:*",
     "@lib/observability": "workspace:*",
     "@lib/runtime-config": "workspace:*",
+    "@lib/solid-compat": "workspace:*",
     "@lib/ui": "workspace:*",
     "@vanilla-extract/css": "catalog:"
   },

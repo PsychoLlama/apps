@@ -1388,6 +1388,9 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../runtime-config
+      '@lib/solid-compat':
+        specifier: workspace:*
+        version: link:../solid-compat
       '@lib/ui':
         specifier: workspace:*
         version: link:../ui
