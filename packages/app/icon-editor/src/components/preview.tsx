@@ -1,7 +1,8 @@
 /* eslint-disable solid/no-innerhtml -- the SVG markup is built locally
  * from trusted icon bodies; no untrusted input ever reaches innerHTML. */
 
-import type { Component, JSX } from 'solid-js';
+import type { Component } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { renderIconSvg } from '../svg';
 import type { IconEditorShape, IconEditorState } from '../state';
 import * as css from './preview.css';
@@ -48,6 +49,13 @@ export const Preview: Component<PreviewProps> = (props) => {
       // keeps each preview's `clip-path` ref pointing at its own clip.
       idSuffix: `preview-${props.size}`,
     });
+
+  // Decided out here, not in the JSX. Solid 2.0.5 compiles a ternary
+  // with a call in it, on `innerHTML`, to take a hydration id on the
+  // server and none in the browser, and everything after it on the page
+  // then fails to hydrate.
+  const markup = () => (props.loading ? '' : svg());
+
   const className = () =>
     props.loading ? `${css.frame} ${css.loading}` : css.frame;
   const style = (): JSX.CSSProperties => ({
@@ -66,7 +74,7 @@ export const Preview: Component<PreviewProps> = (props) => {
       style={style()}
       aria-label={`Icon preview at ${props.size} pixels`}
       aria-busy={props.loading ? 'true' : undefined}
-      innerHTML={props.loading ? '' : svg()}
+      innerHTML={markup()}
     />
   );
 };

@@ -1,4 +1,4 @@
-import { collect } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
 import { createLogger } from '@lib/observability';
 import {
   findIconIndex,
@@ -16,7 +16,6 @@ import {
   $iconEntries,
   $iconResolveStarted,
   $iconResolved,
-  $loading,
   $picker,
   entryKey,
 } from '../state';
@@ -50,26 +49,45 @@ const buildIconRef = (
   );
 };
 
+// The id the last resolution started under. Made here and handed to the
+// store, which only applies a write at the next flush, so one made there
+// could not be read back.
+let lastRequestId = 0;
+
+const resolveInputs = gather([$iconResolveStarted, $iconResolved]);
+
 /**
  * Bracket a lookup with the resolution lifecycle, so the preview pulses
  * while it runs and a newer pick or resolve supersedes it.
  */
-const resolveWith = collect(
-  [$loading, $iconResolveStarted, $iconResolved],
-  (load, iconResolveStarted, iconResolved) =>
-    async (lookup: () => Promise<IconRef | undefined>): Promise<void> => {
-      iconResolveStarted();
-      const requestId = load.requestId;
-      const icon = await lookup();
+const resolveWith = seq([
+  resolveInputs,
+  task(
+    ([iconResolveStarted, iconResolved]: ValueOf<typeof resolveInputs>) =>
+      async (lookup: () => Promise<IconRef | undefined>): Promise<void> => {
+        lastRequestId += 1;
+        const requestId = lastRequestId;
+        iconResolveStarted(requestId);
+        const icon = await lookup();
 
-      if (!icon) {
-        // Usually a stale shared link pointing at a now-missing icon.
-        logger.debug('Resolved an icon reference that no longer exists.');
-      }
+        if (!icon) {
+          // Usually a stale shared link pointing at a now-missing icon.
+          logger.debug('Resolved an icon reference that no longer exists.');
+        }
 
-      iconResolved(requestId, icon);
-    },
-);
+        iconResolved(requestId, icon);
+      },
+  ),
+]);
+
+const paramInputs = gather([
+  $packIndex,
+  $editor,
+  $iconEntries,
+  $loadManifest,
+  $loadPage,
+  resolveWith,
+]);
 
 /**
  * Resolve the URL's `icon` param onto the editor. Every fetch lands in
@@ -79,38 +97,51 @@ const resolveWith = collect(
  * Holding it loads the pack catalog, which the properties panel's pack
  * card reads whether or not the URL names an icon.
  */
-export const $resolveIconParam = collect(
-  [$packIndex, $editor, $iconEntries, $loadManifest, $loadPage, resolveWith],
-  (packs, editor, entries, loadManifest, loadPage, resolve) =>
-    async (param: string | undefined): Promise<void> => {
-      const target = param ? parseIconRef(param) : undefined;
-      if (!target) return;
+export const $resolveIconParam = seq([
+  paramInputs,
+  task(
+    ([packs, editor, entries, loadManifest, loadPage, resolve]: ValueOf<
+      typeof paramInputs
+    >) =>
+      async (param: string | undefined): Promise<void> => {
+        const target = param ? parseIconRef(param) : undefined;
+        if (!target) return;
 
-      // The mirror echoes every icon write back as a navigation. Without
-      // this the round-trip would spend a fetch — and a loading pulse — on
-      // re-resolving the icon we already hold.
-      const current = editor.icon;
-      if (current?.pack === target.pack && current.name === target.name) {
-        return;
-      }
+        // The mirror echoes every icon write back as a navigation. Without
+        // this the round-trip would spend a fetch — and a loading pulse — on
+        // re-resolving the icon we already hold.
+        const current = editor.icon;
+        if (current?.pack === target.pack && current.name === target.name) {
+          return;
+        }
 
-      await resolve(async () => {
-        const pack = packs.find((entry) => entry.id === target.pack);
-        if (!pack) return undefined;
+        await resolve(async () => {
+          const pack = packs.find((entry) => entry.id === target.pack);
+          if (!pack) return undefined;
 
-        const manifest = await loadManifest(pack);
-        const position = findIconIndex(manifest, target.name);
-        if (position < 0) return undefined;
+          const manifest = await loadManifest(pack);
+          const position = findIconIndex(manifest, target.name);
+          if (position < 0) return undefined;
 
-        const pageUrl = manifest.pages[pageIndexFor(manifest, position)];
-        await loadPage({ packId: pack.id, pageUrl });
+          const pageUrl = manifest.pages[pageIndexFor(manifest, position)];
+          await loadPage({ packId: pack.id, pageUrl });
 
-        return buildIconRef(entries(), pack, manifest, target.name);
-      });
-    },
-);
+          return buildIconRef(entries(), pack, manifest, target.name);
+        });
+      },
+  ),
+]);
 
 const rollIndex = (count: number): number => Math.floor(Math.random() * count);
+
+const randomizeInputs = gather([
+  $packIndex,
+  $picker,
+  $iconEntries,
+  $loadManifest,
+  $loadPage,
+  resolveWith,
+]);
 
 /**
  * Roll a fresh icon without leaving the active pack — style fields stay
@@ -118,32 +149,36 @@ const rollIndex = (count: number): number => Math.floor(Math.random() * count);
  * then rolls a name inside it: one chunk is enough, so Randomize never
  * needs the whole pack in memory, and it warms the grid on the way.
  */
-export const $randomizeIcon = collect(
-  [$packIndex, $picker, $iconEntries, $loadManifest, $loadPage, resolveWith],
-  (packs, picker, entries, loadManifest, loadPage, resolve) =>
-    async (): Promise<void> => {
-      const packId = picker.activePackId;
+export const $randomizeIcon = seq([
+  randomizeInputs,
+  task(
+    ([packs, picker, entries, loadManifest, loadPage, resolve]: ValueOf<
+      typeof randomizeInputs
+    >) =>
+      async (): Promise<void> => {
+        const packId = picker.activePackId;
 
-      await resolve(async () => {
-        const pack = packs.find((entry) => entry.id === packId);
-        if (!pack) return undefined;
+        await resolve(async () => {
+          const pack = packs.find((entry) => entry.id === packId);
+          if (!pack) return undefined;
 
-        const manifest = await loadManifest(pack);
-        if (manifest.pages.length === 0) return undefined;
+          const manifest = await loadManifest(pack);
+          if (manifest.pages.length === 0) return undefined;
 
-        const pageIndex = rollIndex(manifest.pages.length);
-        await loadPage({ packId, pageUrl: manifest.pages[pageIndex] });
+          const pageIndex = rollIndex(manifest.pages.length);
+          await loadPage({ packId, pageUrl: manifest.pages[pageIndex] });
 
-        const [start, end] = pageNameRange(manifest, pageIndex);
-        const names = manifest.names.slice(start, end);
-        if (names.length === 0) return undefined;
+          const [start, end] = pageNameRange(manifest, pageIndex);
+          const names = manifest.names.slice(start, end);
+          if (names.length === 0) return undefined;
 
-        return buildIconRef(
-          entries(),
-          pack,
-          manifest,
-          names[rollIndex(names.length)],
-        );
-      });
-    },
-);
+          return buildIconRef(
+            entries(),
+            pack,
+            manifest,
+            names[rollIndex(names.length)],
+          );
+        });
+      },
+  ),
+]);

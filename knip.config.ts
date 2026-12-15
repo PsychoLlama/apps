@@ -82,13 +82,15 @@ const config: KnipConfig = {
       vite: false,
     },
     'packages/app/icon-editor': {
-      // SolidStart's file routes, app root and entries are production
-      // entries. `.css.ts` files are credited directly so the design
-      // tokens they pull in count as used.
+      // On Solid 2: its build makes the entries, from the app, the
+      // document around it and what runs before it hydrates. `.css.ts`
+      // files are credited directly so the design tokens they pull in
+      // count as used.
       entry: [
         'src/routes/**/*.tsx!',
         'src/app.tsx!',
-        'src/entry-{client,server}.tsx!',
+        'src/document.tsx!',
+        'src/client-setup.ts!',
         'src/**/*.css.ts!',
         'vite.config.ts',
       ],

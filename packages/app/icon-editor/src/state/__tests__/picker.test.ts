@@ -1,4 +1,5 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   $iconEntries,
   $manifestLoaded,
@@ -74,15 +75,16 @@ const pickerState = (overrides: Partial<PickerState> = {}): PickerState => ({
 describe('$packChosen', () => {
   it('switches the active pack and resets filter/page state, landing on the detail view', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const searchChanged = await effects.run($searchChanged);
-    const pageChanged = await effects.run($pageChanged);
-    const packChosen = await effects.run($packChosen);
+    const picker = effects.run($picker);
+    const searchChanged = effects.run($searchChanged);
+    const pageChanged = effects.run($pageChanged);
+    const packChosen = effects.run($packChosen);
 
     searchChanged('home');
     pageChanged(3);
     packChosen('tabler');
 
+    flush();
     expect(picker).toMatchObject({
       activePackId: 'tabler',
       search: '',
@@ -93,11 +95,11 @@ describe('$packChosen', () => {
 
   it('drops manifests and bodies that no longer belong to the active pack', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const entries = await effects.run($iconEntries);
-    const manifestLoaded = await effects.run($manifestLoaded);
-    const pageIngested = await effects.run($pageIngested);
-    const packChosen = await effects.run($packChosen);
+    const picker = effects.run($picker);
+    const entries = effects.run($iconEntries);
+    const manifestLoaded = effects.run($manifestLoaded);
+    const pageIngested = effects.run($pageIngested);
+    const packChosen = effects.run($packChosen);
 
     manifestLoaded(manifest('mdi', ['home']));
     manifestLoaded(manifest('tabler', ['rocket']));
@@ -105,19 +107,21 @@ describe('$packChosen', () => {
     pageIngested(pageResult('tabler', [entry('rocket')]));
     packChosen('tabler');
 
+    flush();
     expect(Object.keys(picker.manifests)).toEqual(['tabler']);
     expect([...entries().keys()]).toEqual([entryKey('tabler', 'rocket')]);
   });
 
   it('drops the request ledger alongside the data, so a revisited pack refetches instead of looking permanently fulfilled', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const packAssetsRequested = await effects.run($packAssetsRequested);
-    const packChosen = await effects.run($packChosen);
+    const picker = effects.run($picker);
+    const packAssetsRequested = effects.run($packAssetsRequested);
+    const packChosen = effects.run($packChosen);
 
     packAssetsRequested('mdi', ['/mdi/manifest.json']);
     packChosen('tabler');
 
+    flush();
     expect(picker.requested).toEqual({});
   });
 });
@@ -125,12 +129,13 @@ describe('$packChosen', () => {
 describe('$packAssetsRequested', () => {
   it('accumulates URLs per pack without recording a duplicate', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const packAssetsRequested = await effects.run($packAssetsRequested);
+    const picker = effects.run($picker);
+    const packAssetsRequested = effects.run($packAssetsRequested);
 
     packAssetsRequested('mdi', ['/a.json']);
     packAssetsRequested('mdi', ['/a.json', '/b.json']);
 
+    flush();
     expect(picker.requested).toEqual({ mdi: ['/a.json', '/b.json'] });
   });
 });
@@ -138,13 +143,14 @@ describe('$packAssetsRequested', () => {
 describe('$searchChanged', () => {
   it('snaps the page index back to 0 so results aren’t hidden behind a stale page', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const pageChanged = await effects.run($pageChanged);
-    const searchChanged = await effects.run($searchChanged);
+    const picker = effects.run($picker);
+    const pageChanged = effects.run($pageChanged);
+    const searchChanged = effects.run($searchChanged);
 
     pageChanged(4);
     searchChanged('arrow');
 
+    flush();
     expect(picker).toMatchObject({ search: 'arrow', currentPage: 0 });
   });
 });
@@ -152,11 +158,11 @@ describe('$searchChanged', () => {
 describe('$pickerViewChanged / $packSearchChanged / $pageChanged / $packsLoaded', () => {
   it('write the corresponding fields', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const pickerViewChanged = await effects.run($pickerViewChanged);
-    const packSearchChanged = await effects.run($packSearchChanged);
-    const pageChanged = await effects.run($pageChanged);
-    const packsLoaded = await effects.run($packsLoaded);
+    const picker = effects.run($picker);
+    const pickerViewChanged = effects.run($pickerViewChanged);
+    const packSearchChanged = effects.run($packSearchChanged);
+    const pageChanged = effects.run($pageChanged);
+    const packsLoaded = effects.run($packsLoaded);
     const packs = [pack('mdi')];
 
     pickerViewChanged('pack-info');
@@ -164,6 +170,7 @@ describe('$pickerViewChanged / $packSearchChanged / $pageChanged / $packsLoaded'
     pageChanged(2);
     packsLoaded(packs);
 
+    flush();
     expect(picker).toMatchObject({
       view: 'pack-info',
       packSearch: 'material',
@@ -176,12 +183,13 @@ describe('$pickerViewChanged / $packSearchChanged / $pageChanged / $packsLoaded'
 describe('$pageIngested', () => {
   it('bulk-inserts a chunk and bumps the version exactly once', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const entries = await effects.run($iconEntries);
-    const pageIngested = await effects.run($pageIngested);
+    const picker = effects.run($picker);
+    const entries = effects.run($iconEntries);
+    const pageIngested = effects.run($pageIngested);
 
     pageIngested(pageResult('mdi', [entry('home'), entry('cog')]));
 
+    flush();
     expect(entries().size).toBe(2);
     expect(picker.entriesVersion).toBe(1);
     expect(picker.requested).toEqual({ mdi: ['/mdi/page-0.json'] });
@@ -189,14 +197,15 @@ describe('$pageIngested', () => {
 
   it('preserves reference identity for entries already cached — a fresh object would re-bind the tile’s innerHTML and restart its CSS animations', async () => {
     await using effects = createTestController();
-    const picker = await effects.run($picker);
-    const entries = await effects.run($iconEntries);
-    const pageIngested = await effects.run($pageIngested);
+    const picker = effects.run($picker);
+    const entries = effects.run($iconEntries);
+    const pageIngested = effects.run($pageIngested);
     const original = entry('home');
 
     pageIngested(pageResult('mdi', [original]));
     pageIngested(pageResult('mdi', [entry('home')]));
 
+    flush();
     expect(entries().get(entryKey('mdi', 'home'))).toBe(original);
     expect(picker.entriesVersion).toBe(1);
   });
@@ -209,6 +218,7 @@ describe('pageViewOf', () => {
   });
 
   it('is empty until the manifest lands', () => {
+    flush();
     expect(pageViewOf(pickerState())).toMatchObject({
       manifest: undefined,
       names: [],
@@ -263,14 +273,17 @@ describe('missingPackDataOf', () => {
   };
 
   it('reports nothing until the pack catalog lands', () => {
+    flush();
     expect(missingFor({})).toEqual({ manifest: undefined, pages: [] });
   });
 
   it('asks for the active pack’s manifest first — everything else waits on it', () => {
+    flush();
     expect(missingFor({ packs: [mdi] })).toEqual({ manifest: mdi, pages: [] });
   });
 
   it('asks for the chunks backing the visible tiles once the manifest is in', () => {
+    flush();
     expect(
       missingFor({ packs: [mdi], manifests: { mdi: mdiManifest } }),
     ).toEqual({
@@ -280,12 +293,14 @@ describe('missingPackDataOf', () => {
   });
 
   it('stops asking for a manifest already in flight', () => {
+    flush();
     expect(
       missingFor({ packs: [mdi], requested: { mdi: [mdi.manifestUrl] } }),
     ).toEqual({ manifest: undefined, pages: [] });
   });
 
   it('stops asking for a chunk already in flight or landed', () => {
+    flush();
     expect(
       missingFor({
         packs: [mdi],

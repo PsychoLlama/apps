@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Icon editor app — pick, restyle, and export icons from the iconify catalog.",
+  "description": "Icon editor app \u2014 pick, restyle, and export icons from the iconify catalog.",
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts"
@@ -19,7 +19,6 @@
   "scripts": {
     "dev": "vite dev --host ${npm_package_config_localhost:?}",
     "build": "vite build ${BUILD_MODE:+--mode $BUILD_MODE}",
-    "start": "vite start",
     "preview": "wrangler dev --ip ${npm_package_config_localhost:?}",
     "typecheck": "tsc",
     "test:unit": "vitest run --config vitest.unit.config.ts",
@@ -30,26 +29,26 @@
     "@lib/assert": "workspace:*",
     "@lib/classnames": "workspace:*",
     "@lib/design": "workspace:*",
-    "@lib/effects": "workspace:*",
+    "@lib/effects-next": "workspace:*",
     "@lib/observability": "workspace:*",
     "@lib/runtime-config": "workspace:*",
     "@lib/shell": "workspace:*",
-    "@lib/solid-compat": "workspace:*",
-    "@lib/state": "workspace:*",
+    "@lib/state-next": "workspace:*",
     "@lib/theme": "workspace:*",
     "@lib/ui": "workspace:*",
-    "@solidjs/meta": "catalog:",
-    "@solidjs/router": "catalog:",
-    "@solidjs/start": "catalog:",
+    "@solidjs/meta": "catalog:solid2",
+    "@solidjs/router": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2",
     "@vanilla-extract/css": "catalog:",
-    "solid-js": "catalog:",
-    "vite": "catalog:"
+    "solid-js": "catalog:solid2"
   },
   "devDependencies": {
     "@dev/vite-plugin-icon-packs": "workspace:*",
     "@dev/vite-plugin-substrate": "workspace:*",
     "@dev/vitest-config": "workspace:*",
+    "filesystem-routing": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "wrangler": "catalog:"
   }
 }

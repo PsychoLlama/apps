@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js';
 import type { Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import {
   Button,
   Flex,
@@ -59,7 +59,9 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
           size={1}
           columns={2}
           value={panel().format}
-          onValueChange={(value) => changeFormat(value as ExportFormat)}
+          onValueChange={(value) => {
+            void changeFormat(value as ExportFormat);
+          }}
           aria-label="Format"
         >
           <For each={FORMATS}>
@@ -91,7 +93,7 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
               value={String(panel().size)}
               onInput={(event) => {
                 const next = Number(event.currentTarget.value);
-                if (Number.isFinite(next)) changeSize(next);
+                if (Number.isFinite(next)) void changeSize(next);
               }}
             />
             <Flex as="div" gap={1} wrap="wrap">
@@ -102,7 +104,9 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
                     size={1}
                     variant="soft"
                     color={effectiveSize() === preset ? 'accent' : 'neutral'}
-                    onClick={() => changeSize(preset)}
+                    onClick={() => {
+                      void changeSize(preset);
+                    }}
                   >
                     {preset}
                   </Button>
@@ -119,7 +123,9 @@ export const ExportActions: Component<ExportActionsProps> = (props) => {
         variant="solid"
         color="accent"
         disabled={!props.state.icon}
-        onClick={() => exportIcon(props.state)}
+        onClick={() => {
+          void exportIcon(props.state);
+        }}
         aria-label={
           props.state.icon
             ? `Export ${exportFilenameOf(panel(), props.state.icon)}`

@@ -1,4 +1,4 @@
-import { collect } from '@lib/effects';
+import { gather } from '@lib/effects-next';
 import { $editor, $loading, $rail } from './editor';
 import { $exportPanel } from './export';
 import { $iconEntries, $picker } from './picker';
@@ -8,7 +8,7 @@ import { $iconEntries, $picker } from './picker';
  * screen's lifetime: the rail swaps panels in and out, and their state
  * (the picker's bodies, the export choices) has to outlive the swap.
  */
-export const $editorLifetime = collect([
+export const $editorLifetime = gather([
   $editor,
   $loading,
   $rail,

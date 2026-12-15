@@ -45,4 +45,7 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/shell`: delete `src/__tests__/v1`, fold `v2`'s `Host` into the test that uses it, and drop the `#testing` import.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
+- `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
+- `@app/icon-editor`'s route: go back to reading `useSearchParams`' params object once router 2 stops making a memo per key under the router on first read, which shifts hydration ids (2.0.1 does).
+- `useAction` on `@lib/effects-next`: revisit handlers that only fire a command, which now each need `void` because every action returns a promise.
 - Dev-mode warnings: fix what Solid 2 logs in each app's dev server and browser console, left until every app has moved.
