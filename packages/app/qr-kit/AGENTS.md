@@ -3,7 +3,8 @@ on components, state, or routes, this file wins.
 
 # Source root
 
-- Framework entries (`app.tsx`, `entry-*.tsx`), `config.ts`, `constants.ts`,
+- Framework entries (`app.tsx`, `document.tsx`, `client-setup.ts`),
+  `config.ts`, `constants.ts`,
   and directories. No other loose files.
 - A root directory names a different kind of thing, not a feature:
   `routes/`, `branding/`, `layout/` (shared page chrome), `features/`, and

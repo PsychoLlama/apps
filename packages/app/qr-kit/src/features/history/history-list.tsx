@@ -1,6 +1,14 @@
 import { For, type Component } from 'solid-js';
 import { useAction, useValue } from '@lib/effects-next/solid';
-import { Badge, ContextMenu, ContextMenuItem, Flex, Text } from '@lib/ui';
+import {
+  Badge,
+  Card,
+  ContextMenu,
+  ContextMenuItem,
+  Flex,
+  Grid,
+  Text,
+} from '@lib/ui';
 import type { HistoryOrigin } from './history-db';
 import { KIND_LABELS, summaryFor } from '../viewer/details';
 import { resultHref } from '../viewer/address';
@@ -32,9 +40,9 @@ const ORIGIN_LABELS: Record<HistoryOrigin, string> = {
  * not what it spelled: a Wi-Fi code shows its network's name, a contact
  * its name. The details, a password included, wait on the result page.
  *
- * The whole row is one link to that page, so a scanned address can't be
- * mistaken for a link to the address. A right click or long press opens
- * the row's menu. A code's contents are someone else's words and only
+ * Each entry is one card linking to that page, so a scanned address
+ * can't be mistaken for a link to the address. A right click or long
+ * press opens the entry's menu. A code's contents are someone else's words and only
  * ever render as text.
  */
 export const HistoryList: Component<HistoryListProps> = (props) => {
@@ -42,10 +50,16 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
   const toggleMenu = useAction($entryMenuToggled);
 
   return (
-    <Flex as="ol" direction="column" class={css.list} testId="history-list">
+    <Flex
+      as="ol"
+      direction="column"
+      gap={1}
+      class={css.list}
+      testId="history-list"
+    >
       <For each={props.entries}>
         {(entry) => (
-          <Flex as="li" direction="column" class={css.row}>
+          <Flex as="li" direction="column">
             <ContextMenu
               testId="history-entry-menu"
               display="block"
@@ -62,29 +76,40 @@ export const HistoryList: Component<HistoryListProps> = (props) => {
                 </ContextMenuItem>
               }
             >
-              <Flex
+              <Card
                 as="a"
                 href={resultHref(entry, 'history')}
+                variant="ghost"
                 class={css.entry}
                 testId="history-entry"
               >
-                <Badge color="neutral">{KIND_LABELS[entry.payload.kind]}</Badge>
-
-                <Text as="span" size={3} truncate selectable={false}>
-                  {summaryFor(entry)}
-                </Text>
-
-                <Text
-                  as="span"
-                  size={2}
-                  color="lowContrast"
-                  selectable={false}
-                  class={css.time}
+                <Grid
+                  as="div"
+                  align="center"
+                  gapX={3}
+                  gapY={1}
+                  class={css.columns}
                 >
-                  {ORIGIN_LABELS[entry.origin]}{' '}
-                  {timeFormat.format(entry.createdAt)}
-                </Text>
-              </Flex>
+                  <Badge color="neutral">
+                    {KIND_LABELS[entry.payload.kind]}
+                  </Badge>
+
+                  <Text as="span" size={3} truncate selectable={false}>
+                    {summaryFor(entry)}
+                  </Text>
+
+                  <Text
+                    as="span"
+                    size={2}
+                    color="lowContrast"
+                    selectable={false}
+                    class={css.time}
+                  >
+                    {ORIGIN_LABELS[entry.origin]}{' '}
+                    {timeFormat.format(entry.createdAt)}
+                  </Text>
+                </Grid>
+              </Card>
             </ContextMenu>
           </Flex>
         )}
