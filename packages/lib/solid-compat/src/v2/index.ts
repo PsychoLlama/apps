@@ -15,6 +15,7 @@ export {
   merge,
   NoHydration,
   omit,
+  onSettled,
   type Context,
   type DynamicOptions,
   type EffectOptions,

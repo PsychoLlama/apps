@@ -18,6 +18,7 @@ describe('@lib/solid-compat', () => {
       'isStatic',
       'merge',
       'omit',
+      'onSettled',
     ]);
   });
 });

@@ -14,4 +14,5 @@ export { For } from './for.ts';
 export { merge } from './merge.ts';
 export { NoHydration } from './no-hydration.ts';
 export { omit } from './omit.ts';
+export { onSettled } from './on-settled.ts';
 export type { ComponentProps, JSX, ValidComponent } from 'solid-js';
