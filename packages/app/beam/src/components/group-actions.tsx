@@ -1,5 +1,5 @@
 import { useNavigate } from '@solidjs/router';
-import { useAction } from '@lib/effects/solid';
+import { useAction } from '@lib/effects-next/solid';
 import { IconButton, Tooltip } from '@lib/ui';
 import IconLink from 'virtual:icons/mdi/cellphone-link';
 import IconSettings from 'virtual:icons/mdi/cog-outline';
@@ -18,7 +18,7 @@ export const GroupActions = (props: {
   groupId: string;
 }) => {
   const navigate = useNavigate();
-  const openInvite = useAction($openInvite);
+  const [openInvite, openingInvite] = useAction($openInvite);
 
   return (
     <>
@@ -37,7 +37,7 @@ export const GroupActions = (props: {
             variant="ghost"
             color="neutral"
             class={styles.icon}
-            disabled={openInvite.pending}
+            disabled={openingInvite()}
             onClick={() => openInvite(props.groupId)}
           >
             <IconLink aria-hidden="true" />

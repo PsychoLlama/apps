@@ -1,34 +1,38 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import { $itemMenu, $itemMenuToggled } from '../item-menu';
 
 describe('$itemMenu', () => {
   it('starts with no menu open', async () => {
     await using effects = createTestController();
 
-    expect((await effects.run($itemMenu))()).toBeNull();
+    expect(effects.run($itemMenu)()).toBeNull();
   });
 
   it('holds the item whose menu opened until it closes', async () => {
     await using effects = createTestController();
-    const itemMenu = await effects.run($itemMenu);
-    const toggled = await effects.run($itemMenuToggled);
+    const itemMenu = effects.run($itemMenu);
+    const toggled = effects.run($itemMenuToggled);
 
     toggled('note', true);
+    flush();
     expect(itemMenu()).toBe('note');
 
     toggled('note', false);
+    flush();
     expect(itemMenu()).toBeNull();
   });
 
   it('ignores a close from a menu that is no longer the open one', async () => {
     await using effects = createTestController();
-    const itemMenu = await effects.run($itemMenu);
-    const toggled = await effects.run($itemMenuToggled);
+    const itemMenu = effects.run($itemMenu);
+    const toggled = effects.run($itemMenuToggled);
 
     toggled('note', true);
     toggled('file', true);
     toggled('note', false);
 
+    flush();
     expect(itemMenu()).toBe('file');
   });
 });

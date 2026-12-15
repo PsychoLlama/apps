@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '@lib/state';
+import { defineCell, defineCommand } from '@lib/state-next';
 
 /** The device someone has asked to remove and not yet confirmed, by id. */
 export const $removal = defineCell<string | null>(() => null);

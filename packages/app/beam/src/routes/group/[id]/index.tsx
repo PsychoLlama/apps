@@ -1,6 +1,6 @@
-import { createEffect, onCleanup, Show } from 'solid-js';
+import { createEffect, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { BeamFrame } from '../../../components/beam-frame';
 import { Composer } from '../../../components/composer';
 import { DropTarget } from '../../../components/drop-target';
@@ -25,12 +25,18 @@ import { $groups, groupLabel } from '../../../state';
 const BeamGroup = () => {
   const params = useParams<{ id: string }>();
   const groups = useValue($groups);
-  const viewGroup = useAction($viewGroup);
+  const [viewGroup] = useAction($viewGroup);
 
   // Effects don't run during SSG, which is what keeps the worker off the
-  // server: turning the feed is the first thing that reaches for it.
-  createEffect(() => viewGroup(params.id));
-  onCleanup(() => viewGroup(null));
+  // server: turning the feed is the first thing that reaches for it. The
+  // turn away is the effect's own cleanup for the same reason.
+  createEffect(
+    () => params.id,
+    (id) => {
+      viewGroup(id);
+      return () => viewGroup(null);
+    },
+  );
 
   /** This group, once this device's database has listed it. */
   const group = () => groups().list.find((it) => it.id === params.id);

@@ -1,4 +1,5 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   $dropHovered,
   $dropping,
@@ -20,15 +21,17 @@ const payload = (
 describe('$dropping', () => {
   it('follows a drag over the page and off it', async () => {
     await using effects = createTestController();
-    const dropping = await effects.run($dropping);
-    const hovered = await effects.run($dropHovered);
+    const dropping = effects.run($dropping);
+    const hovered = effects.run($dropHovered);
 
     expect(dropping()).toBe(false);
 
     hovered(true);
+    flush();
     expect(dropping()).toBe(true);
 
     hovered(false);
+    flush();
     expect(dropping()).toBe(false);
   });
 });
@@ -53,6 +56,7 @@ describe('droppedOf', () => {
       payload({ 'text/uri-list': 'https://example.com/photo.png' }, [file]),
     );
 
+    flush();
     expect(dropped).toEqual({ files: [file], text: null });
   });
 
@@ -64,6 +68,7 @@ describe('droppedOf', () => {
       }),
     );
 
+    flush();
     expect(dropped.text).toBe('https://example.com/a');
   });
 

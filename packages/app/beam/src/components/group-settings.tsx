@@ -1,8 +1,8 @@
 import type { Group } from '@crate/beam';
-import { createEffect, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { SettingsSection } from '@app/settings/components';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Button, Flex } from '@lib/ui';
 import {
   $leaveGroup,
@@ -33,23 +33,13 @@ export const GroupSettings = (props: {
 }) => {
   const navigate = useNavigate();
   const feed = useValue($feed);
-  const renameGroup = useAction($renameGroup);
-  const renameDevice = useAction($renameDevice);
-  const leaveGroup = useAction($leaveGroup);
-  const replaceGroup = useAction($replaceGroup);
+  const [renameGroup] = useAction($renameGroup);
+  const [renameDevice] = useAction($renameDevice);
+  const [leaveGroup, leaving] = useAction($leaveGroup);
+  const [replaceGroup, replacing] = useAction($replaceGroup);
 
   /** Whether any other device in the group can't be reached right now. */
   const someAway = () => feed().members.some((member) => !member.online);
-
-  // Either way out ends somewhere else.
-  createEffect(() => {
-    if (leaveGroup.latest) navigate('/', { replace: true });
-  });
-
-  createEffect(() => {
-    const successor = replaceGroup.latest;
-    if (successor) navigate(`/group/${successor}`, { replace: true });
-  });
 
   return (
     <Flex as="div" direction="column" gap={7} testId="group-settings">
@@ -100,8 +90,11 @@ export const GroupSettings = (props: {
             testId="group-leave"
             variant="soft"
             color="danger"
-            disabled={leaveGroup.pending}
-            onClick={() => leaveGroup(props.group.id)}
+            disabled={leaving()}
+            // Either way out ends somewhere else.
+            onClick={() =>
+              leaveGroup(props.group.id, () => navigate('/', { replace: true }))
+            }
           >
             Leave group
           </Button>
@@ -121,8 +114,12 @@ export const GroupSettings = (props: {
               testId="group-replace"
               variant="soft"
               color="danger"
-              disabled={replaceGroup.pending}
-              onClick={() => replaceGroup(props.group.id)}
+              disabled={replacing()}
+              onClick={() =>
+                replaceGroup(props.group.id, (successor) =>
+                  navigate(`/group/${successor}`, { replace: true }),
+                )
+              }
             >
               Move to a new group
             </Button>

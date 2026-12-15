@@ -441,9 +441,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects':
+      '@lib/effects-next':
         specifier: workspace:*
-        version: link:../../lib/effects
+        version: link:../../lib/effects-next
       '@lib/messaging':
         specifier: workspace:*
         version: link:../../lib/messaging
@@ -459,12 +459,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/solid-compat':
+      '@lib/state-next':
         specifier: workspace:*
-        version: link:../../lib/solid-compat
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../../lib/state
+        version: link:../../lib/state-next
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -472,23 +469,20 @@ importers:
         specifier: workspace:*
         version: link:../../lib/ui
       '@solidjs/meta':
-        specifier: 'catalog:'
-        version: 0.29.8(solid-js@1.9.21)
+        specifier: catalog:solid2
+        version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
-        specifier: 'catalog:'
-        version: 1.0.3(solid-js@1.9.21)
-      '@solidjs/start':
-        specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.21))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.21)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        specifier: catalog:solid2
+        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+      '@solidjs/web':
+        specifier: catalog:solid2
+        version: 2.0.5(solid-js@2.0.5)
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
       solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
-      vite:
-        specifier: ^8.0.0
-        version: 8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        specifier: catalog:solid2
+        version: 2.0.5
     devDependencies:
       '@dev/vite-plugin-substrate':
         specifier: workspace:*
@@ -496,9 +490,15 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+      filesystem-routing:
+        specifier: 'catalog:'
+        version: 0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vite:
+        specifier: ^8.0.0
+        version: 8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.173.1(@types/node@26.1.2)(vitest@5.1.2)

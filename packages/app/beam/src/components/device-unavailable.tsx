@@ -1,5 +1,5 @@
 import { Match, Switch } from 'solid-js';
-import { useValue } from '@lib/effects/solid';
+import { useValue } from '@lib/effects-next/solid';
 import { Callout, Text } from '@lib/ui';
 import { $device } from '../state';
 

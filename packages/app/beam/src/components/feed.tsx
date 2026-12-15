@@ -1,5 +1,5 @@
-import { createEffect, createMemo, For, on, Show } from 'solid-js';
-import { useValue } from '@lib/effects/solid';
+import { createEffect, createMemo, For, Show } from 'solid-js';
+import { useValue } from '@lib/effects-next/solid';
 import { name as appName } from '../constants';
 import { Flex, Text } from '@lib/ui';
 import {
@@ -120,13 +120,10 @@ export const Feed = (props: {
   // Keep the newest in view: on arriving, and whenever there's a new one.
   // After the rows exist, which is a turn later than the data.
   createEffect(
-    on(
-      () => ready() && items().at(-1)?.id,
-      (newest) => {
-        if (newest)
-          queueMicrotask(() => list?.scrollIntoView({ block: 'end' }));
-      },
-    ),
+    () => ready() && items().at(-1)?.id,
+    (newest) => {
+      if (newest) queueMicrotask(() => list?.scrollIntoView({ block: 'end' }));
+    },
   );
 
   return (

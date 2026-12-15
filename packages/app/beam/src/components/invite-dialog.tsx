@@ -1,5 +1,5 @@
 import { createEffect, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Dialog, Flex, TextField } from '@lib/ui';
 import { $feed, $invite, $inviteClosed } from '../state';
 import { QrCode } from './qr-code';
@@ -17,33 +17,39 @@ import { QrCode } from './qr-code';
  */
 export const InviteDialog = () => {
   const invite = useValue($invite);
-  const closeInvite = useAction($inviteClosed);
+  const [closeInvite] = useAction($inviteClosed);
   const feed = useValue($feed);
 
   /** The devices in the group when the invitation went up. */
   let before: Set<string> | null = null;
 
-  createEffect(() => {
+  /**
+   * The devices in the invitation's group right now: `null` with no
+   * invitation up, and nothing until the feed has answered for the group.
+   */
+  const members = () => {
     const shown = invite();
     const current = feed();
 
-    if (!shown) {
-      before = null;
-      return;
-    }
+    if (!shown) return null;
+    if (!current.loaded || current.groupId !== shown.groupId) return undefined;
 
-    if (!current.loaded || current.groupId !== shown.groupId) return;
+    return current.members.map((member) => member.id);
+  };
 
-    const members = current.members.map((member) => member.id);
-    if (!before) before = new Set(members);
-    else if (members.some((id) => !before?.has(id))) closeInvite();
+  createEffect(members, (current) => {
+    if (current === null) before = null;
+    if (!current) return;
+
+    if (!before) before = new Set(current);
+    else if (current.some((id) => !before?.has(id))) closeInvite();
   });
 
   return (
     <Dialog
       testId="invite-dialog"
       open={invite() !== null}
-      onOpenChange={() => closeInvite()}
+      onOpenChange={closeInvite}
       title="Connect a device"
       description="Scan this with the other device, or open the link on it. It works once, for the next 10 minutes."
       maxWidth="24rem"

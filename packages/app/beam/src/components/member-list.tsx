@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { AlertDialog, Button, Flex, Text } from '@lib/ui';
 import { $removeDevice } from '../effects';
 import { $feed, $removal, $removalAsked, deviceLabel } from '../state';
@@ -23,8 +23,8 @@ export const MemberList = (props: {
 }) => {
   const feed = useValue($feed);
   const removal = useValue($removal);
-  const askRemoval = useAction($removalAsked);
-  const removeDevice = useAction($removeDevice);
+  const [askRemoval] = useAction($removalAsked);
+  const [removeDevice, removing] = useAction($removeDevice);
 
   /** This device first, then the rest as the group lists them. */
   const members = () =>
@@ -63,7 +63,7 @@ export const MemberList = (props: {
                   variant="ghost"
                   color="danger"
                   size={1}
-                  disabled={removeDevice.pending}
+                  disabled={removing()}
                   onClick={() => askRemoval(member.id)}
                 >
                   Remove

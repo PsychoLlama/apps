@@ -1,7 +1,6 @@
 import type { Group } from '@crate/beam';
-import { createEffect } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction } from '@lib/effects/solid';
+import { useAction } from '@lib/effects-next/solid';
 import { Button, Callout, Flex, Text } from '@lib/ui';
 import { $leaveGroup } from '../effects';
 
@@ -18,11 +17,7 @@ export const GroupOutside = (props: {
   group: Group;
 }) => {
   const navigate = useNavigate();
-  const leaveGroup = useAction($leaveGroup);
-
-  createEffect(() => {
-    if (leaveGroup.latest) navigate('/', { replace: true });
-  });
+  const [leaveGroup, leaving] = useAction($leaveGroup);
 
   return (
     <Callout testId="group-joining" color="neutral">
@@ -36,8 +31,10 @@ export const GroupOutside = (props: {
           variant="soft"
           color="neutral"
           size={1}
-          disabled={leaveGroup.pending}
-          onClick={() => leaveGroup(props.group.id)}
+          disabled={leaving()}
+          onClick={() =>
+            leaveGroup(props.group.id, () => navigate('/', { replace: true }))
+          }
         >
           Forget this group
         </Button>

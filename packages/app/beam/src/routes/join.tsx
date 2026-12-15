@@ -1,10 +1,10 @@
-import { createEffect, on, Show } from 'solid-js';
+import { createEffect, Show } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { Callout, Flex, Link, Text } from '@lib/ui';
 import { BeamFrame } from '../components/beam-frame';
 import { $joinGroup } from '../effects';
-import { $device, inviteCodeOf } from '../state';
+import { $device, $joinFailure, inviteCodeOf } from '../state';
 
 /**
  * Where an invitation link lands, at `/join/#<code>`. It uses the
@@ -20,34 +20,26 @@ const BeamJoin = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const device = useValue($device);
-  const joinGroup = useAction($joinGroup);
+  const [joinGroup] = useAction($joinGroup);
+  const failure = useValue($joinFailure);
 
   // Once, when the device opens. A code that isn't one is still sent: the
   // device says why, the same way it does for one that's expired.
   createEffect(
-    on(
-      () => device().status === 'open',
-      (open) => {
-        // The router's word for where this is, and not the window's: on
-        // a move within the app the address bar follows the page.
-        if (open) joinGroup(inviteCodeOf(location.hash) ?? '');
-      },
-    ),
+    () => device().status === 'open',
+    (open) => {
+      if (!open) return;
+
+      // The router's word for where this is, and not the window's: on a
+      // move within the app the address bar follows the page.
+      //
+      // The group replaces this page in history, so Back doesn't replay
+      // a spent code.
+      joinGroup(inviteCodeOf(location.hash) ?? '', (groupId) =>
+        navigate(`/group/${groupId}`, { replace: true }),
+      );
+    },
   );
-
-  // Replaces this page in history, so Back doesn't replay a spent code.
-  createEffect(() => {
-    const result = joinGroup.latest;
-
-    if (result && 'groupId' in result) {
-      navigate(`/group/${result.groupId}`, { replace: true });
-    }
-  });
-
-  const failure = () => {
-    const result = joinGroup.latest;
-    return result && 'reason' in result ? result.reason : null;
-  };
 
   return (
     <BeamFrame trail={[{ label: 'Join' }]}>

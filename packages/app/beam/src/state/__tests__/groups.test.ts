@@ -1,6 +1,7 @@
 /** Unit tests for the list of groups this device holds. */
 
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   $groups,
   $groupsChanged,
@@ -13,7 +14,7 @@ import {
 describe('$groups', () => {
   it('starts out unknown, which is not the same as empty', async () => {
     await using effects = createTestController();
-    const groups = await effects.run($groups);
+    const groups = effects.run($groups);
 
     expect(groups).toEqual({ loaded: false, list: [] });
   });
@@ -22,12 +23,13 @@ describe('$groups', () => {
 describe('$groupsChanged', () => {
   it('replaces the list whole', async () => {
     await using effects = createTestController();
-    const groups = await effects.run($groups);
-    const groupsChanged = await effects.run($groupsChanged);
+    const groups = effects.run($groups);
+    const groupsChanged = effects.run($groupsChanged);
 
     groupsChanged([{ id: 'a', name: 'Home', member: true, deviceName: '' }]);
     groupsChanged([{ id: 'b', name: 'Work', member: true, deviceName: '' }]);
 
+    flush();
     expect(groups).toEqual({
       loaded: true,
       list: [{ id: 'b', name: 'Work', member: true, deviceName: '' }],
@@ -36,11 +38,12 @@ describe('$groupsChanged', () => {
 
   it('marks an empty answer as an answer', async () => {
     await using effects = createTestController();
-    const groups = await effects.run($groups);
-    const groupsChanged = await effects.run($groupsChanged);
+    const groups = effects.run($groups);
+    const groupsChanged = effects.run($groupsChanged);
 
     groupsChanged([]);
 
+    flush();
     expect(groups).toEqual({ loaded: true, list: [] });
   });
 });
