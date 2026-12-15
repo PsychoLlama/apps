@@ -5,7 +5,6 @@
     "src/index.ts",
     "src/components/link",
     "src/components/link-button",
-    "src/components/no-script",
     "src/components/hover-card/hover-card.gallery.tsx"
   ]
 }

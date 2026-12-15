@@ -9,6 +9,7 @@ describe('@lib/solid-compat', () => {
     expect(Object.keys(compat).sort()).toEqual([
       'Errored',
       'For',
+      'NoHydration',
       'batch',
       'createContext',
       'createEffect',

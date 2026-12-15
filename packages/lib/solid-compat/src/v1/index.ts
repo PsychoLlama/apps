@@ -12,5 +12,6 @@ export { dynamic, isStatic, type DynamicOptions } from './dynamic.ts';
 export { Errored } from './errored.ts';
 export { For } from './for.ts';
 export { merge } from './merge.ts';
+export { NoHydration } from './no-hydration.ts';
 export { omit } from './omit.ts';
 export type { ComponentProps, JSX, ValidComponent } from 'solid-js';
