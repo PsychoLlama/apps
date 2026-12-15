@@ -1,4 +1,4 @@
-import { pipe } from '@lib/effects';
+import { seq, task } from '@lib/effects-next';
 import {
   environment,
   readEnvironment,
@@ -20,10 +20,10 @@ const writeAutoStart = (enabled: boolean): Promise<void> =>
  * layered over the default. Changes from any tab land here, this tab's
  * own writes included.
  */
-export const $autoStart = pipe([() => observeOption(autoStart)]);
+export const $autoStart = seq([task(() => observeOption(autoStart))]);
 
 /**
  * Save whether the camera opens on its own. The write echoes back through
  * the subscription `$autoStart` holds.
  */
-export const $setAutoStart = pipe([() => writeAutoStart]);
+export const $setAutoStart = seq([task(() => writeAutoStart)]);

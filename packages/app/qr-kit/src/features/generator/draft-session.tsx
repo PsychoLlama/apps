@@ -1,5 +1,5 @@
 import { type Component } from 'solid-js';
-import { useValue } from '@lib/effects/solid';
+import { useValue } from '@lib/effects-next/solid';
 import { $draft } from './draft';
 
 /**

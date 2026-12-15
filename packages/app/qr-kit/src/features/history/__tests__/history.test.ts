@@ -1,4 +1,5 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   createDecoder,
   requestParse,
@@ -52,6 +53,7 @@ describe('$history', () => {
 
     const history = await effects.run($history);
 
+    flush();
     expect(history()).toEqual([item(2), item(1)]);
   });
 
@@ -66,6 +68,7 @@ describe('$history', () => {
     await using effects = createTestController();
     const history = await effects.run($history);
 
+    flush();
     expect(history()).toEqual([item(2), item(1)]);
   });
 });
@@ -83,6 +86,7 @@ describe('$history classification', () => {
 
     const history = await effects.run($history);
 
+    flush();
     expect(history()).toEqual([{ ...entry(1), payload }]);
   });
 
@@ -93,6 +97,7 @@ describe('$history classification', () => {
 
     const history = await effects.run($history);
 
+    flush();
     expect(history()).toEqual([item(1)]);
   });
 });
@@ -106,6 +111,7 @@ describe('$clearHistory', () => {
 
     await clear();
 
+    flush();
     expect(clearHistory).toHaveBeenCalledOnce();
     expect(history()).toEqual([]);
   });
@@ -117,6 +123,7 @@ describe('$clearHistory', () => {
     const history = await effects.run($history);
     const clear = await effects.run($clearHistory);
 
+    flush();
     await expect(clear()).rejects.toThrow();
 
     expect(history()).toEqual([item(1)]);
@@ -132,6 +139,7 @@ describe('$deleteCode', () => {
 
     await remove(2);
 
+    flush();
     expect(deleteCode).toHaveBeenCalledExactlyOnceWith(2);
     expect(history()).toEqual([item(3), item(1)]);
   });
@@ -143,6 +151,7 @@ describe('$deleteCode', () => {
     const history = await effects.run($history);
     const remove = await effects.run($deleteCode);
 
+    flush();
     await expect(remove(1)).rejects.toThrow();
 
     expect(history()).toEqual([item(1)]);

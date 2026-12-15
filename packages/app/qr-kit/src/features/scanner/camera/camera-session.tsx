@@ -1,5 +1,5 @@
 import { Show, type Component } from 'solid-js';
-import { useAction, useClientValue, useValue } from '@lib/effects/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
 import {
   $camera,
   $liveCamera,
@@ -28,12 +28,12 @@ export const CameraSession: Component = () => {
       {(live) => (
         <CameraView
           stream={live()}
-          onCancel={stopScan}
+          onCancel={() => void stopScan()}
           torchSupported={camera().torch.supported}
           torchOn={camera().torch.on}
-          onToggleTorch={() => toggleTorch(!camera().torch.on)}
+          onToggleTorch={() => void toggleTorch(!camera().torch.on)}
           zoom={camera().zoom}
-          onZoom={setZoom}
+          onZoom={(level) => void setZoom(level)}
         />
       )}
     </Show>

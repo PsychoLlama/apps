@@ -1,5 +1,5 @@
 import { type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useValue } from '@lib/effects-next/solid';
 import { AlertDialog, Button } from '@lib/ui';
 import { $clearAsked, $clearAskedChanged, $clearHistory } from './history';
 
@@ -18,7 +18,7 @@ export const ClearHistory: Component = () => {
         testId="clear-history"
         variant="ghost"
         color="neutral"
-        onClick={() => ask(true)}
+        onClick={() => void ask(true)}
       >
         Clear all
       </Button>
@@ -26,7 +26,7 @@ export const ClearHistory: Component = () => {
       <AlertDialog
         testId="clear-history-confirm"
         open={asked()}
-        onOpenChange={() => ask(false)}
+        onOpenChange={() => void ask(false)}
         title="Clear history?"
         description="Every saved code is erased from this device. This can't be undone."
         actionText="Clear all"

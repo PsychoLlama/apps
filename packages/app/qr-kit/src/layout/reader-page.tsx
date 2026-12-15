@@ -1,4 +1,5 @@
-import { children, Show, type Component, type JSX } from 'solid-js';
+import { children, Show, type Component } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { Frame, FrameBody, type SiteHeaderCrumb } from '@lib/shell';
 import { Flex } from '@lib/ui';
 import { ReaderHeader } from './reader-header';

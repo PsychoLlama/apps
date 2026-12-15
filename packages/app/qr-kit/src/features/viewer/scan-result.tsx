@@ -1,4 +1,5 @@
-import { type Component, For, type JSX, Match, Show, Switch } from 'solid-js';
+import { type Component, For, Match, Show, Switch } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import type { Payload } from '@crate/qr-code';
 import {
   DataListItem,

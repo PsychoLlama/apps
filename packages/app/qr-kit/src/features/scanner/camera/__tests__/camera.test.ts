@@ -1,4 +1,5 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import { readAutoStart } from '../../../preferences/auto-start';
 import {
   $autoStartScan,
@@ -58,8 +59,9 @@ describe('$liveCamera', () => {
   it('goes live, yielding the stream', async () => {
     vi.mocked(openCamera).mockResolvedValue(live);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
 
+    flush();
     await expect(effects.run($liveCamera)).resolves.toBe(stream);
     expect(camera).toMatchObject({
       status: 'streaming',
@@ -75,9 +77,11 @@ describe('$liveCamera', () => {
     {
       await using compute = effects.use($liveCamera);
       await compute();
+      flush();
       expect(stopStream).not.toHaveBeenCalled();
     }
 
+    flush();
     expect(stopStream).toHaveBeenCalledWith(stream);
   });
 
@@ -85,17 +89,16 @@ describe('$liveCamera', () => {
     const { promise, resolve } = Promise.withResolvers<LiveCamera>();
     vi.mocked(openCamera).mockReturnValue(promise);
     await using effects = createTestController();
-    let computed;
-    {
-      await using compute = effects.use($liveCamera);
-      computed = compute();
-    }
+    const computed = effects.run($liveCamera);
 
+    // The page went away while the permission prompt was still open. The
+    // release waits for the request to settle before it stops the stream.
+    const released = effects.release($liveCamera);
     resolve(live);
+    await released;
 
-    // The page went away while the permission prompt was still open. Its
-    // compute rejects, since nothing holds it any more.
-    await expect(computed).rejects.toThrow('released');
+    // Its value rejects, since nothing holds it any more.
+    await expect(computed).rejects.toThrow('Released');
 
     expect(stopStream).toHaveBeenCalledWith(stream);
   });
@@ -103,8 +106,9 @@ describe('$liveCamera', () => {
   it('records a failed request, normalizing the cause for the UI', async () => {
     vi.mocked(openCamera).mockRejectedValue(namedError('NotAllowedError'));
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
 
+    flush();
     await expect(effects.run($liveCamera)).resolves.toBeNull();
     expect(camera).toMatchObject({
       status: 'error',
@@ -117,10 +121,11 @@ describe('$autoStartScan', () => {
   it('requests the camera when permission already stands', async () => {
     vi.mocked(cameraPermissionGranted).mockResolvedValue(true);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
 
     await effects.run($autoStartScan);
 
+    flush();
     expect(camera.status).toBe('requesting');
   });
 
@@ -128,20 +133,22 @@ describe('$autoStartScan', () => {
     vi.mocked(readAutoStart).mockResolvedValue(false);
     vi.mocked(cameraPermissionGranted).mockResolvedValue(true);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
 
     await effects.run($autoStartScan);
 
+    flush();
     expect(camera.status).toBe('idle');
   });
 
   it('leaves the landing pitch up when permission is not granted', async () => {
     vi.mocked(cameraPermissionGranted).mockResolvedValue(false);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
 
     await effects.run($autoStartScan);
 
+    flush();
     expect(camera.status).toBe('idle');
   });
 
@@ -149,8 +156,8 @@ describe('$autoStartScan', () => {
     const { promise, resolve } = Promise.withResolvers<boolean>();
     vi.mocked(cameraPermissionGranted).mockReturnValue(promise);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
-    const cameraFailed = await effects.run($cameraFailed);
+    const camera = effects.run($camera);
+    const cameraFailed = effects.run($cameraFailed);
     const autoStart = effects.run($autoStartScan);
 
     // A request failed while the probe was in flight.
@@ -158,6 +165,7 @@ describe('$autoStartScan', () => {
     resolve(true);
     await autoStart;
 
+    flush();
     expect(camera.status).toBe('error');
   });
 
@@ -165,9 +173,9 @@ describe('$autoStartScan', () => {
     const { promise, resolve } = Promise.withResolvers<boolean>();
     vi.mocked(cameraPermissionGranted).mockReturnValue(promise);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
-    const scanRequested = await effects.run($scanRequested);
-    const cameraOpened = await effects.run($cameraOpened);
+    const camera = effects.run($camera);
+    const scanRequested = effects.run($scanRequested);
+    const cameraOpened = effects.run($cameraOpened);
     const autoStart = effects.run($autoStartScan);
 
     // The user tapped start, and the feed opened, while the probe ran.
@@ -176,6 +184,7 @@ describe('$autoStartScan', () => {
     resolve(true);
     await autoStart;
 
+    flush();
     expect(camera.status).toBe('streaming');
   });
 });
@@ -185,11 +194,12 @@ describe('$toggleTorch', () => {
     vi.mocked(openCamera).mockResolvedValue(live);
     vi.mocked(setTorch).mockResolvedValue(true);
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
     const toggleTorch = await effects.run($toggleTorch);
 
     await toggleTorch(true);
 
+    flush();
     expect(setTorch).toHaveBeenCalledWith(stream, true);
     expect(camera.torch.on).toBe(true);
   });
@@ -198,9 +208,10 @@ describe('$toggleTorch', () => {
     vi.mocked(openCamera).mockResolvedValue(live);
     vi.mocked(setTorch).mockRejectedValue(new Error('nope'));
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
     const toggleTorch = await effects.run($toggleTorch);
 
+    flush();
     await expect(toggleTorch(true)).resolves.toBeUndefined();
     expect(camera.torch.on).toBe(false);
   });
@@ -212,6 +223,7 @@ describe('$toggleTorch', () => {
 
     await toggleTorch(true);
 
+    flush();
     expect(setTorch).not.toHaveBeenCalled();
   });
 });
@@ -221,13 +233,15 @@ describe('$setZoom', () => {
     vi.mocked(openCamera).mockResolvedValue(live);
     vi.mocked(setZoom).mockResolvedValue();
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
     const zoomTo = await effects.run($setZoom);
 
     const zoomed = zoomTo(3);
 
+    flush();
     expect(camera.zoom?.level).toBe(3);
     await zoomed;
+    flush();
     expect(setZoom).toHaveBeenCalledWith(stream, 3);
   });
 
@@ -236,7 +250,7 @@ describe('$setZoom', () => {
     vi.mocked(openCamera).mockResolvedValue(live);
     vi.mocked(setZoom).mockReturnValueOnce(first.promise).mockResolvedValue();
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
     const zoomTo = await effects.run($setZoom);
 
     const zoomed = zoomTo(2);
@@ -245,6 +259,7 @@ describe('$setZoom', () => {
     first.resolve();
     await zoomed;
 
+    flush();
     expect(vi.mocked(setZoom).mock.calls).toEqual([
       [stream, 2],
       [stream, 4],
@@ -260,9 +275,11 @@ describe('$setZoom', () => {
     await using effects = createTestController();
     const zoomTo = await effects.run($setZoom);
 
+    flush();
     await expect(zoomTo(2)).resolves.toBeUndefined();
     await zoomTo(3);
 
+    flush();
     expect(setZoom).toHaveBeenLastCalledWith(stream, 3);
   });
 
@@ -273,26 +290,28 @@ describe('$setZoom', () => {
 
     await zoomTo(2);
 
+    flush();
     expect(setZoom).not.toHaveBeenCalled();
   });
 });
 
 /** The session store and every command over it. */
 const setup = async (effects: ReturnType<typeof createTestController>) => ({
-  camera: await effects.run($camera),
-  scanRequested: await effects.run($scanRequested),
-  cameraOpened: await effects.run($cameraOpened),
-  cameraFailed: await effects.run($cameraFailed),
-  torchToggled: await effects.run($torchToggled),
-  zoomChanged: await effects.run($zoomChanged),
-  scanStopped: await effects.run($scanStopped),
+  camera: effects.run($camera),
+  scanRequested: effects.run($scanRequested),
+  cameraOpened: effects.run($cameraOpened),
+  cameraFailed: effects.run($cameraFailed),
+  torchToggled: effects.run($torchToggled),
+  zoomChanged: effects.run($zoomChanged),
+  scanStopped: effects.run($scanStopped),
 });
 
 describe('$camera', () => {
   it('seeds an idle session', async () => {
     await using effects = createTestController();
-    const camera = await effects.run($camera);
+    const camera = effects.run($camera);
 
+    flush();
     expect(camera).toEqual({
       status: 'idle',
       error: null,
@@ -309,6 +328,7 @@ describe('wantsCamera', () => {
     ['streaming', true],
     ['error', false],
   ] as const)('is %s → %s', (status, expected) => {
+    flush();
     expect(wantsCamera({ status })).toBe(expected);
   });
 });
@@ -320,6 +340,7 @@ describe('$scanRequested', () => {
 
     scanRequested();
 
+    flush();
     expect(camera.status).toBe('requesting');
   });
 
@@ -330,6 +351,7 @@ describe('$scanRequested', () => {
 
     scanRequested();
 
+    flush();
     expect(camera).toMatchObject({ status: 'requesting', error: null });
   });
 
@@ -341,6 +363,7 @@ describe('$scanRequested', () => {
 
     scanRequested();
 
+    flush();
     expect(camera.status).toBe('streaming');
   });
 });
@@ -352,6 +375,7 @@ describe('$cameraOpened', () => {
 
     cameraOpened({ torch: true, zoom });
 
+    flush();
     expect(camera).toMatchObject({
       status: 'streaming',
       torch: { supported: true, on: false },
@@ -364,6 +388,7 @@ describe('$cameraOpened', () => {
 
     cameraOpened({ torch: false, zoom: null });
 
+    flush();
     expect(camera.torch.supported).toBe(false);
   });
 
@@ -374,6 +399,7 @@ describe('$cameraOpened', () => {
     cameraOpened({ torch: false, zoom });
     zoomChanged(4);
 
+    flush();
     expect(camera.zoom).toEqual({ ...zoom, level: 4 });
     expect(zoom.level).toBe(1);
   });
@@ -387,6 +413,7 @@ describe('$zoomChanged', () => {
 
     zoomChanged(4);
 
+    flush();
     expect(camera.zoom).toBeNull();
   });
 });
@@ -399,6 +426,7 @@ describe('$torchToggled', () => {
 
     torchToggled(true);
 
+    flush();
     expect(camera.torch.on).toBe(true);
   });
 });
@@ -411,6 +439,7 @@ describe('$cameraFailed', () => {
 
     cameraFailed('permission-denied');
 
+    flush();
     expect(camera).toEqual({
       status: 'error',
       error: 'permission-denied',
@@ -430,6 +459,7 @@ describe('$scanStopped', () => {
 
     scanStopped();
 
+    flush();
     expect(camera).toEqual({
       status: 'idle',
       error: null,

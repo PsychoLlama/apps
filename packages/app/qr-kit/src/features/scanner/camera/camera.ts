@@ -1,5 +1,11 @@
-import { collect, resource } from '@lib/effects';
-import { defineCommand, defineStore } from '@lib/state';
+import {
+  gather,
+  seq,
+  task,
+  withTeardown,
+  type ValueOf,
+} from '@lib/effects-next';
+import { defineCommand, defineStore } from '@lib/state-next';
 import { readAutoStart } from '../../preferences/auto-start';
 import {
   cameraPermissionGranted,
@@ -79,11 +85,13 @@ export const wantsCamera = (camera: { readonly status: ReaderStatus }) =>
  * starts from a clean slate. Ignored while
  * the camera is already wanted, so a second tap can't restart a live feed.
  */
-export const $scanRequested = defineCommand([$camera], (camera) => () => {
-  if (wantsCamera(camera)) return;
+export const $scanRequested = defineCommand([$camera], ([, write]) => () => {
+  write((camera) => {
+    if (wantsCamera(camera)) return;
 
-  camera.status = 'requesting';
-  camera.error = null;
+    camera.status = 'requesting';
+    camera.error = null;
+  });
 });
 
 /**
@@ -92,25 +100,31 @@ export const $scanRequested = defineCommand([$camera], (camera) => () => {
  */
 export const $cameraOpened = defineCommand(
   [$camera],
-  (camera) => (live: Pick<LiveCamera, 'torch' | 'zoom'>) => {
-    camera.status = 'streaming';
-    camera.error = null;
-    camera.torch = { supported: live.torch, on: false };
+  ([, write]) =>
+    (live: Pick<LiveCamera, 'torch' | 'zoom'>) => {
+      write((camera) => {
+        camera.status = 'streaming';
+        camera.error = null;
+        camera.torch = { supported: live.torch, on: false };
 
-    // A copy: the store mutates its level.
-    camera.zoom = live.zoom && { ...live.zoom };
-  },
+        // A copy: the store mutates its level.
+        camera.zoom = live.zoom && { ...live.zoom };
+      });
+    },
 );
 
 /** The camera request failed, with the cause normalized for the UI. */
 export const $cameraFailed = defineCommand(
   [$camera],
-  (camera) => (kind: CameraErrorKind) => {
-    camera.status = 'error';
-    camera.error = kind;
-    camera.torch = idleTorch();
-    camera.zoom = null;
-  },
+  ([, write]) =>
+    (kind: CameraErrorKind) => {
+      write((camera) => {
+        camera.status = 'error';
+        camera.error = kind;
+        camera.torch = idleTorch();
+        camera.zoom = null;
+      });
+    },
 );
 
 /**
@@ -120,9 +134,12 @@ export const $cameraFailed = defineCommand(
  */
 export const $torchToggled = defineCommand(
   [$camera],
-  (camera) => (on: boolean) => {
-    camera.torch.on = on;
-  },
+  ([, write]) =>
+    (on: boolean) => {
+      write((camera) => {
+        camera.torch.on = on;
+      });
+    },
 );
 
 /**
@@ -132,9 +149,12 @@ export const $torchToggled = defineCommand(
  */
 export const $zoomChanged = defineCommand(
   [$camera],
-  (camera) => (level: number) => {
-    if (camera.zoom) camera.zoom.level = level;
-  },
+  ([, write]) =>
+    (level: number) => {
+      write((camera) => {
+        if (camera.zoom) camera.zoom.level = level;
+      });
+    },
 );
 
 /**
@@ -143,12 +163,16 @@ export const $zoomChanged = defineCommand(
  * with the session's want of it. A recognized code isn't kept here: it
  * goes to the result page by its address.
  */
-export const $scanStopped = defineCommand([$camera], (camera) => () => {
-  camera.status = 'idle';
-  camera.error = null;
-  camera.torch = idleTorch();
-  camera.zoom = null;
+export const $scanStopped = defineCommand([$camera], ([, write]) => () => {
+  write((camera) => {
+    camera.status = 'idle';
+    camera.error = null;
+    camera.torch = idleTorch();
+    camera.zoom = null;
+  });
 });
+
+const cameraOutcomes = gather([$cameraOpened, $cameraFailed]);
 
 /**
  * Open the camera for as long as the plan is held, yielding the live
@@ -160,23 +184,25 @@ export const $scanStopped = defineCommand([$camera], (camera) => () => {
  * stream. A permission prompt that resolves after the release is stopped
  * the same way: the release waits for the request to settle.
  */
-export const $liveCamera = collect(
-  [$cameraOpened, $cameraFailed],
-  async (cameraOpened, cameraFailed) => {
+export const $liveCamera = seq([
+  cameraOutcomes,
+  task(async ([cameraOpened, cameraFailed]: ValueOf<typeof cameraOutcomes>) => {
     try {
       const live = await openCamera();
       cameraOpened(live);
 
-      return resource<MediaStream | null, void>(live.stream, () =>
+      return withTeardown<MediaStream | null, void>(live.stream, () =>
         stopStream(live.stream),
       );
     } catch (error) {
       // Reported by `media.ts`, which has the context to describe it.
       cameraFailed(classifyCameraError(error));
-      return resource<MediaStream | null, void>(null, () => {});
+      return null;
     }
-  },
-);
+  }),
+]);
+
+const session = gather([$camera, $scanRequested]);
 
 /**
  * Request the camera unprompted when the app loads, skipping the landing
@@ -189,16 +215,18 @@ export const $liveCamera = collect(
  * reopening the camera under them would be an unasked-for surprise. Only a
  * still-idle session auto-starts.
  */
-export const $autoStartScan = collect(
-  [$camera, $scanRequested],
-  async (camera, scanRequested) => {
+export const $autoStartScan = seq([
+  session,
+  task(async ([camera, scanRequested]: ValueOf<typeof session>) => {
     if (!(await readAutoStart())) return;
     if (!(await cameraPermissionGranted())) return;
     if (camera.status !== 'idle') return;
 
     scanRequested();
-  },
-);
+  }),
+]);
+
+const torch = gather([$liveCamera, $torchToggled]);
 
 /**
  * Toggle the torch on the live stream. The flag only advances once the
@@ -206,18 +234,23 @@ export const $autoStartScan = collect(
  * reflecting reality. Failures are swallowed: a torch that won't switch is a
  * degraded nicety, not an error worth surfacing.
  */
-export const $toggleTorch = collect(
-  [$liveCamera, $torchToggled],
-  (stream, torchToggled) => async (on: boolean) => {
-    if (!stream) return;
+export const $toggleTorch = seq([
+  torch,
+  task(
+    ([stream, torchToggled]: ValueOf<typeof torch>) =>
+      async (on: boolean) => {
+        if (!stream) return;
 
-    try {
-      torchToggled(await setTorch(stream, on));
-    } catch {
-      // Logged by `media.ts`. Nothing changed, so nothing to commit.
-    }
-  },
-);
+        try {
+          torchToggled(await setTorch(stream, on));
+        } catch {
+          // Logged by `media.ts`. Nothing changed, so nothing to commit.
+        }
+      },
+  ),
+]);
+
+const zoom = gather([$liveCamera, $zoomChanged]);
 
 /**
  * Zoom the live stream's camera. The level lands on `$camera` at once and
@@ -225,9 +258,9 @@ export const $toggleTorch = collect(
  * applies them, so only the newest waits its turn and the ones it
  * overtook are dropped. Failures are swallowed, as with the torch.
  */
-export const $setZoom = collect(
-  [$liveCamera, $zoomChanged],
-  (stream, zoomChanged) => {
+export const $setZoom = seq([
+  zoom,
+  task(([stream, zoomChanged]: ValueOf<typeof zoom>) => {
     let wanted: number | null = null;
     let applying = false;
 
@@ -251,5 +284,5 @@ export const $setZoom = collect(
         applying = false;
       }
     };
-  },
-);
+  }),
+]);

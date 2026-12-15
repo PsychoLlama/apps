@@ -1,6 +1,6 @@
-import { collect } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
 import { createLogger } from '@lib/observability';
-import { defineCommand, defineStore } from '@lib/state';
+import { defineCommand, defineStore } from '@lib/state-next';
 import type { Navigator } from '@solidjs/router';
 import { requestCompose, requestEncode } from '../decoder/connection';
 import { $decoder } from '../decoder/decoder';
@@ -29,6 +29,9 @@ export interface DraftState {
    * can. Cleared by the next edit.
    */
   tooLong: boolean;
+
+  /** Whether a code is being generated right now. */
+  generating: boolean;
 }
 
 /** The generator's form. Held by the app root, so it outlives the page. */
@@ -38,30 +41,58 @@ export const $draft = defineStore<DraftState>(() => ({
     CODE_KINDS.map((kind) => [kind, emptyValues(kind)]),
   ) as DraftState['values'],
   tooLong: false,
+  generating: false,
 }));
 
 /** Another kind of code was picked. */
 export const $draftKindChanged = defineCommand(
   [$draft],
-  (draft) => (kind: CodeKind) => {
-    draft.kind = kind;
-    draft.tooLong = false;
-  },
+  ([, write]) =>
+    (kind: CodeKind) => {
+      write((draft) => {
+        draft.kind = kind;
+        draft.tooLong = false;
+      });
+    },
 );
 
 /** A field of the form being shown was edited. */
 export const $draftFieldChanged = defineCommand(
   [$draft],
-  (draft) => (name: string, value: string) => {
-    draft.values[draft.kind][name] = value;
-    draft.tooLong = false;
-  },
+  ([, write]) =>
+    (name: string, value: string) => {
+      write((draft) => {
+        draft.values[draft.kind][name] = value;
+        draft.tooLong = false;
+      });
+    },
 );
 
 /** The draft was refused: it holds more than a QR code can. */
-export const $draftRefused = defineCommand([$draft], (draft) => () => {
-  draft.tooLong = true;
+export const $draftRefused = defineCommand([$draft], ([, write]) => () => {
+  write((draft) => {
+    draft.tooLong = true;
+  });
 });
+
+/** A code started or stopped being generated. */
+const $generatingChanged = defineCommand(
+  [$draft],
+  ([, write]) =>
+    (generating: boolean) => {
+      write((draft) => {
+        draft.generating = generating;
+      });
+    },
+);
+
+const inputs = gather([
+  $decoder,
+  $draft,
+  $draftRefused,
+  $recordCode,
+  $generatingChanged,
+]);
 
 /**
  * Turn the generator's form into a code:
@@ -78,28 +109,37 @@ export const $draftRefused = defineCommand([$draft], (draft) => () => {
  *
  * Logs the kind of code, never its contents.
  */
-export const $generateCode = collect(
-  [$decoder, $draft, $draftRefused, $recordCode],
-  (connection, draft, draftRefused, recordCode) =>
-    async (navigate: Navigator): Promise<void> => {
-      const { kind } = draft;
-      const content = formContent(kind, draft.values[kind]);
-      const code = {
-        text: await requestCompose(connection, content),
-        format: QR_FORMAT,
-      };
+export const $generateCode = seq([
+  inputs,
+  task(
+    ([connection, draft, draftRefused, recordCode, generatingChanged]: ValueOf<
+      typeof inputs
+    >) =>
+      async (navigate: Navigator): Promise<void> => {
+        const { kind } = draft;
+        const content = formContent(kind, draft.values[kind]);
+        generatingChanged(true);
 
-      try {
-        await requestEncode(connection, code.text);
-      } catch {
-        logger.warn('Refused a code too long to generate.', { kind });
-        draftRefused();
-        return;
-      }
+        try {
+          const code = {
+            text: await requestCompose(connection, content),
+            format: QR_FORMAT,
+          };
 
-      void recordCode({ origin: 'generated', ...code });
+          try {
+            await requestEncode(connection, code.text);
+          } catch {
+            logger.warn('Refused a code too long to generate.', { kind });
+            draftRefused();
+            return;
+          }
 
-      logger.info('Generated a code.', { kind });
-      navigate(resultHref(code, 'generate'));
-    },
-);
+          void recordCode({ origin: 'generated', ...code });
+          logger.info('Generated a code.', { kind });
+          navigate(resultHref(code, 'generate'));
+        } finally {
+          generatingChanged(false);
+        }
+      },
+  ),
+]);

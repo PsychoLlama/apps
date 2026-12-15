@@ -1,4 +1,4 @@
-import { pipe, resource } from '@lib/effects';
+import { seq, task, withTeardown } from '@lib/effects-next';
 import { createDecoder, terminateDecoder } from './connection';
 
 /**
@@ -8,9 +8,6 @@ import { createDecoder, terminateDecoder } from './connection';
  * Held by the app root for the life of the app, so the module is warm
  * before the camera goes live and survives navigation between pages.
  */
-export const $decoder = pipe([
-  async () => {
-    const connection = await createDecoder();
-    return resource(connection, () => terminateDecoder(connection));
-  },
+export const $decoder = seq([
+  task(async () => withTeardown(await createDecoder(), terminateDecoder)),
 ]);

@@ -1,14 +1,15 @@
 import { createEffect, createMemo, Show, type Component } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { useAction, useMounted } from '@lib/effects/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
 import type { SiteHeaderCrumb } from '@lib/shell';
 import { Button, LinkButton } from '@lib/ui';
 import IconPencil from 'virtual:icons/mdi/pencil-outline';
 import IconRefresh from 'virtual:icons/mdi/refresh';
-import { $loadResult } from './load-result';
+import { $loadedResult, $loadResult } from './load-result';
 import { readResult, readSource, type ResultSource } from './address';
 import { $scanRequested } from '../scanner/camera/camera';
 import { Message } from '../../layout/message';
+import { $onClient } from '../../layout/on-client';
 import { ReaderPage } from '../../layout/reader-page';
 import { ScanResult } from './scan-result';
 
@@ -35,7 +36,8 @@ const SOURCE_CRUMBS: Record<ResultSource, SiteHeaderCrumb> = {
 export const ViewerPage: Component = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const mounted = useMounted();
+  const mounted = useClientValue($onClient, false);
+  const loaded = useValue($loadedResult);
   const load = useAction($loadResult);
   const startScan = useAction($scanRequested);
 
@@ -43,21 +45,20 @@ export const ViewerPage: Component = () => {
   // whether there's a scan. Nothing shows until the client can say.
   const scan = createMemo(() => (mounted() ? readResult(location.hash) : null));
 
-  createEffect(() => {
-    const requested = scan();
-    if (requested) load(requested);
+  createEffect(scan, (requested) => {
+    if (requested) void load(requested);
   });
 
   // The loaded result, but only while it's the one the address names. A
   // result for the previous address never shows under the next.
   const result = () => {
     const requested = scan();
-    const loaded = load.latest;
+    const latest = loaded();
 
     return requested &&
-      loaded?.text === requested.text &&
-      loaded.format === requested.format
-      ? loaded
+      latest?.text === requested.text &&
+      latest.format === requested.format
+      ? latest
       : undefined;
   };
 
@@ -74,7 +75,7 @@ export const ViewerPage: Component = () => {
   // Ask for the camera, then go home, where the standing request opens
   // the scanner without another tap.
   const scanAgain = () => {
-    startScan();
+    void startScan();
     navigate('/');
   };
 
@@ -106,11 +107,11 @@ export const ViewerPage: Component = () => {
       >
         <ReaderPage trail={trail()} align="top">
           <Show when={result()}>
-            {(loaded) => (
+            {(shown) => (
               <ScanResult
-                text={loaded().text}
-                payload={loaded().payload}
-                code={loaded().code}
+                text={shown().text}
+                payload={shown().payload}
+                code={shown().code}
                 action={
                   <Show
                     when={source() === 'generate'}

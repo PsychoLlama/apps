@@ -1,4 +1,5 @@
-import { createTestController } from '@lib/effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import type { Navigator } from '@solidjs/router';
 import {
   createDecoder,
@@ -42,6 +43,7 @@ describe('$generateCode', () => {
 
     await generate(navigate);
 
+    flush();
     expect(navigate).toHaveBeenCalledExactlyOnceWith(
       '/result?from=generate#text=https%3A%2F%2Fexample.com',
     );
@@ -49,12 +51,13 @@ describe('$generateCode', () => {
 
   it('spells the content of the form that is showing', async () => {
     await using effects = createTestController();
-    const pickKind = await effects.run($draftKindChanged);
-    const edit = await effects.run($draftFieldChanged);
+    const pickKind = effects.run($draftKindChanged);
+    const edit = effects.run($draftFieldChanged);
     const generate = await effects.run($generateCode);
     edit('url', 'example.com');
     pickKind('tel');
     edit('number', '555 0100');
+    flush();
 
     await generate(navigate);
 
@@ -70,6 +73,7 @@ describe('$generateCode', () => {
 
     await generate(navigate);
 
+    flush();
     expect(requestEncode).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
       'https://example.com',
@@ -83,6 +87,7 @@ describe('$generateCode', () => {
 
     await generate(navigate);
 
+    flush();
     expect(recordCode).toHaveBeenCalledWith({
       origin: 'generated',
       text: 'https://example.com',
@@ -95,11 +100,12 @@ describe('$generateCode', () => {
   it('refuses a code too long to draw, and stays put', async () => {
     vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
     await using effects = createTestController();
-    const draft = await effects.run($draft);
+    const draft = effects.run($draft);
     const generate = await effects.run($generateCode);
 
     await generate(navigate);
 
+    flush();
     expect(draft.tooLong).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
     expect(recordCode).not.toHaveBeenCalled();
@@ -108,27 +114,29 @@ describe('$generateCode', () => {
   it('forgets the refusal on the next edit', async () => {
     vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
     await using effects = createTestController();
-    const draft = await effects.run($draft);
-    const edit = await effects.run($draftFieldChanged);
+    const draft = effects.run($draft);
+    const edit = effects.run($draftFieldChanged);
     const generate = await effects.run($generateCode);
     await generate(navigate);
 
     edit('url', 'shorter');
 
+    flush();
     expect(draft.tooLong).toBe(false);
   });
 
   it('keeps each kind its own values', async () => {
     await using effects = createTestController();
-    const draft = await effects.run($draft);
-    const pickKind = await effects.run($draftKindChanged);
-    const edit = await effects.run($draftFieldChanged);
+    const draft = effects.run($draft);
+    const pickKind = effects.run($draftKindChanged);
+    const edit = effects.run($draftFieldChanged);
     edit('url', 'example.com');
 
     pickKind('text');
     edit('text', 'hello');
     pickKind('url');
 
+    flush();
     expect(draft.kind).toBe('url');
     expect(draft.values.url.url).toBe('example.com');
     expect(draft.values.text.text).toBe('hello');

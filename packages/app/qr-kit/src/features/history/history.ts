@@ -1,6 +1,6 @@
-import { collect, pipe, reactive } from '@lib/effects';
+import { gather, seq, task, type ValueOf } from '@lib/effects-next';
 import { createLogger, toError } from '@lib/observability';
-import { createCell, defineCell, defineCommand } from '@lib/state';
+import { createCell, defineCell, defineCommand } from '@lib/state-next';
 import type { Payload } from '@crate/qr-code';
 import { requestParse, type DecoderConnection } from '../decoder/connection';
 import {
@@ -51,16 +51,16 @@ const classify = async (
  * Codes are recorded from the scanner and the generator, where nothing
  * holds this, so the next hold reads them fresh.
  */
-export const $history = pipe([
+export const $history = seq([
   $decoder,
-  async (connection: DecoderConnection) => {
+  task(async (connection: DecoderConnection) => {
     const recorded = await readHistory();
     const [entries] = createCell<readonly HistoryItem[]>(
       await Promise.all(recorded.map((entry) => classify(connection, entry))),
     );
 
-    return reactive(entries);
-  },
+    return entries;
+  }),
 ]);
 
 /** The history was erased. */
@@ -82,48 +82,59 @@ const $scanDeleted = defineCommand(
  * rejects: history is a convenience, and a code must still show its
  * result when storage is full, blocked, or broken. Failures are logged.
  */
-export const $recordCode = pipe([
-  () =>
-    async (code: Omit<NewHistoryEntry, 'createdAt'>): Promise<void> => {
-      try {
-        await recordCode({
-          origin: code.origin,
-          text: code.text,
-          format: code.format,
-          createdAt: Date.now(),
-        });
-      } catch (error) {
-        logger.error('Failed to record a code in the history.', {
-          error: toError(error),
-        });
-      }
-    },
+export const $recordCode = seq([
+  task(
+    () =>
+      async (code: Omit<NewHistoryEntry, 'createdAt'>): Promise<void> => {
+        try {
+          await recordCode({
+            origin: code.origin,
+            text: code.text,
+            format: code.format,
+            createdAt: Date.now(),
+          });
+        } catch (error) {
+          logger.error('Failed to record a code in the history.', {
+            error: toError(error),
+          });
+        }
+      },
+  ),
 ]);
+
+const clearing = gather([$historyCleared]);
 
 /**
  * Erase the whole history, then empty the list on screen. Rejects, and
  * leaves the list alone, if the database refuses.
  */
-export const $clearHistory = collect(
-  [$historyCleared],
-  (historyCleared) => async (): Promise<void> => {
-    await clearHistory();
-    historyCleared();
-  },
-);
+export const $clearHistory = seq([
+  clearing,
+  task(
+    ([historyCleared]: ValueOf<typeof clearing>) =>
+      async (): Promise<void> => {
+        await clearHistory();
+        historyCleared();
+      },
+  ),
+]);
+
+const deleting = gather([$scanDeleted]);
 
 /**
  * Erase one scan, then drop it from the list on screen. Rejects, and
  * leaves the list alone, if the database refuses.
  */
-export const $deleteCode = collect(
-  [$scanDeleted],
-  (scanDeleted) =>
-    async (id: number): Promise<void> => {
-      await deleteCode(id);
-      scanDeleted(id);
-    },
-);
+export const $deleteCode = seq([
+  deleting,
+  task(
+    ([scanDeleted]: ValueOf<typeof deleting>) =>
+      async (id: number): Promise<void> => {
+        await deleteCode(id);
+        scanDeleted(id);
+      },
+  ),
+]);
 
 /** Whether the "clear history?" question is showing. */
 export const $clearAsked = defineCell(() => false);

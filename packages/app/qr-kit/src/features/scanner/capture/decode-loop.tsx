@@ -1,5 +1,5 @@
-import { createEffect, onCleanup, type Component } from 'solid-js';
-import { useClientValue } from '@lib/effects/solid';
+import { createEffect, type Component } from 'solid-js';
+import { useClientValue } from '@lib/effects-next/solid';
 import { startCaptureLoop } from './capture-loop';
 import { $decoder } from '../../decoder/decoder';
 import type { ScanResult } from '../../../decoder-worker/rpc';
@@ -20,12 +20,16 @@ interface DecodeLoopProps {
 export const DecodeLoop: Component<DecodeLoopProps> = (props) => {
   const decoder = useClientValue($decoder);
 
-  createEffect(() => {
-    const connection = decoder();
-    if (!connection) return;
+  createEffect(
+    () => ({ connection: decoder(), video: props.video }),
+    ({ connection, video }) => {
+      if (!connection) return;
 
-    onCleanup(startCaptureLoop(props.video, connection, props.onHit));
-  });
+      return startCaptureLoop(video, connection, (result) =>
+        props.onHit(result),
+      );
+    },
+  );
 
   return null;
 };

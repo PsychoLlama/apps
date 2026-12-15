@@ -1,6 +1,6 @@
-import { onCleanup, onMount, Show, type Component } from 'solid-js';
+import { onSettled, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction, useClientValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '@lib/effects-next/solid';
 import { Flex, IconButton, Slider } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';
@@ -52,7 +52,7 @@ export const CameraView: Component<CameraViewProps> = (props) => {
   // Assigned by the ref, before anything below reads it.
   let videoEl!: HTMLVideoElement;
 
-  onMount(() => {
+  onSettled(() => {
     // Attach the stream here, not in the ref: WebKit drops `srcObject` set
     // on a detached element, leaving the feed with no source and play()
     // rejecting. Setting it once the element is connected makes it stick.
@@ -65,7 +65,8 @@ export const CameraView: Component<CameraViewProps> = (props) => {
       if (event.key === 'Escape') props.onCancel();
     };
     document.addEventListener('keydown', onKeyDown);
-    onCleanup(() => document.removeEventListener('keydown', onKeyDown));
+
+    return () => document.removeEventListener('keydown', onKeyDown);
   });
 
   return (
@@ -85,7 +86,7 @@ export const CameraView: Component<CameraViewProps> = (props) => {
         data-testid="camera-feed"
         aria-label="Live camera feed"
         class={css.video}
-        on:loadedmetadata={(event) => {
+        onLoadedMetadata={(event) => {
           // Play once the freshly attached stream is playable. A
           // synchronous attempt right after assigning `srcObject` loses
           // the race on iOS — the source isn't ready yet — so wait for
@@ -107,7 +108,7 @@ export const CameraView: Component<CameraViewProps> = (props) => {
           // element goes live to keep unattended autoplay allowed.
           video.muted = true;
 
-          // srcObject and play() wait for onMount, once the element is
+          // srcObject and play() wait for onSettled, once the element is
           // attached — WebKit drops srcObject set on a detached element.
         }}
       />
@@ -128,7 +129,7 @@ export const CameraView: Component<CameraViewProps> = (props) => {
           starts the moment it's live. */}
       <DecodeLoop
         video={videoEl}
-        onHit={(result) => finishScan(result, navigate)}
+        onHit={(result) => void finishScan(result, navigate)}
       />
 
       <Flex as="div" testId="reader-controls" class={css.controls}>
