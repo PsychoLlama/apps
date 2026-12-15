@@ -1,12 +1,6 @@
 import { createSignal } from 'solid-js';
-import {
-  createCell,
-  defineCommand,
-  reactive,
-  seq,
-  task,
-  withTeardown,
-} from '#effects';
+import { reactive, seq, task, withTeardown } from '@lib/effects-next';
+import { createCell, defineCommand } from '@lib/state-next';
 import {
   COLOR_SCHEME_IDS,
   COLOR_SCHEME_STORAGE_KEY,

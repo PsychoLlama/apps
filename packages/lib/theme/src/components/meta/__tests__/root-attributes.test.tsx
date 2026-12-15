@@ -1,9 +1,9 @@
 import { render } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import {
   createTestController,
-  flush,
   type TestController,
-} from '#effects/testing';
+} from '@lib/effects-next/testing';
 import { $setAppearance } from '../../../behavior/appearance';
 import { $setMotion } from '../../../behavior/motion';
 import { $setTheme } from '../../../behavior/theme';

@@ -14,9 +14,6 @@ import {
 const FOLLOW_SYSTEM: ColorSchemeOption = 'system';
 
 /**
- * The Solid 2 half of `#meta/appearance`, selected by the `solid2`
- * condition. `../v1/appearance.tsx` is the other half.
- *
  * Paired `theme-color` meta tags drive the browser-chrome color per OS
  * scheme. Pre-rendered with the `DEFAULT_THEME_ID` variant's page
  * background; the prelude swaps both to the persisted theme before paint
