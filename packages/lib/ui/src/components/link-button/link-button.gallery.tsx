@@ -1,15 +1,13 @@
-import { Route, StaticRouter } from '@solidjs/router';
+import { StandaloneRouter } from '@lib/solid-compat/router';
 import type { Listing } from '#gallery';
 import LinkButton, { type LinkButtonProps } from './link-button';
 
-// Each cell gets its own router context so module-level JSX can call
-// LinkButton's router primitives. `StaticRouter` (not `MemoryRouter`) keeps this
-// SSR-safe — `MemoryRouter` wires up native DOM events on setup, which throws
-// during prerender; the gallery is statically generated.
+// Each cell gets its own router, which LinkButton needs above it on
+// Solid 1.
 const Demo = (props: LinkButtonProps) => (
-  <StaticRouter url="/">
-    <Route path="*" component={() => <LinkButton {...props} />} />
-  </StaticRouter>
+  <StandaloneRouter>
+    <LinkButton {...props} />
+  </StandaloneRouter>
 );
 
 /**

@@ -5,6 +5,6 @@ import { dualUnitConfig } from '@dev/vitest-config/unit-dual';
 export default dualUnitConfig({
   solid2Exclude: [
     // Waiting on a router for Solid 2.
-    'src/components/{link,link-button,tab-nav}/**/*.test.{ts,tsx}',
+    'src/components/tab-nav/**/*.test.{ts,tsx}',
   ],
 });

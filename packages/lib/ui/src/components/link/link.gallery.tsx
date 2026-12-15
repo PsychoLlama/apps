@@ -1,14 +1,14 @@
-import { StaticRouter } from '@solidjs/router';
+import { StandaloneRouter } from '@lib/solid-compat/router';
 import type { Listing } from '#gallery';
 import Link, { type LinkProps } from './link';
 
-// Each cell gets its own router context so module-level JSX can call Link's
-// router primitives. `StaticRouter` (not `MemoryRouter`) keeps this SSR-safe —
-// `MemoryRouter` wires up native DOM events on setup, which throws during
-// prerender; the gallery is statically generated. An inert hash href keeps the
-// showcase links from looking like real routes.
+// Each cell gets its own router, which Link needs above it on Solid 1.
+// An inert hash href keeps the showcase links from looking like real
+// routes.
 const Demo = (props: LinkProps) => (
-  <StaticRouter url="/" root={() => <Link {...props} />} />
+  <StandaloneRouter>
+    <Link {...props} />
+  </StandaloneRouter>
 );
 
 /**
