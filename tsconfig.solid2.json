@@ -17,6 +17,9 @@
       "@solidjs/web/jsx-runtime": [
         "./packages/dev/vitest-config/node_modules/@solidjs/web/types/jsx.d.ts"
       ],
+      "@solidjs/meta": [
+        "./packages/dev/vitest-config/node_modules/@solidjs/meta"
+      ],
       "@solidjs/router": [
         "./packages/dev/vitest-config/node_modules/@solidjs/router"
       ],
