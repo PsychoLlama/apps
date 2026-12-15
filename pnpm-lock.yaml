@@ -879,6 +879,9 @@ importers:
       '@lib/effects':
         specifier: workspace:*
         version: link:../../lib/effects
+      '@lib/effects-next':
+        specifier: workspace:*
+        version: link:../../lib/effects-next
       '@lib/holz-idb-backend':
         specifier: workspace:*
         version: link:../../lib/holz-idb-backend
@@ -891,6 +894,9 @@ importers:
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
+      '@lib/state-next':
+        specifier: workspace:*
+        version: link:../../lib/state-next
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme

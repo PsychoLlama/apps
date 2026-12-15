@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController } from '#effects/testing';
 import { $serviceWorkerActive } from '../service-worker';
 
 // Stands in for `navigator.serviceWorker`, resolving `ready` on demand.

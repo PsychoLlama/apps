@@ -1,4 +1,4 @@
-import { createTestController } from '@lib/effects/testing';
+import { createTestController, flush } from '#effects/testing';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';
 import { $deletedNoticeOpen } from '../../state/log-storage';
@@ -20,6 +20,7 @@ describe('$deleteLogs', () => {
     const deletedNoticeOpen = await effects.run($deletedNoticeOpen);
 
     await deleteLogs();
+    flush();
 
     expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(LOGS_DATABASE.name);
     expect(deletedNoticeOpen()).toBe(true);

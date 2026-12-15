@@ -215,6 +215,10 @@ const config: KnipConfig = {
       // As in `@lib/runtime-config`.
       project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
     },
+    'packages/app/settings': {
+      // As in `@lib/runtime-config`.
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
+    },
     'packages/lib/shell': {
       // The two halves of its `#testing` self-import.
       project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],

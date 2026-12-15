@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.solid2.json",
+  "include": ["src", "*.ts"],
+  "exclude": [
+    "src/effects/v1",
+    "src/effects/__tests__/v1",
+
+    // The controls read their plans through `@lib/effects/solid`.
+    "src/components"
+  ]
+}

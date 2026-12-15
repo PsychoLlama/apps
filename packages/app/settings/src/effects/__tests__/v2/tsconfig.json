@@ -1,0 +1,4 @@
+{
+  "extends": "../../../../../../../tsconfig.solid2.json",
+  "include": ["."]
+}
