@@ -22,7 +22,6 @@
   },
   "scripts": {
     "typecheck": "tsc",
-    "typecheck:solid2": "tsc -p tsconfig.solid2.json",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:browser": "chromium-lock vitest run --config vitest.browser.config.ts"
   },
@@ -38,12 +37,12 @@
   "devDependencies": {
     "@dev/vitest-config": "workspace:*",
     "@lib/gallery": "workspace:*",
-    "@solidjs/router": "catalog:",
+    "@solidjs/router": "catalog:solid2",
     "@solidjs/testing-library": "catalog:",
-    "solid-js": "catalog:"
+    "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
-    "@solidjs/router": "catalog:",
-    "solid-js": "catalog:"
+    "@solidjs/router": "catalog:solid2",
+    "solid-js": "catalog:solid2"
   }
 }

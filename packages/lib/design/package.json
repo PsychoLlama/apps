@@ -21,8 +21,7 @@
     "#gallery": "./src/gallery.ts"
   },
   "scripts": {
-    "typecheck": "tsc",
-    "typecheck:solid2": "tsc -p tsconfig.solid2.json"
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@vanilla-extract/css": "catalog:"
@@ -31,9 +30,9 @@
     "@lib/gallery": "workspace:*",
     "@lib/solid-compat": "workspace:*",
     "@vanilla-extract/dynamic": "catalog:",
-    "solid-js": "catalog:"
+    "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
-    "solid-js": "catalog:"
+    "solid-js": "catalog:solid2"
   }
 }
