@@ -1,4 +1,4 @@
-import { seq, task } from '#effects';
+import { seq, task } from '@lib/effects-next';
 import { createLogger } from '@lib/observability';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';

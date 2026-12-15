@@ -1,6 +1,6 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { createTestController } from '#effects/testing';
+import { createTestController } from '@lib/effects-next/testing';
 import { MOTION_STORAGE_KEY } from '@lib/theme';
 import { MotionSettings } from '../motion-settings';
 

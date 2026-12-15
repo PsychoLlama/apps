@@ -1,4 +1,3 @@
-import { dualUnitConfig } from '@dev/vitest-config/unit-dual';
+import { unitConfig } from '@dev/vitest-config/unit';
 
-// Runs on both Solid versions. See `docs/solid-2.md`.
-export default dualUnitConfig();
+export default unitConfig(2);

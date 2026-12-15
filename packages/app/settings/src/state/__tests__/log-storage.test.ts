@@ -1,4 +1,5 @@
-import { createTestController, flush } from '#effects/testing';
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects-next/testing';
 import {
   $closeDeletedNotice,
   $deletedNoticeOpen,

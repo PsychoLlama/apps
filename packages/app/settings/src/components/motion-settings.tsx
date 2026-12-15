@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useClientValue } from '#effects/solid';
+import { useAction, useClientValue } from '@lib/effects-next/solid';
 import { SegmentedControlItem, SegmentedControlRoot } from '@lib/ui';
 import type { MotionOption } from '@lib/theme';
 import { $motion, $setMotion } from '@lib/theme/behavior';

@@ -1,4 +1,5 @@
-import { createTestController, live } from '#effects/testing';
+import { reactive, withTeardown } from '@lib/effects-next';
+import { createTestController } from '@lib/effects-next/testing';
 import { environment, reset, updateConfig } from '@lib/runtime-config';
 import type * as RuntimeConfig from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
@@ -27,7 +28,10 @@ describe('$logFilter', () => {
   it('observes the log filter option', async () => {
     const unsubscribe = vi.fn();
     vi.mocked(observeOption).mockResolvedValue(
-      live(() => ({ pattern: 'app:*' }), unsubscribe),
+      withTeardown(
+        reactive(() => ({ pattern: 'app:*' })),
+        unsubscribe,
+      ),
     );
     await using effects = createTestController();
 

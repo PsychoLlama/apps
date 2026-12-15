@@ -1,6 +1,6 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { createTestController } from '#effects/testing';
+import { createTestController } from '@lib/effects-next/testing';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';
 import { LogStorageSettings } from '../log-storage-settings';
