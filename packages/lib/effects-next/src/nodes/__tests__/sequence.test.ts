@@ -373,6 +373,26 @@ describe('sequence', () => {
       expectTypeOf($ten).toExtend<Plan<void, number>>();
     });
 
+    it('starts from a plan known only as a plan', () => {
+      // What a library hands out: `Plan`, not the kind of node behind
+      // it. One of the kinds, a constant, takes anything.
+      const $word = task(() => 'tide') as Plan<void, string, 'sync'>;
+      const $length = seq([$word, task((word: string) => word.length)]);
+
+      expectTypeOf($length).toExtend<Plan<void, number, 'sync'>>();
+    });
+
+    it('takes what a first step known only as a plan takes', () => {
+      const $double = task((input: number) => input * 2) as Plan<
+        number,
+        number
+      >;
+      const $label = seq([$double, task((doubled: number) => `${doubled}`)]);
+
+      expectTypeOf($label).toExtend<Plan<number, string>>();
+      expectTypeOf($label).not.toExtend<Plan<void, string>>();
+    });
+
     it('rejects a step that cannot take the value before it', () => {
       const $length = task((word: string) => word.length);
 
