@@ -22,47 +22,19 @@ import {
 import { svgToPng } from '@dev/vite-plugin-svg-to-png';
 import { browserLogs } from './browser-logs.ts';
 import { outputDirs } from './output.ts';
-import {
-  solid,
-  solid2,
-  solid2Start,
-  solidStart,
-  watchSolid2Errors,
-  type Configure,
-  type SolidPluginOptions,
-  type SolidStartPluginOptions,
-} from './solid.ts';
+import { solid, solidStart, watchSolidErrors } from './solid.ts';
 
-/** Options for building with Solid 1. */
-interface Solid1Options {
-  /** The major version of Solid to build with. Always stated. */
-  solidVersion: 1;
-
-  /**
-   * Edits `vite-plugin-solid` options, after the house defaults. In apps,
-   * these are SolidStart's `solid` options, edited before `solidStart`
-   * runs, though SolidStart overrides `ssr` and `extensions`.
-   */
-  solid?: Configure<SolidPluginOptions>;
+/** A library, built with plain Solid. Also what vitest runs under. */
+export interface PackageOptions {
+  type?: 'package';
 }
 
 /**
- * Options for building with Solid 2. The build sets the `solid2` export
- * condition, which selects the Solid 2 half of a package that runs on
- * both versions.
+ * A deployed app, built with Solid's Vite plugin in start mode. The app
+ * is `src/app.tsx`, rendered inside `src/document.tsx`, and every page
+ * under `src/routes` is prerendered to static HTML.
  */
-interface Solid2Options {
-  /** The major version of Solid to build with. Always stated. */
-  solidVersion: 2;
-}
-
-/** A library, built with plain Solid. Also what vitest runs under. */
-export type PackageOptions = (Solid1Options | Solid2Options) & {
-  type?: 'package';
-};
-
-/** What every app can ask for, whichever Solid it builds with. */
-interface AppBaseOptions {
+export interface AppOptions {
   type: 'app';
 
   /** Emit a web app manifest with raster icons. */
@@ -84,50 +56,24 @@ interface AppBaseOptions {
   headers?: HeadersConfig;
 }
 
-/** An app on Solid 1, built with SolidStart. */
-interface Solid1AppOptions extends AppBaseOptions, Solid1Options {
-  /**
-   * Edits SolidStart options, after the house defaults (dev overlay off).
-   * Its file router and server environments expect an `src/app.tsx`, and
-   * don't run under vitest.
-   */
-  solidStart?: Configure<SolidStartPluginOptions>;
-}
-
-/**
- * An app on Solid 2, built with its Vite plugin's start mode. SolidStart
- * has no release for Solid 2. The app is `src/app.tsx`, rendered inside
- * `src/document.tsx`.
- */
-interface Solid2AppOptions extends AppBaseOptions, Solid2Options {}
-
-/**
- * A deployed app. Every page under `src/routes` is prerendered to
- * static HTML.
- */
-export type AppOptions = Solid1AppOptions | Solid2AppOptions;
-
 export type SubstrateOptions = PackageOptions | AppOptions;
 
 /**
  * The plugin pipeline every package builds with: git-aware file
  * watching, instrumentation scopes, Solid, vanilla-extract, icon
  * components, `?to-png=<size>` SVG imports and `?inline-script` head
- * scripts. Apps swap Solid for SolidStart, add the `virtual:file-routes`
+ * scripts. Apps build in Solid's start mode, add the `virtual:file-routes`
  * manifest, prerender their pages, and can opt into a PWA manifest,
  * service worker and redirects. Apps always get `_headers`
  * with the house cache policy, and their dev servers print browser logs.
  * Package-specific plugins go alongside it.
  */
-export const substrate = (options: SubstrateOptions): PluginOption[] => {
+export const substrate = (options: SubstrateOptions = {}): PluginOption[] => {
   const app = options.type === 'app' ? options : undefined;
-
-  const compiler = compilerFor(options);
 
   /**
    * One scan of `src/routes`, shared by the manifest, the prerenderer and
-   * the rewrites its shells need. Resolved from the working directory,
-   * as SolidStart does.
+   * the rewrites its shells need. Resolved from the working directory.
    */
   const routes =
     app &&
@@ -140,13 +86,9 @@ export const substrate = (options: SubstrateOptions): PluginOption[] => {
     gitignore(),
     instrumentationScope(),
 
-    // Serves the `src/routes` manifest from `virtual:file-routes`, for
-    // apps moving off SolidStart's `<FileRoutes />`. Ahead of SolidStart:
-    // its lazy-asset plugin appends an `id$$` export to route modules,
-    // which the `?pick=` transform here strips if it runs second,
-    // silently dropping per-route CSS and preload links.
+    // Serves the `src/routes` manifest from `virtual:file-routes`.
     routes && fileRoutes({ router: routes, buildInputs: 'client' }),
-    compiler,
+    app ? solidStart() : solid(),
     svgToPng(),
 
     // Render-blocking budget per inlined script. The ceiling is a tripwire
@@ -157,11 +99,7 @@ export const substrate = (options: SubstrateOptions): PluginOption[] => {
 
     // Ahead of the service worker, whose offline manifest lists the
     // prerendered pages.
-    routes &&
-      prerender({
-        routes,
-        watchErrors: options.solidVersion === 2 ? watchSolid2Errors : undefined,
-      }),
+    routes && prerender({ routes, watchErrors: watchSolidErrors }),
     app?.serviceWorker && serviceWorker(app.serviceWorker),
     routes && appRedirects(routes, app.redirects),
     app && headers(app.headers),
@@ -171,17 +109,6 @@ export const substrate = (options: SubstrateOptions): PluginOption[] => {
     app && outputDirs(),
     app && browserLogs(),
   ];
-};
-
-/** The Solid compiler, for whichever version and kind was asked for. */
-const compilerFor = (options: SubstrateOptions): PluginOption => {
-  if (options.solidVersion === 2) {
-    return options.type === 'app' ? solid2Start() : solid2();
-  }
-
-  return options.type === 'app'
-    ? solidStart(options.solid, options.solidStart)
-    : solid(options.solid);
 };
 
 /**

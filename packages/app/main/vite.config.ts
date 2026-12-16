@@ -15,7 +15,6 @@ export default defineConfig({
   plugins: [
     substrate({
       type: 'app',
-      solidVersion: 2,
       pwa: {
         icon: {
           src: resolve(import.meta.dirname, 'src/branding/brandmark.svg'),

@@ -15,7 +15,7 @@ import { substrate } from '@dev/vite-plugin-substrate';
 export const sharedConfig: ViteUserConfig = defineConfig({
   plugins: [
     // Transform source exactly the way the apps build it.
-    substrate({ solidVersion: 2 }),
+    substrate(),
   ],
   test: {
     globals: true,

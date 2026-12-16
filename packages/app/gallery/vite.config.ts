@@ -5,7 +5,6 @@ export default defineConfig({
   plugins: [
     substrate({
       type: 'app',
-      solidVersion: 2,
 
       // Only here to export logs. The gallery has no use for offline.
       serviceWorker: {
