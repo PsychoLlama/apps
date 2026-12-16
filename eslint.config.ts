@@ -60,6 +60,11 @@ export default [
     languageOptions: {
       parserOptions: {
         projectService: true,
+
+        // In a one-shot run, typescript-eslint otherwise builds a separate
+        // TS program for every tsconfig and keeps them all. With one per
+        // package, that overruns Node's default heap.
+        disallowAutomaticSingleRunInference: true,
         tsconfigRootDir: import.meta.dirname,
         sourceType: 'module',
       },
