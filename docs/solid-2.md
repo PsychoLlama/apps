@@ -28,7 +28,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 ## Packages
 
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
-- `@lib/ui`'s floating root and tooltip: drop `name` from `TETHER_SLOT` and `HOLDER`, which is only there so the options type-check on Solid 1.
 - `@lib/ui`'s `native` link prop: revisit whether `Link` and `LinkButton` still need it, its scheme inference and its `rel="external"`, since router 2 already leaves `mailto:`, `tel:` and `sms:` alone and only same-origin `blob:` links need to opt out.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.

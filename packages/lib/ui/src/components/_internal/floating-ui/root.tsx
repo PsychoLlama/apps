@@ -22,10 +22,8 @@ export type FloatingTag = 'div' | 'span';
 export type FloatingElement = HTMLElementTagNameMap[FloatingTag];
 
 // Options for the root's tether slot. The window writes the slot while
-// it renders, which Solid 2 refuses unless the signal allows it. Solid 1
-// has no such option and ignores it; `name` is there because both
-// versions know it, which is what lets one object type-check on each.
-const TETHER_SLOT = { name: 'tether', ownedWrite: true };
+// it renders, which Solid refuses unless the signal allows it.
+const TETHER_SLOT = { ownedWrite: true };
 
 /** The element each display mode renders as. */
 const TAG_BY_DISPLAY: Record<FloatingRootDisplay, FloatingTag> = {
