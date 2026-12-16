@@ -98,9 +98,11 @@ export const useExclusive = (inputs: ExclusiveInputs): Exclusive => {
   createEffect(
     holder,
     (current) => {
-      if (current !== inputs.id && untrack(inputs.showing)) {
-        inputs.onSuperseded();
-      }
+      // An empty page supersedes nobody. It can turn up here while this
+      // tooltip shows: the last one left in the same flush, and this
+      // one's claim hasn't landed yet.
+      if (current === null || current === inputs.id) return;
+      if (untrack(inputs.showing)) inputs.onSuperseded();
     },
     { defer: true },
   );
