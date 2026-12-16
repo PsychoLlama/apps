@@ -6,7 +6,7 @@
  * given, and the body renders and styles its children.
  */
 
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import {
@@ -229,7 +229,7 @@ describe('useTetherState', () => {
     const Readout = () => {
       const state = useTetherState();
 
-      seen.push(state()?.side());
+      seen.push(untrack(() => state()?.side()));
 
       return <span data-testid="readout">{state()?.side() ?? 'nothing'}</span>;
     };

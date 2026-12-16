@@ -8,6 +8,7 @@
  * change.
  */
 
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import { substrate } from '@dev/vite-plugin-substrate';
 
@@ -19,6 +20,16 @@ export const sharedConfig: ViteUserConfig = defineConfig({
   ],
   test: {
     globals: true,
+
+    // Fail tests that trigger a Solid dev warning.
+    setupFiles: [
+      fileURLToPath(new URL('./solid-warnings.setup.ts', import.meta.url)),
+    ],
+
+    // Trim a Solid warning's stack to the code that caused it.
+    onStackTrace: (error, { file }) =>
+      error.name !== 'SolidWarning' ||
+      !/node_modules|solid-warnings\.setup/.test(file),
 
     // Pin suites to UTC so anything touching `Date`/`Intl` behaves
     // identically across dev machines and CI, independent of the host's
