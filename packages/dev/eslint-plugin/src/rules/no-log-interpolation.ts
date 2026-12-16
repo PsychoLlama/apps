@@ -89,7 +89,6 @@ const rule = createRule({
     },
     schema: [],
   },
-  defaultOptions: [],
   create(context) {
     const createLoggerLocals = new Set<string>();
     const loggerLocals = new Set<string>();

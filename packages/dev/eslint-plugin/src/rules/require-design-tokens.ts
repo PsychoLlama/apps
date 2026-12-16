@@ -137,7 +137,6 @@ const rule = createRule({
     },
     schema: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       Property(node) {

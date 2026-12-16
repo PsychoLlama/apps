@@ -46,7 +46,6 @@ const rule = createRule({
     },
     schema: [],
   },
-  defaultOptions: [],
   create(context) {
     const { sourceCode } = context;
 

@@ -20,7 +20,7 @@ const createRule = ESLintUtils.RuleCreator.withoutDocs;
 const incompatibleProps = new Set(['as']);
 
 const resolveImportSource = (
-  context: TSESLint.RuleContext<string, []>,
+  context: TSESLint.RuleContext<string, readonly unknown[]>,
   identifier: TSESTree.JSXIdentifier,
 ): string | null => {
   const scope = context.sourceCode.getScope(identifier);
@@ -65,7 +65,6 @@ const rule = createRule({
     },
     schema: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       JSXElement(node) {

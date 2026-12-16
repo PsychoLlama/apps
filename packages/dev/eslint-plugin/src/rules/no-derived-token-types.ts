@@ -35,7 +35,6 @@ const rule = createRule({
     },
     schema: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       TSTypeOperator(node) {
