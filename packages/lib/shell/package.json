@@ -34,11 +34,13 @@
     "@solidjs/meta": "catalog:solid2",
     "@solidjs/router": "catalog:solid2",
     "@solidjs/testing-library": "catalog:",
+    "@solidjs/web": "catalog:solid2",
     "@testing-library/user-event": "catalog:",
     "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
     "@solidjs/meta": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   }
 }

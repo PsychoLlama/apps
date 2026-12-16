@@ -38,10 +38,12 @@
     "@lib/gallery": "workspace:*",
     "@solidjs/router": "catalog:solid2",
     "@solidjs/testing-library": "catalog:",
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
     "@solidjs/router": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   }
 }

@@ -28,6 +28,7 @@
     "@vanilla-extract/css": "catalog:"
   },
   "peerDependencies": {
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   },
   "devDependencies": {

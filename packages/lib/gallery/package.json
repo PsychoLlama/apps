@@ -12,9 +12,11 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   }
 }
