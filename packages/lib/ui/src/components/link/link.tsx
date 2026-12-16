@@ -1,32 +1,22 @@
 /**
  * Link component.
  *
- * Ported from Radix UI Themes Link. Renders a link the router handles,
- * for client-side routing, or a native `<a>` it leaves alone for the
- * schemes it can't resolve (`mailto:`, `tel:`, `sms:`, `blob:`).
- * Inferred from `href` by default; override with `native`. Only supports
- * accent and neutral colors.
+ * Ported from Radix UI Themes Link. Renders an `<a>`, which the router
+ * picks up for client-side routing when it points inside the app. Only
+ * supports accent and neutral colors.
  *
  * @see https://www.radix-ui.com/themes/docs/components/link
  */
 
 import type { FontWeight, TypeScale } from '@lib/design';
-import { omit } from 'solid-js';
+import { omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   type MarginProps,
   marginPropKeys,
   resolveMarginClasses,
 } from '../../props/margin';
-import {
-  type AnchorProps,
-  type NativeProps,
-  nativePropKeys,
-  resolveNative,
-  resolveNativeRel,
-  resolveRouterHref,
-} from '../../props/native';
+import { type AnchorProps, resolveHref } from '../../props/anchor';
 import {
   type TrimProps,
   trimPropKeys,
@@ -66,7 +56,6 @@ export interface LinkProps
     WrapProps,
     SelectableProps,
     SkeletonProps,
-    NativeProps,
     RequiredTestIdProps,
     AnchorProps {
   /** Visual size on a 1–9 scale. Inherits from parent when omitted. */
@@ -91,14 +80,17 @@ export interface LinkProps
   selectable?: boolean;
 }
 
+/** What `Link` fills in unless told otherwise. */
+const DEFAULTS = {
+  underline: 'auto',
+  color: 'accent',
+  highContrast: false,
+  selectable: false,
+} satisfies Partial<LinkProps>;
+
 /** Inline navigation link for in-app routing. */
 const Link = (rawProps: LinkProps): JSX.Element => {
-  const props = defaults(rawProps, {
-    underline: 'auto',
-    color: 'accent',
-    highContrast: false,
-    selectable: false,
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,
@@ -111,10 +103,8 @@ const Link = (rawProps: LinkProps): JSX.Element => {
     'class',
     'children',
 
-    // Resolved below, and written after the spread.
+    // Checked below, and written after the spread.
     'href',
-    'rel',
-    ...nativePropKeys,
     ...trimPropKeys,
     ...truncatePropKeys,
     ...wrapPropKeys,
@@ -124,9 +114,6 @@ const Link = (rawProps: LinkProps): JSX.Element => {
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
   const contrast = () => (props.highContrast ? 'high' : 'normal');
-
-  const native = () => resolveNative(props.native, props.href);
-  const href = () => (native() ? props.href : resolveRouterHref(props.href));
 
   const autoAlways = () =>
     props.underline === 'auto' &&
@@ -153,8 +140,7 @@ const Link = (rawProps: LinkProps): JSX.Element => {
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
-      href={href()}
-      rel={resolveNativeRel(native(), props.rel)}
+      href={resolveHref(props.href)}
     >
       {props.children}
     </a>

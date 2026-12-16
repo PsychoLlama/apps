@@ -23,11 +23,13 @@ const restrictedImportPatterns = [
 const restrictedStatePaths = [
   {
     name: 'solid-js',
-    importNames: ['createSignal', 'createResource'],
-    message: 'Use @lib/state for state management.',
-  },
-  {
-    name: 'solid-js/store',
+    importNames: [
+      'createSignal',
+      'createStore',
+      'createProjection',
+      'createOptimistic',
+      'createOptimisticStore',
+    ],
     message: 'Use @lib/state for state management.',
   },
 ];

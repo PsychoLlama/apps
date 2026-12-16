@@ -20,9 +20,8 @@
  * @see https://www.radix-ui.com/primitives/docs/components/switch
  */
 
-import { Show, type Component, omit } from 'solid-js';
+import { Show, type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -101,19 +100,22 @@ export interface SwitchProps
   value?: string;
 }
 
+/** What `Switch` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  radius: 'full',
+  color: 'accent',
+  value: 'on',
+} satisfies Partial<SwitchProps>;
+
 /**
  * Two-state toggle. Renders a `<button role="switch">` with a sliding
  * thumb. Pair with `name` for native form submission — when checked,
  * a hidden `<input>` carries `value` (default `'on'`) into FormData.
  */
 const Switch: Component<SwitchProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    radius: 'full',
-    color: 'accent',
-    value: 'on',
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -13,9 +13,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/container
  */
 
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   boxPropKeys,
   resolveBoxClasses,
@@ -61,6 +60,12 @@ export type ContainerProps<T extends ContainerTag> = PolymorphicProps<
 
 const containerOwnPropKeys = ['size', 'align'] as const;
 
+/** What `Container` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 4,
+  align: 'center',
+} satisfies Partial<ContainerOwnProps>;
+
 /** Caps content width at a fixed max and aligns the column horizontally. */
 function Container<const T extends ContainerTag>(
   props: ContainerProps<T>,
@@ -70,7 +75,7 @@ function Container(
     BoxBaseProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = defaults(rawProps, { size: 4, align: 'center' });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(props, ...containerOwnPropKeys, ...boxPropKeys);
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 

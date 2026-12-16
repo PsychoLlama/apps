@@ -77,9 +77,9 @@ import {
   onCleanup,
   createEffect,
   omit,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import type { RadiusScale, SpaceScale } from '@lib/design';
@@ -236,7 +236,7 @@ const TETHER: FloatingTether = {
  * the pointer or keyboard focus rests on the trigger or the card.
  */
 const HoverCard = (rawProps: HoverCardProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

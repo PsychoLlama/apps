@@ -23,13 +23,9 @@ const Demo = (props: { name: string } & DemoProps) => {
   const [value, setValue] = createSignal<string | null>('pro');
   return (
     <RadioCardsRoot
-      name={props.name}
+      {...props}
       value={value()}
       onValueChange={setValue}
-      size={props.size}
-      variant={props.variant}
-      color={props.color}
-      disabled={props.disabled}
       columns={2}
       testId={props.name}
     >

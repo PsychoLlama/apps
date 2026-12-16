@@ -28,7 +28,7 @@ import {
   type MenuSeparatorProps,
 } from '../_internal/menu/parts';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
+import { merge } from 'solid-js';
 
 /** Palette a menu highlights its items in. */
 export type DropdownMenuColor = MenuColor;
@@ -87,11 +87,16 @@ export const DropdownMenuSeparator = MenuSeparator;
 /** `DropdownMenuTriggerIcon` props. */
 export type DropdownMenuTriggerIconProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 
+/** What `DropdownMenuTriggerIcon` fills in unless told otherwise. */
+const DEFAULTS = {
+  'aria-hidden': 'true',
+} satisfies Partial<DropdownMenuTriggerIconProps>;
+
 /** The chevron a trigger shows to say it opens a menu. */
 export const DropdownMenuTriggerIcon = (
   rawProps: DropdownMenuTriggerIconProps,
 ) => {
-  const props = defaults(rawProps, { 'aria-hidden': 'true' });
+  const props = merge(DEFAULTS, rawProps);
 
   return <IconChevronDown {...props} />;
 };

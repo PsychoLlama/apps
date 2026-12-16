@@ -166,7 +166,6 @@ export const FeedItem = (props: {
                       <Link
                         testId="feed-item-link"
                         href={href()}
-                        native
                         target="_blank"
                         rel="noreferrer"
                         selectable

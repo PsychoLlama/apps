@@ -12,9 +12,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/section
  */
 
-import { type Component, omit } from 'solid-js';
+import { type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -43,9 +42,12 @@ export type SectionProps = SectionOwnProps &
   TestIdProps &
   JSX.HTMLAttributes<HTMLElement>;
 
+/** What `Section` fills in unless told otherwise. */
+const DEFAULTS = { size: 3 } satisfies Partial<SectionProps>;
+
 /** Landmark `<section>` with vertical padding for page rhythm. */
 const Section: Component<SectionProps> = (rawProps) => {
-  const props = defaults(rawProps, { size: 3 });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

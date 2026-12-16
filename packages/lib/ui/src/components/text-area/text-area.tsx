@@ -11,9 +11,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/text-area
  */
 
-import { type Component, omit } from 'solid-js';
+import { type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -90,6 +89,14 @@ export interface TextAreaProps
   onPointerDown?: JSX.EventHandlerUnion<HTMLDivElement, PointerEvent>;
 }
 
+/** What `TextArea` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  radius: 'medium',
+  resize: 'none',
+} satisfies Partial<TextAreaProps>;
+
 /**
  * Multi-line text input. Renders a wrapping `<div>` plus an inner
  * `<textarea>`. The wrapper owns resize, so dragging the handle
@@ -97,12 +104,7 @@ export interface TextAreaProps
  * Radix.
  */
 const TextArea: Component<TextAreaProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    radius: 'medium',
-    resize: 'none',
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

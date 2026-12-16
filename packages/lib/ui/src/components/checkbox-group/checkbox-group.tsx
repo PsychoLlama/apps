@@ -33,9 +33,9 @@ import {
   type ParentComponent,
   omit,
   useContext,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import type { MarginProps } from '../../props/margin';
 import type { SkeletonProps } from '../../props/skeleton';
 import type { RequiredTestIdProps } from '../../props/test-id';
@@ -97,17 +97,20 @@ export interface CheckboxGroupRootProps
   onValueChange: (value: string[]) => void;
 }
 
+/** What `CheckboxGroupRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  disabled: false,
+  required: false,
+} satisfies Partial<CheckboxGroupRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
   rawProps,
 ) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    disabled: false,
-    required: false,
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     'size',

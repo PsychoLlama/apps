@@ -11,9 +11,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/text-field
  */
 
-import { children, Show, type Component, omit } from 'solid-js';
+import { children, Show, type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -112,17 +111,20 @@ export interface TextFieldProps
   onPointerDown?: JSX.EventHandlerUnion<HTMLDivElement, PointerEvent>;
 }
 
+/** What `TextField` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  radius: 'medium',
+} satisfies Partial<TextFieldProps>;
+
 /**
  * Single-line text input with optional inline content on either side.
  * Always renders a wrapping `<div>` plus an inner `<input>`. Clicking
  * empty space inside the wrapper focuses the input.
  */
 const TextField: Component<TextFieldProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    radius: 'medium',
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

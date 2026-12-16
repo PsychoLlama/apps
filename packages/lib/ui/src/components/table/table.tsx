@@ -26,9 +26,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/table
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -81,9 +80,15 @@ export interface TableRootProps
   children?: JSX.Element;
 }
 
+/** What `TableRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'ghost',
+} satisfies Partial<TableRootProps>;
+
 /** Scroll wrapper around a `<table>`. Owns size and variant. */
 export const TableRoot: ParentComponent<TableRootProps> = (rawProps) => {
-  const props = defaults(rawProps, { size: 2, variant: 'ghost' });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

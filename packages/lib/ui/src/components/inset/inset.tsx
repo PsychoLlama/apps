@@ -7,9 +7,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/inset
  */
 
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -52,6 +51,13 @@ export type InsetProps<T extends HtmlBoxTag> = PolymorphicProps<
   InsetOwnProps & MarginProps & SkeletonProps & TestIdProps
 >;
 
+/** What `Inset` fills in unless told otherwise. */
+const DEFAULTS = {
+  side: 'all',
+  clip: 'border-box',
+  pad: true,
+} satisfies Partial<InsetOwnProps>;
+
 /** Bleeds content past the parent Card's padding to its edges. */
 function Inset<const T extends HtmlBoxTag>(props: InsetProps<T>): JSX.Element;
 function Inset(
@@ -61,11 +67,7 @@ function Inset(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = defaults(rawProps, {
-    side: 'all',
-    clip: 'border-box',
-    pad: true,
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

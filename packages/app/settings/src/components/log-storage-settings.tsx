@@ -61,7 +61,6 @@ export const LogStorageSettings = () => {
             testId="advanced-log-export"
             variant="soft"
             color="neutral"
-            native
             href="/api/local/logs"
             target="_self"
           >

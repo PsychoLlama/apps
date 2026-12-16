@@ -36,9 +36,8 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import { Show, type Component, omit } from 'solid-js';
+import { Show, type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -165,20 +164,23 @@ export interface CheckboxProps
   children?: JSX.Element;
 }
 
+/** What `Checkbox` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  value: 'on',
+  required: false,
+  selectable: false,
+} satisfies Partial<CheckboxProps>;
+
 /**
  * Tri-state checkbox. Renders a styled native
  * `<input type="checkbox">`, optionally wrapped in a `<label>` when
  * inline children are supplied.
  */
 const Checkbox: Component<CheckboxProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    value: 'on',
-    required: false,
-    selectable: false,
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -60,9 +60,9 @@ import {
   type ParentComponent,
   createEffect,
   omit,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import Heading from '../heading/heading';
 import Text from '../text/text';
 import { createPresence } from '../_internal/presence';
@@ -137,17 +137,20 @@ export interface DialogProps
   children?: JSX.Element;
 }
 
+/** What `Dialog` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 3,
+  align: 'center',
+  dismissal: 'any',
+} satisfies Partial<DialogProps>;
+
 /**
  * Modal dialog. Renders a `<dialog>` in place — no portal — and
  * promotes it to the top layer while open, so it paints above the page
  * regardless of where it sits in the tree.
  */
 const Dialog: ParentComponent<DialogProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 3,
-    align: 'center',
-    dismissal: 'any',
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

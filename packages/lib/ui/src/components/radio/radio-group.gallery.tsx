@@ -15,13 +15,9 @@ const Demo = (props: { name: string } & Partial<RadioGroupRootProps>) => {
   const [value, setValue] = createSignal<string | null>('apple');
   return (
     <RadioGroupRoot
-      name={props.name}
+      {...props}
       value={value()}
       onValueChange={setValue}
-      size={props.size}
-      variant={props.variant}
-      color={props.color}
-      disabled={props.disabled}
       testId="radio-group"
     >
       <RadioGroupItem value="apple" testId="radio-apple">

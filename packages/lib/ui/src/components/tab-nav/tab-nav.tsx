@@ -19,9 +19,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/tab-nav
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -72,15 +71,18 @@ export interface TabNavRootProps
   wrap?: TabNavWrap;
 }
 
+/** What `TabNavRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  color: 'accent',
+  highContrast: false,
+  justify: 'start',
+  wrap: 'nowrap',
+} satisfies Partial<TabNavRootProps>;
+
 /** Navigation strip styled like a tab list. Renders `<nav><ul role="list">`. */
 export const TabNavRoot: ParentComponent<TabNavRootProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    color: 'accent',
-    highContrast: false,
-    justify: 'start',
-    wrap: 'nowrap',
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

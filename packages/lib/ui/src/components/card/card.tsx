@@ -9,9 +9,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/card
  */
 
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -52,6 +51,12 @@ export type CardProps<T extends CardTag> = PolymorphicProps<
 
 const interactiveTags = new Set<CardTag>(['a', 'button', 'label']);
 
+/** What `Card` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 1,
+  variant: 'surface',
+} satisfies Partial<CardOwnProps>;
+
 /** Surface container with consistent padding, border, and elevation. */
 function Card<const T extends CardTag>(props: CardProps<T>): JSX.Element;
 function Card(
@@ -61,7 +66,7 @@ function Card(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = defaults(rawProps, { size: 1, variant: 'surface' });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

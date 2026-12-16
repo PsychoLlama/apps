@@ -31,9 +31,9 @@ import {
   createEffect,
   omit,
   useContext,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { type MarginProps } from '../../props/margin';
 import {
   type SelectableProps,
@@ -120,18 +120,21 @@ export interface RadioGroupRootProps
   onValueChange: (value: string) => void;
 }
 
+/** What `RadioGroupRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  orientation: 'vertical',
+  disabled: false,
+  required: false,
+} satisfies Partial<RadioGroupRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
   rawProps,
 ) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    orientation: 'vertical',
-    disabled: false,
-    required: false,
-  });
+  const props = merge(DEFAULTS, rawProps);
 
   // Margin props, skeleton, testId, class, and the rest of the
   // standard HTML attributes pass through to `<Flex>` directly — Flex

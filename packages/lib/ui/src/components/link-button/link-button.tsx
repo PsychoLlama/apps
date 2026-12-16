@@ -1,12 +1,10 @@
 /**
- * Button-styled anchor the router handles. Renders a native `<a>` it
- * leaves alone for the schemes it can't resolve; inferred from `href` by
- * default, or override with `native`. See {@link LinkButtonProps.native}.
+ * Button-styled anchor. Renders an `<a>`, which the router picks up for
+ * client-side routing when it points inside the app.
  */
 
-import { omit } from 'solid-js';
+import { omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   buttonStyleDefaults,
   buttonStylePropKeys,
@@ -18,14 +16,7 @@ import {
   resolveMarginClasses,
   type MarginProps,
 } from '../../props/margin';
-import {
-  type AnchorProps,
-  type NativeProps,
-  nativePropKeys,
-  resolveNative,
-  resolveNativeRel,
-  resolveRouterHref,
-} from '../../props/native';
+import { type AnchorProps, resolveHref } from '../../props/anchor';
 import {
   type SkeletonProps,
   skeletonPropKeys,
@@ -38,31 +29,25 @@ export interface LinkButtonProps
     MarginProps,
     ButtonStyleProps,
     SkeletonProps,
-    NativeProps,
     RequiredTestIdProps,
     AnchorProps {}
 
 /** Anchor element styled as a button for navigation actions. */
 const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
-  const props = defaults(rawProps, buttonStyleDefaults);
+  const props = merge(buttonStyleDefaults, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,
     ...testIdPropKeys,
     ...buttonStylePropKeys,
     ...skeletonPropKeys,
-    ...nativePropKeys,
     'class',
     'children',
 
-    // Resolved below, and written after the spread.
+    // Checked below, and written after the spread.
     'href',
-    'rel',
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
-
-  const native = () => resolveNative(props.native, props.href);
-  const href = () => (native() ? props.href : resolveRouterHref(props.href));
 
   const className = () => [
     resolveMarginClasses(props),
@@ -81,8 +66,7 @@ const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
-      href={href()}
-      rel={resolveNativeRel(native(), props.rel)}
+      href={resolveHref(props.href)}
     >
       {props.children}
     </a>

@@ -54,9 +54,9 @@ import {
   createUniqueId,
   createEffect,
   omit,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import type { RadiusScale, SpaceScale } from '@lib/design';
@@ -209,7 +209,7 @@ const TETHER: FloatingTether = {
  * non-modal dialog: the rest of the page stays interactive.
  */
 const Popover = (rawProps: PopoverProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

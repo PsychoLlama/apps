@@ -39,9 +39,9 @@ import {
   createEffect,
   omit,
   useContext,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
 import type {
   CardsColor,
@@ -142,19 +142,22 @@ export interface RadioCardsRootProps
   onValueChange: (value: string) => void;
 }
 
+/** What `RadioCardsRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  gap: 4,
+  orientation: 'vertical',
+  disabled: false,
+  required: false,
+} satisfies Partial<RadioCardsRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
   rawProps,
 ) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    gap: 4,
-    orientation: 'vertical',
-    disabled: false,
-    required: false,
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

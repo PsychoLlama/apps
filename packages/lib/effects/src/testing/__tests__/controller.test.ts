@@ -158,6 +158,62 @@ describe('test controller', () => {
       expect(close).toHaveBeenCalledTimes(1);
     });
 
+    it('does not wait for work in flight when the scope ends', async () => {
+      await using effects = createTestController();
+      const { promise, resolve } = Promise.withResolvers<string>();
+      const $socket = task(() => promise);
+
+      let opened;
+      {
+        await using socket = effects.use(seq([$socket]));
+        opened = socket();
+      }
+
+      resolve('socket');
+      await expect(opened).rejects.toThrow('Released');
+    });
+
+    it('leaves teardown of work in flight to the controller', async () => {
+      const { promise, resolve } = Promise.withResolvers<string>();
+      const close = vi.fn(async () => {});
+      const $socket = task(async () => withTeardown(await promise, close));
+
+      {
+        await using effects = createTestController();
+        {
+          await using socket = effects.use($socket);
+          void socket();
+        }
+
+        expect(close).not.toHaveBeenCalled();
+        resolve('socket');
+      }
+
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('raises a late teardown failure with the controller', async () => {
+      const effects = createTestController();
+      const { promise, resolve } = Promise.withResolvers<string>();
+      const error = new Error('stuck');
+      const $socket = task(async () =>
+        withTeardown(await promise, (): void => {
+          throw error;
+        }),
+      );
+
+      {
+        await using socket = effects.use($socket);
+        void socket();
+      }
+      resolve('socket');
+
+      await expect(effects[Symbol.asyncDispose]()).rejects.toHaveProperty(
+        'cause',
+        error,
+      );
+    });
+
     it('is released with the controller when left undisposed', async () => {
       const close = vi.fn();
       const $socket = task(() => withTeardown('socket', close));

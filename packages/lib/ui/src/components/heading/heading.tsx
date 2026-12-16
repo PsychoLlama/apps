@@ -1,7 +1,6 @@
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   type HtmlHeadingTag,
   type PolymorphicProps,
@@ -67,6 +66,9 @@ export type HeadingProps<T extends HtmlHeadingTag> = PolymorphicProps<
     TestIdProps
 >;
 
+/** What `Heading` fills in unless told otherwise. */
+const DEFAULTS = { size: 6, weight: 'bold' } satisfies Partial<HeadingOwnProps>;
+
 /** Semantic heading with size independent of level. Pick the `as` level for document hierarchy and `size` for visual weight. */
 function Heading<const T extends HtmlHeadingTag>(
   props: HeadingProps<T>,
@@ -82,7 +84,7 @@ function Heading(
     TestIdProps &
     JSX.HTMLAttributes<HTMLHeadingElement>,
 ) {
-  const props = defaults(rawProps, { size: 6, weight: 'bold' });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     'as',

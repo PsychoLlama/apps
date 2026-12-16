@@ -92,7 +92,6 @@ export const ScanResult: Component<ScanResultProps> = (props) => {
                             when={internalPath(link().href)}
                             fallback={
                               <Link
-                                native
                                 href={link().href}
                                 target={link().newTab ? '_blank' : undefined}
                                 rel={
@@ -107,8 +106,8 @@ export const ScanResult: Component<ScanResultProps> = (props) => {
                             }
                           >
                             {/* A link back into our own origin routes
-                                in-app: a router `<A>` (no `native`, no new
-                                tab) so the tap stays a client-side
+                                in-app: no new tab, so the router picks
+                                it up and the tap stays a client-side
                                 navigation instead of a full reload. */}
                             {(path) => (
                               <Link href={path()} testId="scan-link">

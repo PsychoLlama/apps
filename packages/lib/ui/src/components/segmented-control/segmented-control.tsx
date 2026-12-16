@@ -44,9 +44,9 @@ import {
   createEffect,
   omit,
   useContext,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -120,16 +120,19 @@ export interface SegmentedControlRootProps
   onValueChange: (value: string) => void;
 }
 
+/** What `SegmentedControlRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  disabled: false,
+  required: false,
+} satisfies Partial<SegmentedControlRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const SegmentedControlRoot: ParentComponent<
   SegmentedControlRootProps
 > = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    disabled: false,
-    required: false,
-  });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

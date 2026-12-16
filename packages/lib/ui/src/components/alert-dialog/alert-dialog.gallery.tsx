@@ -1,4 +1,4 @@
-import { createSignal, For, Match, Switch } from 'solid-js';
+import { createSignal, For, Match, omit, Switch } from 'solid-js';
 import type { Listing } from '#gallery';
 import AlertDialog, { type AlertDialogProps } from './alert-dialog';
 import Button from '../button/button';
@@ -30,6 +30,7 @@ type DemoProps = Partial<AlertDialogProps> & {
  * opener rather than the surface itself.
  */
 const Demo = (props: DemoProps) => {
+  const rest = omit(props, 'name', 'body');
   const [open, setOpen] = createSignal(false);
 
   return (
@@ -45,6 +46,7 @@ const Demo = (props: DemoProps) => {
       </Button>
 
       <AlertDialog
+        {...rest}
         open={open()}
         onOpenChange={setOpen}
         onAction={() => {}}
@@ -54,11 +56,7 @@ const Demo = (props: DemoProps) => {
           'Northwind and everything in it is removed for good. This cannot be undone.'
         }
         actionText={props.actionText ?? 'Delete project'}
-        cancelText={props.cancelText}
         color={props.color ?? 'danger'}
-        size={props.size}
-        align={props.align}
-        maxWidth={props.maxWidth}
         testId={props.name}
       >
         <Switch>

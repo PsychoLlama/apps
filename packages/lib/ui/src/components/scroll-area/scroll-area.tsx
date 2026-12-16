@@ -68,9 +68,9 @@ import {
   type ParentComponent,
   createEffect,
   omit,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   marginPropKeys,
@@ -241,6 +241,14 @@ const Scrollbar = (props: ScrollbarProps) => {
   );
 };
 
+/** What `ScrollArea` fills in unless told otherwise. */
+const DEFAULTS = {
+  type: 'hover',
+  size: 1,
+  radius: 'full',
+  scrollbars: 'both',
+} satisfies Partial<ScrollAreaProps>;
+
 /**
  * Styled overflow container with custom scrollbars. Drop content of
  * any size inside; the viewport scrolls and the scrollbars track
@@ -248,12 +256,7 @@ const Scrollbar = (props: ScrollbarProps) => {
  * height, flex layout) — `<ScrollArea>` itself stretches to fill.
  */
 const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    type: 'hover',
-    size: 1,
-    radius: 'full',
-    scrollbars: 'both',
-  });
+  const props = merge(DEFAULTS, rawProps);
 
   // `scrollHideDelay` defaults split by `type`: 600ms when scrolling
   // is the trigger (so the bar lingers long enough to grab), 0ms

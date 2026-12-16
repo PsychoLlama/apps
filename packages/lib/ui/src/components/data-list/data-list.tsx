@@ -27,9 +27,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/data-list
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -75,9 +74,15 @@ export interface DataListRootProps
   size?: DataListSize;
 }
 
+/** What `DataListRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  orientation: 'horizontal',
+  size: 2,
+} satisfies Partial<DataListRootProps>;
+
 /** Description-list container. Owns orientation, size, and gap. */
 export const DataListRoot: ParentComponent<DataListRootProps> = (rawProps) => {
-  const props = defaults(rawProps, { orientation: 'horizontal', size: 2 });
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -20,13 +20,9 @@ const Demo = (props: { name: string } & DemoProps) => {
   const [value, setValue] = createSignal<string[]>([OPTIONS[0]]);
   return (
     <CheckboxGroupRoot
-      name={props.name}
+      {...props}
       value={value()}
       onValueChange={setValue}
-      size={props.size}
-      variant={props.variant}
-      color={props.color}
-      disabled={props.disabled}
       testId={props.name}
     >
       <For each={OPTIONS}>

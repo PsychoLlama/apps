@@ -1,6 +1,5 @@
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -39,7 +38,7 @@ const DEFAULTS = { as: 'button', ...buttonStyleDefaults } as const;
 
 /** Interactive button for triggering actions. */
 const Button: ParentComponent<ButtonProps> = (rawProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,
