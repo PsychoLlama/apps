@@ -231,8 +231,6 @@ export default [
     // App and library effects and behaviors hand signals out through
     // `reactive`, so they hold raw state too.
     files: [
-      'packages/lib/state/src/**/*.ts',
-      'packages/lib/effects/src/**/*.{ts,tsx}',
       'packages/lib/effects-next/src/**/*.{ts,tsx}',
       'packages/lib/state-next/src/**/*.{ts,tsx}',
       'packages/app/*/src/effects/**/*.ts',
@@ -269,7 +267,6 @@ export default [
     // @lib/effects is headless infrastructure with no UI of its own, and
     // it sits below @lib/ui. Its tests render bare elements as probes.
     files: [
-      'packages/lib/effects/**/*.tsx',
       'packages/lib/effects-next/**/*.tsx',
       'packages/lib/state-next/**/*.tsx',
     ],
