@@ -27,10 +27,6 @@ export type FloatingTag = 'div' | 'span';
 /** The DOM element behind a {@link FloatingTag}. */
 export type FloatingElement = HTMLElementTagNameMap[FloatingTag];
 
-// Options for the root's tether slot. The window writes the slot while
-// it renders, which Solid refuses unless the signal allows it.
-const TETHER_SLOT = { ownedWrite: true };
-
 /** The element each display mode renders as. */
 const TAG_BY_DISPLAY: Record<FloatingRootDisplay, FloatingTag> = {
   block: 'div',
@@ -140,10 +136,7 @@ export const FloatingRoot = (props: FloatingRootProps) => {
   // The slot the window inside publishes its tether state into. Empty
   // until it does, and the root never looks at it — it only holds it
   // open for the two ends to find each other.
-  const [tether, setTether] = createSignal<TetherState | undefined>(
-    undefined,
-    TETHER_SLOT,
-  );
+  const [tether, setTether] = createSignal<TetherState | undefined>();
 
   // The root keeps a ref of its own on the wrapper, for the anchor in
   // its context; a consumer's composes with it. Solid hands a component a

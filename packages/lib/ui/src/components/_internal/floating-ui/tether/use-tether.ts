@@ -1,10 +1,4 @@
-import {
-  createEffect,
-  onCleanup,
-  untrack,
-  useContext,
-  type Accessor,
-} from 'solid-js';
+import { createEffect, useContext, type Accessor } from 'solid-js';
 import { assert } from '@lib/assert';
 import { FloatingContext } from '../context';
 import { useAutoUpdate } from './use-auto-update';
@@ -105,7 +99,7 @@ export const useTether = (inputs: TetherInputs): void => {
   // is the only reader of it, so a root can't be told a placement by
   // anything that isn't the thing being placed. Everyone else gets the
   // getter through `useTetherState`.
-  const [published, publish] = useContext(FloatingContext).tether;
+  const [, publish] = useContext(FloatingContext).tether;
   const middleware = useMiddleware(inputs);
 
   const computePosition = useComputePosition({
@@ -131,18 +125,28 @@ export const useTether = (inputs: TetherInputs): void => {
     { defer: true },
   );
 
-  assert(
-    !untrack(published),
-    'A <FloatingRoot> holds at most one <FloatingWindow>.',
+  // Published once rendered: the server never runs an effect's callback,
+  // and there's nothing to report until a browser can measure. The slot
+  // empties when the window goes, which lets the next one claim it.
+  createEffect(
+    () => ({
+      side: computePosition.side,
+      align: computePosition.align,
+      measurement: computePosition.measurement,
+    }),
+    (state) => {
+      // Checked against the updater's argument: reading the slot here
+      // misses a window that claimed it earlier in the same flush.
+      publish((current) => {
+        assert(
+          !current,
+          'A <FloatingRoot> holds at most one <FloatingWindow>.',
+        );
+
+        return state;
+      });
+
+      return () => void publish(undefined);
+    },
   );
-
-  publish({
-    side: computePosition.side,
-    align: computePosition.align,
-    measurement: computePosition.measurement,
-  });
-
-  // Empties the slot when the window goes, which is also what lets the
-  // next one claim it.
-  onCleanup(() => publish(undefined));
 };

@@ -14,6 +14,8 @@ import {
 import {
   $clearHistory,
   $deleteCode,
+  $entryMenu,
+  $entryMenuToggled,
   $history,
   type HistoryItem,
 } from '../history';
@@ -155,5 +157,37 @@ describe('$deleteCode', () => {
     await expect(remove(1)).rejects.toThrow();
 
     expect(history()).toEqual([item(1)]);
+  });
+});
+
+describe('$entryMenu', () => {
+  it('holds the entry whose menu opened until it closes', async () => {
+    await using effects = createTestController();
+    const entryMenu = effects.run($entryMenu);
+    const toggled = effects.run($entryMenuToggled);
+
+    toggled(1, true);
+    flush();
+    expect(entryMenu()).toBe(1);
+
+    toggled(1, false);
+    flush();
+    expect(entryMenu()).toBeNull();
+  });
+
+  it('ignores a close from a menu that is no longer the open one', async () => {
+    await using effects = createTestController();
+    const entryMenu = effects.run($entryMenu);
+    const toggled = effects.run($entryMenuToggled);
+
+    toggled(1, true);
+    flush();
+
+    // Solid applies both at once, so the close can't go by what's showing.
+    toggled(2, true);
+    toggled(1, false);
+
+    flush();
+    expect(entryMenu()).toBe(2);
   });
 });

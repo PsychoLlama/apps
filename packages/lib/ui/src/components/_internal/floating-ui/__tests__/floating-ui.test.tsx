@@ -6,7 +6,7 @@
  * given, and the body renders and styles its children.
  */
 
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, flush, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import {
@@ -15,6 +15,7 @@ import {
   FloatingWindow,
   useTetherState,
   type FloatingElement,
+  type FloatingSide,
   type FloatingWindowProps,
 } from '..';
 import * as arrowCss from '../arrow.css';
@@ -181,6 +182,37 @@ describe('FloatingRoot', () => {
         </FloatingRoot>
       )),
     ).toMatch(/at most one <FloatingWindow>/);
+  });
+
+  it('takes a new window in place of the old one', () => {
+    // Both changes land in one update, so the old window has to let go
+    // of the slot before the new one claims it.
+    const [side, setSide] = createSignal<FloatingSide>('left');
+    const Readout = () => {
+      const state = useTetherState();
+      return <span data-testid="readout">{state()?.side() ?? 'nothing'}</span>;
+    };
+
+    render(() => (
+      <FloatingRoot display="block">
+        <Readout />
+        <Show when={side()} keyed>
+          {(side) => (
+            <FloatingWindow testId="box" side={side}>
+              content
+            </FloatingWindow>
+          )}
+        </Show>
+      </FloatingRoot>
+    ));
+    const first = screen.getByTestId('box');
+    expect(screen.getByTestId('readout')).toHaveTextContent('left');
+
+    setSide('right');
+    flush();
+
+    expect(screen.getByTestId('box')).not.toBe(first);
+    expect(screen.getByTestId('readout')).toHaveTextContent('right');
   });
 });
 

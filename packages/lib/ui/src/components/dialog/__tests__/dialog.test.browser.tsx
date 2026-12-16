@@ -289,6 +289,19 @@ describe('Dialog', () => {
     expect(overlay.matches(':modal')).toBe(true);
   });
 
+  // Showing it again would bounce focus into the dialog and back out.
+  it('does not show again when the call site accepts a native close', async () => {
+    const { setOpen, onOpenChange, overlay, panel } = setup();
+    onOpenChange.mockImplementation(setOpen);
+    const showModal = vi.spyOn(overlay, 'showModal');
+
+    overlay.close();
+
+    await waitFor(() => expect(panel()).toBeNull());
+    expect(showModal).not.toHaveBeenCalled();
+    expect(overlay.open).toBe(false);
+  });
+
   it('stays closed after a native close the call site accepted', async () => {
     const { setOpen, overlay, panel } = setup();
 
