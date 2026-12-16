@@ -1,6 +1,7 @@
 import { createSignal, useContext, type Accessor } from 'solid-js';
 import type { Plan } from '../plan';
 import { release, request } from './controller';
+import { outsideReactivity } from './outside';
 import { ErrorHierarchy, throwInto } from './error-boundary';
 import { ControllerContext } from './root';
 
@@ -56,7 +57,9 @@ export const useAction = <Args extends unknown[]>(
       const produced =
         outcome.status === 'ready' ? outcome.value : await outcome.promise;
 
-      await produced(...args);
+      // The function is the graph's work, like a task: what it reads is
+      // not the caller's to track, when the caller is an effect.
+      await outsideReactivity(() => produced(...args));
     } finally {
       release(controller, node, errorHierarchy);
     }
