@@ -591,12 +591,11 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
 
   // Update thumb position from viewport scroll. Use rAF to avoid
   // scroll-linked layout work, mirroring Radix's "unlinked scroll
-  // listener" trick. Only the viewport is used below; the rest is
-  // what the first `update()` reads, named so a change to any of it
-  // still re-runs this.
+  // listener" trick. A change to any input re-runs this, so `update`
+  // always closes over current values.
   createEffect(
     () => [viewportEl(), enableX(), enableY(), sizesX(), sizesY()] as const,
-    ([viewport]) => {
+    ([viewport, horizontalEnabled, verticalEnabled, horizontal, vertical]) => {
       if (!viewport) return undefined;
       let rAF = 0;
       const update = () => {
@@ -604,12 +603,12 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
         // thumb's transform — interleaving (read X, write X, read Y,
         // write Y) forces a second layout flush.
         const xOffset =
-          thumbXEl && enableX()
-            ? getThumbOffsetFromScroll(viewport.scrollLeft, sizesX())
+          thumbXEl && horizontalEnabled
+            ? getThumbOffsetFromScroll(viewport.scrollLeft, horizontal)
             : null;
         const yOffset =
-          thumbYEl && enableY()
-            ? getThumbOffsetFromScroll(viewport.scrollTop, sizesY())
+          thumbYEl && verticalEnabled
+            ? getThumbOffsetFromScroll(viewport.scrollTop, vertical)
             : null;
         if (thumbXEl && xOffset !== null) {
           thumbXEl.style.transform = `translate3d(${xOffset}px, 0, 0)`;

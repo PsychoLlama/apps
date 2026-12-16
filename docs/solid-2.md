@@ -10,7 +10,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 ## Packages
 
-- `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
 - `@lib/ui`'s `native` link prop: revisit whether `Link` and `LinkButton` still need it, its scheme inference and its `rel="external"`, since router 2 already leaves `mailto:`, `tel:` and `sms:` alone and only same-origin `blob:` links need to opt out.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
 - `@lib/ui`'s `defaults`: revisit whether a helper that lays getters over props is the right way to give a prop a fallback on Solid 2, which was carried over from the Solid 1 compatibility layer and not designed for it.
