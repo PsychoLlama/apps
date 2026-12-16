@@ -1,4 +1,4 @@
-import { createSignal, type Accessor, createEffect } from 'solid-js';
+import { createEffect, createSignal, untrack, type Accessor } from 'solid-js';
 import {
   settleExitMotion,
   snapshotOpenMotion,
@@ -66,7 +66,8 @@ export interface Presence {
  * open while the close's exit motion settles.
  */
 export const createPresence = (config: PresenceConfig): Presence => {
-  const [mounted, setMounted] = createSignal(config.open());
+  // Only the starting point: the effect below takes over from here.
+  const [mounted, setMounted] = createSignal(untrack(config.open));
 
   // Motion running while open — the entrance, ambient loops. Anything
   // still in this set at close time wasn't spawned by closing, so it
