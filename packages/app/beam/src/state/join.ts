@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '@lib/state-next';
+import { defineCell, defineCommand } from '@lib/state';
 
 /**
  * Why the invitation this device last tried couldn't be used, in the

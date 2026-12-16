@@ -1,7 +1,7 @@
 /// <reference types="@dev/vite-plugin-icon-packs/types" />
 
 import { assert } from '@lib/assert';
-import { gather, seq, task, type ValueOf } from '@lib/effects-next';
+import { gather, seq, task, type ValueOf } from '@lib/effects';
 import indexUrl from 'virtual:icon-packs';
 import type {
   IconEntry,

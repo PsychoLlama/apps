@@ -1,7 +1,7 @@
 /** Unit tests for the device's lifecycle and reachability. */
 
 import { flush } from 'solid-js';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import {
   $device,
   $deviceFailed,

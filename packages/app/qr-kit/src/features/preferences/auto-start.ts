@@ -1,4 +1,4 @@
-import { seq, task } from '@lib/effects-next';
+import { seq, task } from '@lib/effects';
 import {
   environment,
   readEnvironment,

@@ -1,6 +1,6 @@
 import { flush } from 'solid-js';
-import { seq, task } from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { seq, task } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import { defineCell } from '../cell';
 import { defineCommand } from '../command';
 import { defineExtension } from '../extension';

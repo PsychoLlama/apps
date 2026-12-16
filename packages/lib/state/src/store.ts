@@ -1,5 +1,5 @@
 import { createStore, type NoFn, type StoreSetter } from 'solid-js';
-import { task, type Task } from '@lib/effects-next';
+import { task, type Task } from '@lib/effects';
 import { InvalidTargetError } from './errors';
 
 declare const STORE: unique symbol;

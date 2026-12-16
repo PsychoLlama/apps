@@ -4,7 +4,7 @@ import {
   withTeardown,
   type Reactive,
   type WithTeardown,
-} from '@lib/effects-next';
+} from '@lib/effects';
 import { getDefaultValue, readEnvironment, subscribe } from '../config';
 import type { JsonValue, Option } from '../define-config';
 

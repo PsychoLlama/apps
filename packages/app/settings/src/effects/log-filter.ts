@@ -1,4 +1,4 @@
-import { task } from '@lib/effects-next';
+import { task } from '@lib/effects';
 import {
   environment,
   getDefaultValue,

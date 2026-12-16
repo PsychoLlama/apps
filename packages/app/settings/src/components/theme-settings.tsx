@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useClientValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { RadioCardsItem, RadioCardsRoot } from '@lib/ui';
 import { DEFAULT_THEME_ID, THEMES, type ThemeId } from '@lib/theme';
 import { $setTheme, $theme } from '@lib/theme/behavior';

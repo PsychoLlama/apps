@@ -1,6 +1,6 @@
 import { createEffect, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { BeamFrame } from '../../../components/beam-frame';
 import { Composer } from '../../../components/composer';
 import { DropTarget } from '../../../components/drop-target';

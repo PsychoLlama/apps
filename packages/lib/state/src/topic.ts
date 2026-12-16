@@ -7,7 +7,7 @@ import {
   type Task,
   type ValueOf,
   type WithTeardown,
-} from '@lib/effects-next';
+} from '@lib/effects';
 import { InvalidTopicError } from './errors';
 
 declare const TOPIC: unique symbol;

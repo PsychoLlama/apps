@@ -432,9 +432,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/messaging':
         specifier: workspace:*
         version: link:../../lib/messaging
@@ -450,9 +450,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -502,9 +502,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/gallery':
         specifier: workspace:*
         version: link:../../lib/gallery
@@ -520,9 +520,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -572,9 +572,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/observability':
         specifier: workspace:*
         version: link:../../lib/observability
@@ -584,9 +584,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -636,9 +636,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/holz-idb-backend':
         specifier: workspace:*
         version: link:../../lib/holz-idb-backend
@@ -648,9 +648,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/ui':
         specifier: workspace:*
         version: link:../../lib/ui
@@ -685,9 +685,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/observability':
         specifier: workspace:*
         version: link:../../lib/observability
@@ -752,9 +752,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/messaging':
         specifier: workspace:*
         version: link:../../lib/messaging
@@ -770,9 +770,9 @@ importers:
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -831,18 +831,18 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
       '@lib/shell':
         specifier: workspace:*
         version: link:../../lib/shell
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/ui':
         specifier: workspace:*
         version: link:../../lib/ui
@@ -861,9 +861,9 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../../lib/effects-next
+        version: link:../../lib/effects
       '@lib/holz-idb-backend':
         specifier: workspace:*
         version: link:../../lib/holz-idb-backend
@@ -873,9 +873,9 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
-      '@lib/state-next':
+      '@lib/state':
         specifier: workspace:*
-        version: link:../../lib/state-next
+        version: link:../../lib/state
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -1181,7 +1181,7 @@ importers:
         specifier: catalog:solid2
         version: 2.0.5
 
-  packages/lib/effects-next:
+  packages/lib/effects:
     devDependencies:
       '@solidjs/vite-plugin':
         specifier: catalog:solid2
@@ -1297,9 +1297,9 @@ importers:
 
   packages/lib/runtime-config:
     dependencies:
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../effects-next
+        version: link:../effects
       '@lib/messaging':
         specifier: workspace:*
         version: link:../messaging
@@ -1385,11 +1385,11 @@ importers:
         specifier: catalog:solid2
         version: 2.0.5
 
-  packages/lib/state-next:
+  packages/lib/state:
     dependencies:
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../effects-next
+        version: link:../effects
     devDependencies:
       '@solidjs/vite-plugin':
         specifier: catalog:solid2
@@ -1406,12 +1406,12 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../design
-      '@lib/effects-next':
+      '@lib/effects':
         specifier: workspace:*
-        version: link:../effects-next
-      '@lib/state-next':
+        version: link:../effects
+      '@lib/state':
         specifier: workspace:*
-        version: link:../state-next
+        version: link:../state
       '@solidjs/meta':
         specifier: catalog:solid2
         version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)

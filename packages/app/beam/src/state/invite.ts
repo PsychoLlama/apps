@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '@lib/state-next';
+import { defineCell, defineCommand } from '@lib/state';
 
 /**
  * A QR code as its raw module grid: no pixels, just which cells are dark,

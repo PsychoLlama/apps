@@ -1,7 +1,7 @@
 ## Guidance
 
-- `index.ts` is the only public API. All exports go through it. Imported as `@lib/state-next`.
-- State is `@lib/effects-next` plans. A plan that produces a cell or store is a target; commands and extensions write targets, and live as long as something holds them.
+- `index.ts` is the only public API. All exports go through it. Imported as `@lib/state`.
+- State is `@lib/effects` plans. A plan that produces a cell or store is a target; commands and extensions write targets, and live as long as something holds them.
 - Reads are read-only everywhere. A commit is given each target with its setter: `[read, write]` for a cell, `[store, write]` for a store. The task that made a cell with `createCell` also keeps its setter.
 - Solid applies writes at the next flush. A read after a write still gives the old value; a setter's updater or draft sees the writes made before it.
 - Brands are type-only: `Cell` and `Store` carry phantom symbols. Only `createCell` and `defineStore` mint them, and each files its setter so commits can recover it.

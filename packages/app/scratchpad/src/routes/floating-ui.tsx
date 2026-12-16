@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { flip, shift, type Middleware, type Placement } from '@floating-ui/dom';
-import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import type { RadiusScale } from '@lib/design';
 import { FrameBody, SiteHeader } from '@lib/shell';
 import {

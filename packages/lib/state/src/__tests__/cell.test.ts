@@ -1,12 +1,6 @@
 import { createEffect, createRoot, flush, type Setter } from 'solid-js';
-import {
-  constant,
-  seq,
-  task,
-  withTeardown,
-  type Task,
-} from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { constant, seq, task, withTeardown, type Task } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import {
   createCell,
   defineCell,

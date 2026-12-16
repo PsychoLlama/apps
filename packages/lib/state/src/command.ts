@@ -1,4 +1,4 @@
-import type { ModeOfAll } from '@lib/effects-next';
+import type { ModeOfAll } from '@lib/effects';
 import { subscription, type Commit, type Target } from './extension';
 import { defineTopic, type Topic } from './topic';
 

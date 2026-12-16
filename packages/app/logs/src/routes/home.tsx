@@ -1,5 +1,5 @@
 import { For, Match, Show, Switch } from 'solid-js';
-import { useClientValue } from '@lib/effects-next/solid';
+import { useClientValue } from '@lib/effects/solid';
 import { Badge, Callout, Flex, Text } from '@lib/ui';
 import { LogsView } from '../components/logs-view';
 import { LogPanel } from '../components/log-panel';

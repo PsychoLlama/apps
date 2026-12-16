@@ -1,4 +1,4 @@
-import { useAction } from '@lib/effects-next/solid';
+import { useAction } from '@lib/effects/solid';
 import { Button, Flex, Text } from '@lib/ui';
 import IconLink from 'virtual:icons/mdi/cellphone-link';
 import { $deleteItem, $openInvite } from '../effects';

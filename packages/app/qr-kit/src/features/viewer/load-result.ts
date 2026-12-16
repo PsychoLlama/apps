@@ -1,5 +1,5 @@
-import { gather, seq, task, type ValueOf } from '@lib/effects-next';
-import { defineCell, defineCommand } from '@lib/state-next';
+import { gather, seq, task, type ValueOf } from '@lib/effects';
+import { defineCell, defineCommand } from '@lib/state';
 import { createLogger, toError } from '@lib/observability';
 import type { QrGrid, ScanResult } from '../../decoder-worker/rpc';
 import {

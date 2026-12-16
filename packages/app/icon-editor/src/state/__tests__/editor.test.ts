@@ -1,5 +1,5 @@
 import { flush } from 'solid-js';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import {
   DEFAULT_ICON_EDITOR_STATE,
   $editor,

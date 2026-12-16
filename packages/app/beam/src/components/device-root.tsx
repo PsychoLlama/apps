@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { useClientValue } from '@lib/effects-next/solid';
+import { useClientValue } from '@lib/effects/solid';
 import { $openDevice } from '../effects';
 
 /**

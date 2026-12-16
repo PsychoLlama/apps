@@ -1,7 +1,7 @@
 import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vitest/config';
 
-// Stands alone, like `@lib/effects-next`: the shared `@dev/vitest-config`
+// Stands alone, like `@lib/effects`: the shared `@dev/vitest-config`
 // presets compile through `substrate()`, which is still Solid 1.
 export default defineConfig({
   plugins: [solid()],

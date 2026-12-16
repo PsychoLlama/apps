@@ -1,6 +1,6 @@
 import { createMemo, createRoot, createSignal, flush } from 'solid-js';
-import { constant, gather, seq, task, type Task } from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { constant, gather, seq, task, type Task } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import { InvalidTopicError } from '../errors';
 import {
   defineTopic,

@@ -6,7 +6,7 @@ import {
   type ModeOfAll,
   type Plan,
   type ValueOf,
-} from '@lib/effects-next';
+} from '@lib/effects';
 import { writableCell, type Cell, type WritableCell } from './cell';
 import { writableStore, type Store, type WritableStore } from './store';
 import { subscribe, type Publish, type Topic } from './topic';

@@ -16,7 +16,7 @@
     "test:browser": "chromium-lock vitest run --config vitest.browser.config.ts"
   },
   "dependencies": {
-    "@lib/effects-next": "workspace:*",
+    "@lib/effects": "workspace:*",
     "@lib/messaging": "workspace:*"
   },
   "peerDependencies": {

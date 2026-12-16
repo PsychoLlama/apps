@@ -1,6 +1,6 @@
-import { gather, seq, task, type ValueOf } from '@lib/effects-next';
+import { gather, seq, task, type ValueOf } from '@lib/effects';
 import { createLogger } from '@lib/observability';
-import { defineCommand, defineStore } from '@lib/state-next';
+import { defineCommand, defineStore } from '@lib/state';
 import type { Navigator } from '@solidjs/router';
 import { requestCompose, requestEncode } from '../decoder/connection';
 import { $decoder } from '../decoder/decoder';

@@ -1,6 +1,6 @@
 import { createEffect, createMemo, Show, type Component } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import type { SiteHeaderCrumb } from '@lib/shell';
 import { Button, LinkButton } from '@lib/ui';
 import IconPencil from 'virtual:icons/mdi/pencil-outline';

@@ -4,7 +4,7 @@ import { createRouter } from '@solidjs/router';
 import { fileRoutes } from '@solidjs/router/fs';
 import { pageRoutes } from 'virtual:file-routes';
 import { Loading, onSettled } from 'solid-js';
-import { EffectsRoot, ErrorBoundary } from '@lib/effects-next/solid';
+import { EffectsRoot, ErrorBoundary } from '@lib/effects/solid';
 import { installServiceWorker } from '@lib/service-worker/client';
 import { ErrorBoundaryFallback } from '@lib/shell';
 import { Branding } from '@lib/shell/branding';

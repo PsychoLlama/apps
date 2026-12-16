@@ -1,6 +1,6 @@
 import { onSettled, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction, useClientValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { Flex, IconButton, Slider } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';

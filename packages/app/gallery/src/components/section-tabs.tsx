@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '@lib/ui';
 import type { GalleryListing, GallerySection } from '@lib/gallery';
 import { $gallery, $sectionSelected, FIRST_SECTION } from '../state';

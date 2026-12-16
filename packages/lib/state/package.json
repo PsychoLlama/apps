@@ -1,9 +1,9 @@
 {
-  "name": "@lib/state-next",
+  "name": "@lib/state",
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "The Solid 2 rebuild of `@lib/state`, on `@lib/effects-next`. Replaces it once apps migrate.",
+  "description": "Stores, cells, and commands as `@lib/effects` plans.",
   "license": "MIT",
   "sideEffects": false,
   "exports": {
@@ -14,7 +14,7 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
-    "@lib/effects-next": "workspace:*"
+    "@lib/effects": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "catalog:solid2"

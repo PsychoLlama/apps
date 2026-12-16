@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { AlertDialog, Button, Flex, Text } from '@lib/ui';
 import { $removeDevice } from '../effects';
 import { $feed, $removal, $removalAsked, deviceLabel } from '../state';

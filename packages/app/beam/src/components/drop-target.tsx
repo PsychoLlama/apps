@@ -1,5 +1,5 @@
 import { onSettled, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Flex, Text } from '@lib/ui';
 import IconDrop from 'virtual:icons/mdi/tray-arrow-down';
 import { $shareFiles, $shareItem } from '../effects';

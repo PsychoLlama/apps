@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js';
-import { reactive, seq, task } from '@lib/effects-next';
+import { reactive, seq, task } from '@lib/effects';
 import {
   environment,
   readEnvironment,

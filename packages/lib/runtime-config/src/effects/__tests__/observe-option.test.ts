@@ -1,5 +1,5 @@
-import { task } from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { task } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import { readEnvironment, subscribe } from '../../config';
 import type * as Config from '../../config';
 import { defineConfig } from '../../define-config';

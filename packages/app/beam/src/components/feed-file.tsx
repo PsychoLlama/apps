@@ -1,6 +1,6 @@
 import type { SharedFile } from '@crate/beam';
 import { createEffect, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Flex, IconButton, Progress, Text } from '@lib/ui';
 import IconDownload from 'virtual:icons/mdi/download';
 import IconFile from 'virtual:icons/mdi/file-outline';

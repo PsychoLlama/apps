@@ -1,6 +1,6 @@
 import type { Group } from '@crate/beam';
 import { useNavigate } from '@solidjs/router';
-import { useAction } from '@lib/effects-next/solid';
+import { useAction } from '@lib/effects/solid';
 import { Button, Callout, Flex, Text } from '@lib/ui';
 import { $leaveGroup } from '../effects';
 

@@ -1,5 +1,5 @@
 import { Match, onCleanup, Show, Switch, type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { CameraSession } from './camera/camera-session';
 import { Landing } from './landing';
 import { ReaderError } from './reader-error';

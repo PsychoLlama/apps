@@ -3,7 +3,7 @@ import {
   defineCommand,
   defineStore,
   type WritableStore,
-} from '@lib/state-next';
+} from '@lib/state';
 import type { IconEntry, IconRef } from '../icons';
 import { encodeIconRef } from '../icons';
 import type { PaletteName } from '../palette';

@@ -1,6 +1,6 @@
 import { flush, type Setter, type StoreSetter } from 'solid-js';
-import { seq, task, type Plan } from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { seq, task, type Plan } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import { createCell, defineCell } from '../cell';
 import { defineCommand } from '../command';
 import { defineExtension } from '../extension';

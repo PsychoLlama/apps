@@ -1,6 +1,6 @@
 import { createEffect, createRoot, flush, type StoreSetter } from 'solid-js';
-import { constant, seq, type Task } from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { constant, seq, type Task } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import { InvalidTargetError } from '../errors';
 import {
   defineStore,

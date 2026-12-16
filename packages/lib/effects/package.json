@@ -1,9 +1,9 @@
 {
-  "name": "@lib/effects-next",
+  "name": "@lib/effects",
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "The Solid 2 rebuild of `@lib/effects`. Replaces it once apps migrate.",
+  "description": "Compose tasks into cached, ref-counted effect graphs.",
   "license": "MIT",
   "sideEffects": false,
   "exports": {

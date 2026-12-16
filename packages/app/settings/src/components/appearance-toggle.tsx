@@ -1,4 +1,4 @@
-import { useAction, useClientValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { Flex, IconButton, Text, Tooltip } from '@lib/ui';
 import type { ColorSchemeId, ColorSchemeOption } from '@lib/theme/constants';
 import {

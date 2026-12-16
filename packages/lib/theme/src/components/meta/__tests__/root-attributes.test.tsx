@@ -3,7 +3,7 @@ import { flush } from 'solid-js';
 import {
   createTestController,
   type TestController,
-} from '@lib/effects-next/testing';
+} from '@lib/effects/testing';
 import { $setAppearance } from '../../../behavior/appearance';
 import { $setMotion } from '../../../behavior/motion';
 import { $setTheme } from '../../../behavior/theme';

@@ -1,6 +1,6 @@
 import { createEffect, For, Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Flex, Link, Text } from '@lib/ui';
 import IconChevronRight from 'virtual:icons/mdi/chevron-right';
 import { $createGroup } from '../effects';

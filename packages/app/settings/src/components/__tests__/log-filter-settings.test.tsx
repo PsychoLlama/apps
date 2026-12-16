@@ -1,7 +1,7 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { reactive, withTeardown } from '@lib/effects-next';
-import { createTestController } from '@lib/effects-next/testing';
+import { reactive, withTeardown } from '@lib/effects';
+import { createTestController } from '@lib/effects/testing';
 import { environment, reset, updateConfig } from '@lib/runtime-config';
 import type * as RuntimeConfig from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';

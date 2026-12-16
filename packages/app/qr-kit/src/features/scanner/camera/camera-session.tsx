@@ -1,5 +1,5 @@
 import { Show, type Component } from 'solid-js';
-import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import {
   $camera,
   $liveCamera,

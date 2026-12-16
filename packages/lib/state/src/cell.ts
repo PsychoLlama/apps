@@ -1,5 +1,5 @@
 import { createSignal, type NoFn, type Setter } from 'solid-js';
-import { reactive, task, type Reactive, type Task } from '@lib/effects-next';
+import { reactive, task, type Reactive, type Task } from '@lib/effects';
 import { InvalidTargetError } from './errors';
 
 declare const CELL: unique symbol;
@@ -8,7 +8,7 @@ declare const CELL: unique symbol;
  * One reactive value, for state that is not an object. A plan that
  * produces a cell is a target for `defineCommand` and `defineExtension`.
  *
- * A cell is a reactive value of `@lib/effects-next`, so nobody handles
+ * A cell is a reactive value of `@lib/effects`, so nobody handles
  * it directly: a component reads the value through the hooks, and a step
  * that depends on it, or a test, is given its accessor.
  */

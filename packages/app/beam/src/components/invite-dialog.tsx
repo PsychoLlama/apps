@@ -1,5 +1,5 @@
 import { createEffect, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Dialog, Flex, TextField } from '@lib/ui';
 import { $feed, $invite, $inviteClosed } from '../state';
 import { QrCode } from './qr-code';

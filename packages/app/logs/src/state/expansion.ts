@@ -1,4 +1,4 @@
-import { defineCommand, defineStore } from '@lib/state-next';
+import { defineCommand, defineStore } from '@lib/state';
 
 /** Which log entries are open, by log id. */
 export interface ExpansionState {

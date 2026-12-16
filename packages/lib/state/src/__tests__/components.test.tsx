@@ -1,6 +1,6 @@
 import { flush } from 'solid-js';
 import { render, type JSX } from '@solidjs/web';
-import { EffectsRoot, useAction, useValue } from '@lib/effects-next/solid';
+import { EffectsRoot, useAction, useValue } from '@lib/effects/solid';
 import { defineCell, defineCommand, defineStore } from '../index';
 
 /** What the store under test holds. */
