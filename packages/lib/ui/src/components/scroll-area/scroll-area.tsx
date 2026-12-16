@@ -681,7 +681,6 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
     if (event.button !== 0) return;
     const target = event.currentTarget as HTMLDivElement;
 
-    // eslint-disable-next-line solid/reactivity -- false positive: the drag intentionally binds to the viewport it started on
     const viewport = viewportEl();
     if (!viewport) return;
     target.setPointerCapture(event.pointerId);

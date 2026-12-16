@@ -5,7 +5,7 @@ import { includeIgnoreFile } from '@eslint/config-helpers';
 import eslint from '@eslint/js';
 import json from '@eslint/json';
 import importPlugin from 'eslint-plugin-import';
-import solid from 'eslint-plugin-solid/configs/typescript';
+import solid from 'eslint-plugin-solid/configs/v2';
 import tseslint from 'typescript-eslint';
 import customRules from '@dev/eslint-plugin';
 
@@ -81,9 +81,6 @@ export default [
           customReactiveFunctions: [
             // `@lib/effects` tasks hand signals to the graph through it.
             'reactive',
-
-            // Solid 2's `dynamic` tracks the source it is handed.
-            'dynamic',
           ],
         },
       ],
