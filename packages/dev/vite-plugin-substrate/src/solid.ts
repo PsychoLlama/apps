@@ -70,21 +70,13 @@ export const solidStart = (): PluginOption => [
     },
     babel: { plugins: [eraseOverloadSignatures()] },
   }),
-  appSolid2(),
+  appBuild(),
 ];
 
-/**
- * Resolve the router and the head tags from the app, whoever imports
- * them, as Solid's plugin already does for Solid itself.
- *
- * Workspace libraries are consumed as source and still depend on the
- * Solid 1 releases themselves.
- */
-const appSolid2 = (): Plugin => ({
-  name: 'substrate:app-solid-2',
+/** What an app build needs beyond Solid's start mode. */
+const appBuild = (): Plugin => ({
+  name: 'substrate:app-build',
   config: () => ({
-    resolve: { dedupe: ['@solidjs/router', '@solidjs/meta'] },
-
     // One set of plugins for the client and the server build. Plugins
     // that carry something from one build to the
     // other, such as the prerenderer, depend on it.
