@@ -6,7 +6,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 - `substrate()`: drop the Babel pass that erases overload signatures (`@dev/babel-plugin-erase-overload-signatures`) once Solid 2's refresh handles them or components stop using them.
 - Prerender errors: revisit how a page that errors fails the build (`@dev/vite-plugin-prerender`'s `watchErrors`, `watchSolidErrors`, `productionErrorBoundary: false`, and the server-side rethrow in `@lib/effects`'s `ErrorBoundary`), since Solid 2's plugin has its own error handling that may make some of it obsolete.
-- `.github/renovate.json`: remove `"enabled": false`, which pauses Renovate so its lockfile changes stop conflicting with migration branches.
 
 ## Packages
 
