@@ -13,10 +13,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `.github/renovate.json`: remove `"enabled": false`, which pauses Renovate so its lockfile changes stop conflicting with migration branches.
 - `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one, remove the Solid 1 entries, and drop the `@1` from the `solid-js` and `@solidjs/router` overrides and the `@0` from `@solidjs/meta`'s.
 
-## Tests
-
-- `@lib/effects`: replace its standalone Vitest config with the shared presets.
-
 ## Packages
 
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.

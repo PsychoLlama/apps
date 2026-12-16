@@ -1165,6 +1165,9 @@ importers:
 
   packages/lib/effects:
     devDependencies:
+      '@dev/vitest-config':
+        specifier: workspace:*
+        version: link:../../dev/vitest-config
       '@solidjs/vite-plugin':
         specifier: catalog:solid2
         version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
@@ -1370,9 +1373,9 @@ importers:
         specifier: workspace:*
         version: link:../effects
     devDependencies:
-      '@solidjs/vite-plugin':
-        specifier: catalog:solid2
-        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.5(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      '@dev/vitest-config':
+        specifier: workspace:*
+        version: link:../../dev/vitest-config
       '@solidjs/web':
         specifier: catalog:solid2
         version: 2.0.5(solid-js@2.0.5)
