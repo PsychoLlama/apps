@@ -4,7 +4,6 @@
  * app's own name instead of hard-coding the launcher's.
  */
 
-import { assert } from '@lib/assert';
 import { useContext, createContext } from 'solid-js';
 
 /** Standard fields every app hands the shell. */
@@ -13,7 +12,7 @@ export interface AppConfig {
   name: string;
 }
 
-const AppContext = createContext<AppConfig | null>(null);
+const AppContext = createContext<AppConfig>();
 
 /**
  * Provide the app's config to every shell component beneath it. Read
@@ -22,9 +21,4 @@ const AppContext = createContext<AppConfig | null>(null);
 export const AppProvider = AppContext;
 
 /** Read the config from the nearest `<AppProvider>`. */
-export const useAppConfig = (): AppConfig => {
-  const config = useContext(AppContext);
-  assert(config, 'Shell component rendered outside of <AppProvider>.');
-
-  return config;
-};
+export const useAppConfig = (): AppConfig => useContext(AppContext);

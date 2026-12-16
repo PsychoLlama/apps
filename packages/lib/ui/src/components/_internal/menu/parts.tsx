@@ -8,7 +8,7 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { Match, Show, Switch, omit } from 'solid-js';
+import { Match, Show, Switch, omit, useContext } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import IconCheck from 'virtual:icons/mdi/check-bold';
 import IconMinus from 'virtual:icons/mdi/minus-thick';
@@ -17,11 +17,7 @@ import {
   type RequiredTestIdProps,
   type TestIdProps,
 } from '../../../props/test-id';
-import {
-  MenuRadioContext,
-  useMenuContext,
-  useMenuRadioContext,
-} from './context';
+import { MenuRadioContext, MenuContext } from './context';
 import { NO_SCROLL } from './navigation';
 import * as css from './menu.css';
 
@@ -108,7 +104,7 @@ const ItemImpl = (props: ItemImplProps) => {
     'testId',
   );
 
-  const menu = useMenuContext();
+  const menu = useContext(MenuContext);
   const Tag = dynamic(useFloatingTag, { static: true });
 
   // Whether the press began on this item. One that began elsewhere —
@@ -339,7 +335,7 @@ export interface MenuRadioItemProps extends ItemOwnProps {
 /** One choice in a radio group. */
 export const MenuRadioItem = (props: MenuRadioItemProps) => {
   const rest = omit(props, 'value', 'onSelect');
-  const group = useMenuRadioContext();
+  const group = useContext(MenuRadioContext);
   const checked = () => group.value() === props.value;
 
   return (

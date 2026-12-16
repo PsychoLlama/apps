@@ -1,7 +1,7 @@
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
-import { useTabsContext } from './context';
+import { TabsContext } from './context';
 import * as css from './tabs.css';
 
 /** `TabsContent` props. Always renders a `<div role="tabpanel">`. */
@@ -20,7 +20,7 @@ export interface TabsContentProps
  * effects don't run in the background.
  */
 export const TabsContent: ParentComponent<TabsContentProps> = (props) => {
-  const ctx = useTabsContext();
+  const ctx = useContext(TabsContext);
   const rest = omit(props, ...testIdPropKeys, 'value', 'class', 'children');
 
   const isActive = () => ctx.value() === props.value;

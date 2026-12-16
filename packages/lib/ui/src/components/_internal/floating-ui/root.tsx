@@ -1,7 +1,13 @@
-import { createSignal, untrack, type Accessor, omit } from 'solid-js';
+import {
+  createSignal,
+  untrack,
+  type Accessor,
+  omit,
+  useContext,
+} from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import { type TestIdProps } from '../../../props/test-id';
-import { FloatingContext, useFloatingContext } from './context';
+import { FloatingContext } from './context';
 import { type TetherState } from './tether/use-tether';
 import * as css from './root.css';
 
@@ -10,7 +16,7 @@ import * as css from './root.css';
  * {@link FloatingRoot} positions against. Throws outside a root.
  */
 export const useAnchorElement = (): Accessor<HTMLElement | undefined> =>
-  useFloatingContext().anchor;
+  useContext(FloatingContext).anchor;
 
 /** How the root wrapper participates in the surrounding flow. */
 export type FloatingRootDisplay = 'block' | 'inline';
@@ -41,7 +47,7 @@ const TAG_BY_DISPLAY: Record<FloatingRootDisplay, FloatingTag> = {
  * A plain value: the root settles on its element when it mounts.
  */
 export const useFloatingTag = (): FloatingTag =>
-  TAG_BY_DISPLAY[useFloatingContext().display];
+  TAG_BY_DISPLAY[useContext(FloatingContext).display];
 
 /**
  * Props for the root of a floating primitive.

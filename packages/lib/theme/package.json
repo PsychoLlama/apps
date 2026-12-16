@@ -29,10 +29,12 @@
     "@vanilla-extract/css": "catalog:"
   },
   "peerDependencies": {
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   },
   "devDependencies": {
     "@dev/vitest-config": "workspace:*",
-    "@solidjs/testing-library": "catalog:"
+    "@solidjs/testing-library": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2"
   }
 }

@@ -28,10 +28,12 @@
   },
   "devDependencies": {
     "@lib/gallery": "workspace:*",
+    "@solidjs/web": "catalog:solid2",
     "@vanilla-extract/dynamic": "catalog:",
     "solid-js": "catalog:solid2"
   },
   "peerDependencies": {
+    "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   }
 }

@@ -166,7 +166,7 @@ describe('FloatingRoot', () => {
       renderFailure(() => (
         <FloatingWindow testId="box">content</FloatingWindow>
       )),
-    ).toMatch(/outside of <FloatingRoot>/);
+    ).toMatch(/has no provider/);
   });
 
   it('refuses a second window in the same root', () => {
@@ -253,9 +253,7 @@ describe('useTetherState', () => {
     // window says, and would pass for it.
     const Readout = () => <span>{useTetherState()()?.side()}</span>;
 
-    expect(renderFailure(() => <Readout />)).toMatch(
-      /outside of <FloatingRoot>/,
-    );
+    expect(renderFailure(() => <Readout />)).toMatch(/has no provider/);
   });
 });
 

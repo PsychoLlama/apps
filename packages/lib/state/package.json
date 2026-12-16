@@ -20,7 +20,7 @@
     "solid-js": "catalog:solid2"
   },
   "devDependencies": {
-    "@solidjs/vite-plugin": "catalog:solid2",
+    "@dev/vitest-config": "workspace:*",
     "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   }

@@ -1,3 +1,1 @@
-import { browserConfig } from '@dev/vitest-config/browser';
-
-export default browserConfig(2);
+export { default } from '@dev/vitest-config/browser';

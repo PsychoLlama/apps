@@ -28,7 +28,12 @@
  * @see https://www.radix-ui.com/themes/docs/components/checkbox-group
  */
 
-import { type Component, type ParentComponent, omit } from 'solid-js';
+import {
+  type Component,
+  type ParentComponent,
+  omit,
+  useContext,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import type { MarginProps } from '../../props/margin';
@@ -44,7 +49,6 @@ import Checkbox, {
 import Flex from '../flex/flex';
 import {
   CheckboxGroupContext,
-  useCheckboxGroupContext,
   type CheckboxGroupContextValue,
 } from './context';
 
@@ -178,7 +182,7 @@ export interface CheckboxGroupItemProps extends Omit<
 
 /** A single checkbox inside a `CheckboxGroupRoot`. */
 export const CheckboxGroupItem: Component<CheckboxGroupItemProps> = (props) => {
-  const ctx = useCheckboxGroupContext();
+  const ctx = useContext(CheckboxGroupContext);
   const rest = omit(props, 'value', 'disabled', 'required');
 
   return (

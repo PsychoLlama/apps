@@ -43,6 +43,7 @@ import {
   type ParentComponent,
   createEffect,
   omit,
+  useContext,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -59,7 +60,6 @@ import {
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   SegmentedControlContext,
-  useSegmentedControlContext,
   type SegmentedControlContextValue,
 } from './context';
 import * as css from './segmented-control.css';
@@ -260,7 +260,7 @@ export interface SegmentedControlItemProps
 export const SegmentedControlItem: ParentComponent<
   SegmentedControlItemProps
 > = (props) => {
-  const ctx = useSegmentedControlContext();
+  const ctx = useContext(SegmentedControlContext);
   const rest = omit(
     props,
     ...testIdPropKeys,

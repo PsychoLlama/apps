@@ -8,19 +8,17 @@
  */
 
 import { defineConfig, mergeConfig, type ViteUserConfig } from 'vitest/config';
-import { sharedConfig, type SolidVersion } from './shared.ts';
+import { sharedConfig } from './shared.ts';
 
-/** The unit suite for one version of Solid. */
-export const unitConfig = (solidVersion: SolidVersion): ViteUserConfig =>
-  mergeConfig(
-    sharedConfig(solidVersion),
-    defineConfig({
-      test: {
-        name: solidVersion === 1 ? 'unit' : 'unit:solid2',
-        environment: 'jsdom',
-        include: ['src/**/*.test.{ts,tsx}'],
-      },
-    }),
-  );
+const unitConfig: ViteUserConfig = mergeConfig(
+  sharedConfig,
+  defineConfig({
+    test: {
+      name: 'unit',
+      environment: 'jsdom',
+      include: ['src/**/*.test.{ts,tsx}'],
+    },
+  }),
+);
 
-export default unitConfig(1);
+export default unitConfig;

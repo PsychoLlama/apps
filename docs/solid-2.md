@@ -13,24 +13,11 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `.github/renovate.json`: remove `"enabled": false`, which pauses Renovate so its lockfile changes stop conflicting with migration branches.
 - `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one, remove the Solid 1 entries, and drop the `@1` from the `solid-js` and `@solidjs/router` overrides and the `@0` from `@solidjs/meta`'s.
 
-## Tests
-
-- `@dev/vitest-config`: delete the `unit-dual` and `browser-dual` presets and `resolveSolid2`, and move its Solid 2 dev dependencies to the packages that use them.
-- `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig`, `unitConfig` and `browserConfig`, and turn Vitest's typecheck back on unconditionally.
-- `@lib/effects`: replace its standalone Vitest config with the shared presets.
-
-## Types
-
-- Delete `tsconfig.solid2.json` at the root and in each package, moving `jsxImportSource: "@solidjs/web"` into `tsconfig.json`.
-- Delete every `typecheck:solid2` script and the turbo task of the same name.
-- `@dev/vite-plugin-substrate`: fold `types.solid2.d.ts` into `types.d.ts` and drop the `./types-solid2` export.
-
 ## Packages
 
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
 - `@lib/ui`'s `native` link prop: revisit whether `Link` and `LinkButton` still need it, its scheme inference and its `rel="external"`, since router 2 already leaves `mailto:`, `tel:` and `sms:` alone and only same-origin `blob:` links need to opt out.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
-- `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/ui`'s `defaults`: revisit whether a helper that lays getters over props is the right way to give a prop a fallback on Solid 2, which was carried over from the Solid 1 compatibility layer and not designed for it.
 - Banned Solid primitives: revisit the set the `no-restricted-imports` lint rule covers, which still names `createResource` and `solid-js/store` and misses the `createStore` that Solid 2 exports from `solid-js`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).

@@ -30,6 +30,7 @@ import {
   type ParentComponent,
   createEffect,
   omit,
+  useContext,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -42,11 +43,7 @@ import { type SkeletonProps } from '../../props/skeleton';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import Flex from '../flex/flex';
 import Text from '../text/text';
-import {
-  RadioGroupContext,
-  useRadioGroupContext,
-  type RadioGroupContextValue,
-} from './context';
+import { RadioGroupContext, type RadioGroupContextValue } from './context';
 import * as css from './radio-group.css';
 
 /** Visual size on a 1–3 scale. */
@@ -236,7 +233,7 @@ export interface RadioGroupItemProps
 
 /** Single radio inside a `RadioGroupRoot`. */
 export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (props) => {
-  const ctx = useRadioGroupContext();
+  const ctx = useContext(RadioGroupContext);
   const rest = omit(
     props,
     ...testIdPropKeys,

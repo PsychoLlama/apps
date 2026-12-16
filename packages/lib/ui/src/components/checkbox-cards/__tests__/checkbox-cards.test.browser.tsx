@@ -452,6 +452,6 @@ describe('CheckboxCards', () => {
   it('throws when an item is rendered outside CheckboxCardsRoot', () => {
     expect(
       renderFailure(() => <CheckboxCardsItem testId="lone" value="a" />),
-    ).toMatch(/outside of <CheckboxCardsRoot>/);
+    ).toMatch(/has no provider/);
   });
 });

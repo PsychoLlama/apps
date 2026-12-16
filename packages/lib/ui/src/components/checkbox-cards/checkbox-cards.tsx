@@ -34,7 +34,7 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
@@ -59,7 +59,6 @@ import { bindMultiSelectItem } from '../_internal/checkbox-multi-select';
 import Checkbox from '../checkbox/checkbox';
 import {
   CheckboxCardsContext,
-  useCheckboxCardsContext,
   type CheckboxCardsContextValue,
 } from './context';
 import * as css from './checkbox-cards.css';
@@ -253,7 +252,7 @@ export interface CheckboxCardsItemProps extends RequiredTestIdProps {
 export const CheckboxCardsItem: ParentComponent<CheckboxCardsItemProps> = (
   props,
 ) => {
-  const ctx = useCheckboxCardsContext();
+  const ctx = useContext(CheckboxCardsContext);
 
   const labelClassName = () => [
     css.item,

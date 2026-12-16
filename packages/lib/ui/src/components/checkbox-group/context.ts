@@ -7,8 +7,7 @@
  * its own `value` and optional `disabled`.
  */
 
-import { assert } from '@lib/assert';
-import { useContext, type Accessor, createContext } from 'solid-js';
+import { type Accessor, createContext } from 'solid-js';
 import type { MultiSelectState } from '../_internal/checkbox-multi-select';
 import type {
   CheckboxColor,
@@ -22,11 +21,4 @@ export interface CheckboxGroupContextValue extends MultiSelectState {
   color: Accessor<CheckboxColor>;
 }
 
-export const CheckboxGroupContext =
-  createContext<CheckboxGroupContextValue | null>(null);
-
-export const useCheckboxGroupContext = (): CheckboxGroupContextValue => {
-  const ctx = useContext(CheckboxGroupContext);
-  assert(ctx, '<CheckboxGroupItem> rendered outside of <CheckboxGroupRoot>.');
-  return ctx;
-};
+export const CheckboxGroupContext = createContext<CheckboxGroupContextValue>();

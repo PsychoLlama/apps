@@ -405,6 +405,6 @@ describe('RadioGroup', () => {
   it('throws when an item is rendered outside RadioGroupRoot', () => {
     expect(
       renderFailure(() => <RadioGroupItem testId="lone" value="a" />),
-    ).toMatch(/outside of <RadioGroupRoot>/);
+    ).toMatch(/has no provider/);
   });
 });
