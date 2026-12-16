@@ -1,3 +1,3 @@
 {
-  "extends": "../../../tsconfig.solid2.json"
+  "extends": "../../../tsconfig.web.json"
 }

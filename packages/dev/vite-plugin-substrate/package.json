@@ -7,8 +7,7 @@
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
-    "./types": "./src/types.d.ts",
-    "./types-solid2": "./src/types.solid2.d.ts"
+    "./types": "./src/types.d.ts"
   },
   "scripts": {
     "typecheck": "tsc"

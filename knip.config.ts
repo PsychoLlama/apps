@@ -37,9 +37,8 @@ const config: KnipConfig = {
         // the root itself.
         '@iconify/json',
 
-        // Named by `tsconfig.solid2.json` as the JSX import source. It
-        // resolves through that file's `paths`, to the Solid 2 that
-        // `@dev/vitest-config` owns.
+        // Named by `tsconfig.web.json` as the JSX import source. Each
+        // package that renders JSX declares it; the root does not.
         '@solidjs/web',
       ],
     },
@@ -229,9 +228,10 @@ const config: KnipConfig = {
         '@vitest/browser',
         '@iconify/json',
 
-        // Solid 2's testing library, router and meta. Packages that run
-        // on both Solid versions import them by name, and `resolveSolid2`
-        // points them at these copies.
+        // Solid 2, its testing library, router and meta. Packages that
+        // run on both Solid versions import them by name, and
+        // `resolveSolid2` points them at these copies.
+        'solid-js',
         '@solidjs/testing-library',
         '@solidjs/router',
         '@solidjs/meta',

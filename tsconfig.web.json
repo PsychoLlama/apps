@@ -3,6 +3,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "customConditions": ["browser"],
+    "jsxImportSource": "@solidjs/web",
     "types": [
       "@dev/vite-plugin-substrate/types",
       "vitest/globals",

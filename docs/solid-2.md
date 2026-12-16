@@ -19,11 +19,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@dev/vitest-config`: drop the `solidVersion` parameter from `sharedConfig`, `unitConfig` and `browserConfig`, and turn Vitest's typecheck back on unconditionally.
 - `@lib/effects`: replace its standalone Vitest config with the shared presets.
 
-## Types
-
-- Delete `tsconfig.solid2.json` at the root and in each package, moving `jsxImportSource: "@solidjs/web"` into `tsconfig.json`.
-- `@dev/vite-plugin-substrate`: fold `types.solid2.d.ts` into `types.d.ts` and drop the `./types-solid2` export.
-
 ## Packages
 
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
