@@ -1,4 +1,10 @@
-import { createEffect, onCleanup, type Accessor, useContext } from 'solid-js';
+import {
+  createEffect,
+  onCleanup,
+  untrack,
+  useContext,
+  type Accessor,
+} from 'solid-js';
 import { assert } from '@lib/assert';
 import { FloatingContext } from '../context';
 import { useAutoUpdate } from './use-auto-update';
@@ -125,7 +131,10 @@ export const useTether = (inputs: TetherInputs): void => {
     { defer: true },
   );
 
-  assert(!published(), 'A <FloatingRoot> holds at most one <FloatingWindow>.');
+  assert(
+    !untrack(published),
+    'A <FloatingRoot> holds at most one <FloatingWindow>.',
+  );
 
   publish({
     side: computePosition.side,

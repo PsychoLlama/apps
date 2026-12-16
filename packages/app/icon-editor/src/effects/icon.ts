@@ -13,7 +13,7 @@ import {
 } from '../icons';
 import {
   $editor,
-  $iconEntries,
+  $packCache,
   $iconResolveStarted,
   $iconResolved,
   $picker,
@@ -83,7 +83,7 @@ const resolveWith = seq([
 const paramInputs = gather([
   $packIndex,
   $editor,
-  $iconEntries,
+  $packCache,
   $loadManifest,
   $loadPage,
   resolveWith,
@@ -100,7 +100,7 @@ const paramInputs = gather([
 export const $resolveIconParam = seq([
   paramInputs,
   task(
-    ([packs, editor, entries, loadManifest, loadPage, resolve]: ValueOf<
+    ([packs, editor, cache, loadManifest, loadPage, resolve]: ValueOf<
       typeof paramInputs
     >) =>
       async (param: string | undefined): Promise<void> => {
@@ -126,7 +126,7 @@ export const $resolveIconParam = seq([
           const pageUrl = manifest.pages[pageIndexFor(manifest, position)];
           await loadPage({ packId: pack.id, pageUrl });
 
-          return buildIconRef(entries(), pack, manifest, target.name);
+          return buildIconRef(cache().entries, pack, manifest, target.name);
         });
       },
   ),
@@ -137,7 +137,7 @@ const rollIndex = (count: number): number => Math.floor(Math.random() * count);
 const randomizeInputs = gather([
   $packIndex,
   $picker,
-  $iconEntries,
+  $packCache,
   $loadManifest,
   $loadPage,
   resolveWith,
@@ -152,7 +152,7 @@ const randomizeInputs = gather([
 export const $randomizeIcon = seq([
   randomizeInputs,
   task(
-    ([packs, picker, entries, loadManifest, loadPage, resolve]: ValueOf<
+    ([packs, picker, cache, loadManifest, loadPage, resolve]: ValueOf<
       typeof randomizeInputs
     >) =>
       async (): Promise<void> => {
@@ -173,7 +173,7 @@ export const $randomizeIcon = seq([
           if (names.length === 0) return undefined;
 
           return buildIconRef(
-            entries(),
+            cache().entries,
             pack,
             manifest,
             names[rollIndex(names.length)],

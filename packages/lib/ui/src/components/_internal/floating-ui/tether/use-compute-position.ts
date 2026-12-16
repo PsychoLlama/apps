@@ -2,6 +2,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  untrack,
   type Accessor,
   createEffect,
 } from 'solid-js';
@@ -147,8 +148,9 @@ export const useComputePosition = (
     );
   });
 
+  // Whatever the inputs are when it's asked: callers decide when.
   const compute = async () => {
-    const current = measurementInputs();
+    const current = untrack(measurementInputs);
 
     if (!current) return;
 

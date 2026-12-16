@@ -1,6 +1,6 @@
 import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
-import { $iconEntries, $picker, entryKey } from '../../state';
+import { $packCache, $picker, entryKey } from '../../state';
 import {
   $loadManifest,
   $loadMissingPackData,
@@ -40,19 +40,29 @@ describe('$packIndex', () => {
 });
 
 describe('$loadManifest', () => {
-  it('lands the manifest, marking it requested first', async () => {
+  it('lands the manifest', async () => {
     serveAssets();
     await using effects = createTestController();
     const picker = effects.run($picker);
     const loadManifest = effects.run($loadManifest);
 
-    const pending = loadManifest(samplePack);
-    flush();
-    expect(picker.requested).toEqual({ mdi: [MANIFEST_URL] });
-
-    await expect(pending).resolves.toEqual(sampleManifest);
+    await expect(loadManifest(samplePack)).resolves.toEqual(sampleManifest);
     flush();
     expect(picker.manifests).toEqual({ mdi: sampleManifest });
+  });
+
+  it('shares one request between callers asking at once', async () => {
+    const fetch = serveAssets();
+    await using effects = createTestController();
+    const loadManifest = effects.run($loadManifest);
+
+    const manifests = await Promise.all([
+      loadManifest(samplePack),
+      loadManifest(samplePack),
+    ]);
+
+    expect(manifests).toEqual([sampleManifest, sampleManifest]);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('skips the fetch once the manifest is in state', async () => {
@@ -82,13 +92,13 @@ describe('$loadPage', () => {
   it('lands a chunk’s bodies in the entry cache', async () => {
     serveAssets();
     await using effects = createTestController();
-    const entries = effects.run($iconEntries);
+    const cache = effects.run($packCache);
     const loadPage = effects.run($loadPage);
 
     await loadPage({ packId: 'mdi', pageUrl: PAGE_URLS[0] });
 
     flush();
-    expect([...entries().keys()]).toEqual([
+    expect([...cache().entries.keys()]).toEqual([
       entryKey('mdi', 'cog'),
       entryKey('mdi', 'home'),
     ]);
@@ -122,7 +132,7 @@ describe('$loadMissingPackData', () => {
   it('loads every missing chunk', async () => {
     serveAssets();
     await using effects = createTestController();
-    const entries = effects.run($iconEntries);
+    const cache = effects.run($packCache);
     const loadMissing = effects.run($loadMissingPackData);
 
     await loadMissing({
@@ -130,6 +140,6 @@ describe('$loadMissingPackData', () => {
       pages: PAGE_URLS.map((pageUrl) => ({ packId: 'mdi', pageUrl })),
     });
 
-    expect(entries().size).toBe(3);
+    expect(cache().entries.size).toBe(3);
   });
 });

@@ -12,7 +12,7 @@ import type {
 } from '../icons';
 import {
   $manifestLoaded,
-  $packAssetsRequested,
+  $packCache,
   $packsLoaded,
   $pageIngested,
   $picker,
@@ -42,59 +42,69 @@ export const $packIndex = seq([
   }),
 ]);
 
-const manifestInputs = gather([$picker, $packAssetsRequested, $manifestLoaded]);
+const manifestInputs = gather([$picker, $packCache, $manifestLoaded]);
 
 /**
- * Load a pack's manifest — names plus chunk URLs — into `$picker`,
- * fetching only on a miss.
+ * Load a pack's manifest — names plus chunk URLs — into `$picker`.
+ * Fetched once per pack: callers that ask while it's on its way share
+ * the request.
  */
 export const $loadManifest = seq([
   manifestInputs,
-  task(
-    ([picker, packAssetsRequested, manifestLoaded]: ValueOf<
-      typeof manifestInputs
-    >) =>
-      async (pack: IconPackSummary): Promise<IconPackManifest> => {
-        const cached = picker.manifests[pack.id];
-        if (cached) return cached;
+  task(([picker, cache, manifestLoaded]: ValueOf<typeof manifestInputs>) => {
+    // One object for the life of the cell, changed in place.
+    const { manifestRequests } = cache();
 
-        packAssetsRequested(pack.id, [pack.manifestUrl]);
-        const manifest = await fetchJson<IconPackManifest>(pack.manifestUrl);
-        manifestLoaded(manifest);
+    return (pack: IconPackSummary): Promise<IconPackManifest> => {
+      const cached = picker.manifests[pack.id];
+      if (cached) return Promise.resolve(cached);
 
-        return manifest;
-      },
-  ),
+      const pending = manifestRequests.get(pack.id);
+      if (pending) return pending;
+
+      const request = fetchJson<IconPackManifest>(pack.manifestUrl).then(
+        (manifest) => {
+          manifestLoaded(manifest);
+
+          return manifest;
+        },
+      );
+      manifestRequests.set(pack.id, request);
+
+      return request;
+    };
+  }),
 ]);
 
-const pageInputs = gather([$picker, $packAssetsRequested, $pageIngested]);
+const pageInputs = gather([$packCache, $pageIngested]);
 
 /**
- * Load one body chunk into `$iconEntries`, skipped if it has already been
- * asked for. Callers that want a specific icon read it back from there.
+ * Load one body chunk into the entry cache. Fetched once per chunk:
+ * every caller gets the same request, so one that wants a specific icon
+ * can read it back once this settles.
  */
 export const $loadPage = seq([
   pageInputs,
-  task(
-    ([picker, packAssetsRequested, pageIngested]: ValueOf<
-      typeof pageInputs
-    >) => {
-      // Chunks asked for since the store was last read. A write lands at
-      // the next flush, so the ledger there is one step behind a second
-      // caller in the same tick.
-      const asking = new Set<string>();
+  task(([cache, pageIngested]: ValueOf<typeof pageInputs>) => {
+    // One object for the life of the cell, changed in place.
+    const { pageRequests } = cache();
 
-      return async (request: IconPageRequest): Promise<void> => {
-        if (picker.requested[request.packId]?.includes(request.pageUrl)) return;
-        if (asking.has(request.pageUrl)) return;
+    return (request: IconPageRequest): Promise<void> => {
+      const requests =
+        pageRequests.get(request.packId) ?? new Map<string, Promise<void>>();
+      pageRequests.set(request.packId, requests);
 
-        asking.add(request.pageUrl);
-        packAssetsRequested(request.packId, [request.pageUrl]);
-        const entries = await fetchJson<IconEntry[]>(request.pageUrl);
-        pageIngested({ ...request, entries });
-      };
-    },
-  ),
+      const pending = requests.get(request.pageUrl);
+      if (pending) return pending;
+
+      const loading = fetchJson<IconEntry[]>(request.pageUrl).then((entries) =>
+        pageIngested({ ...request, entries }),
+      );
+      requests.set(request.pageUrl, loading);
+
+      return loading;
+    };
+  }),
 ]);
 
 const missingInputs = gather([$loadManifest, $loadPage]);

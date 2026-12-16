@@ -1,4 +1,10 @@
-import { createSignal, onCleanup, type Accessor, createEffect } from 'solid-js';
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  untrack,
+  type Accessor,
+} from 'solid-js';
 
 /** Inputs to {@link useExclusive}. */
 export interface ExclusiveInputs {
@@ -81,7 +87,7 @@ export const useExclusive = (inputs: ExclusiveInputs): Exclusive => {
   // newer one took over must not take the newer one's claim with it,
   // or start the page cooling under it.
   const release = () => {
-    if (holder() === inputs.id) vacate();
+    if (untrack(holder) === inputs.id) vacate();
   };
 
   createEffect(inputs.showing, (showing) => {
@@ -92,7 +98,9 @@ export const useExclusive = (inputs: ExclusiveInputs): Exclusive => {
   createEffect(
     holder,
     (current) => {
-      if (current !== inputs.id && inputs.showing()) inputs.onSuperseded();
+      if (current !== inputs.id && untrack(inputs.showing)) {
+        inputs.onSuperseded();
+      }
     },
     { defer: true },
   );

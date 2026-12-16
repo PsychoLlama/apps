@@ -1,7 +1,7 @@
 import { gather } from '@lib/effects';
 import { $editor, $loading, $rail } from './editor';
 import { $exportPanel } from './export';
-import { $iconEntries, $picker } from './picker';
+import { $packCache, $picker } from './picker';
 
 /**
  * Every store the editor screen owns, held as one. Hold it for the
@@ -13,6 +13,6 @@ export const $editorLifetime = gather([
   $loading,
   $rail,
   $picker,
-  $iconEntries,
+  $packCache,
   $exportPanel,
 ]);

@@ -1,4 +1,4 @@
-import { createSignal, type Accessor, createEffect } from 'solid-js';
+import { createEffect, createSignal, untrack, type Accessor } from 'solid-js';
 import {
   settleExitMotion,
   snapshotOpenMotion,
@@ -55,7 +55,8 @@ export interface Visibility {
  * while the close's exit motion settles.
  */
 export const createVisibility = (config: VisibilityConfig): Visibility => {
-  const [visible, setVisible] = createSignal(config.open());
+  // Only the starting point: the effect below takes over from here.
+  const [visible, setVisible] = createSignal(untrack(config.open));
 
   let openMotion: OpenMotion = new Set();
 
@@ -69,7 +70,7 @@ export const createVisibility = (config: VisibilityConfig): Visibility => {
       }
 
       // Already at rest: never opened, or settled since. Nothing played.
-      if (!visible() || !element) {
+      if (!untrack(visible) || !element) {
         setVisible(false);
         return;
       }

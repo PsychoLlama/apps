@@ -38,17 +38,8 @@ export interface PickerState {
   manifests: { [packId: string]: IconPackManifest | undefined };
 
   /**
-   * Asset URLs already handed to the fetcher, per pack — the manifest
-   * and any body chunks. The fetch trigger is derived, so it re-fires
-   * whenever the view moves; this is what stops it asking twice for the
-   * same asset. Failures stay recorded rather than clearing, so a broken
-   * asset can't spin in a retry loop.
-   */
-  requested: { [packId: string]: ReadonlyArray<string> | undefined };
-
-  /**
-   * Bumped on every write to {@link $iconEntries}. Readers track this to
-   * pick up new bodies; the `Map` itself stays non-reactive.
+   * Bumped on every write to {@link PackCache.entries}. Readers track
+   * this to pick up new bodies; the `Map` itself stays non-reactive.
    */
   entriesVersion: number;
 }
@@ -80,18 +71,39 @@ export const $picker = defineStore<PickerState>(() => ({
   currentPage: 0,
   packs: undefined,
   manifests: {},
-  requested: {},
   entriesVersion: 0,
 }));
 
+/** What has been fetched, or asked for, on behalf of the packs in residence. */
+export interface PackCache {
+  /**
+   * Resolved icon bodies keyed by `pack:name`. Never proxied — per-tile
+   * reads stay on the bare `Map.get` fast path instead of walking a
+   * tracking node per key, which is the dominant cost when a 500-tile
+   * page re-binds. Writes mutate it in place, and reactivity flows
+   * through `entriesVersion` instead.
+   */
+  entries: Map<string, IconEntry>;
+
+  /** Each pack's manifest request, by pack id. */
+  manifestRequests: Map<string, Promise<IconPackManifest>>;
+
+  /** Each pack's body chunk requests, by pack id and then chunk URL. */
+  pageRequests: Map<string, Map<string, Promise<void>>>;
+}
+
 /**
- * Resolved icon bodies keyed by `pack:name`. A cell, so the `Map` is
- * never proxied — per-tile reads stay on the bare `Map.get` fast path
- * instead of walking a tracking node per key, which is the dominant
- * cost when a 500-tile page re-binds. Writes mutate it in place, and
- * reactivity flows through `entriesVersion` instead.
+ * The fetcher's side of the picker: bodies, and the requests that fetch
+ * them. A request stays on record once made, so every caller shares it
+ * and an asset is fetched once — a failed one included, which keeps a
+ * broken asset from being asked for again and again. A cell, not part
+ * of the store, because nothing renders from it.
  */
-export const $iconEntries = defineCell(() => new Map<string, IconEntry>());
+export const $packCache = defineCell<PackCache>(() => ({
+  entries: new Map(),
+  manifestRequests: new Map(),
+  pageRequests: new Map(),
+}));
 
 /**
  * Insert one entry, skipping keys already cached — overwriting with a
@@ -120,25 +132,27 @@ const insertEntry = (
  */
 const dropInactivePacks = (
   state: PickerState,
-  entries: Map<string, IconEntry>,
+  cache: PackCache,
   activePackId: string,
 ): void => {
   for (const key of Object.keys(state.manifests)) {
     if (key !== activePackId) delete state.manifests[key];
   }
 
-  // The request ledger has to go with the data it describes. Leave it
+  // The requests have to go with the data they fetched. Leave them
   // behind and the dropped pack looks permanently fetched: every asset
-  // marked requested, none of it in state, nothing left to re-ask.
-  for (const key of Object.keys(state.requested)) {
-    if (key !== activePackId) delete state.requested[key];
+  // asked for, none of it in state, nothing left to re-ask.
+  for (const requests of [cache.manifestRequests, cache.pageRequests]) {
+    for (const key of [...requests.keys()]) {
+      if (key !== activePackId) requests.delete(key);
+    }
   }
 
   const prefix = `${activePackId}:`;
   let removed = false;
-  for (const key of [...entries.keys()]) {
+  for (const key of [...cache.entries.keys()]) {
     if (key.startsWith(prefix)) continue;
-    entries.delete(key);
+    cache.entries.delete(key);
     removed = true;
   }
   if (removed) state.entriesVersion += 1;
@@ -151,14 +165,14 @@ const dropInactivePacks = (
  */
 export const openPack = (
   state: PickerState,
-  entries: Map<string, IconEntry>,
+  cache: PackCache,
   packId: string,
 ): void => {
   state.activePackId = packId;
   state.search = '';
   state.currentPage = 0;
   state.view = 'pack-detail';
-  dropInactivePacks(state, entries, packId);
+  dropInactivePacks(state, cache, packId);
 };
 
 /**
@@ -171,15 +185,15 @@ export const openPack = (
  */
 export const adoptIcon = (
   state: PickerState,
-  entries: Map<string, IconEntry>,
+  cache: PackCache,
   icon: IconRef,
 ): void => {
-  if (icon.pack !== state.activePackId) openPack(state, entries, icon.pack);
+  if (icon.pack !== state.activePackId) openPack(state, cache, icon.pack);
 
   // Seed the body so the grid can render the selected tile even before
   // the pack's own pages load. Must follow the switch — `openPack` drops
   // everything outside the pack it activates.
-  const added = insertEntry(entries, icon.pack, {
+  const added = insertEntry(cache.entries, icon.pack, {
     name: icon.name,
     body: icon.body,
     width: icon.width,
@@ -241,32 +255,6 @@ export const $pageChanged = defineCommand(
 
 // --- Fetched data ---
 
-/** Record asset URLs against a pack, skipping any already there. */
-const markRequested = (
-  state: PickerState,
-  packId: string,
-  urls: ReadonlyArray<string>,
-): void => {
-  const seen = state.requested[packId] ?? [];
-  const fresh = urls.filter((url) => !seen.includes(url));
-  if (fresh.length > 0) state.requested[packId] = [...seen, ...fresh];
-};
-
-/**
- * Assets were handed to the fetcher, as `packId` plus the manifest or
- * chunk URLs now spoken for. Committed *before* the request so the
- * derived trigger sees them as spoken for while they're in flight.
- */
-export const $packAssetsRequested = defineCommand(
-  [$picker],
-  ([, write]) =>
-    (packId: string, urls: ReadonlyArray<string>) => {
-      write((state) => {
-        markRequested(state, packId, urls);
-      });
-    },
-);
-
 /** The pack catalog landed. */
 export const $packsLoaded = defineCommand(
   [$picker],
@@ -295,18 +283,13 @@ export const $manifestLoaded = defineCommand(
  * rather than once per icon.
  */
 export const $pageIngested = defineCommand(
-  [$picker, $iconEntries],
-  ([, write], [entries]) =>
+  [$picker, $packCache],
+  ([, write], [cache]) =>
     (ingest: IconPageResult) => {
       write((state) => {
-        // A chunk pulled in by a resolve never went through the derived
-        // trigger, so record it here too — otherwise the grid would fetch
-        // the same chunk again the first time it displays it.
-        markRequested(state, ingest.packId, [ingest.pageUrl]);
-
         let added = false;
         for (const entry of ingest.entries) {
-          added = insertEntry(entries(), ingest.packId, entry) || added;
+          added = insertEntry(cache().entries, ingest.packId, entry) || added;
         }
         if (added) state.entriesVersion += 1;
       });
@@ -432,11 +415,13 @@ export interface MissingPackData {
 const NOTHING_MISSING: MissingPackData = { manifest: undefined, pages: [] };
 
 /**
- * What the picker still has to fetch: what the view needs, minus what
- * state already holds, minus what's already been asked for. Derived
- * rather than tracked, so every path that moves the active pack, the
- * filter, or the page — user click, deep link, reset — converges on the
- * same answer without each one remembering to kick off its own request.
+ * What the picker's view needs fetched: the manifest while state lacks
+ * it, then the chunks behind the visible tiles. Asking again for one
+ * already asked for is free, since the loaders share each request.
+ * Derived rather than tracked, so every path that moves the active
+ * pack, the filter, or the page — user click, deep link, reset —
+ * converges on the same answer without each one remembering to kick off
+ * its own request.
  */
 export const missingPackDataOf = (
   state: PickerState,
@@ -445,21 +430,13 @@ export const missingPackDataOf = (
   const pack = activePackOf(state);
   if (!pack) return NOTHING_MISSING;
 
-  const requested = state.requested[pack.id] ?? [];
-
-  if (!view.manifest) {
-    return requested.includes(pack.manifestUrl)
-      ? NOTHING_MISSING
-      : { manifest: pack, pages: [] };
-  }
+  if (!view.manifest) return { manifest: pack, pages: [] };
 
   const manifest = view.manifest;
   const pages: IconPageRequest[] = [];
   for (const idx of view.chunks) {
     const pageUrl = manifest.pages[idx];
-    if (pageUrl && !requested.includes(pageUrl)) {
-      pages.push({ packId: manifest.id, pageUrl });
-    }
+    if (pageUrl) pages.push({ packId: manifest.id, pageUrl });
   }
   return { manifest: undefined, pages };
 };

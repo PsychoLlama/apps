@@ -1,9 +1,8 @@
 import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
 import {
-  $iconEntries,
   $manifestLoaded,
-  $packAssetsRequested,
+  $packCache,
   $packSearchChanged,
   $packsLoaded,
   $pageChanged,
@@ -67,7 +66,6 @@ const pickerState = (overrides: Partial<PickerState> = {}): PickerState => ({
   currentPage: 0,
   packs: undefined,
   manifests: {},
-  requested: {},
   entriesVersion: 0,
   ...overrides,
 });
@@ -96,7 +94,7 @@ describe('$packChosen', () => {
   it('drops manifests and bodies that no longer belong to the active pack', async () => {
     await using effects = createTestController();
     const picker = effects.run($picker);
-    const entries = effects.run($iconEntries);
+    const cache = effects.run($packCache);
     const manifestLoaded = effects.run($manifestLoaded);
     const pageIngested = effects.run($pageIngested);
     const packChosen = effects.run($packChosen);
@@ -109,34 +107,21 @@ describe('$packChosen', () => {
 
     flush();
     expect(Object.keys(picker.manifests)).toEqual(['tabler']);
-    expect([...entries().keys()]).toEqual([entryKey('tabler', 'rocket')]);
+    expect([...cache().entries.keys()]).toEqual([entryKey('tabler', 'rocket')]);
   });
 
-  it('drops the request ledger alongside the data, so a revisited pack refetches instead of looking permanently fulfilled', async () => {
+  it('drops the requests alongside the data, so a revisited pack refetches instead of looking permanently fulfilled', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const packAssetsRequested = effects.run($packAssetsRequested);
+    const cache = effects.run($packCache);
     const packChosen = effects.run($packChosen);
 
-    packAssetsRequested('mdi', ['/mdi/manifest.json']);
+    cache().manifestRequests.set('mdi', Promise.resolve(manifest('mdi', [])));
+    cache().pageRequests.set('mdi', new Map());
     packChosen('tabler');
 
     flush();
-    expect(picker.requested).toEqual({});
-  });
-});
-
-describe('$packAssetsRequested', () => {
-  it('accumulates URLs per pack without recording a duplicate', async () => {
-    await using effects = createTestController();
-    const picker = effects.run($picker);
-    const packAssetsRequested = effects.run($packAssetsRequested);
-
-    packAssetsRequested('mdi', ['/a.json']);
-    packAssetsRequested('mdi', ['/a.json', '/b.json']);
-
-    flush();
-    expect(picker.requested).toEqual({ mdi: ['/a.json', '/b.json'] });
+    expect(cache().manifestRequests.size).toBe(0);
+    expect(cache().pageRequests.size).toBe(0);
   });
 });
 
@@ -184,21 +169,20 @@ describe('$pageIngested', () => {
   it('bulk-inserts a chunk and bumps the version exactly once', async () => {
     await using effects = createTestController();
     const picker = effects.run($picker);
-    const entries = effects.run($iconEntries);
+    const cache = effects.run($packCache);
     const pageIngested = effects.run($pageIngested);
 
     pageIngested(pageResult('mdi', [entry('home'), entry('cog')]));
 
     flush();
-    expect(entries().size).toBe(2);
+    expect(cache().entries.size).toBe(2);
     expect(picker.entriesVersion).toBe(1);
-    expect(picker.requested).toEqual({ mdi: ['/mdi/page-0.json'] });
   });
 
   it('preserves reference identity for entries already cached — a fresh object would re-bind the tile’s innerHTML and restart its CSS animations', async () => {
     await using effects = createTestController();
     const picker = effects.run($picker);
-    const entries = effects.run($iconEntries);
+    const cache = effects.run($packCache);
     const pageIngested = effects.run($pageIngested);
     const original = entry('home');
 
@@ -206,7 +190,7 @@ describe('$pageIngested', () => {
     pageIngested(pageResult('mdi', [entry('home')]));
 
     flush();
-    expect(entries().get(entryKey('mdi', 'home'))).toBe(original);
+    expect(cache().entries.get(entryKey('mdi', 'home'))).toBe(original);
     expect(picker.entriesVersion).toBe(1);
   });
 });
@@ -290,23 +274,5 @@ describe('missingPackDataOf', () => {
       manifest: undefined,
       pages: [{ packId: 'mdi', pageUrl: '/mdi/page-0.json' }],
     });
-  });
-
-  it('stops asking for a manifest already in flight', () => {
-    flush();
-    expect(
-      missingFor({ packs: [mdi], requested: { mdi: [mdi.manifestUrl] } }),
-    ).toEqual({ manifest: undefined, pages: [] });
-  });
-
-  it('stops asking for a chunk already in flight or landed', () => {
-    flush();
-    expect(
-      missingFor({
-        packs: [mdi],
-        manifests: { mdi: mdiManifest },
-        requested: { mdi: [mdi.manifestUrl, '/mdi/page-0.json'] },
-      }),
-    ).toEqual({ manifest: undefined, pages: [] });
   });
 });
