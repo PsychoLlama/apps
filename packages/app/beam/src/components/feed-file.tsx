@@ -52,14 +52,16 @@ export const FeedFile = (props: {
   // Read the picture back when the last of it lands, and give it up when
   // the tile goes.
   createEffect(
-    () => here() && isPreviewable(props.file),
+    () =>
+      here() && isPreviewable(props.file)
+        ? { groupId: props.groupId, itemId: props.itemId, file: props.file }
+        : undefined,
     (shown) => {
       if (!shown) return;
 
-      const { itemId } = props;
-      previewFile(props.groupId, itemId, props.file);
+      previewFile(shown.groupId, shown.itemId, shown.file);
 
-      return () => forgetPreview(itemId);
+      return () => forgetPreview(shown.itemId);
     },
   );
 
