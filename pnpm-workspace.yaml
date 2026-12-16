@@ -28,11 +28,13 @@ allowBuilds:
   workerd: true
 
 # Force framework singletons to the catalog version everywhere, including
-# transitive dependents. Duplicate copies of solid-js break reactivity and
-# duplicate vite breaks plugin identity, so they must resolve once.
+# transitive dependents. Duplicate copies of solid-js or
+# `@solidjs/web` break reactivity and duplicate vite breaks plugin
+# identity, so they must resolve once.
 overrides:
   '@solidjs/meta': 'catalog:'
   '@solidjs/router': 'catalog:'
+  '@solidjs/web': 'catalog:'
   'solid-js': 'catalog:'
   vite: 'catalog:'
 
@@ -51,11 +53,11 @@ catalog:
   '@holz/stream-backend': 0.11.1
   '@iconify/json': ^2.2.470
   '@resvg/resvg-wasm': ^2.6.2
-  '@solidjs/meta': 2.0.0
-  '@solidjs/router': 2.0.1
-  '@solidjs/testing-library': 1.0.0-rc.2
+  '@solidjs/meta': ^2.0.0
+  '@solidjs/router': ^2.0.1
+  '@solidjs/testing-library': ^1.0.0-rc.2
   '@solidjs/vite-plugin': ^3.0.1
-  '@solidjs/web': 2.0.5
+  '@solidjs/web': ^2.0.5
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/user-event': ^14.6.1
   '@types/web-app-manifest': ^1.0.9
@@ -82,13 +84,7 @@ catalog:
   playwright: ^1.59.1
   prettier: ^3.8.1
   serialize-error: ^13.1.0
-  # Pinned exact, not a caret range, as are the `@solidjs/*` packages
-  # above: the `overrides` force every solid-js (runtime and transitive)
-  # to this catalog entry, but a caret still lets pnpm pick different
-  # patches per peer context — which lands two copies in one bundle and
-  # breaks reactivity (the router throws "<A> ... only used inside a
-  # Route"). An exact pin makes it resolve once.
-  'solid-js': 2.0.5
+  'solid-js': ^2.0.5
   tinyexec: ^1.1.2
   turbo: ^2.5.8
   # TS 7 has no programmatic API yet, so the two halves of the compiler are
