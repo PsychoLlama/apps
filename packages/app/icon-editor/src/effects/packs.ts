@@ -1,6 +1,5 @@
 /// <reference types="@dev/vite-plugin-icon-packs/types" />
 
-import { untrack } from 'solid-js';
 import { assert } from '@lib/assert';
 import { gather, seq, task, type ValueOf } from '@lib/effects';
 import indexUrl from 'virtual:icon-packs';
@@ -54,7 +53,7 @@ export const $loadManifest = seq([
   manifestInputs,
   task(([picker, cache, manifestLoaded]: ValueOf<typeof manifestInputs>) => {
     // One object for the life of the cell, changed in place.
-    const { manifestRequests } = untrack(cache);
+    const { manifestRequests } = cache();
 
     return (pack: IconPackSummary): Promise<IconPackManifest> => {
       const cached = picker.manifests[pack.id];
@@ -88,7 +87,7 @@ export const $loadPage = seq([
   pageInputs,
   task(([cache, pageIngested]: ValueOf<typeof pageInputs>) => {
     // One object for the life of the cell, changed in place.
-    const { pageRequests } = untrack(cache);
+    const { pageRequests } = cache();
 
     return (request: IconPageRequest): Promise<void> => {
       const requests = pageRequests.get(request.packId) ?? new Map();
