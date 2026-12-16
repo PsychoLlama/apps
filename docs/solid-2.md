@@ -15,5 +15,4 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
 - `@app/icon-editor`'s route: go back to reading `useSearchParams`' params object once router 2 stops making a memo per key under the router on first read, which shifts hydration ids (2.0.1 does).
 - `@lib/effects`'s `useClientValue` and `isPending`: work out how they integrate. `isPending` reads `false` on an accessor that is still waiting, so pages treat an `undefined` value as loading.
-- `@lib/effects`'s test controller: revisit a hold released while its work is still in flight. The release waits for that work, so `await using hold = effects.use($plan)` deadlocks when the test only lets the work finish after the scope ends; `@app/qr-kit`'s camera test releases by hand to get around it.
 - Dev-mode warnings: fix what Solid 2 logs in each app's dev server and browser console, left until every app has moved.

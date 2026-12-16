@@ -89,15 +89,16 @@ describe('$liveCamera', () => {
     const { promise, resolve } = Promise.withResolvers<LiveCamera>();
     vi.mocked(openCamera).mockReturnValue(promise);
     await using effects = createTestController();
-    const computed = effects.run($liveCamera);
+    let computed;
+    {
+      await using compute = effects.use($liveCamera);
+      computed = compute();
+    }
 
-    // The page went away while the permission prompt was still open. The
-    // release waits for the request to settle before it stops the stream.
-    const released = effects.release($liveCamera);
     resolve(live);
-    await released;
 
-    // Its value rejects, since nothing holds it any more.
+    // The page went away while the permission prompt was still open. Its
+    // value rejects, since nothing holds it any more.
     await expect(computed).rejects.toThrow('Released');
 
     expect(stopStream).toHaveBeenCalledWith(stream);

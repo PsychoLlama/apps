@@ -40,8 +40,9 @@ export interface TestState extends ComponentController {
   readonly scoped: Set<{ readonly node: Node }>;
 
   /**
-   * Teardowns that failed with no error boundary left mounted to take
-   * them. Always kept here, and raised when the controller is disposed.
+   * Teardowns that failed with nobody left to take them: no error
+   * boundary still mounted, or a `use` scope that had already ended.
+   * Always kept here, and raised when the controller is disposed.
    */
   readonly unclaimed: TeardownError[];
 }
@@ -97,6 +98,9 @@ export const run = <Subject extends Plan<void, unknown>>(
  * with `await using`: leaving the scope releases the hold, waits for
  * any teardown, and throws if a teardown failed.
  *
+ * If the plan's work is still in flight, leaving the scope does not wait
+ * for it. The controller's disposal does, and raises any failure.
+ *
  * Call it for what the plan produces: the value of a `sync` plan, a
  * promise of the value of an `async` one. The call throws or rejects if
  * the plan failed.
@@ -126,7 +130,21 @@ export const use = <Subject extends Plan<void, unknown>>(
       if (!state.scoped.delete(mine)) return;
 
       const failures: TeardownError[] = [];
-      await release(state.graph, mine.node, failures);
+      const inFlight = mine.node.outcome.status === 'pending';
+      const ending = release(state.graph, mine.node, failures);
+
+      // The release waits for the work to land, and that may take the
+      // test moving past this scope. Leave it to the controller.
+      if (ending && inFlight) {
+        const teardown = ending.then(() => {
+          state.unclaimed.push(...failures);
+          state.teardowns.delete(teardown);
+        });
+        state.teardowns.add(teardown);
+        return;
+      }
+
+      await ending;
       raise(failures);
     },
   });
@@ -194,9 +212,9 @@ export const releasePlan = async (
 
 /**
  * Release every hold, and wait for all teardown to finish, including
- * what components started when they unmounted. Rejects if a teardown
- * failed, or if one failed earlier with no error boundary left mounted
- * to take it.
+ * what components started when they unmounted and what `use` scopes left
+ * in flight. Rejects if a teardown failed, or if one failed earlier with
+ * nobody left to take it.
  */
 export const releaseAll = async (state: TestState): Promise<void> => {
   const failures: TeardownError[] = [];
