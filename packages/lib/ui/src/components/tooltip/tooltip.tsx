@@ -192,9 +192,14 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import { createMemo, createSignal, createUniqueId, omit } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  omit,
+  merge,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   FloatingRoot,
@@ -329,7 +334,7 @@ const DEFAULTS = {
  * not.
  */
 const Tooltip = (rawProps: TooltipProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

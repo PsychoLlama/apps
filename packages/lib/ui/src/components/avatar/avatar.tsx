@@ -35,9 +35,9 @@ import {
   type Component,
   createEffect,
   omit,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -125,12 +125,15 @@ export interface AvatarProps
  * falls back to `fallback` while loading or after an error.
  */
 const Avatar: Component<AvatarProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'soft',
-    color: 'accent',
-    radius: 'full',
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'soft',
+      color: 'accent',
+      radius: 'full',
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

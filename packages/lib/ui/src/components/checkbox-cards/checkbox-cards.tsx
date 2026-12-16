@@ -34,9 +34,8 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import { type ParentComponent, omit, useContext } from 'solid-js';
+import { type ParentComponent, omit, useContext, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
 import type {
   CardsColor,
@@ -137,14 +136,17 @@ export interface CheckboxCardsRootProps
 export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
   rawProps,
 ) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    gap: 4,
-    disabled: false,
-    required: false,
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'surface',
+      color: 'accent',
+      gap: 4,
+      disabled: false,
+      required: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

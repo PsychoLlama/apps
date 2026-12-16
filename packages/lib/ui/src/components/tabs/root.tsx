@@ -1,6 +1,5 @@
-import { createUniqueId, type ParentComponent, omit } from 'solid-js';
+import { createUniqueId, type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -40,9 +39,12 @@ export interface TabsRootProps
 
 /** Container that owns the tabs context. */
 export const TabsRoot: ParentComponent<TabsRootProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    activationMode: 'automatic',
-  });
+  const props = merge(
+    {
+      activationMode: 'automatic',
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

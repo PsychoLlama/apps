@@ -22,7 +22,7 @@ export default {
   title: 'Card',
   group: 'display',
   render: (props) => (
-    <Card as="div" variant={props.variant}>
+    <Card {...props} as="div">
       <Body />
     </Card>
   ),

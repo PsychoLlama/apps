@@ -1,3 +1,4 @@
+import { omit } from 'solid-js';
 import type { Listing } from '#gallery';
 import {
   DataListItem,
@@ -12,28 +13,32 @@ import Badge from '../badge/badge';
 /** The label color is per-`DataListLabel`, so it rides an extra demo-only prop. */
 type DemoProps = Partial<DataListRootProps> & { labelColor?: DataListColor };
 
-const Demo = (props: DemoProps) => (
-  <DataListRoot orientation={props.orientation}>
-    <DataListItem>
-      <DataListLabel color={props.labelColor}>Name</DataListLabel>
-      <DataListValue>Gill Bates</DataListValue>
-    </DataListItem>
-    <DataListItem>
-      <DataListLabel color={props.labelColor}>Email</DataListLabel>
-      <DataListValue>gill@macrohard.example</DataListValue>
-    </DataListItem>
-    <DataListItem>
-      <DataListLabel color={props.labelColor}>Reports to</DataListLabel>
-      <DataListValue>Bob Robertson</DataListValue>
-    </DataListItem>
-    <DataListItem>
-      <DataListLabel color={props.labelColor}>Status</DataListLabel>
-      <DataListValue>
-        <Badge color="neutral">Active</Badge>
-      </DataListValue>
-    </DataListItem>
-  </DataListRoot>
-);
+const Demo = (props: DemoProps) => {
+  const rest = omit(props, 'labelColor');
+
+  return (
+    <DataListRoot {...rest}>
+      <DataListItem>
+        <DataListLabel color={props.labelColor}>Name</DataListLabel>
+        <DataListValue>Gill Bates</DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel color={props.labelColor}>Email</DataListLabel>
+        <DataListValue>gill@macrohard.example</DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel color={props.labelColor}>Reports to</DataListLabel>
+        <DataListValue>Bob Robertson</DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel color={props.labelColor}>Status</DataListLabel>
+        <DataListValue>
+          <Badge color="neutral">Active</Badge>
+        </DataListValue>
+      </DataListItem>
+    </DataListRoot>
+  );
+};
 
 /**
  * Gallery listing for `DataList`. Enumerates the component across its visual

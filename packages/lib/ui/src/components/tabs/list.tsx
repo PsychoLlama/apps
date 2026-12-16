@@ -1,6 +1,11 @@
-import { createSignal, type ParentComponent, omit, useContext } from 'solid-js';
+import {
+  createSignal,
+  type ParentComponent,
+  omit,
+  useContext,
+  merge,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   TabsListContext,
@@ -42,14 +47,17 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
   // Subscribes to context just to enforce the "must be inside <TabsRoot>"
   // invariant; doesn't actually need the value.
   useContext(TabsContext);
-  const props = defaults(rawProps, {
-    size: 2,
-    color: 'accent',
-    highContrast: false,
-    justify: 'start',
-    wrap: 'nowrap',
-    loop: true,
-  });
+  const props = merge(
+    {
+      size: 2,
+      color: 'accent',
+      highContrast: false,
+      justify: 'start',
+      wrap: 'nowrap',
+      loop: true,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...testIdPropKeys,

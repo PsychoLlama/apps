@@ -36,9 +36,8 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import { Show, type Component, omit } from 'solid-js';
+import { Show, type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -171,14 +170,17 @@ export interface CheckboxProps
  * inline children are supplied.
  */
 const Checkbox: Component<CheckboxProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    value: 'on',
-    required: false,
-    selectable: false,
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'surface',
+      color: 'accent',
+      value: 'on',
+      required: false,
+      selectable: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -32,9 +32,8 @@
  * @see https://www.radix-ui.com/primitives/docs/components/slider
  */
 
-import { Show, type Component, createEffect, For, omit } from 'solid-js';
+import { Show, type Component, createEffect, For, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -146,19 +145,22 @@ export interface SliderProps
  * `value` for a range.
  */
 const Slider: Component<SliderProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    radius: 'full',
-    color: 'accent',
-    orientation: 'horizontal',
-    inverted: false,
-    disabled: false,
-    min: 0,
-    max: 100,
-    step: 1,
-    minStepsBetweenThumbs: 0,
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'surface',
+      radius: 'full',
+      color: 'accent',
+      orientation: 'horizontal',
+      inverted: false,
+      disabled: false,
+      min: 0,
+      max: 100,
+      step: 1,
+      minStepsBetweenThumbs: 0,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

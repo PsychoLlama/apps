@@ -1,4 +1,4 @@
-import { createSignal, For, untrack } from 'solid-js';
+import { createSignal, For, omit, untrack } from 'solid-js';
 import IconChart from 'virtual:icons/mdi/chart-bar';
 import IconList from 'virtual:icons/mdi/format-list-bulleted';
 import IconTable from 'virtual:icons/mdi/table';
@@ -39,6 +39,8 @@ type DemoProps = Partial<SegmentedControlRootProps> & {
 };
 
 const Demo = (props: { name: string } & DemoProps) => {
+  const rest = omit(props, 'icons', 'pair', 'empty');
+
   // Each listing cell mounts its own Demo with fixed props, so the
   // starting selection is read once and never re-derived.
   const [value, setValue] = createSignal<string | null>(
@@ -52,14 +54,9 @@ const Demo = (props: { name: string } & DemoProps) => {
 
   return (
     <SegmentedControlRoot
-      name={props.name}
+      {...rest}
       value={value()}
       onValueChange={setValue}
-      size={props.size}
-      variant={props.variant}
-      radius={props.radius}
-      disabled={props.disabled}
-      skeleton={props.skeleton}
       testId={props.name}
     >
       <For each={options()}>

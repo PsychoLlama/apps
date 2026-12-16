@@ -9,9 +9,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/kbd
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import type { TypeScale } from '@lib/design';
 import {
   marginPropKeys,
@@ -56,7 +55,10 @@ export interface KbdProps
 
 /** Inline keyboard input — typically a single key or chord. */
 const Kbd: ParentComponent<KbdProps> = (rawProps) => {
-  const props = defaults(rawProps, { variant: 'classic', selectable: false });
+  const props = merge(
+    { variant: 'classic', selectable: false } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

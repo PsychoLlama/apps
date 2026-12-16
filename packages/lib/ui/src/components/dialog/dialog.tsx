@@ -60,9 +60,9 @@ import {
   type ParentComponent,
   createEffect,
   omit,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import Heading from '../heading/heading';
 import Text from '../text/text';
 import { createPresence } from '../_internal/presence';
@@ -143,11 +143,14 @@ export interface DialogProps
  * regardless of where it sits in the tree.
  */
 const Dialog: ParentComponent<DialogProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 3,
-    align: 'center',
-    dismissal: 'any',
-  });
+  const props = merge(
+    {
+      size: 3,
+      align: 'center',
+      dismissal: 'any',
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...testIdPropKeys,

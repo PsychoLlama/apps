@@ -1,4 +1,4 @@
-import { createSignal, For, Match, Switch } from 'solid-js';
+import { createSignal, For, Match, omit, Switch } from 'solid-js';
 import type { Listing } from '#gallery';
 import Button from '../button/button';
 import Flex from '../flex/flex';
@@ -139,6 +139,7 @@ const Actions = (props: {
  * opener rather than the surface itself.
  */
 const Demo = (props: DemoProps) => {
+  const rest = omit(props, 'name', 'body');
   const [open, setOpen] = createSignal(false);
   const close = () => setOpen(false);
 
@@ -155,6 +156,7 @@ const Demo = (props: DemoProps) => {
       </Button>
 
       <Dialog
+        {...rest}
         open={open()}
         onOpenChange={setOpen}
         title={props.title ?? 'Manage project access'}
@@ -162,10 +164,6 @@ const Demo = (props: DemoProps) => {
           props.description ??
           'Members inherit the workspace role unless you grant them a project role here.'
         }
-        size={props.size}
-        align={props.align}
-        dismissal={props.dismissal}
-        maxWidth={props.maxWidth}
         testId={props.name}
       >
         <Flex as="div" direction="column" gap={4}>

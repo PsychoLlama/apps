@@ -9,9 +9,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/card
  */
 
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -61,7 +60,7 @@ function Card(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = defaults(rawProps, { size: 1, variant: 'surface' });
+  const props = merge({ size: 1, variant: 'surface' } as const, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

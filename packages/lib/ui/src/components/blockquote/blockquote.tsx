@@ -13,9 +13,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/blockquote
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import type { FontWeight, TypeScale } from '@lib/design';
 import {
   marginPropKeys,
@@ -68,7 +67,7 @@ export interface BlockquoteProps
 
 /** Block-level quotation set off by a colored leading rail. */
 const Blockquote: ParentComponent<BlockquoteProps> = (rawProps) => {
-  const props = defaults(rawProps, { color: 'accent' });
+  const props = merge({ color: 'accent' } as const, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

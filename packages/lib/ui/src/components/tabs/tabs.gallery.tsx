@@ -12,12 +12,7 @@ const Demo = (props: Partial<TabsListProps>) => {
   const [value, setValue] = createSignal('overview');
   return (
     <TabsRoot value={value()} onValueChange={setValue} testId="tabs">
-      <TabsList
-        size={props.size}
-        color={props.color}
-        highContrast={props.highContrast}
-        testId="tabs-list"
-      >
+      <TabsList {...props} testId="tabs-list">
         <TabsTrigger value="overview" testId="tabs-trigger-overview">
           Overview
         </TabsTrigger>

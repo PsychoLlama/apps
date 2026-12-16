@@ -7,9 +7,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/callout
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import IconInformation from 'virtual:icons/mdi/information-outline';
 import {
   marginPropKeys,
@@ -52,12 +51,15 @@ export interface CalloutProps
 
 /** Informational container with an optional icon. Multiple children stack vertically alongside the icon. */
 const Callout: ParentComponent<CalloutProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'soft',
-    color: 'accent',
-    highContrast: false,
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'soft',
+      color: 'accent',
+      highContrast: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

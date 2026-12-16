@@ -12,9 +12,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/separator
  */
 
-import { type Component, omit } from 'solid-js';
+import { type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -53,11 +52,14 @@ export interface SeparatorProps
 
 /** Visual divider between sibling content. */
 const Separator: Component<SeparatorProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    orientation: 'horizontal',
-    size: 1,
-    color: 'neutral',
-  });
+  const props = merge(
+    {
+      orientation: 'horizontal',
+      size: 1,
+      color: 'neutral',
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

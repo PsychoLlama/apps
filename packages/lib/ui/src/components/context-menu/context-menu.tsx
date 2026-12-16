@@ -45,9 +45,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { createSignal, onCleanup, createEffect, omit } from 'solid-js';
+import { createSignal, onCleanup, createEffect, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   FloatingRoot,
   type FloatingElement,
@@ -170,7 +169,7 @@ const ALIGN_OFFSET_PER_SIZE = -4;
  * or a long press. Choosing an item closes it.
  */
 const ContextMenu = (rawProps: ContextMenuProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     'open',

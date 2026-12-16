@@ -7,9 +7,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/inset
  */
 
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -61,11 +60,14 @@ function Inset(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = defaults(rawProps, {
-    side: 'all',
-    clip: 'border-box',
-    pad: true,
-  });
+  const props = merge(
+    {
+      side: 'all',
+      clip: 'border-box',
+      pad: true,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

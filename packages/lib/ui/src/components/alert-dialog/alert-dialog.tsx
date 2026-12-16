@@ -44,9 +44,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/alert-dialog
  */
 
-import { Show, type Component, omit } from 'solid-js';
+import { Show, type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import Button from '../button/button';
 import Dialog, { type DialogAlign, type DialogSize } from '../dialog/dialog';
 import Flex from '../flex/flex';
@@ -127,11 +126,14 @@ export interface AlertDialogProps
  * answer.
  */
 const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    cancelText: 'Cancel',
-    color: 'accent',
-    maxWidth: '450px',
-  });
+  const props = merge(
+    {
+      cancelText: 'Cancel',
+      color: 'accent',
+      maxWidth: '450px',
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...testIdPropKeys,
@@ -143,8 +145,6 @@ const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
     'onAction',
     'cancelText',
     'color',
-    'size',
-    'align',
     'maxWidth',
     'class',
     'children',
@@ -166,8 +166,6 @@ const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
       onOpenChange={props.onOpenChange}
       title={props.title}
       description={props.description}
-      size={props.size}
-      align={props.align}
       maxWidth={props.maxWidth}
       class={props.class}
       testId={props.testId}

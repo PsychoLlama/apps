@@ -16,9 +16,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/icon-button
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -62,7 +61,7 @@ const DEFAULTS = { type: 'button', ...buttonStyleDefaults } as const;
 
 /** Square button sized to host a single icon. */
 const IconButton: ParentComponent<IconButtonProps> = (rawProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -48,9 +48,14 @@
  * @see https://www.radix-ui.com/themes/docs/components/dropdown-menu
  */
 
-import { createSignal, createUniqueId, createEffect, omit } from 'solid-js';
+import {
+  createSignal,
+  createUniqueId,
+  createEffect,
+  omit,
+  merge,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   FloatingRoot,
   type FloatingAlignment,
@@ -201,7 +206,7 @@ const DEFAULTS = {
  * an item closes it.
  */
 const DropdownMenu = (rawProps: DropdownMenuProps) => {
-  const props = defaults(rawProps, DEFAULTS);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     'open',

@@ -9,9 +9,8 @@
  * @see https://www.radix-ui.com/themes/docs/components/badge
  */
 
-import { type ParentComponent, omit } from 'solid-js';
+import { type ParentComponent, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -58,12 +57,15 @@ export interface BadgeProps
 
 /** Compact label or status indicator. Inline; pill-shaped by default. */
 const Badge: ParentComponent<BadgeProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 1,
-    variant: 'soft',
-    color: 'accent',
-    highContrast: false,
-  });
+  const props = merge(
+    {
+      size: 1,
+      variant: 'soft',
+      color: 'accent',
+      highContrast: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -4,9 +4,8 @@
  * default, or override with `native`. See {@link LinkButtonProps.native}.
  */
 
-import { omit } from 'solid-js';
+import { omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   buttonStyleDefaults,
   buttonStylePropKeys,
@@ -44,7 +43,7 @@ export interface LinkButtonProps
 
 /** Anchor element styled as a button for navigation actions. */
 const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
-  const props = defaults(rawProps, buttonStyleDefaults);
+  const props = merge(buttonStyleDefaults, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -11,9 +11,8 @@
  */
 
 import type { FontWeight, TypeScale } from '@lib/design';
-import { omit } from 'solid-js';
+import { omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   type MarginProps,
   marginPropKeys,
@@ -93,12 +92,15 @@ export interface LinkProps
 
 /** Inline navigation link for in-app routing. */
 const Link = (rawProps: LinkProps): JSX.Element => {
-  const props = defaults(rawProps, {
-    underline: 'auto',
-    color: 'accent',
-    highContrast: false,
-    selectable: false,
-  });
+  const props = merge(
+    {
+      underline: 'auto',
+      color: 'accent',
+      highContrast: false,
+      selectable: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

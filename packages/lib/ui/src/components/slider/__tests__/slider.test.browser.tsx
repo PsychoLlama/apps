@@ -1,5 +1,5 @@
 import { render, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, omit } from 'solid-js';
 import { userEvent } from 'vitest/browser';
 import Slider from '../slider';
 
@@ -13,17 +13,15 @@ const Controlled = (props: {
   onCommit?: (v: number[]) => void;
   disabled?: boolean;
 }) => {
+  const rest = omit(props, 'initial', 'onCommit');
   const [value, setValue] = createSignal(props.initial ?? [50]);
   return (
     <Slider
+      {...rest}
       testId="sl"
       value={value()}
       onValueChange={setValue}
       onValueCommit={props.onCommit}
-      min={props.min}
-      max={props.max}
-      step={props.step}
-      disabled={props.disabled}
     />
   );
 };

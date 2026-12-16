@@ -1,7 +1,6 @@
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
-import { isStatic, omit } from 'solid-js';
+import { isStatic, omit, merge } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   type HtmlHeadingTag,
   type PolymorphicProps,
@@ -82,7 +81,7 @@ function Heading(
     TestIdProps &
     JSX.HTMLAttributes<HTMLHeadingElement>,
 ) {
-  const props = defaults(rawProps, { size: 6, weight: 'bold' });
+  const props = merge({ size: 6, weight: 'bold' } as const, rawProps);
   const rest = omit(
     props,
     'as',

@@ -33,9 +33,9 @@ import {
   type ParentComponent,
   omit,
   useContext,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import type { MarginProps } from '../../props/margin';
 import type { SkeletonProps } from '../../props/skeleton';
 import type { RequiredTestIdProps } from '../../props/test-id';
@@ -101,13 +101,16 @@ export interface CheckboxGroupRootProps
 export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
   rawProps,
 ) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    color: 'accent',
-    disabled: false,
-    required: false,
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'surface',
+      color: 'accent',
+      disabled: false,
+      required: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     'size',

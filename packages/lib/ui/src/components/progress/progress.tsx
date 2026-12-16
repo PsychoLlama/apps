@@ -22,9 +22,8 @@
  * @see https://www.radix-ui.com/primitives/docs/components/progress
  */
 
-import { type Component, omit } from 'solid-js';
+import { type Component, omit, merge } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   marginPropKeys,
@@ -142,16 +141,19 @@ const safeValue = (
  * or pass `null` for an indeterminate animation.
  */
 const Progress: Component<ProgressProps> = (rawProps) => {
-  const props = defaults(rawProps, {
-    value: null,
-    max: 100,
-    size: 2,
-    variant: 'surface',
-    radius: 'full',
-    color: 'accent',
-    duration: '5s',
-    getValueLabel: defaultGetValueLabel,
-  });
+  const props = merge(
+    {
+      value: null,
+      max: 100,
+      size: 2,
+      variant: 'surface',
+      radius: 'full',
+      color: 'accent',
+      duration: '5s',
+      getValueLabel: defaultGetValueLabel,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,

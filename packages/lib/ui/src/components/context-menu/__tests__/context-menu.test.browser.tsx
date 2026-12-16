@@ -32,9 +32,9 @@ const setup = (options: SetupOptions = {}) => {
   render(() => (
     <>
       <ContextMenu
+        {...options}
         display="block"
         testId="menu"
-        disabled={options.disabled}
         open={open()}
         onOpenChange={(next) => {
           onOpenChange(next);

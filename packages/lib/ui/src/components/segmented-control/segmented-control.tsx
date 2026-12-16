@@ -44,9 +44,9 @@ import {
   createEffect,
   omit,
   useContext,
+  merge,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { defaults } from '../_internal/defaults';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -124,12 +124,15 @@ export interface SegmentedControlRootProps
 export const SegmentedControlRoot: ParentComponent<
   SegmentedControlRootProps
 > = (rawProps) => {
-  const props = defaults(rawProps, {
-    size: 2,
-    variant: 'surface',
-    disabled: false,
-    required: false,
-  });
+  const props = merge(
+    {
+      size: 2,
+      variant: 'surface',
+      disabled: false,
+      required: false,
+    } as const,
+    rawProps,
+  );
   const rest = omit(
     props,
     ...marginPropKeys,
