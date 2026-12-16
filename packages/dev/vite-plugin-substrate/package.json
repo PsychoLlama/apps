@@ -28,7 +28,7 @@
     "@holz/core": "catalog:",
     "@holz/json-backend": "catalog:",
     "@lib/holz-vite-backend": "workspace:*",
-    "@solidjs/vite-plugin": "catalog:solid2",
+    "@solidjs/vite-plugin": "catalog:",
     "@vanilla-extract/vite-plugin": "catalog:",
     "filesystem-routing": "catalog:",
     "unplugin-icons": "catalog:"

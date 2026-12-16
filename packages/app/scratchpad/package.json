@@ -24,8 +24,8 @@
     "@lib/shell": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/ui": "workspace:*",
-    "@solidjs/web": "catalog:solid2",
+    "@solidjs/web": "catalog:",
     "@vanilla-extract/css": "catalog:",
-    "solid-js": "catalog:solid2"
+    "solid-js": "catalog:"
   }
 }

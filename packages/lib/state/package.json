@@ -17,11 +17,11 @@
     "@lib/effects": "workspace:*"
   },
   "peerDependencies": {
-    "solid-js": "catalog:solid2"
+    "solid-js": "catalog:"
   },
   "devDependencies": {
     "@dev/vitest-config": "workspace:*",
-    "@solidjs/web": "catalog:solid2",
-    "solid-js": "catalog:solid2"
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
   }
 }

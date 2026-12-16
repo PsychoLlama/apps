@@ -16,13 +16,13 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "peerDependencies": {
-    "@solidjs/web": "catalog:solid2",
-    "solid-js": "catalog:solid2"
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
   },
   "devDependencies": {
     "@dev/vitest-config": "workspace:*",
-    "@solidjs/vite-plugin": "catalog:solid2",
-    "@solidjs/web": "catalog:solid2",
-    "solid-js": "catalog:solid2"
+    "@solidjs/vite-plugin": "catalog:",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
   }
 }

@@ -20,7 +20,7 @@
     "@lib/messaging": "workspace:*"
   },
   "peerDependencies": {
-    "solid-js": "catalog:solid2"
+    "solid-js": "catalog:"
   },
   "devDependencies": {
     "@dev/vitest-config": "workspace:*"
