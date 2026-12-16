@@ -1,5 +1,6 @@
 import clx from '@lib/classnames';
-import { dynamic, omit, type JSX } from '@lib/solid-compat';
+import { omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
 import {
   flexPropKeys,
   resolveFlexClasses,

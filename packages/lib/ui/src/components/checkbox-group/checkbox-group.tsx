@@ -28,7 +28,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/checkbox-group
  */
 
-import type { Component, ParentComponent } from 'solid-js';
+import { type Component, type ParentComponent, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import type { MarginProps } from '../../props/margin';
 import type { SkeletonProps } from '../../props/skeleton';
 import type { RequiredTestIdProps } from '../../props/test-id';
@@ -45,7 +47,6 @@ import {
   useCheckboxGroupContext,
   type CheckboxGroupContextValue,
 } from './context';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 
 /**
  * `CheckboxGroupRoot` props. Renders a `<div role="group">` stacking its

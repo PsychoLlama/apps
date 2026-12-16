@@ -10,8 +10,7 @@
  */
 
 import { assert } from '@lib/assert';
-import { useContext, type Accessor } from 'solid-js';
-import { createContext } from '@lib/solid-compat';
+import { useContext, type Accessor, createContext } from 'solid-js';
 import type {
   RadioCardsColor,
   RadioCardsSize,

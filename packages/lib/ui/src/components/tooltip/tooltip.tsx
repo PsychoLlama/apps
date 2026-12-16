@@ -192,7 +192,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/tooltip
  */
 
-import { createMemo, createSignal, createUniqueId } from 'solid-js';
+import { createMemo, createSignal, createUniqueId, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import {
   FloatingRoot,
@@ -209,7 +211,6 @@ import TooltipWindow, {
 import { useDismissal } from './use-dismissal';
 import { useExclusive } from './use-exclusive';
 import * as css from './tooltip.css';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 
 /** Edge of the trigger the tooltip binds to. */
 export type TooltipSide = FloatingSide;

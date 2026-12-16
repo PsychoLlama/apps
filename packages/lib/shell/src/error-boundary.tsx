@@ -1,7 +1,7 @@
-import { Show, untrack } from 'solid-js';
+import { Show, untrack, onSettled } from 'solid-js';
+import { isServer } from '@solidjs/web';
 import { useLocation } from '@solidjs/router';
 import { createLogger, toError } from '@lib/observability';
-import { isServer, onSettled } from '@lib/solid-compat';
 import {
   Button,
   Card,

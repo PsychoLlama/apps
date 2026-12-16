@@ -1,5 +1,4 @@
-import { createSignal, onCleanup, type Accessor } from 'solid-js';
-import { createEffect } from '@lib/solid-compat';
+import { createSignal, onCleanup, type Accessor, createEffect } from 'solid-js';
 
 /** Inputs to {@link useExclusive}. */
 export interface ExclusiveInputs {

@@ -27,7 +27,8 @@ import {
   type MenuRadioItemProps,
   type MenuSeparatorProps,
 } from '../_internal/menu/parts';
-import { defaults, type JSX } from '@lib/solid-compat';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 
 /** Palette a menu highlights its items in. */
 export type DropdownMenuColor = MenuColor;

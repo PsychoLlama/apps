@@ -1,5 +1,4 @@
-import { createEffect } from '@lib/solid-compat';
-import { onCleanup, type Accessor } from 'solid-js';
+import { createEffect, onCleanup, type Accessor } from 'solid-js';
 import { assert } from '@lib/assert';
 import { useFloatingContext } from '../context';
 import { useAutoUpdate } from './use-auto-update';

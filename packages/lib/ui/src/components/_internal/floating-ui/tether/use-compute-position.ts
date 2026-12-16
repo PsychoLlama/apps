@@ -1,4 +1,10 @@
-import { createMemo, createSignal, onCleanup, type Accessor } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  onCleanup,
+  type Accessor,
+  createEffect,
+} from 'solid-js';
 import {
   computePosition,
   type FloatingElement,
@@ -8,7 +14,6 @@ import {
 import { type FloatingAlignment, type FloatingSide } from '../types';
 import { type FloatingMeasurement } from './middleware/boxes';
 import { fromPlacement, toPlacement } from './placement';
-import { createEffect } from '@lib/solid-compat';
 
 /**
  * Inputs to {@link useComputePosition}.

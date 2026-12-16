@@ -1,6 +1,6 @@
 import { children, For, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { Title } from '@solidjs/meta';
-import type { JSX } from '@lib/solid-compat';
 import { Flex, Link, Text } from '@lib/ui';
 import IconChevronRight from 'virtual:icons/mdi/chevron-right';
 import { useAppConfig } from './context';

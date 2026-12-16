@@ -34,10 +34,11 @@
  * @see https://www.radix-ui.com/primitives/docs/components/checkbox
  */
 
-import type { ParentComponent } from 'solid-js';
+import { type ParentComponent, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { defaults, omit, type JSX } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,

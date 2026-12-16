@@ -9,10 +9,10 @@
  * @see https://github.com/radix-ui/primitives/blob/main/packages/react/menu/src/menu.tsx
  */
 
-import { Show, createSignal, onCleanup } from 'solid-js';
+import { Show, createSignal, onCleanup, createEffect, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { createEffect, omit, type JSX } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {

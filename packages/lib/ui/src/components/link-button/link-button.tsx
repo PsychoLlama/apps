@@ -4,9 +4,10 @@
  * default, or override with `native`. See {@link LinkButtonProps.native}.
  */
 
-import { RouterLink, type RouterLinkProps } from '@lib/solid-compat/router';
 import clx from '@lib/classnames';
-import { defaults, dynamic, omit, type JSX } from '@lib/solid-compat';
+import { omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import {
   buttonStyleDefaults,
   buttonStylePropKeys,
@@ -19,6 +20,7 @@ import {
   type MarginProps,
 } from '../../props/margin';
 import {
+  type AnchorProps,
   type NativeProps,
   nativePropKeys,
   resolveNative,
@@ -39,7 +41,7 @@ export interface LinkButtonProps
     SkeletonProps,
     NativeProps,
     RequiredTestIdProps,
-    RouterLinkProps {}
+    AnchorProps {}
 
 /** Anchor element styled as a button for navigation actions. */
 const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
@@ -63,12 +65,6 @@ const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
   const native = () => resolveNative(props.native, props.href);
   const href = () => (native() ? props.href : resolveRouterHref(props.href));
 
-  // A router link with its `href` taken away has nowhere to go, and
-  // router 1's link throws without one.
-  const Tag = dynamic(() =>
-    native() || href() === undefined ? 'a' : RouterLink,
-  );
-
   const className = () =>
     clx(
       resolveMarginClasses(props),
@@ -83,7 +79,7 @@ const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
     );
 
   return (
-    <Tag
+    <a
       class={className()}
       data-testid={props.testId}
       {...skeletonProps}
@@ -91,7 +87,7 @@ const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
       rel={resolveNativeRel(native(), props.rel)}
     >
       {props.children}
-    </Tag>
+    </a>
   );
 };
 

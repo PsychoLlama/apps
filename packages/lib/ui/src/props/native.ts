@@ -1,3 +1,9 @@
+// Router 2 types the attributes it reads (`replace`, `noscroll`,
+// `state`) onto `<a>`.
+/// <reference types="@solidjs/router" />
+
+import type { JSX } from '@solidjs/web';
+
 /**
  * Schemes the router can't resolve, so they render a native `<a>` by
  * default. An explicit allow-list, not a "has a scheme" test: that keeps
@@ -9,6 +15,12 @@ const NATIVE_SCHEME_PATTERN = /^(mailto|tel|sms|blob):/i;
 
 /** Schemes that run script when followed. */
 const SCRIPT_PROTOCOLS = new Set(['javascript:', 'data:', 'vbscript:']);
+
+/** An anchor's attributes, with the ones the router reads. */
+export interface AnchorProps extends JSX.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Where the link goes. */
+  href: string;
+}
 
 /** Shared opt-in for anchor components that link through the router. */
 export interface NativeProps {

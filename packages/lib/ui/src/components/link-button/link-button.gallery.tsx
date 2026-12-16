@@ -1,14 +1,5 @@
-import { StandaloneRouter } from '@lib/solid-compat/router';
 import type { Listing } from '#gallery';
 import LinkButton, { type LinkButtonProps } from './link-button';
-
-// Each cell gets its own router, which LinkButton needs above it on
-// Solid 1.
-const Demo = (props: LinkButtonProps) => (
-  <StandaloneRouter>
-    <LinkButton {...props} />
-  </StandaloneRouter>
-);
 
 /**
  * Gallery listing for `LinkButton`. Enumerates the component across its
@@ -18,9 +9,9 @@ export default {
   title: 'LinkButton',
   group: 'navigation',
   render: (props) => (
-    <Demo href="/" testId="link-button" {...props}>
+    <LinkButton href="/" testId="link-button" {...props}>
       Continue
-    </Demo>
+    </LinkButton>
   ),
   sections: [
     {

@@ -1,10 +1,9 @@
-import { createSignal, type Accessor } from 'solid-js';
+import { createSignal, type Accessor, createEffect } from 'solid-js';
 import {
   settleExitMotion,
   snapshotOpenMotion,
   type OpenMotion,
 } from './exit-motion';
-import { createEffect } from '@lib/solid-compat';
 
 /**
  * Visibility: track whether a surface that never unmounts is on screen,

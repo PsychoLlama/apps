@@ -8,11 +8,11 @@
  * @see https://www.radix-ui.com/themes/docs/components/context-menu
  */
 
-import { Match, Show, Switch } from 'solid-js';
+import { Match, Show, Switch, omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
 import IconCheck from 'virtual:icons/mdi/check-bold';
 import IconMinus from 'virtual:icons/mdi/minus-thick';
 import clx from '@lib/classnames';
-import { dynamic, omit, type JSX } from '@lib/solid-compat';
 import { useFloatingTag, type FloatingElement } from '../floating-ui';
 import {
   type RequiredTestIdProps,

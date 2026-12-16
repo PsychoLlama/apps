@@ -1,6 +1,7 @@
-import type { ParentComponent } from 'solid-js';
+import { type ParentComponent, omit } from 'solid-js';
+import { dynamic, type JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import clx from '@lib/classnames';
-import { defaults, dynamic, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

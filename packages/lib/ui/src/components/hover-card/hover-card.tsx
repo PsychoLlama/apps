@@ -71,11 +71,18 @@
  * @see https://www.radix-ui.com/primitives/docs/components/hover-card
  */
 
-import { createSignal, createUniqueId, onCleanup } from 'solid-js';
+import {
+  createSignal,
+  createUniqueId,
+  onCleanup,
+  createEffect,
+  omit,
+} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import {
   FloatingBody,

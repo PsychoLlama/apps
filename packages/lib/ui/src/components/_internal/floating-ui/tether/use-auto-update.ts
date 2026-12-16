@@ -1,10 +1,9 @@
-import { type Accessor } from 'solid-js';
+import { type Accessor, createEffect } from 'solid-js';
 import {
   autoUpdate,
   type FloatingElement,
   type ReferenceElement,
 } from '@floating-ui/dom';
-import { createEffect } from '@lib/solid-compat';
 
 /**
  * Inputs to {@link useAutoUpdate}.

@@ -2,7 +2,8 @@
  * Test helper for a render that is expected to throw.
  */
 
-import { Errored, type JSX } from '@lib/solid-compat';
+import { Errored } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { render } from '@solidjs/testing-library';
 
 /**

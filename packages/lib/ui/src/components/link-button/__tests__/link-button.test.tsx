@@ -7,7 +7,6 @@
  * leave it alone, and a router link does not: that's our discriminator.
  */
 
-import { StandaloneRouter } from '@lib/solid-compat/router';
 import { render, screen } from '@solidjs/testing-library';
 import LinkButton from '../link-button';
 
@@ -19,11 +18,9 @@ describe('LinkButton', () => {
 
   it('renders a native anchor for an inferred scheme, preserving the href verbatim', () => {
     render(() => (
-      <StandaloneRouter>
-        <LinkButton testId="link" href="mailto:hi@example.com">
-          Email
-        </LinkButton>
-      </StandaloneRouter>
+      <LinkButton testId="link" href="mailto:hi@example.com">
+        Email
+      </LinkButton>
     ));
 
     const link = screen.getByTestId('link');
@@ -33,11 +30,9 @@ describe('LinkButton', () => {
 
   it('renders the router link for an in-app path', () => {
     render(() => (
-      <StandaloneRouter>
-        <LinkButton testId="link" href="/about">
-          About
-        </LinkButton>
-      </StandaloneRouter>
+      <LinkButton testId="link" href="/about">
+        About
+      </LinkButton>
     ));
 
     expect(screen.getByTestId('link')).toHaveAttribute('href', '/about');
@@ -46,11 +41,9 @@ describe('LinkButton', () => {
 
   it('honors an explicit `native` over the inferred default', () => {
     render(() => (
-      <StandaloneRouter>
-        <LinkButton testId="link" href="/about" native>
-          About
-        </LinkButton>
-      </StandaloneRouter>
+      <LinkButton testId="link" href="/about" native>
+        About
+      </LinkButton>
     ));
 
     expect(renderedNatively('link')).toBe(true);
@@ -58,11 +51,9 @@ describe('LinkButton', () => {
 
   it('keeps a `rel` passed to a native link beside its own', () => {
     render(() => (
-      <StandaloneRouter>
-        <LinkButton testId="link" href="/report.pdf" native rel="noopener">
-          Report
-        </LinkButton>
-      </StandaloneRouter>
+      <LinkButton testId="link" href="/report.pdf" native rel="noopener">
+        Report
+      </LinkButton>
     ));
 
     expect(screen.getByTestId('link')).toHaveAttribute(
@@ -73,13 +64,11 @@ describe('LinkButton', () => {
 
   it('drops an href that would run script', () => {
     render(() => (
-      <StandaloneRouter>
-        {/* The guard against exactly this is what is under test. */}
-        {/* eslint-disable-next-line solid/jsx-no-script-url */}
-        <LinkButton testId="link" href="javascript:alert(1)">
-          Run
-        </LinkButton>
-      </StandaloneRouter>
+      // The guard against exactly this is what is under test.
+      // eslint-disable-next-line solid/jsx-no-script-url
+      <LinkButton testId="link" href="javascript:alert(1)">
+        Run
+      </LinkButton>
     ));
 
     expect(screen.getByTestId('link')).not.toHaveAttribute('href');

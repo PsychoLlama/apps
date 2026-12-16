@@ -33,11 +33,16 @@
  * @see https://www.radix-ui.com/themes/docs/components/radio-cards
  */
 
-import { createSignal } from 'solid-js';
-import type { ParentComponent } from 'solid-js';
+import {
+  createSignal,
+  type ParentComponent,
+  createEffect,
+  omit,
+} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import type {
   CardsColor,
   CardsColumns,

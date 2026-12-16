@@ -1,10 +1,9 @@
-import { createSignal, type Accessor } from 'solid-js';
+import { createSignal, type Accessor, createEffect } from 'solid-js';
 import {
   settleExitMotion,
   snapshotOpenMotion,
   type OpenMotion,
 } from './exit-motion';
-import { createEffect } from '@lib/solid-compat';
 
 /**
  * Presence: keep a closing surface mounted until its CSS exit motion

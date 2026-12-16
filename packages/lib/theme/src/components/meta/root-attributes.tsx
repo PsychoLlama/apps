@@ -1,5 +1,5 @@
 import { useClientValue } from '@lib/effects-next/solid';
-import { createEffect } from '@lib/solid-compat';
+import { createEffect } from 'solid-js';
 import { $appearance } from '../../behavior/appearance';
 import { $motion } from '../../behavior/motion';
 import { $theme } from '../../behavior/theme';

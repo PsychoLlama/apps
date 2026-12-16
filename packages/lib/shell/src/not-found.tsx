@@ -1,6 +1,6 @@
 import { useLocation } from '@solidjs/router';
 import { createLogger } from '@lib/observability';
-import { onSettled } from '@lib/solid-compat';
+import { onSettled } from 'solid-js';
 import { Container, Flex, Heading, Link, Text } from '@lib/ui';
 import { useAppConfig } from './context';
 import { Frame, FrameBody } from './frame';

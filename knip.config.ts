@@ -171,16 +171,6 @@ const config: KnipConfig = {
       ignoreDependencies: ['@vanilla-extract/dynamic'],
       vite: false,
     },
-    'packages/lib/solid-compat': {
-      // Shared fixtures beside the tests, as in `@lib/effects`.
-      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
-      ignoreDependencies: [
-        // Never imported in source. In server builds SolidStart rewrites
-        // `file-routes.tsx`'s `lazy` import to `@solidjs/start/server`,
-        // which then has to resolve from this package.
-        '@solidjs/start',
-      ],
-    },
     'packages/lib/ui': {
       entry: [
         // `_internal/*` primitives (e.g. floating-ui and its behavior

@@ -10,9 +10,9 @@
  * @see https://www.radix-ui.com/themes/docs/components/em
  */
 
-import type { ParentComponent } from 'solid-js';
+import { type ParentComponent, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import clx from '@lib/classnames';
-import { omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

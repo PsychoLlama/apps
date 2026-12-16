@@ -61,17 +61,18 @@
  * @see https://www.radix-ui.com/primitives/docs/components/scroll-area
  */
 
-import { createSignal, onCleanup, Show } from 'solid-js';
-import type { ParentComponent } from 'solid-js';
+import {
+  createSignal,
+  onCleanup,
+  Show,
+  type ParentComponent,
+  createEffect,
+  omit,
+} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import clx from '@lib/classnames';
-import {
-  batch,
-  createEffect,
-  defaults,
-  omit,
-  type JSX,
-} from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -498,8 +499,9 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
     // `transform` on the thumb — so an interleaved
     // setSizesX/read-Y/setSizesY pattern dirties layout between the
     // X and Y geometry reads, forcing a second sync layout flush.
-    // Collect all reads first, then commit writes inside `batch`
-    // so subscribers fire once after the read phase completes.
+    // Collect all reads first, then write. Solid holds the writes
+    // until its next flush, so subscribers fire once, after the read
+    // phase completes.
     let xMetrics: { sizes: Sizes; thickness: number } | null = null;
     let yMetrics: { sizes: Sizes; thickness: number } | null = null;
     if (enableX()) {
@@ -546,16 +548,14 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
         thickness: scrollbar?.clientWidth ?? 0,
       };
     }
-    batch(() => {
-      if (xMetrics) {
-        setSizesX(xMetrics.sizes);
-        setThicknessX(xMetrics.thickness);
-      }
-      if (yMetrics) {
-        setSizesY(yMetrics.sizes);
-        setThicknessY(yMetrics.thickness);
-      }
-    });
+    if (xMetrics) {
+      setSizesX(xMetrics.sizes);
+      setThicknessX(xMetrics.thickness);
+    }
+    if (yMetrics) {
+      setSizesY(yMetrics.sizes);
+      setThicknessY(yMetrics.thickness);
+    }
   };
 
   // Observe viewport, content, and the scrollbar tracks. Any shape

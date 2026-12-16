@@ -1,6 +1,6 @@
-import { createMemo, type ParentComponent } from 'solid-js';
+import { createMemo, type ParentComponent, createEffect, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import clx from '@lib/classnames';
-import { createEffect, omit, type JSX } from '@lib/solid-compat';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   useTabsContext,

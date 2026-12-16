@@ -1,5 +1,5 @@
 import { Show } from 'solid-js';
-import type { JSX } from '@lib/solid-compat';
+import type { JSX } from '@solidjs/web';
 import { Flex, Heading, Text } from '@lib/ui';
 
 /** Props for {@link SettingsSection}. */

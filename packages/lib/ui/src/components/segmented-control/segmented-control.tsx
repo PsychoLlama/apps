@@ -38,10 +38,15 @@
  * @see https://www.radix-ui.com/themes/docs/components/segmented-control
  */
 
-import { createSignal } from 'solid-js';
-import type { ParentComponent } from 'solid-js';
+import {
+  createSignal,
+  type ParentComponent,
+  createEffect,
+  omit,
+} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { defaults } from '../_internal/defaults';
 import clx from '@lib/classnames';
-import { createEffect, defaults, omit, type JSX } from '@lib/solid-compat';
 import {
   marginPropKeys,
   resolveMarginClasses,

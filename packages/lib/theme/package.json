@@ -24,7 +24,6 @@
   "dependencies": {
     "@lib/design": "workspace:*",
     "@lib/effects-next": "workspace:*",
-    "@lib/solid-compat": "workspace:*",
     "@lib/state-next": "workspace:*",
     "@solidjs/meta": "catalog:solid2",
     "@vanilla-extract/css": "catalog:"
