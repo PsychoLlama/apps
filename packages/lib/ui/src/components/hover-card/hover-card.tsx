@@ -78,6 +78,7 @@ import {
   createEffect,
   omit,
   merge,
+  untrack,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
@@ -285,7 +286,7 @@ const HoverCard = (rawProps: HoverCardProps) => {
     wanted,
     (wanted) => {
       clearTimeout(timer);
-      if (wanted === open()) return;
+      if (wanted === untrack(open)) return;
 
       timer = setTimeout(
         () => setOpen(wanted),

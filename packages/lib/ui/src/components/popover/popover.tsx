@@ -55,6 +55,7 @@ import {
   createEffect,
   omit,
   merge,
+  untrack,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
@@ -269,7 +270,7 @@ const Popover = (rawProps: PopoverProps) => {
     () => props.open,
     (open, wasOpen) => {
       if (open) returnFocus = true;
-      else if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
+      else if (wasOpen && returnFocus) untrack(trigger)?.focus(NO_SCROLL);
     },
   );
 
