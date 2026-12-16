@@ -29,6 +29,9 @@ describe('$copied', () => {
     const copyMarked = effects.run($copyMarked);
 
     copyMarked('first', true);
+    flush();
+
+    // Solid applies both at once, so the end can't go by what's showing.
     copyMarked('second', true);
     copyMarked('first', false);
 

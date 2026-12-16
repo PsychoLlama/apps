@@ -29,6 +29,9 @@ describe('$itemMenu', () => {
     const toggled = effects.run($itemMenuToggled);
 
     toggled('note', true);
+    flush();
+
+    // Solid applies both at once, so the close can't go by what's showing.
     toggled('file', true);
     toggled('note', false);
 

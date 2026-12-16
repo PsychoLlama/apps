@@ -13,9 +13,9 @@ export const $copied = defineCell<string | null>(() => null);
  */
 export const $copyMarked = defineCommand(
   [$copied],
-  ([copied, setCopied]) =>
+  ([, setCopied]) =>
     (itemId: string, shown: boolean) => {
       if (shown) setCopied(itemId);
-      else if (copied() === itemId) setCopied(null);
+      else setCopied((current) => (current === itemId ? null : current));
     },
 );

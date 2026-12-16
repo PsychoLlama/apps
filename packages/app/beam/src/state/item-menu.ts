@@ -10,9 +10,9 @@ export const $itemMenu = defineCell<string | null>(() => null);
  */
 export const $itemMenuToggled = defineCommand(
   [$itemMenu],
-  ([itemMenu, setItemMenu]) =>
+  ([, setItemMenu]) =>
     (itemId: string, open: boolean) => {
       if (open) setItemMenu(itemId);
-      else if (itemMenu() === itemId) setItemMenu(null);
+      else setItemMenu((current) => (current === itemId ? null : current));
     },
 );

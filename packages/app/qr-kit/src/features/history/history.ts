@@ -158,9 +158,9 @@ export const $entryMenu = defineCell<number | null>(() => null);
  */
 export const $entryMenuToggled = defineCommand(
   [$entryMenu],
-  ([entryMenu, setEntryMenu]) =>
+  ([, setEntryMenu]) =>
     (id: number, open: boolean) => {
       if (open) setEntryMenu(id);
-      else if (entryMenu() === id) setEntryMenu(null);
+      else setEntryMenu((current) => (current === id ? null : current));
     },
 );
