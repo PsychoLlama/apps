@@ -1,4 +1,4 @@
-import { createEffect, Show } from 'solid-js';
+import { createEffect, Show, untrack } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Callout, Flex, Link, Text } from '@lib/ui';
@@ -35,7 +35,7 @@ const BeamJoin = () => {
       //
       // The group replaces this page in history, so Back doesn't replay
       // a spent code.
-      joinGroup(inviteCodeOf(location.hash) ?? '', (groupId) =>
+      joinGroup(inviteCodeOf(untrack(() => location.hash)) ?? '', (groupId) =>
         navigate(`/group/${groupId}`, { replace: true }),
       );
     },
