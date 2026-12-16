@@ -21,22 +21,19 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 ## Types
 
-- Delete `tsconfig.solid2.json` at the root and in each package (and `@lib/solid-compat`'s `src/v2/tsconfig.json`), moving `jsxImportSource: "@solidjs/web"` into `tsconfig.json`.
+- Delete `tsconfig.solid2.json` at the root and in each package, moving `jsxImportSource: "@solidjs/web"` into `tsconfig.json`.
 - Delete every `typecheck:solid2` script and the turbo task of the same name.
 - `@dev/vite-plugin-substrate`: fold `types.solid2.d.ts` into `types.d.ts` and drop the `./types-solid2` export.
 
 ## Packages
 
-- `@lib/solid-compat`: delete it, importing from `solid-js` and `@solidjs/web` directly.
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
 - `@lib/ui`'s floating root and tooltip: drop `name` from `TETHER_SLOT` and `HOLDER`, which is only there so the options type-check on Solid 1.
-- `@lib/solid-compat/file-routes`: replace `FileRoutes` in each app with `@solidjs/router/fs`.
-- `@lib/solid-compat/router`: write a plain `<a>` in place of `RouterLink`, and delete `StandaloneRouter` from the tests and gallery listings that wrap links in it.
 - `@lib/ui`'s `native` link prop: revisit whether `Link` and `LinkButton` still need it, its scheme inference and its `rel="external"`, since router 2 already leaves `mailto:`, `tel:` and `sms:` alone and only same-origin `blob:` links need to opt out.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
-- `@lib/ui`'s `defaults`: revisit whether a helper that lays getters over props is the right way to give a prop a fallback on Solid 2, which was carried over from `@lib/solid-compat` and not designed for it.
+- `@lib/ui`'s `defaults`: revisit whether a helper that lays getters over props is the right way to give a prop a fallback on Solid 2, which was carried over from the Solid 1 compatibility layer and not designed for it.
 - `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
 - `@app/icon-editor`'s route: go back to reading `useSearchParams`' params object once router 2 stops making a memo per key under the router on first read, which shifts hydration ids (2.0.1 does).

@@ -62,7 +62,7 @@ export const solid = (
 
 /**
  * The export condition that selects the Solid 2 half of a package that
- * runs on both versions, such as `@lib/solid-compat`.
+ * runs on both versions.
  */
 export const SOLID_2_CONDITION = 'solid2';
 

@@ -206,9 +206,6 @@ catalogs:
     '@resvg/resvg-wasm':
       specifier: ^2.6.2
       version: 2.6.2
-    '@solidjs/router':
-      specifier: ^1.0.0
-      version: 1.0.3
     '@solidjs/start':
       specifier: 2.2.5
       version: 2.2.5
@@ -891,9 +888,6 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
-      '@lib/solid-compat':
-        specifier: workspace:*
-        version: link:../../lib/solid-compat
       '@lib/state-next':
         specifier: workspace:*
         version: link:../../lib/state-next
@@ -1422,34 +1416,6 @@ importers:
         specifier: catalog:solid2
         version: 2.0.5
 
-  packages/lib/solid-compat:
-    dependencies:
-      '@lib/assert':
-        specifier: workspace:*
-        version: link:../assert
-    devDependencies:
-      '@dev/vitest-config':
-        specifier: workspace:*
-        version: link:../../dev/vitest-config
-      '@solidjs/router':
-        specifier: 'catalog:'
-        version: 1.0.3(solid-js@1.9.21)
-      '@solidjs/start':
-        specifier: 'catalog:'
-        version: 2.2.5(@solidjs/router@1.0.3(solid-js@1.9.21))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(crossws@0.4.15(srvx@1.0.5))(ocache@0.3.0)(solid-js@1.9.21)(supports-color@10.2.2)(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
-      '@solidjs/testing-library':
-        specifier: 'catalog:'
-        version: 0.8.10(@solidjs/router@1.0.3(solid-js@1.9.21))(solid-js@1.9.21)
-      '@solidjs/web':
-        specifier: catalog:solid2
-        version: 2.0.5(solid-js@1.9.21)
-      filesystem-routing:
-        specifier: 'catalog:'
-        version: 0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
-      solid-js:
-        specifier: 'catalog:'
-        version: 1.9.21
-
   packages/lib/state:
     dependencies:
       '@lib/assert':
@@ -1546,9 +1512,6 @@ importers:
       '@lib/design':
         specifier: workspace:*
         version: link:../design
-      '@lib/solid-compat':
-        specifier: workspace:*
-        version: link:../solid-compat
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -6630,6 +6593,7 @@ snapshots:
   '@solidjs/router@1.0.3(solid-js@1.9.21)':
     dependencies:
       solid-js: 1.9.21
+    optional: true
 
   '@solidjs/router@2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.1.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)':
     dependencies:
