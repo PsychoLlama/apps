@@ -48,7 +48,6 @@ const rule = createRule({
     },
     schema: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       JSXOpeningElement(node) {

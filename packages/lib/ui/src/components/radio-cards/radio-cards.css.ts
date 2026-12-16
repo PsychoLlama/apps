@@ -69,7 +69,7 @@ const colorFocusStrong = createVar();
 
 // --- Visually-hidden `<input type="radio">`. ---
 //
-// `position: absolute` + `clip-rect` keeps the input in document flow
+// `position: absolute` + `clip-path` keeps the input in document flow
 // (so it's still focusable and form-submittable) but invisible. The
 // wrapping label is the visible click target; `:has(input:...)`
 // predicates on the label drive every state-dependent style. We don't
@@ -81,7 +81,7 @@ export const input = style({
   width: '1px',
   height: '1px',
   overflow: 'hidden',
-  clip: 'rect(0, 0, 0, 0)',
+  clipPath: 'inset(50%)',
   whiteSpace: 'nowrap',
 });
 
