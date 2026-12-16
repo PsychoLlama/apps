@@ -1,5 +1,5 @@
 import type { Group } from '@crate/beam';
-import { defineCommand, defineStore } from '@lib/state-next';
+import { defineCommand, defineStore } from '@lib/state';
 
 /** Longest name a group can be given. A label, not a description. */
 export const GROUP_NAME_MAX_LENGTH = 60;

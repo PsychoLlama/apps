@@ -11,7 +11,6 @@ import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import IconInformation from 'virtual:icons/mdi/information-outline';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -75,13 +74,12 @@ const Callout: ParentComponent<CalloutProps> = (rawProps) => {
 
   const contrast = () => (props.highContrast ? 'high' : 'normal');
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.size[props.size],
-      css.variantColor[props.variant][props.color][contrast()],
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.size[props.size],
+    css.variantColor[props.variant][props.color][contrast()],
+    props.class,
+  ];
 
   return (
     <Flex

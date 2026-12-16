@@ -109,7 +109,7 @@ export interface AlertDialogProps
   maxWidth?: string;
 
   /** `class` lands on the panel — the visible surface, not the overlay. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Extra content between the description and the buttons. Opening

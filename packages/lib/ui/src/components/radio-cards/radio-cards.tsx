@@ -42,7 +42,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
-import clx from '@lib/classnames';
 import type {
   CardsColor,
   CardsColumns,
@@ -205,15 +204,14 @@ export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
     },
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      props.columns && css.columns[props.columns],
-      css.gap[props.gap],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    props.columns && css.columns[props.columns],
+    css.gap[props.gap],
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <RadioCardsContext value={ctx}>
@@ -277,7 +275,7 @@ export interface RadioCardsItemProps
    * `class` lands on the wrapping `<label>` (the visible card), not
    * the hidden input.
    */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Inline style applied to the wrapping `<label>` (the visible card).
@@ -338,14 +336,13 @@ export const RadioCardsItem: ParentComponent<RadioCardsItemProps> = (props) => {
     if (event.key === 'Enter') event.preventDefault();
   };
 
-  const labelClassName = () =>
-    clx(
-      css.item,
-      css.size[ctx.size()],
-      css.variant[ctx.variant()],
-      css.color[ctx.color()],
-      props.class,
-    );
+  const labelClassName = () => [
+    css.item,
+    css.size[ctx.size()],
+    css.variant[ctx.variant()],
+    css.color[ctx.color()],
+    props.class,
+  ];
 
   return (
     <label class={labelClassName()} style={props.style}>

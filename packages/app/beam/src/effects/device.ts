@@ -1,10 +1,4 @@
-import {
-  type ValueOf,
-  gather,
-  seq,
-  task,
-  withTeardown,
-} from '@lib/effects-next';
+import { type ValueOf, gather, seq, task, withTeardown } from '@lib/effects';
 import { connectDevice } from '../platform/device';
 import {
   $deviceFailed,

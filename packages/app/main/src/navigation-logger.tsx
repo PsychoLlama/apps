@@ -1,6 +1,6 @@
 import { createEffect } from 'solid-js';
 import { useLocation } from '@solidjs/router';
-import { useClientValue } from '@lib/effects-next/solid';
+import { useClientValue } from '@lib/effects/solid';
 import { createLogger } from '@lib/observability';
 import type { ColorSchemeOption } from '@lib/theme';
 import { $appearance } from '@lib/theme/behavior';

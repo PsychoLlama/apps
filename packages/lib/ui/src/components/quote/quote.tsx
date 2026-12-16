@@ -12,7 +12,6 @@
 
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -66,16 +65,15 @@ const Quote: ParentComponent<QuoteProps> = (props) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      !props.truncate && resolveWrapClass(props),
-      resolveTruncateClass(props),
-      resolveSelectableClass(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    !props.truncate && resolveWrapClass(props),
+    resolveTruncateClass(props),
+    resolveSelectableClass(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <q class={className()} data-testid={props.testId} {...skeletonProps}>

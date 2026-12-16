@@ -29,7 +29,6 @@
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -98,18 +97,19 @@ export const TableRoot: ParentComponent<TableRootProps> = (rawProps) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.variant[props.variant],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.variant[props.variant],
+    skeletonClass(),
+    props.class,
+  ];
 
-  const tableClassName = () =>
-    clx(css.table, props.layout && css.layout[props.layout]);
+  const tableClassName = () => [
+    css.table,
+    props.layout && css.layout[props.layout],
+  ];
 
   return (
     <div class={className()} data-testid={props.testId} {...skeletonProps}>
@@ -127,7 +127,7 @@ export interface TableHeaderProps
 export const TableHeader: ParentComponent<TableHeaderProps> = (props) => {
   const rest = omit(props, ...testIdPropKeys, 'class', 'children');
 
-  const className = () => clx(css.header, props.class);
+  const className = () => [css.header, props.class];
 
   return (
     <thead {...rest} class={className()} data-testid={props.testId}>
@@ -143,7 +143,7 @@ export interface TableBodyProps
 export const TableBody: ParentComponent<TableBodyProps> = (props) => {
   const rest = omit(props, ...testIdPropKeys, 'class', 'children');
 
-  const className = () => clx(css.body, props.class);
+  const className = () => [css.body, props.class];
 
   return (
     <tbody {...rest} class={className()} data-testid={props.testId}>
@@ -162,8 +162,11 @@ export interface TableRowProps
 export const TableRow: ParentComponent<TableRowProps> = (props) => {
   const rest = omit(props, ...testIdPropKeys, 'align', 'class', 'children');
 
-  const className = () =>
-    clx(css.row, props.align && css.align[props.align], props.class);
+  const className = () => [
+    css.row,
+    props.align && css.align[props.align],
+    props.class,
+  ];
 
   return (
     <tr {...rest} class={className()} data-testid={props.testId}>
@@ -192,13 +195,12 @@ export const TableCell: ParentComponent<TableCellProps> = (props) => {
     'children',
   );
 
-  const className = () =>
-    clx(
-      css.cell,
-      props.justify && css.justify[props.justify],
-      resolveSelectableClass(props),
-      props.class,
-    );
+  const className = () => [
+    css.cell,
+    props.justify && css.justify[props.justify],
+    resolveSelectableClass(props),
+    props.class,
+  ];
 
   return (
     <td {...rest} class={className()} data-testid={props.testId}>
@@ -229,14 +231,13 @@ export const TableColumnHeaderCell: ParentComponent<
     'children',
   );
 
-  const className = () =>
-    clx(
-      css.cell,
-      css.columnHeaderCell,
-      props.justify && css.justify[props.justify],
-      resolveSelectableClass(props),
-      props.class,
-    );
+  const className = () => [
+    css.cell,
+    css.columnHeaderCell,
+    props.justify && css.justify[props.justify],
+    resolveSelectableClass(props),
+    props.class,
+  ];
 
   return (
     <th {...rest} class={className()} data-testid={props.testId} scope="col">
@@ -267,14 +268,13 @@ export const TableRowHeaderCell: ParentComponent<TableRowHeaderCellProps> = (
     'children',
   );
 
-  const className = () =>
-    clx(
-      css.cell,
-      css.rowHeaderCell,
-      props.justify && css.justify[props.justify],
-      resolveSelectableClass(props),
-      props.class,
-    );
+  const className = () => [
+    css.cell,
+    css.rowHeaderCell,
+    props.justify && css.justify[props.justify],
+    resolveSelectableClass(props),
+    props.class,
+  ];
 
   return (
     <th {...rest} class={className()} data-testid={props.testId} scope="row">

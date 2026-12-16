@@ -1,6 +1,6 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import { DEFAULT_THEME_ID, THEME_STORAGE_KEY } from '@lib/theme';
 import { ThemeSettings } from '../theme-settings';
 

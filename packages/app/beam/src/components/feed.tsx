@@ -1,5 +1,5 @@
 import { createEffect, createMemo, For, Show } from 'solid-js';
-import { useValue } from '@lib/effects-next/solid';
+import { useValue } from '@lib/effects/solid';
 import { name as appName } from '../constants';
 import { Flex, Text } from '@lib/ui';
 import {

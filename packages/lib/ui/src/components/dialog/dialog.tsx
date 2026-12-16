@@ -63,7 +63,6 @@ import {
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import Heading from '../heading/heading';
 import Text from '../text/text';
 import { createPresence } from '../_internal/presence';
@@ -132,7 +131,7 @@ export interface DialogProps
   maxWidth?: string;
 
   /** `class` lands on the panel — the visible surface, not the overlay. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** Body content, rendered under the title and description. */
   children?: JSX.Element;
@@ -275,7 +274,7 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
     props.onOpenChange(false);
   };
 
-  const panelClass = () => clx(css.panel, css.size[props.size], props.class);
+  const panelClass = () => [css.panel, css.size[props.size], props.class];
 
   return (
     <dialog
@@ -297,7 +296,7 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
     >
       <Show when={presence.mounted()}>
         <div class={css.scroll}>
-          <div class={clx(css.scrollPadding, css.align[props.align])}>
+          <div class={[css.scrollPadding, css.align[props.align]]}>
             <div
               {...rest}
               ref={(el) => {

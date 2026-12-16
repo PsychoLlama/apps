@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { useAction, useClientValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { SegmentedControlItem, SegmentedControlRoot } from '@lib/ui';
 import type { ColorSchemeOption } from '@lib/theme';
 import { $appearance, $setAppearance } from '@lib/theme/behavior';

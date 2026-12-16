@@ -1,6 +1,6 @@
 import { Match, Switch, createEffect, createMemo, onCleanup } from 'solid-js';
 import { useLocation, useSearchParams } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, SiteHeader } from '@lib/shell';
 import { Flex } from '@lib/ui';
 import { IconGrid } from '../components/icon-grid';

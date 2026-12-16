@@ -15,7 +15,6 @@
 import { type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -70,15 +69,14 @@ const Separator: Component<SeparatorProps> = (rawProps) => {
     'class',
   );
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      css.orientation[props.orientation],
-      css.size[props.orientation][props.size],
-      css.color[props.color],
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    css.orientation[props.orientation],
+    css.size[props.orientation][props.size],
+    css.color[props.color],
+    props.class,
+  ];
 
   return (
     <hr

@@ -1,4 +1,4 @@
-import { seq, task, type ValueOf } from '@lib/effects-next';
+import { seq, task, type ValueOf } from '@lib/effects';
 import { createLogger } from '@lib/observability';
 import { downloadPng, downloadSvg } from '../download';
 import {

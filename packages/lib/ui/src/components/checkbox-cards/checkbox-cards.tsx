@@ -38,7 +38,6 @@ import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import type { SpaceScale } from '@lib/design';
-import clx from '@lib/classnames';
 import type {
   CardsColor,
   CardsColumns,
@@ -186,15 +185,14 @@ export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
     onValueChange: (next) => props.onValueChange(next),
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      props.columns && css.columns[props.columns],
-      css.gap[props.gap],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    props.columns && css.columns[props.columns],
+    css.gap[props.gap],
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <CheckboxCardsContext value={ctx}>
@@ -242,7 +240,7 @@ export interface CheckboxCardsItemProps extends RequiredTestIdProps {
    * `class` lands on the wrapping `<label>` (the visible card), not
    * the inner checkbox.
    */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** Inline style applied to the wrapping `<label>` (the visible card). */
   style?: JSX.CSSProperties | string;
@@ -257,14 +255,13 @@ export const CheckboxCardsItem: ParentComponent<CheckboxCardsItemProps> = (
 ) => {
   const ctx = useCheckboxCardsContext();
 
-  const labelClassName = () =>
-    clx(
-      css.item,
-      css.size[ctx.size()],
-      css.variant[ctx.variant()],
-      css.color[ctx.color()],
-      props.class,
-    );
+  const labelClassName = () => [
+    css.item,
+    css.size[ctx.size()],
+    css.variant[ctx.variant()],
+    css.color[ctx.color()],
+    props.class,
+  ];
 
   return (
     <label class={labelClassName()} style={props.style}>

@@ -82,7 +82,6 @@ import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
-import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import {
   FloatingBody,
@@ -176,7 +175,7 @@ export interface HoverCardProps
   maxWidth?: string;
 
   /** Class merged onto the surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Renders the trigger: a single focusable element, usually a link,
@@ -375,7 +374,7 @@ const HoverCard = (rawProps: HoverCardProps) => {
       <FloatingWindow
         {...visibility.props}
         ref={setWindowElement}
-        class={clx(motion.window, css.window)}
+        class={[motion.window, css.window]}
         onPointerDown={() => setPressed(true)}
         side={props.side}
         align={props.align}
@@ -390,7 +389,7 @@ const HoverCard = (rawProps: HoverCardProps) => {
           ref={setSurfaceElement}
           id={contentId}
           p={surface().padding}
-          class={clx(css.content, props.class)}
+          class={[css.content, props.class]}
           testId={`${props.testId}-surface`}
         >
           {props.content}

@@ -1,13 +1,11 @@
 ## Guidance
 
 - `index.ts` is the only public API. All exports go through it. Imported as `@lib/state`.
-- State is `@lib/effects` plans. A plan yielding a cell or store is a target; commands and extensions write targets, and live as long as something holds them.
-- Reads are read-only everywhere. Writable views exist only in commits, plus a cell's setter in the step that created it.
-- Brands are type-only: `Cell` and `Store` carry phantom symbols. Only `createCell` and `defineStore` mint them. Cells also register their signal so commits can recover the setter.
-- Reference docs live in the `state-reference` skill at `.claude/skills/state-reference/SKILL.md`. Keep the skill updated when the API changes.
-  - Audience: expert frontend devs unfamiliar with this library.
-  - Happy path only. No edge cases, error behavior, or implementation details.
-  - Raw facts under markdown headers, 1-2 sentences max, few-to-no examples.
+- State is `@lib/effects` plans. A plan that produces a cell or store is a target; commands and extensions write targets, and live as long as something holds them.
+- Reads are read-only everywhere. A commit is given each target with its setter: `[read, write]` for a cell, `[store, write]` for a store. The task that made a cell with `createCell` also keeps its setter.
+- Solid applies writes at the next flush. A read after a write still gives the old value; a setter's updater or draft sees the writes made before it.
+- Brands are type-only: `Cell` and `Store` carry phantom symbols. Only `createCell` and `defineStore` mint them, and each files its setter so commits can recover it.
+- Reactivity is Solid's. Nothing here adds its own, and nothing batches: Solid already applies an event's writes together.
 
 ## Authoring Stores
 

@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '@lib/state-next';
+import { defineCell, defineCommand } from '@lib/state';
 
 /**
  * Whether something that could be shared is being dragged over the

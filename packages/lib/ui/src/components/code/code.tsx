@@ -17,7 +17,6 @@ import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import type { FontWeight, TypeScale } from '@lib/design';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -91,19 +90,18 @@ const Code: ParentComponent<CodeProps> = (rawProps) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      props.size && css.size[props.size],
-      css.variantColor[props.variant][props.color],
-      props.weight && css.weight[props.weight],
-      !props.truncate && resolveWrapClass(props),
-      resolveTruncateClass(props),
-      resolveSelectableClass(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    props.size && css.size[props.size],
+    css.variantColor[props.variant][props.color],
+    props.weight && css.weight[props.weight],
+    !props.truncate && resolveWrapClass(props),
+    resolveTruncateClass(props),
+    resolveSelectableClass(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <code class={className()} data-testid={props.testId} {...skeletonProps}>

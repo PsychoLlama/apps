@@ -23,8 +23,8 @@
   },
   "dependencies": {
     "@lib/design": "workspace:*",
-    "@lib/effects-next": "workspace:*",
-    "@lib/state-next": "workspace:*",
+    "@lib/effects": "workspace:*",
+    "@lib/state": "workspace:*",
     "@solidjs/meta": "catalog:solid2",
     "@vanilla-extract/css": "catalog:"
   },

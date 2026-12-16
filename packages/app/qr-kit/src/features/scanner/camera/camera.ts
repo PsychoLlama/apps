@@ -1,11 +1,5 @@
-import {
-  gather,
-  seq,
-  task,
-  withTeardown,
-  type ValueOf,
-} from '@lib/effects-next';
-import { defineCommand, defineStore } from '@lib/state-next';
+import { gather, seq, task, withTeardown, type ValueOf } from '@lib/effects';
+import { defineCommand, defineStore } from '@lib/state';
 import { readAutoStart } from '../../preferences/auto-start';
 import {
   cameraPermissionGranted,

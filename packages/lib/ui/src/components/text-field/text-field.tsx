@@ -14,7 +14,6 @@
 import { children, Show, type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -182,16 +181,15 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
   const isRenderable = (value: unknown) =>
     value !== null && value !== undefined && value !== false;
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.variant[props.variant],
-      css.radiusVariant[props.radius],
-      resolveSkeletonClass(props),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.variant[props.variant],
+    css.radiusVariant[props.radius],
+    resolveSkeletonClass(props),
+    props.class,
+  ];
 
   const wrapperAttrs = () => resolveSkeletonAttrs(props);
 
@@ -203,7 +201,7 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
       {...wrapperAttrs()}
     >
       <Show when={isRenderable(left())}>
-        <span class={clx(css.slot, css.slotLeft)}>{left()}</span>
+        <span class={[css.slot, css.slotLeft]}>{left()}</span>
       </Show>
       {/* Wrapper `inert` hides the input from the user, but the
        * input still submits, validates, and contributes to FormData
@@ -216,7 +214,7 @@ const TextField: Component<TextFieldProps> = (rawProps) => {
         disabled={props.skeleton ? true : rest.disabled}
       />
       <Show when={isRenderable(right())}>
-        <span class={clx(css.slot, css.slotRight)}>{right()}</span>
+        <span class={[css.slot, css.slotRight]}>{right()}</span>
       </Show>
     </div>
   );

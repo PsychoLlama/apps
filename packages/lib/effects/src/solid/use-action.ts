@@ -1,129 +1,82 @@
-import { batch, createSignal, onCleanup } from 'solid-js';
+import { createSignal, useContext, type Accessor } from 'solid-js';
 import type { Plan } from '../plan';
-import { yieldOf, type Yield } from '../task';
-import { useController } from './context';
-import { acquire, useThrowToBoundary } from './plan-hooks';
-
-type AnyFunction = (...args: never[]) => unknown;
+import { release, request } from './controller';
+import { ErrorHierarchy, throwInto } from './error-boundary';
+import { ControllerContext } from './root';
 
 /**
- * A function to call from event handlers, with reactive fields that
- * follow its calls.
+ * What `useAction` gives a component: a function to call from an event
+ * handler, and whether any call made through it is still under way.
  */
-export interface Action<Args extends unknown[], Result> {
-  (...args: Args): void;
-
-  /** Whether any call is in flight. */
-  readonly pending: boolean;
-
-  /** What the most recent call to succeed returned. */
-  readonly latest: Result | undefined;
-
-  /** Why the most recent call to settle failed, if it did. */
-  readonly error: unknown;
-}
-
-type ActionOf<Output> =
-  Yield<Output> extends (...args: infer Args) => infer Result
-    ? Action<Args, Awaited<Result>>
-    : never;
+export type Action<Args extends unknown[]> = readonly [
+  run: (...args: Args) => void,
+  running: Accessor<boolean>,
+];
 
 /**
- * Count holds, running `idle` once when the last one is released. Holds
- * taken after that count for nothing. Each hold returns its release.
- */
-const refCount = (idle: () => void) => {
-  let holds = 0;
-  let done = false;
-
-  return () => {
-    holds += 1;
-
-    return () => {
-      holds -= 1;
-      if (holds > 0 || done) return;
-
-      done = true;
-      idle();
-    };
-  };
-};
-
-/**
- * Call a plan's output as a function from event handlers. The plan
- * computes on the first call, so its dependencies resolve then. Once
- * computed, calls go straight through, synchronously, which keeps APIs
- * that need a user gesture working. The plan is held from render until
- * the component unmounts and every call has settled.
+ * Get a function to call later, from an event handler, for a plan that
+ * produces a function.
  *
- * Calls return nothing: read `pending`, `latest`, and `error` instead.
- * A failed call's error also reaches the nearest error boundary.
+ * Nothing is requested until the call. Each call requests the plan,
+ * waits for it if it has to, calls what it produced, and releases the
+ * plan once that has settled. So a call acts on what everything else
+ * holding the plan sees at that moment, and never on something kept from
+ * an earlier call. A plan that is ready is called at once, inside the
+ * event that asked, which is what a browser API that wants a user
+ * gesture needs.
  *
- * Takes a plan whose output is the function, as a downstream task would
- * receive it.
+ * A call returns nothing. What it achieved is for the function to write
+ * down, through commands, and a call that failed reaches the nearest
+ * error boundary. To act once it is over, such as moving to another
+ * page, pass the function what to do.
+ *
+ * `running` reads `true` from a call until it settles. Calls can
+ * overlap: it stays `true` until the last of them has settled.
  */
-export const useAction = <
-  Output extends (Yield<Output> extends AnyFunction ? unknown : never),
->(
-  plan: Plan<void, Output>,
-): ActionOf<Output> => {
-  const controller = useController();
-  const throwToBoundary = useThrowToBoundary();
-  const [handle, release] = acquire(plan);
-  const hold = refCount(release);
-  onCleanup(hold());
+export const useAction = <Args extends unknown[]>(
+  plan: Plan<void, (...args: Args) => unknown>,
+): Action<Args> => {
+  const controller = useContext(ControllerContext);
+  const errorHierarchy = useContext(ErrorHierarchy);
+  const [running, setRunning] = createSignal(false);
 
-  const run = async (...args: unknown[]) => {
-    const done = hold();
+  // Calls under way. They can overlap, so one settling is not all of
+  // them settling.
+  let calls = 0;
+
+  // Runs up to its first `await` inside the caller's event, so a plan
+  // that is ready is called before `run` returns.
+  const call = async (args: Args): Promise<void> => {
+    const node = request(controller, plan);
 
     try {
-      // Calls straight through when it's here, before any await.
-      const computed = controller.compute(handle);
-      const output =
-        computed.type === 'sync' ? computed.value : await computed.value;
+      const { outcome } = node;
+      if (outcome.status === 'failed') throw outcome.error;
 
-      // Untyped at runtime, as above.
-      const call = yieldOf(output) as (...rest: unknown[]) => unknown;
-      return await call(...args);
+      const produced =
+        outcome.status === 'ready' ? outcome.value : await outcome.promise;
+
+      await produced(...args);
     } finally {
-      done();
+      release(controller, node, errorHierarchy);
     }
   };
 
-  const [calls, setCalls] = createSignal(0);
-  const [latest, setLatest] = createSignal<unknown>();
-  const [error, setError] = createSignal<unknown>();
+  const run = (...args: Args): void => {
+    calls += 1;
+    setRunning(true);
 
-  const action = (...args: unknown[]) => {
-    setCalls((count) => count + 1);
-
-    // Without an error boundary, the rethrow surfaces as an unhandled
-    // rejection from here.
-    void run(...args).then(
-      (value) => {
-        batch(() => {
-          setCalls((count) => count - 1);
-          setLatest(() => value);
-          setError(undefined);
-        });
-      },
-      (failure: unknown) => {
-        batch(() => {
-          setCalls((count) => count - 1);
-          setError(() => failure);
-        });
-
-        throwToBoundary(failure);
-      },
-    );
+    // Nobody is given this promise. With no error boundary left to take
+    // a failure, it rejects unhandled, which is an uncaught error.
+    void call(args)
+      .finally(() => {
+        calls -= 1;
+        setRunning(calls > 0);
+      })
+      .catch((error: unknown) => {
+        if (!throwInto(errorHierarchy, error)) throw error;
+      });
   };
 
-  Object.defineProperties(action, {
-    pending: { get: () => calls() > 0 },
-    latest: { get: latest },
-    error: { get: error },
-  });
-
-  // The graph is untyped at runtime; the plan's signature vouches.
-  return action as unknown as ActionOf<Output>;
+  return [run, running];
 };

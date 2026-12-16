@@ -2,7 +2,7 @@
 
 import { flush } from 'solid-js';
 import type { Item } from '@crate/beam';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import {
   $feed,
   $feedChanged,

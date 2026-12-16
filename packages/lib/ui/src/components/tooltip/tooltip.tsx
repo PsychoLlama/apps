@@ -304,7 +304,7 @@ export interface TooltipProps
   hoverable?: boolean;
 
   /** Class merged onto the surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Renders the trigger: a single focusable element, such as a button

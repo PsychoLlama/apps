@@ -1,4 +1,4 @@
-import { useAction } from '@lib/effects-next/solid';
+import { useAction } from '@lib/effects/solid';
 import { Flex, IconButton, TextField } from '@lib/ui';
 import IconAttach from 'virtual:icons/mdi/paperclip';
 import IconSend from 'virtual:icons/mdi/send-outline';

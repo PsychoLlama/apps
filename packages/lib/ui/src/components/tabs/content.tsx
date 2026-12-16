@@ -1,6 +1,5 @@
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import clx from '@lib/classnames';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import { useTabsContext } from './context';
 import * as css from './tabs.css';
@@ -26,7 +25,7 @@ export const TabsContent: ParentComponent<TabsContentProps> = (props) => {
 
   const isActive = () => ctx.value() === props.value;
 
-  const className = () => clx(css.content, props.class);
+  const className = () => [css.content, props.class];
 
   return (
     <div

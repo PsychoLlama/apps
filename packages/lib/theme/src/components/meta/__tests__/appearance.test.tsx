@@ -1,6 +1,6 @@
 import { render } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import { $setAppearance } from '../../../behavior/appearance';
 import { $setTheme } from '../../../behavior/theme';
 import {

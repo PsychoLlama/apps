@@ -1,4 +1,4 @@
-import { defineCommand, defineStore } from '@lib/state-next';
+import { defineCommand, defineStore } from '@lib/state';
 
 /**
  * The pictures read back out of a group to show in the feed: an object

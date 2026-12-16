@@ -1,5 +1,5 @@
 import { Show } from 'solid-js';
-import { useValue } from '@lib/effects-next/solid';
+import { useValue } from '@lib/effects/solid';
 import { Flex } from '@lib/ui';
 import type { ArchivedLog } from '../effects';
 import { $entryToggled, $expansion } from '../state';

@@ -1,5 +1,5 @@
 import { useNavigate } from '@solidjs/router';
-import { useAction } from '@lib/effects-next/solid';
+import { useAction } from '@lib/effects/solid';
 import { IconButton, Tooltip } from '@lib/ui';
 import IconLink from 'virtual:icons/mdi/cellphone-link';
 import IconSettings from 'virtual:icons/mdi/cog-outline';

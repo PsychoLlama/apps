@@ -1,4 +1,4 @@
-import { useAction, useClientValue } from '@lib/effects-next/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { Code, Flex, Heading, Link, Text, TextField } from '@lib/ui';
 import { ResetButton } from './reset-button';
 import {

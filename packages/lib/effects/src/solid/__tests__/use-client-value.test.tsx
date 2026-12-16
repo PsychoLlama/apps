@@ -1,423 +1,226 @@
-import { render, screen } from '@solidjs/testing-library';
-import {
-  createEffect,
-  createRenderEffect,
-  createSignal,
-  ErrorBoundary,
-  Show,
-  Suspense,
-  type Component,
-} from 'solid-js';
-import { collect, pipe } from '../../combinators';
-import { reactive, resource } from '../../task';
-import { createTestController, type TestController } from '../../testing';
+import { createSignal, flush, Show, type Accessor } from 'solid-js';
+import { render, type JSX } from '@solidjs/web';
+import { reactive, task, withTeardown } from '../../index';
+import { EffectsRoot, ErrorBoundary, useClientValue } from '../index';
 
-import { useClientValue, type ClientValue } from '../use-client-value';
-
-/** Let queued microtasks run. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-/**
- * Run `setup` as a component's body, under a context whose `mounted` flag
- * the test flips by hand. `wrap` places the probe, which it must render
- * itself so the probe is owned by whatever it's placed in.
- */
-const renderUnmounted = <Result,>(
-  controller: TestController,
-  setup: () => Result,
-  wrap = (Probe: Component) => <Probe />,
-) => {
-  const [mounted, setMounted] = createSignal(false);
-  const Effects = controller.createRenderContext({ mounted });
-
-  let result!: Result;
-  const Probe = () => {
-    result = setup();
-    return null;
-  };
-
-  const { unmount } = render(() => <Effects>{wrap(Probe)}</Effects>);
-
-  return { result, mount: () => setMounted(true), unmount };
+/** Render into a detached element. Returns it with a way to unmount. */
+const mount = (view: () => JSX.Element): [HTMLElement, () => void] => {
+  const root = document.createElement('div');
+  return [root, render(view, root)];
 };
 
-/** An error boundary that reports what it catches, for `wrap`. */
-const catchInto = (caught: (error: unknown) => void, content: Component) => (
-  // Solid only passes the error to a fallback that declares it.
-  <ErrorBoundary
-    fallback={(error: unknown) => {
-      caught(error);
-      return <p>failed</p>;
-    }}
-  >
-    {content({})}
-  </ErrorBoundary>
-);
+/** Let promises settle, and the tree react to them. */
+const settled = async (): Promise<void> => {
+  flush();
+  await new Promise((resolve) => setTimeout(resolve));
+  flush();
+};
 
 describe('useClientValue', () => {
-  it('computes on mount and resolves to the final output', async () => {
-    await using controller = createTestController();
-    const gate = Promise.withResolvers<number>();
-    const load = vi.fn(() => gate.promise);
-    const double = (value: number) => value * 2;
+  it('reads the value of a plan that does not wait', () => {
+    const $width = task(() => 320);
+    const Width = () => {
+      const width = useClientValue($width);
+      return <p>{width() ?? 'measuring'}</p>;
+    };
 
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([load, double])),
-    );
+    const [root] = mount(() => (
+      <EffectsRoot>
+        <Width />
+      </EffectsRoot>
+    ));
 
-    expectTypeOf(tree.result).toEqualTypeOf<ClientValue<number | undefined>>();
-    expect(tree.result.ready).toBe(false);
-    expect(tree.result()).toBeUndefined();
-    expect(load).not.toHaveBeenCalled();
-
-    tree.mount();
-
-    expect(tree.result.ready).toBe(false);
-    expect(load).toHaveBeenCalledOnce();
-
-    gate.resolve(1);
-    await settle();
-
-    expect(tree.result.ready).toBe(true);
-    expect(tree.result()).toBe(2);
-    tree.unmount();
+    expect(root.innerHTML).toBe('<p>320</p>');
   });
 
-  it('is ready on mount when the output is already here', async () => {
-    await using controller = createTestController();
+  it('reads the initial value until the value is in, then the value', async () => {
+    const connecting = Promise.withResolvers<string>();
+    const $socket = task(() => connecting.promise);
+    const Socket = () => {
+      const socket = useClientValue($socket, 'connecting');
+      return <p>{socket()}</p>;
+    };
 
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => 1])),
-    );
+    const [root] = mount(() => (
+      <EffectsRoot>
+        <Socket />
+      </EffectsRoot>
+    ));
 
-    tree.mount();
+    expect(root.innerHTML).toBe('<p>connecting</p>');
 
-    expect(tree.result.ready).toBe(true);
-    expect(tree.result()).toBe(1);
-    tree.unmount();
+    connecting.resolve('socket');
+    await settled();
+
+    expect(root.innerHTML).toBe('<p>socket</p>');
   });
 
-  it('reads the initial value until the plan resolves', async () => {
-    await using controller = createTestController();
-    const gate = Promise.withResolvers<number>();
+  it('shares the work with everything else that reads the plan', async () => {
+    const connect = vi.fn(() => Promise.resolve('socket'));
+    const $socket = task(connect);
+    const Socket = () => {
+      const socket = useClientValue($socket);
+      return <p>{socket() ?? 'connecting'}</p>;
+    };
 
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => gate.promise]), 'none'),
-    );
+    const [root] = mount(() => (
+      <EffectsRoot>
+        <Socket />
+        <Socket />
+      </EffectsRoot>
+    ));
 
-    expectTypeOf(tree.result).toEqualTypeOf<ClientValue<number | string>>();
-    expect(tree.result()).toBe('none');
+    await settled();
 
-    tree.mount();
-    expect(tree.result()).toBe('none');
-
-    gate.resolve(1);
-    await settle();
-
-    expect(tree.result()).toBe(1);
-    tree.unmount();
+    expect(root.innerHTML).toBe('<p>socket</p><p>socket</p>');
+    expect(connect).toHaveBeenCalledTimes(1);
   });
 
-  it('defaults the initial value to `undefined`', async () => {
-    await using controller = createTestController();
+  it('reads a reactive value itself, and follows its changes', async () => {
+    const [count, setCount] = createSignal(1);
+    const $count = task(() => Promise.resolve(reactive(count)));
+    const Count = () => {
+      const current = useClientValue($count, 'counting');
+      return <p>{current()}</p>;
+    };
 
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => 1])),
-    );
+    const [root] = mount(() => (
+      <EffectsRoot>
+        <Count />
+      </EffectsRoot>
+    ));
 
-    expectTypeOf(tree.result).toEqualTypeOf<ClientValue<number | undefined>>();
-    expect(tree.result()).toBeUndefined();
-    tree.unmount();
+    expect(root.innerHTML).toBe('<p>counting</p>');
+
+    await settled();
+    expect(root.innerHTML).toBe('<p>1</p>');
+
+    setCount(2);
+    flush();
+    expect(root.innerHTML).toBe('<p>2</p>');
   });
 
-  it('counts an output of `undefined` as resolved', async () => {
-    await using controller = createTestController();
+  describe('lifetime', () => {
+    it('holds the plan while mounted, and releases it after', async () => {
+      const close = vi.fn(() => Promise.resolve());
+      const $socket = task(() => withTeardown('socket', close));
+      const Socket = () => {
+        const socket = useClientValue($socket);
+        return <p>{socket()}</p>;
+      };
 
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => undefined]), 'none'),
-    );
+      const [, unmount] = mount(() => (
+        <EffectsRoot>
+          <Socket />
+        </EffectsRoot>
+      ));
 
-    tree.mount();
-    await settle();
+      expect(close).not.toHaveBeenCalled();
 
-    expect(tree.result.ready).toBe(true);
-    expect(tree.result()).toBeUndefined();
-    tree.unmount();
+      unmount();
+      expect(close).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('tracks `ready` and the value', async () => {
-    await using controller = createTestController();
-    const seen = vi.fn();
+  describe('failure', () => {
+    it('takes a plan that fails later to the nearest error boundary', async () => {
+      const connecting = Promise.withResolvers<string>();
+      const $socket = task(() => connecting.promise);
+      const Socket = () => {
+        const socket = useClientValue($socket, 'connecting');
+        return <p>{socket()}</p>;
+      };
 
-    const tree = renderUnmounted(controller, () => {
-      const output = useClientValue(pipe([() => 1]), 0);
-      createEffect(() => {
-        seen(output.ready, output());
-      });
-      return output;
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <ErrorBoundary fallback={(error) => <p>{String(error())}</p>}>
+            <Socket />
+          </ErrorBoundary>
+        </EffectsRoot>
+      ));
+
+      connecting.reject(new Error('refused'));
+      await settled();
+
+      expect(root.innerHTML).toBe('<p>Error: refused</p>');
     });
 
-    tree.mount();
-    await settle();
+    it('leaves it alone when the value is never read', async () => {
+      const connecting = Promise.withResolvers<string>();
+      const $socket = task(() => connecting.promise);
+      const Holder = () => {
+        useClientValue($socket);
+        return <p>held</p>;
+      };
 
-    expect(seen.mock.calls).toEqual([
-      [false, 0],
-      [true, 1],
-    ]);
-    tree.unmount();
-  });
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <ErrorBoundary fallback={(error) => <p>{String(error())}</p>}>
+            <Holder />
+          </ErrorBoundary>
+        </EffectsRoot>
+      ));
 
-  it('never suspends', async () => {
-    await using controller = createTestController();
-    const gate = Promise.withResolvers<number>();
+      connecting.reject(new Error('refused'));
+      await settled();
 
-    const tree = renderUnmounted(
-      controller,
-      () => {
-        const output = useClientValue(pipe([() => gate.promise]));
-
-        // A render-phase read, which would suspend a resource.
-        createRenderEffect(output);
-      },
-      (Probe) => (
-        <Suspense fallback={<p>loading</p>}>
-          <Probe />
-          <p>content</p>
-        </Suspense>
-      ),
-    );
-
-    tree.mount();
-    await settle();
-
-    expect(screen.getByText('content')).toBeInTheDocument();
-    expect(screen.queryByText('loading')).not.toBeInTheDocument();
-    gate.resolve(1);
-    await settle();
-    tree.unmount();
-  });
-
-  it('reads collected outputs as one array', async () => {
-    await using controller = createTestController();
-    const one = () => 1;
-    const two = () => 'two';
-
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(collect([one, two])),
-    );
-
-    tree.mount();
-    await settle();
-
-    expectTypeOf(tree.result).toEqualTypeOf<
-      ClientValue<[number, string] | undefined>
-    >();
-    expect(tree.result()).toEqual([1, 'two']);
-    tree.unmount();
-  });
-
-  it('reads a resource as its value', async () => {
-    await using controller = createTestController();
-    const open = () => resource('stream', () => {});
-
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([open])),
-    );
-
-    tree.mount();
-    await settle();
-
-    expectTypeOf(tree.result).toEqualTypeOf<ClientValue<string | undefined>>();
-    expect(tree.result()).toBe('stream');
-    tree.unmount();
-  });
-
-  it('reads reactive state through, tracked', async () => {
-    await using controller = createTestController();
-    const [muted, setMuted] = createSignal(false);
-    const observe = () => reactive(muted);
-    const seen = vi.fn();
-
-    const tree = renderUnmounted(controller, () => {
-      const output = useClientValue(pipe([observe]));
-      createEffect(() => {
-        seen(output());
-      });
-      return output;
+      expect(root.innerHTML).toBe('<p>held</p>');
     });
 
-    tree.mount();
-    await settle();
+    it('takes a teardown that fails later to the nearest error boundary', async () => {
+      const closing = Promise.withResolvers<void>();
+      const $socket = task(() => withTeardown('socket', () => closing.promise));
+      const Socket = () => {
+        const socket = useClientValue($socket);
+        return <p>{socket()}</p>;
+      };
+      const [held, setHeld] = createSignal(true);
 
-    expectTypeOf(tree.result).toEqualTypeOf<ClientValue<boolean | undefined>>();
-    expect(tree.result()).toBe(false);
+      const [root] = mount(() => (
+        <EffectsRoot>
+          <ErrorBoundary fallback={(error) => <p>{String(error())}</p>}>
+            <Show when={held()} fallback={<p>released</p>}>
+              <Socket />
+            </Show>
+          </ErrorBoundary>
+        </EffectsRoot>
+      ));
 
-    setMuted(true);
+      setHeld(false);
+      flush();
+      expect(root.innerHTML).toBe('<p>released</p>');
 
-    expect(tree.result()).toBe(true);
-    expect(seen).toHaveBeenLastCalledWith(true);
-    tree.unmount();
+      closing.reject(new Error('stuck'));
+      await settled();
+
+      expect(root.innerHTML).toBe('<p>TeardownError: A teardown failed.</p>');
+    });
   });
 
-  it('leaves functions returned by tasks alone', async () => {
-    await using controller = createTestController();
-    const format = (value: number) => `#${value}`;
+  describe('types', () => {
+    it('reads the value or undefined without an initial value', () => {
+      const read = () => useClientValue(task(async () => 1));
 
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([() => format])),
-    );
+      expectTypeOf(read).returns.toEqualTypeOf<Accessor<number | undefined>>();
+    });
 
-    tree.mount();
-    await settle();
+    it('reads the value or the initial value given', () => {
+      const read = () =>
+        useClientValue(
+          task(async () => 1),
+          null,
+        );
 
-    expect(tree.result()).toBe(format);
-    tree.unmount();
-  });
+      expectTypeOf(read).returns.toEqualTypeOf<Accessor<number | null>>();
+    });
 
-  it('throws failures to the nearest error boundary, unread', async () => {
-    await using controller = createTestController();
-    const failure = new Error('nope');
-    const fail = () => Promise.reject(failure);
-    const caught = vi.fn();
+    it('rejects a plan that still needs an input', () => {
+      const $double = task((input: number) => input * 2);
 
-    const tree = renderUnmounted(
-      controller,
-      () => useClientValue(pipe([fail])),
-      (Probe) => catchInto(caught, Probe),
-    );
+      // @ts-expect-error Nothing supplies the number.
+      const read = () => useClientValue($double);
 
-    tree.mount();
-
-    expect(await screen.findByText('failed')).toBeInTheDocument();
-    expect(caught).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ errors: [failure] }),
-    );
-    tree.unmount();
-  });
-
-  it('abandons a computation cut short by cleanup, quietly', async () => {
-    await using controller = createTestController();
-    const gate = Promise.withResolvers<number>();
-    const next = vi.fn((value: number) => value);
-    const [shown, setShown] = createSignal(true);
-    const caught = vi.fn();
-
-    const tree = renderUnmounted(
-      controller,
-      () => useClientValue(pipe([() => gate.promise, next])),
-      (Probe) =>
-        catchInto(caught, () => (
-          <Show when={shown()}>
-            <Probe />
-          </Show>
-        )),
-    );
-
-    tree.mount();
-    setShown(false);
-    expect(controller.holds).toBe(0);
-
-    gate.resolve(1);
-    await settle();
-
-    expect(next).not.toHaveBeenCalled();
-    expect(caught).not.toHaveBeenCalled();
-    tree.unmount();
-  });
-
-  it('throws failures that land after cleanup to the error boundary that outlives it', async () => {
-    await using controller = createTestController();
-    const gate = Promise.withResolvers<number>();
-    const failure = new Error('late');
-    const [shown, setShown] = createSignal(true);
-    const caught = vi.fn();
-
-    const tree = renderUnmounted(
-      controller,
-      () => useClientValue(pipe([() => gate.promise])),
-      (Probe) =>
-        catchInto(caught, () => (
-          <Show when={shown()}>
-            <Probe />
-          </Show>
-        )),
-    );
-
-    tree.mount();
-    setShown(false);
-    gate.reject(failure);
-
-    expect(await screen.findByText('failed')).toBeInTheDocument();
-    expect(caught).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ errors: [failure] }),
-    );
-    tree.unmount();
-  });
-
-  it('releases the plan on cleanup', async () => {
-    await using controller = createTestController();
-    const dispose = vi.fn();
-    const open = () => resource('stream', dispose);
-
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([open])),
-    );
-
-    tree.mount();
-    await settle();
-    expect(dispose).not.toHaveBeenCalled();
-
-    tree.unmount();
-    await settle();
-
-    expect(dispose).toHaveBeenCalledOnce();
-    expect(controller.holds).toBe(0);
-  });
-
-  it('throws cleanup failures to the error boundary that outlives it', async () => {
-    await using controller = createTestController();
-    const failure = new Error('stuck');
-    const open = () =>
-      resource('stream', () => {
-        throw failure;
-      });
-    const [shown, setShown] = createSignal(true);
-    const caught = vi.fn();
-
-    const tree = renderUnmounted(
-      controller,
-      () => useClientValue(pipe([open])),
-      (Probe) =>
-        catchInto(caught, () => (
-          <Show when={shown()}>
-            <Probe />
-          </Show>
-        )),
-    );
-
-    tree.mount();
-    await settle();
-    setShown(false);
-
-    expect(await screen.findByText('failed')).toBeInTheDocument();
-    expect(caught).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ errors: [failure] }),
-    );
-    tree.unmount();
-  });
-
-  it('never runs when cleaned up before mount', async () => {
-    await using controller = createTestController();
-    const open = vi.fn(() => 1);
-
-    const tree = renderUnmounted(controller, () =>
-      useClientValue(pipe([open])),
-    );
-
-    tree.unmount();
-    tree.mount();
-    await settle();
-
-    expect(open).not.toHaveBeenCalled();
+      expectTypeOf(read).toBeFunction();
+    });
   });
 });

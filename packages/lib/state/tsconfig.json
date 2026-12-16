@@ -1,4 +1,7 @@
 {
   "extends": "../../../tsconfig.web.json",
+  "compilerOptions": {
+    "jsxImportSource": "@solidjs/web"
+  },
   "include": ["src", "*.ts"]
 }

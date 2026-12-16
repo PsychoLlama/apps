@@ -1,4 +1,4 @@
-import { type ValueOf, gather, seq, task } from '@lib/effects-next';
+import { type ValueOf, gather, seq, task } from '@lib/effects';
 import type { DeviceConnection } from '../platform/device';
 import { openFileTab } from '../platform/open-file';
 import { saveFile } from '../platform/save-file';

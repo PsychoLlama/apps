@@ -201,10 +201,6 @@ const config: KnipConfig = {
       // `*.test.ts`, so exclude them from production analysis explicitly.
       project: ['src/**/*.ts!', '!src/__tests__/**!'],
     },
-    'packages/lib/effects': {
-      // Same as `@dev/gitignore`: shared fixtures beside the tests.
-      project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
-    },
     'packages/lib/runtime-config': {
       // Same again: the test half of its `#effects` self-import.
       project: ['src/**/*.ts!', '!src/**/__tests__/**!'],

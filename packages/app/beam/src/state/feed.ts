@@ -1,5 +1,5 @@
 import type { Item, Member } from '@crate/beam';
-import { defineCommand, defineStore } from '@lib/state-next';
+import { defineCommand, defineStore } from '@lib/state';
 
 /**
  * Longest note or link that can be shared, in characters. Anything bigger

@@ -7,7 +7,6 @@
  * @see https://www.radix-ui.com/themes/docs/components/inset
  */
 
-import clx from '@lib/classnames';
 import { isStatic, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -81,16 +80,15 @@ function Inset(
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      css.side[props.side],
-      css.clip[props.clip],
-      props.pad === false && css.padOff,
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    css.side[props.side],
+    css.clip[props.clip],
+    props.pad === false && css.padOff,
+    skeletonClass(),
+    props.class,
+  ];
 
   const Tag = dynamic(() => rawProps.as, { static: isStatic(rawProps, 'as') });
 

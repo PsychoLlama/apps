@@ -30,7 +30,6 @@
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -92,15 +91,14 @@ export const DataListRoot: ParentComponent<DataListRootProps> = (rawProps) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.orientation[props.orientation],
-      css.size[props.size],
-      resolveTrimClass(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.orientation[props.orientation],
+    css.size[props.size],
+    resolveTrimClass(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <dl class={className()} data-testid={props.testId} {...skeletonProps}>
@@ -122,8 +120,11 @@ export interface DataListItemProps
 export const DataListItem: ParentComponent<DataListItemProps> = (props) => {
   const rest = omit(props, ...testIdPropKeys, 'align', 'class', 'children');
 
-  const className = () =>
-    clx(css.item, props.align && css.align[props.align], props.class);
+  const className = () => [
+    css.item,
+    props.align && css.align[props.align],
+    props.class,
+  ];
 
   return (
     <div {...rest} class={className()} data-testid={props.testId}>
@@ -142,8 +143,11 @@ export interface DataListLabelProps
 export const DataListLabel: ParentComponent<DataListLabelProps> = (props) => {
   const rest = omit(props, ...testIdPropKeys, 'color', 'class', 'children');
 
-  const className = () =>
-    clx(css.label, props.color && css.labelColor[props.color], props.class);
+  const className = () => [
+    css.label,
+    props.color && css.labelColor[props.color],
+    props.class,
+  ];
 
   return (
     <dt {...rest} class={className()} data-testid={props.testId}>
@@ -159,7 +163,7 @@ export interface DataListValueProps
 export const DataListValue: ParentComponent<DataListValueProps> = (props) => {
   const rest = omit(props, ...testIdPropKeys, 'class', 'children');
 
-  const className = () => clx(css.value, props.class);
+  const className = () => [css.value, props.class];
 
   return (
     <dd {...rest} class={className()} data-testid={props.testId}>

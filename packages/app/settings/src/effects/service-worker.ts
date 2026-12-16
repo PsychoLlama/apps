@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { reactive, task } from '@lib/effects-next';
+import { reactive, task } from '@lib/effects';
 
 /**
  * Whether this origin has an active service worker, as a live accessor.

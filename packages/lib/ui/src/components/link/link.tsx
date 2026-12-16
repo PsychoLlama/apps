@@ -11,7 +11,6 @@
  */
 
 import type { FontWeight, TypeScale } from '@lib/design';
-import clx from '@lib/classnames';
 import { omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -133,22 +132,21 @@ const Link = (rawProps: LinkProps): JSX.Element => {
     props.underline === 'auto' &&
     (props.highContrast || props.color === 'neutral');
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      props.size && css.size[props.size],
-      props.weight && css.weight[props.weight],
-      css.color[props.color][contrast()],
-      css.underline[props.underline],
-      autoAlways() && css.underlineAutoAlways,
-      resolveTrimClass(props),
-      !props.truncate && resolveWrapClass(props),
-      resolveTruncateClass(props),
-      resolveSelectableClass(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    props.size && css.size[props.size],
+    props.weight && css.weight[props.weight],
+    css.color[props.color][contrast()],
+    css.underline[props.underline],
+    autoAlways() && css.underlineAutoAlways,
+    resolveTrimClass(props),
+    !props.truncate && resolveWrapClass(props),
+    resolveTruncateClass(props),
+    resolveSelectableClass(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <a

@@ -1,4 +1,4 @@
-import { defineCell, defineCommand } from '@lib/state-next';
+import { defineCell, defineCommand } from '@lib/state';
 
 /** The item whose menu of actions is open, by id. One at a time. */
 export const $itemMenu = defineCell<string | null>(() => null);

@@ -59,7 +59,6 @@ import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
-import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import {
   FloatingBody,
@@ -168,7 +167,7 @@ export interface PopoverProps
   maxWidth?: string;
 
   /** Class merged onto the surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Renders the trigger: a single button, with the given props spread
@@ -317,7 +316,7 @@ const Popover = (rawProps: PopoverProps) => {
             id={contentId}
             tabindex={-1}
             p={surface().padding}
-            class={clx(css.content, props.class)}
+            class={[css.content, props.class]}
             testId={`${props.testId}-surface`}
           >
             {props.content}

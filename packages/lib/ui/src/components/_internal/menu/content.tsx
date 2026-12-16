@@ -12,7 +12,6 @@
 import { Show, createSignal, onCleanup, createEffect, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { flip, limitShift, shift } from '@floating-ui/dom';
-import clx from '@lib/classnames';
 import type { RadiusScale, SpaceScale } from '@lib/design';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
@@ -80,7 +79,7 @@ export interface MenuContentProps
   color: MenuColor;
 
   /** Class merged onto the surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** The positioned window, for a menu that bounds dismissal by it. */
   windowRef?: (window: HTMLElement) => void;
@@ -253,13 +252,13 @@ export const MenuContent = (props: MenuContentProps) => {
             aria-orientation="vertical"
             tabindex={-1}
             p={surface().padding}
-            class={clx(
+            class={[
               css.content,
               css.size[props.size],
               css.color[props.color],
               css.variant[props.variant],
               props.class,
-            )}
+            ]}
             onKeyDown={onKeyDown}
             onFocusOut={onFocusOut}
             testId={`${props.testId}-surface`}

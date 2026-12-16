@@ -1,22 +1,19 @@
-import { defineConfig, mergeConfig } from 'vitest/config';
-import unit from '@dev/vitest-config/unit';
+import solid from '@solidjs/vite-plugin';
+import { defineConfig } from 'vitest/config';
 
-export default mergeConfig(
-  unit,
-  defineConfig({
-    test: {
-      coverage: {
-        include: ['src/**/*.ts'],
+// Stands alone, like `@lib/effects`: the shared `@dev/vitest-config`
+// presets compile through `substrate()`, which is still Solid 1.
+export default defineConfig({
+  plugins: [solid()],
+  test: {
+    name: 'unit',
+    globals: true,
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
 
-        // Type tests compile but never run.
-        exclude: ['src/**/*.test-d.ts'],
-        thresholds: {
-          lines: 100,
-          functions: 100,
-          branches: 100,
-          statements: 100,
-        },
-      },
-    },
-  }),
-);
+    // As in the shared presets: one timezone everywhere, and a budget
+    // tight enough to surface accidental slowness.
+    env: { TZ: 'UTC' },
+    testTimeout: 5_000,
+  },
+});

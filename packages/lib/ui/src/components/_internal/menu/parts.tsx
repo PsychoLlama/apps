@@ -12,7 +12,6 @@ import { Match, Show, Switch, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import IconCheck from 'virtual:icons/mdi/check-bold';
 import IconMinus from 'virtual:icons/mdi/minus-thick';
-import clx from '@lib/classnames';
 import { useFloatingTag, type FloatingElement } from '../floating-ui';
 import {
   type RequiredTestIdProps,
@@ -72,7 +71,7 @@ interface ItemOwnProps
   textValue?: string;
 
   /** Class merged onto the item. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** The item's label. */
   children: JSX.Element;
@@ -141,13 +140,13 @@ const ItemImpl = (props: ItemImplProps) => {
       // surface and nothing highlights.
       tabindex={props.disabled ? undefined : -1}
       aria-disabled={props.disabled ? 'true' : undefined}
-      class={clx(
+      class={[
         css.item,
         props.checkable && css.checkable,
         props.color && css.itemColor[props.color],
         props.disabled && css.disabled,
         props.class,
-      )}
+      ]}
       data-testid={props.testId}
       onClick={select}
       onPointerDown={() => {
@@ -288,7 +287,7 @@ export interface MenuRadioGroupProps extends TestIdProps, PartAttributes {
   onValueChange: (value: string) => void;
 
   /** Class merged onto the group. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** The group's radio items, and anything between them. */
   children: JSX.Element;
@@ -316,7 +315,7 @@ export const MenuRadioGroup = (props: MenuRadioGroupProps) => {
       <Tag
         {...rest}
         role="group"
-        class={clx(css.group, props.class)}
+        class={[css.group, props.class]}
         data-testid={props.testId}
       >
         {props.children}
@@ -361,7 +360,7 @@ export const MenuRadioItem = (props: MenuRadioItemProps) => {
 /** `MenuGroup` props. */
 export interface MenuGroupProps extends TestIdProps, PartAttributes {
   /** Class merged onto the group. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** The grouped items. */
   children: JSX.Element;
@@ -379,7 +378,7 @@ export const MenuGroup = (props: MenuGroupProps) => {
     <Tag
       {...rest}
       role="group"
-      class={clx(css.group, props.class)}
+      class={[css.group, props.class]}
       data-testid={props.testId}
     >
       {props.children}
@@ -390,7 +389,7 @@ export const MenuGroup = (props: MenuGroupProps) => {
 /** `MenuLabel` props. */
 export interface MenuLabelProps extends TestIdProps, PartAttributes {
   /** Class merged onto the label. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** The label text. */
   children: JSX.Element;
@@ -402,11 +401,7 @@ export const MenuLabel = (props: MenuLabelProps) => {
   const Tag = dynamic(useFloatingTag, { static: true });
 
   return (
-    <Tag
-      {...rest}
-      class={clx(css.label, props.class)}
-      data-testid={props.testId}
-    >
+    <Tag {...rest} class={[css.label, props.class]} data-testid={props.testId}>
       {props.children}
     </Tag>
   );
@@ -416,7 +411,7 @@ export const MenuLabel = (props: MenuLabelProps) => {
 export interface MenuSeparatorProps
   extends TestIdProps, Omit<PartAttributes, 'aria-orientation'> {
   /** Class merged onto the separator. */
-  class?: string;
+  class?: JSX.ClassValue;
 }
 
 /** A rule between groups of items. */
@@ -429,7 +424,7 @@ export const MenuSeparator = (props: MenuSeparatorProps) => {
       {...rest}
       role="separator"
       aria-orientation="horizontal"
-      class={clx(css.separator, props.class)}
+      class={[css.separator, props.class]}
       data-testid={props.testId}
     />
   );

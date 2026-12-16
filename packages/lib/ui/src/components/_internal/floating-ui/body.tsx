@@ -1,4 +1,3 @@
-import clx from '@lib/classnames';
 import { omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import {
@@ -36,7 +35,7 @@ export interface FloatingBodyProps
     RequiredTestIdProps,
     JSX.HTMLAttributes<FloatingElement> {
   /** Extra class names merged onto the surface element. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** Floating content to render. */
   children: JSX.Element;
@@ -60,13 +59,12 @@ export const FloatingBody = (props: FloatingBodyProps) => {
 
   const Tag = dynamic(useFloatingTag, { static: true });
 
-  const className = () =>
-    clx(
-      css.body,
-      resolveFlexClasses(props),
-      resolvePaddingClasses(props),
-      props.class,
-    );
+  const className = () => [
+    css.body,
+    resolveFlexClasses(props),
+    resolvePaddingClasses(props),
+    props.class,
+  ];
 
   return (
     <Tag {...passthrough} class={className()} data-testid={props.testId}>

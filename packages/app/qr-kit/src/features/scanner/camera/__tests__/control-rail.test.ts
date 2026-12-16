@@ -1,5 +1,5 @@
 import { flush } from 'solid-js';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import { $railUpright } from '../control-rail';
 
 // jsdom has no `matchMedia`. Stub one backed by a real `EventTarget`

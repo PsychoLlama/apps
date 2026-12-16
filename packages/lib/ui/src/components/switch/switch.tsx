@@ -23,7 +23,6 @@
 import { Show, type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -142,17 +141,16 @@ const Switch: Component<SwitchProps> = (rawProps) => {
     props.onCheckedChange(!props.checked);
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.color[props.color],
-      css.variant[props.variant],
-      css.radiusVariant[props.radius],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.color[props.color],
+    css.variant[props.variant],
+    css.radiusVariant[props.radius],
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <>

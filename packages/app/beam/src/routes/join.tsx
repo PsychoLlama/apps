@@ -1,6 +1,6 @@
 import { createEffect, Show } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Callout, Flex, Link, Text } from '@lib/ui';
 import { BeamFrame } from '../components/beam-frame';
 import { $joinGroup } from '../effects';

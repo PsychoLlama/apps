@@ -1,4 +1,4 @@
-import { seq, task, withTeardown } from '@lib/effects-next';
+import { seq, task, withTeardown } from '@lib/effects';
 import { createDecoder, terminateDecoder } from './connection';
 
 /**

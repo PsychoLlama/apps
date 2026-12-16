@@ -1,14 +1,14 @@
-export { collect, pipe } from './combinators';
-export type { Async, Eventual, Sync } from './eventual';
-export type { Mode } from './mode';
-export type { ModeOfSteps, Plan, PlanNode } from './plan';
-export { AbandonedError, type Node } from './manager';
-export {
-  reactive,
-  resource,
-  type Dispose,
-  type Reactive,
-  type Resource,
-  type Task,
-  type Yield,
-} from './task';
+export { ReleasedError, TeardownError } from './errors';
+export { constant } from './nodes/constant';
+export type { Constant } from './nodes/constant';
+export { gather } from './nodes/gather';
+export type { Gather } from './nodes/gather';
+export { seq } from './nodes/sequence';
+export type { Sequence } from './nodes/sequence';
+export { task } from './nodes/task';
+export type { Task } from './nodes/task';
+export type { InputOf, Mode, ModeOf, ModeOfAll, Plan, ValueOf } from './plan';
+export { reactive } from './reactive';
+export type { Reactive } from './reactive';
+export { withTeardown } from './teardown';
+export type { Teardown, WithTeardown } from './teardown';

@@ -1,4 +1,4 @@
-import clx from '@lib/classnames';
+import type { JSX } from '@solidjs/web';
 import { type TestIdProps } from '../../../props/test-id';
 import { type FloatingAxis } from './types';
 import * as css from './arrow.css';
@@ -54,7 +54,7 @@ export interface ArrowProps extends TestIdProps {
   hidden?: boolean;
 
   /** Class merged onto the arrow — e.g. a fill or shadow. */
-  class?: string;
+  class?: JSX.ClassValue;
 }
 
 /**
@@ -92,7 +92,7 @@ export const Arrow = (props: ArrowProps) => {
     }
   };
 
-  const className = () => clx(css.arrow, props.class);
+  const className = () => [css.arrow, props.class];
 
   return (
     <svg

@@ -1,6 +1,6 @@
-import { gather, seq, task, type ValueOf } from '@lib/effects-next';
+import { gather, seq, task, type ValueOf } from '@lib/effects';
 import { createLogger, toError } from '@lib/observability';
-import { createCell, defineCell, defineCommand } from '@lib/state-next';
+import { createCell, defineCell, defineCommand } from '@lib/state';
 import type { Payload } from '@crate/qr-code';
 import { requestParse, type DecoderConnection } from '../decoder/connection';
 import {

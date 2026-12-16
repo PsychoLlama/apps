@@ -46,7 +46,6 @@ import {
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -171,16 +170,15 @@ export const SegmentedControlRoot: ParentComponent<
     },
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.variant[props.variant],
-      props.radius && css.radiusVariant[props.radius],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.variant[props.variant],
+    props.radius && css.radiusVariant[props.radius],
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <SegmentedControlContext value={ctx}>
@@ -249,7 +247,7 @@ export interface SegmentedControlItemProps
    * `class` lands on the wrapping `<label>` (the visible segment), not
    * the hidden input.
    */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** Inline style applied to the wrapping `<label>`. */
   style?: JSX.CSSProperties | string;
@@ -310,7 +308,7 @@ export const SegmentedControlItem: ParentComponent<
     if (event.key === 'Enter') event.preventDefault();
   };
 
-  const labelClassName = () => clx(css.item, props.class);
+  const labelClassName = () => [css.item, props.class];
 
   return (
     <label class={labelClassName()} style={props.style}>

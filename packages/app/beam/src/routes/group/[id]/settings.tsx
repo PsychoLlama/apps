@@ -1,6 +1,6 @@
 import { createEffect, Show } from 'solid-js';
 import { useParams } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Container } from '@lib/ui';
 import { BeamFrame } from '../../../components/beam-frame';
 import { GroupMissing } from '../../../components/group-missing';

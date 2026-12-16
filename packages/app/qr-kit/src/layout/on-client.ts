@@ -1,4 +1,4 @@
-import { task } from '@lib/effects-next';
+import { task } from '@lib/effects';
 
 /**
  * Whether the page is past its pre-render. Read it with `useClientValue`

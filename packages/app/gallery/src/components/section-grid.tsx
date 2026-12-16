@@ -1,5 +1,5 @@
 import { For, Match, Switch } from 'solid-js';
-import clx from '@lib/classnames';
+import type { JSX } from '@solidjs/web';
 import { Grid, Text } from '@lib/ui';
 import type { GalleryListing, GallerySection } from '@lib/gallery';
 import * as css from './section-grid.css';
@@ -14,7 +14,7 @@ type Section = GallerySection<unknown>;
 const MAX_TRACKS = 13;
 
 /** Axis title shown above a column or beside a row. */
-const AxisHeader = (props: { title: string; class?: string }) => (
+const AxisHeader = (props: { title: string; class?: JSX.ClassValue }) => (
   <Text
     as="span"
     size={1}
@@ -53,13 +53,14 @@ export const SectionGrid = (props: { listing: Listing; section: Section }) => {
   // Headers pin to their own axis (see `columnHeader`/`rowHeader`) and, when a
   // section tightens its `gap`, pad back out from the cells. Default sections
   // leave the gutter unset and look unchanged.
-  const columnClass = () =>
-    clx(
-      css.columnHeader,
-      props.section.gap !== undefined && css.columnHeaderGutter,
-    );
-  const rowClass = () =>
-    clx(css.rowHeader, props.section.gap !== undefined && css.rowHeaderGutter);
+  const columnClass = () => [
+    css.columnHeader,
+    props.section.gap !== undefined && css.columnHeaderGutter,
+  ];
+  const rowClass = () => [
+    css.rowHeader,
+    props.section.gap !== undefined && css.rowHeaderGutter,
+  ];
   const tracks = () =>
     Math.min(
       trackCount(props.section),
@@ -73,7 +74,7 @@ export const SectionGrid = (props: { listing: Listing; section: Section }) => {
       justify={props.section.align?.columns ?? 'start'}
       gapX={props.section.gap ?? 5}
       gapY={props.section.gap ?? 4}
-      class={clx(css.grid, css.templateColumns[tracks()])}
+      class={[css.grid, css.templateColumns[tracks()]]}
     >
       <Switch>
         <Match when={columns().length > 0 && rows().length > 0}>

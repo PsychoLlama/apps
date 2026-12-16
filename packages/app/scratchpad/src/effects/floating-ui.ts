@@ -1,4 +1,4 @@
-import { gather, seq, task, type ValueOf } from '@lib/effects-next';
+import { gather, seq, task, type ValueOf } from '@lib/effects';
 import {
   environment,
   getDefaultValue,

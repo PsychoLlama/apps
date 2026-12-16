@@ -1,5 +1,5 @@
-import { seq, task, withTeardown } from '@lib/effects-next';
-import { createCell } from '@lib/state-next';
+import { seq, task, withTeardown } from '@lib/effects';
+import { createCell } from '@lib/state';
 import { railUpright } from './camera-view.css';
 
 /**

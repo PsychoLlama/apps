@@ -14,7 +14,6 @@
 
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -61,15 +60,14 @@ const Strong: ParentComponent<StrongProps> = (props) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      resolveWrapClass(props),
-      resolveSelectableClass(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    resolveWrapClass(props),
+    resolveSelectableClass(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <strong class={className()} data-testid={props.testId} {...skeletonProps}>

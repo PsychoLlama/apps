@@ -1,6 +1,6 @@
 import type { Item } from '@crate/beam';
 import { onCleanup, Show } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import {
   ContextMenu,
   ContextMenuItem,

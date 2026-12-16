@@ -1,6 +1,6 @@
 import { type Component } from 'solid-js';
 import { useLocation } from '@solidjs/router';
-import { useClientValue, useValue } from '@lib/effects-next/solid';
+import { useClientValue, useValue } from '@lib/effects/solid';
 import { $autoStartScan, $camera } from './camera/camera';
 
 /**

@@ -1,185 +1,231 @@
-import { createComputed, createRoot, createSignal } from 'solid-js';
-import { collect, pipe } from '@lib/effects';
+import { createMemo, createRoot, createSignal, flush } from 'solid-js';
+import { constant, gather, seq, task, type Task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import { defineTopic, subscribe, type Publish } from '../topic';
+import { InvalidTopicError } from '../errors';
+import {
+  defineTopic,
+  subscribe,
+  type Publish,
+  type Topic,
+  type TopicValues,
+} from '../topic';
 
-// Subscriptions that yield nothing.
-const none = () => {};
+/** A subscription that produces nothing. */
+const none = (): void => {};
 
-describe('defineTopic', () => {
-  it('delivers events to every subscriber', async () => {
-    const $send = defineTopic<[a: number, b: string]>();
-    const first = vi.fn<(num: number, str: string) => void>();
-    const second = vi.fn<(num: number, str: string) => void>();
-    await using effects = createTestController();
-    const send = await effects.run($send);
-    await effects.run(
-      pipe([
-        $send,
-        subscribe(() => (num: number, str: string) => first(num, str), none),
-      ]),
-    );
-    await effects.run(
-      pipe([
-        $send,
-        subscribe(() => (num: number, str: string) => second(num, str), none),
-      ]),
-    );
-
-    send(1, 'one');
-
-    expect(first).toHaveBeenCalledWith(1, 'one');
-    expect(second).toHaveBeenCalledWith(1, 'one');
-  });
-
-  it('hands subscribers whatever else upstream yields', async () => {
-    const $send = defineTopic<[value: number]>();
-    const $label = pipe([() => 'label']);
-    const subscriber = vi.fn();
-    await using effects = createTestController();
-    const send = await effects.run($send);
-    await effects.run(
-      collect(
-        [$send, $label],
-        subscribe(
-          (label: string) => (value: number) => {
-            subscriber(value, label);
-          },
-          none,
-        ),
-      ),
-    );
-
-    send(1);
-
-    expect(subscriber).toHaveBeenCalledWith(1, 'label');
-  });
-
-  it('stops delivering once released', async () => {
-    const $send = defineTopic<[]>();
-    const subscriber = vi.fn();
-    let send;
-    {
+describe('topic', () => {
+  describe('defineTopic', () => {
+    it('delivers an event to every subscriber', async () => {
+      const $send = defineTopic<[count: number, label: string]>();
+      const first = vi.fn<(count: number, label: string) => void>();
+      const second = vi.fn<(count: number, label: string) => void>();
       await using effects = createTestController();
-      send = await effects.run($send);
-      await effects.run(pipe([$send, subscribe(() => subscriber, none)]));
-    }
+      const send = effects.run($send);
+      effects.run(seq([gather([$send]), task(subscribe(() => first, none))]));
+      effects.run(seq([gather([$send]), task(subscribe(() => second, none))]));
 
-    send();
+      send(1, 'one');
 
-    expect(subscriber).not.toHaveBeenCalled();
-  });
-
-  it('yields what the subscription selects', async () => {
-    const $send = defineTopic<[]>();
-    await using effects = createTestController();
-    const send = await effects.run($send);
-    const selected = await effects.run(
-      pipe([
-        $send,
-        subscribe(
-          () => () => {},
-          (publish) => publish,
-        ),
-      ]),
-    );
-
-    expect(selected).toBe(send);
-  });
-
-  it('closes the channel once released', async () => {
-    let send;
-    {
-      await using effects = createTestController();
-      send = await effects.run(defineTopic<[]>());
-    }
-
-    expect(() => subscribe(() => () => {}, none)(send)).toThrow(
-      'Not a topic publisher.',
-    );
-  });
-
-  it('batches every subscriber into one update', async () => {
-    const $send = defineTopic<[value: number]>();
-    const [first, setFirst] = createSignal(0);
-    const [second, setSecond] = createSignal(0);
-    await using effects = createTestController();
-    const send = await effects.run($send);
-    await effects.run(
-      pipe([$send, subscribe(() => (value: number) => setFirst(value), none)]),
-    );
-    await effects.run(
-      pipe([$send, subscribe(() => (value: number) => setSecond(value), none)]),
-    );
-
-    const seen: number[][] = [];
-    const dispose = createRoot((dispose) => {
-      createComputed(() => seen.push([first(), second()]));
-      return dispose;
+      expect(first).toHaveBeenCalledWith(1, 'one');
+      expect(second).toHaveBeenCalledWith(1, 'one');
     });
 
-    send(1);
-    dispose();
+    it('hands a subscriber whatever else was gathered', async () => {
+      const $send = defineTopic<[count: number]>();
+      const seen = vi.fn<(count: number, label: string) => void>();
+      await using effects = createTestController();
+      const send = effects.run($send);
+      effects.run(
+        seq([
+          gather([$send, constant('label')]),
+          task(
+            subscribe(
+              (label: string) => (count: number) => {
+                seen(count, label);
+              },
+              none,
+            ),
+          ),
+        ]),
+      );
 
-    expect(seen).toEqual([
-      [0, 0],
-      [1, 1],
-    ]);
-  });
+      send(1);
 
-  it('keeps subscriber reads out of the emitter’s scope', async () => {
-    const $send = defineTopic<[]>();
-    const [count, setCount] = createSignal(0);
-    await using effects = createTestController();
-    const send = await effects.run($send);
-    await effects.run(pipe([$send, subscribe(() => () => count(), none)]));
+      expect(seen).toHaveBeenCalledWith(1, 'label');
+    });
 
-    let runs = 0;
-    const dispose = createRoot((dispose) => {
-      createComputed(() => {
-        runs += 1;
-        send();
+    it('produces what the subscription selects', async () => {
+      const $send = defineTopic<[]>();
+      await using effects = createTestController();
+      const send = effects.run($send);
+
+      const selected = effects.run(
+        seq([
+          gather([$send]),
+          task(
+            subscribe(
+              () => () => {},
+              (publish: Publish<[]>) => publish,
+            ),
+          ),
+        ]),
+      );
+
+      expect(selected).toBe(send);
+    });
+
+    it('stops delivering to a subscriber once it is released', async () => {
+      const $send = defineTopic<[]>();
+      const seen = vi.fn<() => void>();
+      const $subscribed = seq([
+        gather([$send]),
+        task(subscribe(() => seen, none)),
+      ]);
+      await using effects = createTestController();
+      const send = effects.run($send);
+
+      effects.run($subscribed);
+      await effects.release($subscribed);
+      send();
+
+      expect(seen).not.toHaveBeenCalled();
+    });
+
+    it('closes the channel once the topic is released', async () => {
+      const $send = defineTopic<[]>();
+      await using effects = createTestController();
+      const send = effects.run($send);
+
+      await effects.release($send);
+
+      expect(() => subscribe(() => () => {}, none)([send])).toThrow(
+        InvalidTopicError,
+      );
+    });
+
+    it('refuses a function that is not a publisher', () => {
+      const impostor = (() => {}) as unknown as Publish<[]>;
+
+      expect(() => subscribe(() => () => {}, none)([impostor])).toThrow(
+        InvalidTopicError,
+      );
+    });
+
+    it('shares one publisher within a controller', async () => {
+      const $send = defineTopic<[]>();
+      await using effects = createTestController();
+      await using other = createTestController();
+
+      const send = effects.run($send);
+      const again = effects.run($send);
+      const elsewhere = other.run($send);
+
+      expect(again).toBe(send);
+      expect(elsewhere).not.toBe(send);
+    });
+
+    it('keeps separate topics apart', async () => {
+      const $first = defineTopic<[]>();
+      const $second = defineTopic<[]>();
+      const seen = vi.fn<() => void>();
+      await using effects = createTestController();
+      const second = effects.run($second);
+      effects.run(seq([gather([$first]), task(subscribe(() => seen, none))]));
+
+      second();
+
+      expect(seen).not.toHaveBeenCalled();
+    });
+
+    it('applies what every subscriber wrote in one flush', async () => {
+      const $send = defineTopic<[count: number]>();
+      const [first, setFirst] = createSignal(0);
+      const [second, setSecond] = createSignal(0);
+      await using effects = createTestController();
+      const send = effects.run($send);
+      effects.run(
+        seq([
+          gather([$send]),
+          task(subscribe(() => (count: number) => void setFirst(count), none)),
+        ]),
+      );
+      effects.run(
+        seq([
+          gather([$send]),
+          task(subscribe(() => (count: number) => void setSecond(count), none)),
+        ]),
+      );
+
+      // A test reads signals where it stands. Nothing follows them.
+      /* eslint-disable solid/reactivity */
+      send(1);
+      const before = [first(), second()];
+      flush();
+
+      expect(before).toEqual([0, 0]);
+      expect([first(), second()]).toEqual([1, 1]);
+
+      /* eslint-enable solid/reactivity */
+    });
+
+    it("keeps what a subscriber reads out of the publisher's scope", async () => {
+      const $send = defineTopic<[]>();
+      const [count, setCount] = createSignal(0);
+      await using effects = createTestController();
+      const send = effects.run($send);
+      effects.run(
+        seq([gather([$send]), task(subscribe(() => () => void count(), none))]),
+      );
+
+      let runs = 0;
+      const dispose = createRoot((dispose) => {
+        const sent = createMemo(() => {
+          runs += 1;
+          send();
+          return runs;
+        });
+
+        // Read once, to make the memo compute.
+        // eslint-disable-next-line solid/reactivity
+        sent();
+        return dispose;
       });
-      return dispose;
+
+      setCount(1);
+      flush();
+      dispose();
+
+      expect(runs).toBe(1);
+    });
+  });
+
+  describe('types', () => {
+    it('defines a sync task that produces a publisher', () => {
+      const $send = defineTopic<[done: boolean, label: string]>();
+
+      expectTypeOf($send).toEqualTypeOf<
+        Task<void, Publish<[done: boolean, label: string]>, 'sync'>
+      >();
+      expectTypeOf($send).toExtend<
+        Topic<[done: boolean, label: string], 'sync'>
+      >();
     });
 
-    setCount(1);
-    dispose();
+    it('recovers the arguments a topic carries', () => {
+      type Send = Topic<[done: boolean, label: string], 'sync'>;
 
-    expect(runs).toBe(1);
-  });
+      expectTypeOf<TopicValues<Send>>().toEqualTypeOf<
+        [done: boolean, label: string]
+      >();
+    });
 
-  it('shares one publisher per controller', async () => {
-    const $send = defineTopic<[]>();
-    await using effects = createTestController();
-    await using other = createTestController();
+    it('rejects the wrong arguments', () => {
+      const illegal = (send: Publish<[done: boolean]>): void => {
+        // @ts-expect-error A string is not the boolean the topic carries.
+        send('yes');
+      };
 
-    const send = await effects.run($send);
-    const again = await effects.run($send);
-    const elsewhere = await other.run($send);
-
-    expect(again).toBe(send);
-    expect(elsewhere).not.toBe(send);
-  });
-
-  it('keeps separate topics apart', async () => {
-    const $first = defineTopic<[]>();
-    const $second = defineTopic<[]>();
-    const subscriber = vi.fn();
-    await using effects = createTestController();
-    const second = await effects.run($second);
-    await effects.run(pipe([$first, subscribe(() => subscriber, none)]));
-
-    second();
-
-    expect(subscriber).not.toHaveBeenCalled();
-  });
-
-  it('refuses functions that are not publishers', () => {
-    const impostor = (() => {}) as Publish<[]>;
-
-    expect(() => subscribe(() => () => {}, none)(impostor)).toThrow(
-      'Not a topic publisher.',
-    );
+      expectTypeOf(illegal).toBeFunction();
+    });
   });
 });

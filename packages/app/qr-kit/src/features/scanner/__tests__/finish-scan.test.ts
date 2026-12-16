@@ -1,5 +1,5 @@
 import { flush } from 'solid-js';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from '../device';
 import { recordCode } from '../../history/history-db';

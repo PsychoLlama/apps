@@ -72,7 +72,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -821,14 +820,13 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
     }
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.radiusVariant[props.radius],
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.radiusVariant[props.radius],
+    props.class,
+  ];
 
   return (
     <div

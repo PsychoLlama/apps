@@ -1,5 +1,5 @@
 import { useNavigate } from '@solidjs/router';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Button } from '@lib/ui';
 import IconPlus from 'virtual:icons/mdi/plus';
 import { $createGroup } from '../effects';

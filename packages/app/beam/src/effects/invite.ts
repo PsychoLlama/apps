@@ -1,4 +1,4 @@
-import { type ValueOf, gather, seq, task } from '@lib/effects-next';
+import { type ValueOf, gather, seq, task } from '@lib/effects';
 import { toError } from '@lib/observability';
 import { encodeQr } from '../platform/qr-code';
 import { $inviteOpened, $joinFailed, inviteLink } from '../state';

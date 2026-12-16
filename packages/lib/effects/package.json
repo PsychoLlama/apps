@@ -15,15 +15,13 @@
     "typecheck": "tsc",
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
-  "dependencies": {
-    "@lib/assert": "workspace:*"
-  },
   "peerDependencies": {
-    "solid-js": "catalog:"
+    "@solidjs/web": "catalog:solid2",
+    "solid-js": "catalog:solid2"
   },
   "devDependencies": {
-    "@dev/vitest-config": "workspace:*",
-    "@solidjs/testing-library": "catalog:",
-    "@vitest/coverage-v8": "catalog:"
+    "@solidjs/vite-plugin": "catalog:solid2",
+    "@solidjs/web": "catalog:solid2",
+    "solid-js": "catalog:solid2"
   }
 }

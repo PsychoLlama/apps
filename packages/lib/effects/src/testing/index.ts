@@ -1,6 +1,2 @@
-export {
-  createTestController,
-  type Hold,
-  type RenderContextOptions,
-  type TestController,
-} from './controller';
+export { createTestController } from './controller';
+export type { Hold, TestController } from './controller';

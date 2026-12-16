@@ -1,4 +1,4 @@
-import { seq, task } from '@lib/effects-next';
+import { seq, task } from '@lib/effects';
 import type { DeviceConnection } from '../platform/device';
 import { normalizeDeviceName, normalizeGroupName } from '../state';
 import { $openDevice } from './device';

@@ -12,7 +12,7 @@ import {
   onSettled,
 } from 'solid-js';
 import type { Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import {
   Badge,
   Code,

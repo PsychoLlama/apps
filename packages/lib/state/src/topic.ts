@@ -1,17 +1,19 @@
-import { batch, untrack } from 'solid-js';
-import { assert } from '@lib/assert';
+import { untrack } from 'solid-js';
 import {
-  pipe,
-  resource,
+  task,
+  withTeardown,
   type Mode,
   type Plan,
-  type Resource,
+  type Task,
+  type ValueOf,
+  type WithTeardown,
 } from '@lib/effects';
+import { InvalidTopicError } from './errors';
 
 declare const TOPIC: unique symbol;
 
 /**
- * Emits an event to every commit subscribed to its topic. The function's
+ * Sends an event to every commit subscribed to its topic. The function's
  * identity is the topic.
  */
 export interface Publish<Args extends readonly unknown[]> {
@@ -22,77 +24,83 @@ export interface Publish<Args extends readonly unknown[]> {
 }
 
 /**
- * A plan yielding a publisher: a topic, or a command. The publisher's
- * channel closes with the plan.
+ * A plan that produces a publisher: a topic, or a command. The
+ * publisher's channel closes with the plan.
  */
 export type Topic<
   Args extends readonly unknown[],
-  M extends Mode = Mode,
-> = Plan<void, Resource<Publish<Args>, 'sync'>, M>;
+  PlanMode extends Mode = Mode,
+> = Plan<void, Publish<Args>, PlanMode>;
 
 /**
- * The arguments a topic's events carry, e.g. `TopicValues<typeof $send>`.
+ * The arguments a topic's events carry, such as
+ * `TopicValues<typeof $send>`.
  *
  * @internal
  */
-export type TopicValues<P> =
-  P extends Plan<never, Resource<Publish<infer Args>>> ? Args : never;
+export type TopicValues<Subject> =
+  ValueOf<Subject> extends Publish<infer Args> ? Args : never;
 
 type Subscriber = (...args: readonly unknown[]) => void;
 
-// The bus. Each live topic owns its subscribers, keyed by its publisher.
+// The bus. Each live topic owns its subscribers, by its publisher.
 const channels = new WeakMap<object, Set<Subscriber>>();
 
 /**
- * Define a topic. Holding the plan binds it to the message bus;
- * extensions subscribe to it with `defineExtension`.
+ * Define a topic. Holding the plan opens its channel, and extensions
+ * subscribe to it with `defineExtension`.
+ *
+ * Solid collects the writes of every commit an event reaches and applies
+ * them together at the next flush.
  */
-export const defineTopic = <Args extends readonly unknown[]>(): Topic<
-  Args,
+export const defineTopic = <Args extends readonly unknown[]>(): Task<
+  void,
+  Publish<Args>,
   'sync'
 > =>
-  pipe([
-    () => {
-      const subscribers = new Set<Subscriber>();
+  task(() => {
+    const subscribers = new Set<Subscriber>();
 
-      // One batch per event, so every commit it triggers lands together.
-      // Untracked, so what subscribers read never leaks into an emitter's
-      // reactive scope.
-      const publish = (...args: Args) =>
-        batch(() =>
-          untrack(() => subscribers.forEach((notify) => notify(...args))),
-        );
-
-      channels.set(publish, subscribers);
-      return resource(publish as Publish<Args>, () => {
-        channels.delete(publish);
+    // Untracked, so what a subscriber reads never becomes a dependency
+    // of whatever published.
+    const publish = (...args: Args): void => {
+      untrack(() => {
+        for (const notify of subscribers) notify(...args);
       });
-    },
-  ]);
+    };
+
+    channels.set(publish, subscribers);
+    return withTeardown(publish as Publish<Args>, (): void => {
+      channels.delete(publish);
+    });
+  });
 
 /**
- * A task subscribing `commit` to the publisher upstream, for as long as
- * the task lives. `commit` takes whatever else upstream yields, once, and
- * returns the event handler, e.g.
- * `collect([$topic, $store], subscribe(commit, () => {}))`. The task
- * yields what `select` picks from the publisher.
+ * Work for a task that subscribes `commit` to a publisher for as long as
+ * the task's node lives. The task takes a gathered list: the publisher
+ * first, then whatever else `commit` is to be given. `commit` is called
+ * once with the rest, and returns what handles each event. The task
+ * produces what `select` picks from the publisher.
  *
  * @internal
  */
 export const subscribe =
-  <Args extends readonly unknown[], Rest extends readonly unknown[], T>(
+  <Args extends readonly unknown[], Rest extends readonly unknown[], Selected>(
     commit: (...rest: Rest) => (...args: Args) => void,
-    select: (publish: Publish<Args>) => T,
+    select: (publish: Publish<Args>) => Selected,
   ) =>
-  (publish: Publish<Args>, ...rest: Rest): Resource<T, 'sync'> => {
+  ([publish, ...rest]: readonly [Publish<Args>, ...Rest]): WithTeardown<
+    Selected,
+    void
+  > => {
     const subscribers = channels.get(publish);
-    assert(subscribers, 'Not a topic publisher.');
+    if (!subscribers) throw new InvalidTopicError();
 
     // Only ever called with this publisher's arguments.
     const notify = commit(...rest) as Subscriber;
     subscribers.add(notify);
 
-    return resource(select(publish), () => {
+    return withTeardown(select(publish), (): void => {
       subscribers.delete(notify);
     });
   };

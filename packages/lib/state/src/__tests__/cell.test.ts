@@ -1,88 +1,161 @@
-import { createComputed, createRoot } from 'solid-js';
-import { pipe } from '@lib/effects';
+import { createEffect, createRoot, flush, type Setter } from 'solid-js';
+import { constant, seq, task, withTeardown, type Task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import { createCell, defineCell, writable } from '../cell';
+import {
+  createCell,
+  defineCell,
+  writableCell,
+  type Cell,
+  type WritableCell,
+} from '../cell';
+import { InvalidTargetError } from '../errors';
 
-describe('defineCell', () => {
-  it('seeds the value from init', async () => {
-    const $cell = defineCell(() => 1);
-    await using effects = createTestController();
-
-    const count = await effects.run($cell);
-
-    expect(count()).toBe(1);
-  });
-
-  it('shares one cell per seed', async () => {
-    const $cell = defineCell((count: number) => count);
-    await using effects = createTestController();
-
-    const first = await effects.run(pipe([() => 1, $cell]));
-    const again = await effects.run(pipe([() => 1, $cell]));
-    const other = await effects.run(pipe([() => 2, $cell]));
-
-    expect(again).toBe(first);
-    expect(other).not.toBe(first);
-    expect(other()).toBe(2);
-  });
-
-  it('starts fresh once released', async () => {
-    const init = vi.fn(() => 0);
-    const $cell = defineCell(init);
-    {
+describe('cell', () => {
+  describe('defineCell', () => {
+    it('seeds the value from init', async () => {
+      const $count = defineCell(() => 1);
       await using effects = createTestController();
-      await effects.run($cell);
-    }
 
-    await using again = createTestController();
-    await again.run($cell);
+      const count = effects.run($count);
 
-    expect(init).toHaveBeenCalledTimes(2);
-  });
-
-  it('hands readers an accessor, not a setter', async () => {
-    const $cell = defineCell(() => 0);
-    await using effects = createTestController();
-
-    const count = await effects.run($cell);
-
-    expect(count).toBeTypeOf('function');
-    expect(count).toHaveLength(0);
-  });
-
-  it('notifies readers of writes through its signal', async () => {
-    const $cell = defineCell(() => 0);
-    await using effects = createTestController();
-    const count = await effects.run($cell);
-    const [read, write] = writable(count);
-
-    const seen: number[] = [];
-    const dispose = createRoot((dispose) => {
-      createComputed(() => seen.push(count()));
-      return dispose;
+      expect(count()).toBe(1);
     });
 
-    write(1);
-    dispose();
+    it('shares one cell for each seed', async () => {
+      const $count = defineCell((count: number) => count);
+      const $one = seq([constant(1), $count]);
+      const $two = seq([constant(2), $count]);
+      await using effects = createTestController();
 
-    expect(read).toBe(count);
-    expect(seen).toEqual([0, 1]);
+      const first = effects.run($one);
+      const again = effects.run(seq([constant(1), $count]));
+      const other = effects.run($two);
+
+      expect(again).toBe(first);
+      expect(other).not.toBe(first);
+      expect(other()).toBe(2);
+    });
+
+    it('starts fresh once released', async () => {
+      const init = vi.fn(() => 0);
+      const $count = defineCell(init);
+      await using effects = createTestController();
+
+      effects.run($count);
+      await effects.release($count);
+      effects.run($count);
+
+      expect(init).toHaveBeenCalledTimes(2);
+    });
+
+    it('hands readers an accessor, not a setter', async () => {
+      const $count = defineCell(() => 0);
+      await using effects = createTestController();
+
+      const count = effects.run($count);
+
+      expect(count).toBeTypeOf('function');
+      expect(count).toHaveLength(0);
+    });
   });
 
-  it('refuses accessors that are not cells', () => {
-    expect(() => writable(() => 0)).toThrow('Not a cell.');
+  describe('createCell', () => {
+    it('reads what its setter wrote, once Solid has flushed', () => {
+      const [count, setCount] = createCell(0);
+
+      setCount(1);
+      expect(count.read()).toBe(0);
+
+      flush();
+      expect(count.read()).toBe(1);
+    });
+
+    it('makes a target of the task that returns it', async () => {
+      const stop = vi.fn((): void => {});
+      const $count = task(() => {
+        const [count] = createCell(0);
+        return withTeardown(count, stop);
+      });
+      await using effects = createTestController();
+
+      const [read, write] = writableCell(effects.run($count));
+      write(2);
+      flush();
+      await effects.release($count);
+
+      expect(read()).toBe(2);
+      expect(stop).toHaveBeenCalledTimes(1);
+    });
   });
-});
 
-describe('createCell', () => {
-  it('writes through the same signal commits recover', () => {
-    const [count, setCount] = createCell(0);
-    const [read, write] = writable(count);
+  describe('writableCell', () => {
+    it('gives the accessor readers have, and the setter behind it', async () => {
+      const $count = defineCell(() => 0);
+      await using effects = createTestController();
+      const count = effects.run($count);
 
-    setCount(1);
-    expect(read()).toBe(1);
+      const [read, write] = writableCell(count);
+      write((value) => value + 1);
+      flush();
 
-    write(2);
-    expect(count()).toBe(2);
+      expect(read).toBe(count);
+      expect(count()).toBe(1);
+    });
+
+    it('notifies whatever follows the cell', async () => {
+      const $count = defineCell(() => 0);
+      await using effects = createTestController();
+      const count = effects.run($count);
+      const [, write] = writableCell(count);
+
+      const seen: number[] = [];
+      const dispose = createRoot((dispose) => {
+        createEffect(count, (value) => {
+          seen.push(value);
+        });
+        return dispose;
+      });
+      flush();
+
+      write(1);
+      flush();
+      dispose();
+
+      expect(seen).toEqual([0, 1]);
+    });
+
+    it('refuses an accessor that is not a cell', () => {
+      expect(() => writableCell(() => 0)).toThrow(InvalidTargetError);
+    });
+  });
+
+  describe('types', () => {
+    it('defines a sync task that produces a cell', () => {
+      expectTypeOf(defineCell(() => 0)).toEqualTypeOf<
+        Task<void, Cell<number>, 'sync'>
+      >();
+    });
+
+    it('takes the seed as the task input', () => {
+      expectTypeOf(defineCell((seed: string) => seed.length)).toEqualTypeOf<
+        Task<string, Cell<number>, 'sync'>
+      >();
+    });
+
+    it('hands the creating task the cell and its setter', () => {
+      const [count, setCount] = createCell(0);
+
+      expectTypeOf(count).toEqualTypeOf<Cell<number>>();
+      expectTypeOf(setCount).toEqualTypeOf<Setter<number>>();
+    });
+
+    it('gives a commit the accessor and the setter', () => {
+      expectTypeOf(writableCell<number>).returns.toEqualTypeOf<
+        WritableCell<number>
+      >();
+      expectTypeOf<WritableCell<number>>().toEqualTypeOf<
+        readonly [read: () => number, write: Setter<number>]
+      >();
+    });
   });
 });

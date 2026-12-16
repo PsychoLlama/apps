@@ -1,7 +1,7 @@
 /** Unit tests for the list of groups this device holds. */
 
 import { flush } from 'solid-js';
-import { createTestController } from '@lib/effects-next/testing';
+import { createTestController } from '@lib/effects/testing';
 import {
   $groups,
   $groupsChanged,

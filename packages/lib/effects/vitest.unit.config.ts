@@ -1,22 +1,44 @@
-import { defineConfig, mergeConfig } from 'vitest/config';
-import unit from '@dev/vitest-config/unit';
+import solid from '@solidjs/vite-plugin';
+import { defineConfig } from 'vitest/config';
 
-export default mergeConfig(
-  unit,
-  defineConfig({
-    test: {
-      coverage: {
-        include: ['src/**/*.{ts,tsx}'],
+// Stands alone until a second package targets Solid 2. The shared
+// `@dev/vitest-config` presets compile through `substrate()`, which is
+// still Solid 1.
 
-        // Shared fixtures live beside the tests they serve.
-        exclude: ['src/**/__tests__/**'],
-        thresholds: {
-          lines: 100,
-          functions: 100,
-          branches: 100,
-          statements: 100,
+// As in the shared presets: one timezone everywhere, and a budget tight
+// enough to surface accidental slowness.
+const shared = {
+  globals: true,
+  env: { TZ: 'UTC' },
+  testTimeout: 5_000,
+};
+
+// Tests that render the way a prerender does. They run against Solid's
+// server build, which the browser tests never load.
+const prerender = 'src/**/*.prerender.test.{ts,tsx}';
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        plugins: [solid()],
+        test: {
+          ...shared,
+          name: 'unit',
+          environment: 'jsdom',
+          include: ['src/**/*.test.{ts,tsx}'],
+          exclude: [prerender],
         },
       },
-    },
-  }),
-);
+      {
+        plugins: [solid({ ssr: true })],
+        test: {
+          ...shared,
+          name: 'prerender',
+          environment: 'node',
+          include: [prerender],
+        },
+      },
+    ],
+  },
+});

@@ -48,7 +48,6 @@
 import { createSignal, onCleanup, createEffect, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   FloatingRoot,
   type FloatingElement,
@@ -128,7 +127,7 @@ export interface ContextMenuProps
   color?: ContextMenuColor;
 
   /** Class merged onto the menu surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Class merged onto the area wrapper. The wrapper hugs its content
@@ -324,7 +323,7 @@ const ContextMenu = (rawProps: ContextMenuProps) => {
     <FloatingRoot
       ref={setRoot}
       display={props.display}
-      class={clx(!props.disabled && css.trigger, props.areaClass)}
+      class={[!props.disabled && css.trigger, props.areaClass]}
       testId={`${props.testId}-area`}
       onContextMenu={onContextMenu}
       onPointerDown={onPointerDown}

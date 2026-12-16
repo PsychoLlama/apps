@@ -1,5 +1,5 @@
-import { seq, task, withTeardown } from '@lib/effects-next';
-import { createCell, defineCommand } from '@lib/state-next';
+import { seq, task, withTeardown } from '@lib/effects';
+import { createCell, defineCommand } from '@lib/state';
 import {
   DEFAULT_THEME_ID,
   THEME_IDS,

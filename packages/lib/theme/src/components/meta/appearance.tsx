@@ -1,5 +1,5 @@
 import { Meta } from '@solidjs/meta';
-import { useClientValue } from '@lib/effects-next/solid';
+import { useClientValue } from '@lib/effects/solid';
 import { $appearance } from '../../behavior/appearance';
 import { $theme } from '../../behavior/theme';
 import {

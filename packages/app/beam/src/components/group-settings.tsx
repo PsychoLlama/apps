@@ -2,7 +2,7 @@ import type { Group } from '@crate/beam';
 import { Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { SettingsSection } from '@app/settings/components';
-import { useAction, useValue } from '@lib/effects-next/solid';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Button, Flex } from '@lib/ui';
 import {
   $leaveGroup,
