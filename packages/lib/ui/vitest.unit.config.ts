@@ -1,3 +1,1 @@
-import { unitConfig } from '@dev/vitest-config/unit';
-
-export default unitConfig(2);
+export { default } from '@dev/vitest-config/unit';

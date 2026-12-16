@@ -36,7 +36,7 @@
     "@dev/vitest-config": "workspace:*",
     "@lib/gallery": "workspace:*",
     "@solidjs/router": "catalog:solid2",
-    "@solidjs/testing-library": "catalog:",
+    "@solidjs/testing-library": "catalog:solid2",
     "@solidjs/web": "catalog:solid2",
     "solid-js": "catalog:solid2"
   },

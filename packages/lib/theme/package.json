@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@dev/vitest-config": "workspace:*",
-    "@solidjs/testing-library": "catalog:",
+    "@solidjs/testing-library": "catalog:solid2",
     "@solidjs/web": "catalog:solid2"
   }
 }

@@ -32,7 +32,7 @@
     "@dev/vitest-config": "workspace:*",
     "@solidjs/meta": "catalog:solid2",
     "@solidjs/router": "catalog:solid2",
-    "@solidjs/testing-library": "catalog:",
+    "@solidjs/testing-library": "catalog:solid2",
     "@solidjs/web": "catalog:solid2",
     "@testing-library/user-event": "catalog:",
     "solid-js": "catalog:solid2"

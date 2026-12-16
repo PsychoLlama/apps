@@ -33,7 +33,7 @@
   "devDependencies": {
     "@dev/vitest-config": "workspace:*",
     "@lib/assert": "workspace:*",
-    "@solidjs/testing-library": "catalog:",
+    "@solidjs/testing-library": "catalog:solid2",
     "@testing-library/user-event": "catalog:"
   }
 }
