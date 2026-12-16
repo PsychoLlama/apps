@@ -12,13 +12,7 @@
  * half lives here, and only the window's tether may hold it.
  */
 
-import {
-  useContext,
-  type Accessor,
-  type Signal,
-  createContext,
-} from 'solid-js';
-import { assert } from '@lib/assert';
+import { type Accessor, type Signal, createContext } from 'solid-js';
 import type { FloatingRootDisplay } from './root';
 import type { TetherState } from './tether/use-tether';
 
@@ -46,16 +40,4 @@ export interface FloatingContextValue {
   display: FloatingRootDisplay;
 }
 
-export const FloatingContext = createContext<FloatingContextValue | null>(null);
-
-/**
- * Read the nearest root's state. Throws outside a root — a floating
- * part with no root is a structural mistake in the tree, not a runtime
- * condition, so it fails the same way on the server and in the browser.
- */
-export const useFloatingContext = (): FloatingContextValue => {
-  const ctx = useContext(FloatingContext);
-  assert(ctx, 'Floating UI rendered outside of <FloatingRoot>.');
-
-  return ctx;
-};
+export const FloatingContext = createContext<FloatingContextValue>();

@@ -151,7 +151,7 @@ describe('SegmentedControl', () => {
   it('throws when an item renders outside a root', () => {
     expect(
       renderFailure(() => <SegmentedControlItem testId="a" value="a" />),
-    ).toMatch(/outside of <SegmentedControlRoot>/);
+    ).toMatch(/has no provider/);
   });
 
   // --- Selection ---

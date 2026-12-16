@@ -14,8 +14,7 @@
  *   its own `loop`, and arrow keys never jump between lists.
  */
 
-import { assert } from '@lib/assert';
-import { useContext, type Accessor, createContext } from 'solid-js';
+import { type Accessor, createContext } from 'solid-js';
 
 export type TabsActivationMode = 'automatic' | 'manual';
 
@@ -57,18 +56,6 @@ export interface TabsListContextValue {
   registerTrigger: (value: string, record: TabsTriggerRecord) => () => void;
 }
 
-export const TabsContext = createContext<TabsContextValue | null>(null);
+export const TabsContext = createContext<TabsContextValue>();
 
-export const useTabsContext = (): TabsContextValue => {
-  const ctx = useContext(TabsContext);
-  assert(ctx, 'Tabs subcomponent rendered outside of <TabsRoot>.');
-  return ctx;
-};
-
-export const TabsListContext = createContext<TabsListContextValue | null>(null);
-
-export const useTabsListContext = (): TabsListContextValue => {
-  const ctx = useContext(TabsListContext);
-  assert(ctx, '<TabsTrigger> rendered outside of <TabsList>.');
-  return ctx;
-};
+export const TabsListContext = createContext<TabsListContextValue>();

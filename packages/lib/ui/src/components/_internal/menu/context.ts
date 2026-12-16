@@ -3,8 +3,7 @@
  * exported from `@lib/ui`: callers own the state the parts read.
  */
 
-import { assert } from '@lib/assert';
-import { useContext, type Accessor, createContext } from 'solid-js';
+import { type Accessor, createContext } from 'solid-js';
 
 /** What every part inside an open menu can reach. */
 export interface MenuContextValue {
@@ -24,13 +23,7 @@ export interface MenuContextValue {
   textValues: WeakMap<Element, { readonly textValue?: string }>;
 }
 
-export const MenuContext = createContext<MenuContextValue | null>(null);
-
-export const useMenuContext = (): MenuContextValue => {
-  const ctx = useContext(MenuContext);
-  assert(ctx, 'Menu part rendered outside of a menu.');
-  return ctx;
-};
+export const MenuContext = createContext<MenuContextValue>();
 
 /** The selection a radio group's items read and write. */
 export interface MenuRadioContextValue {
@@ -38,12 +31,4 @@ export interface MenuRadioContextValue {
   onValueChange: (value: string) => void;
 }
 
-export const MenuRadioContext = createContext<MenuRadioContextValue | null>(
-  null,
-);
-
-export const useMenuRadioContext = (): MenuRadioContextValue => {
-  const ctx = useContext(MenuRadioContext);
-  assert(ctx, 'Menu radio item rendered outside of a radio group.');
-  return ctx;
-};
+export const MenuRadioContext = createContext<MenuRadioContextValue>();

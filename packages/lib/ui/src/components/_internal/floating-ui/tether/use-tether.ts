@@ -1,6 +1,6 @@
-import { createEffect, onCleanup, type Accessor } from 'solid-js';
+import { createEffect, onCleanup, type Accessor, useContext } from 'solid-js';
 import { assert } from '@lib/assert';
-import { useFloatingContext } from '../context';
+import { FloatingContext } from '../context';
 import { useAutoUpdate } from './use-auto-update';
 import {
   useComputePosition,
@@ -49,7 +49,7 @@ export type TetherState = Omit<ComputePositionResult, 'compute'>;
  * does: there's no floating anything to report on.
  */
 export const useTetherState = (): Accessor<TetherState | undefined> => {
-  const [state] = useFloatingContext().tether;
+  const [state] = useContext(FloatingContext).tether;
 
   return state;
 };
@@ -99,7 +99,7 @@ export const useTether = (inputs: TetherInputs): void => {
   // is the only reader of it, so a root can't be told a placement by
   // anything that isn't the thing being placed. Everyone else gets the
   // getter through `useTetherState`.
-  const [published, publish] = useFloatingContext().tether;
+  const [published, publish] = useContext(FloatingContext).tether;
   const middleware = useMiddleware(inputs);
 
   const computePosition = useComputePosition({

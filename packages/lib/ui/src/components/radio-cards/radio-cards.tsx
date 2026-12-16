@@ -38,6 +38,7 @@ import {
   type ParentComponent,
   createEffect,
   omit,
+  useContext,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -59,11 +60,7 @@ import {
   type SkeletonProps,
 } from '../../props/skeleton';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
-import {
-  RadioCardsContext,
-  useRadioCardsContext,
-  type RadioCardsContextValue,
-} from './context';
+import { RadioCardsContext, type RadioCardsContextValue } from './context';
 import * as css from './radio-cards.css';
 
 /** Visual size on a 1–3 scale. */
@@ -288,7 +285,7 @@ export interface RadioCardsItemProps
 
 /** A single card inside a `RadioCardsRoot`. */
 export const RadioCardsItem: ParentComponent<RadioCardsItemProps> = (props) => {
-  const ctx = useRadioCardsContext();
+  const ctx = useContext(RadioCardsContext);
   const rest = omit(
     props,
     ...testIdPropKeys,

@@ -435,6 +435,6 @@ describe('RadioCards', () => {
   it('throws when an item is rendered outside RadioCardsRoot', () => {
     expect(
       renderFailure(() => <RadioCardsItem testId="lone" value="a" />),
-    ).toMatch(/outside of <RadioCardsRoot>/);
+    ).toMatch(/has no provider/);
   });
 });

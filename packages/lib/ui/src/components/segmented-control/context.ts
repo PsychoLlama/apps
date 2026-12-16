@@ -9,8 +9,7 @@
  * root, and the items read them off the cascade.
  */
 
-import { assert } from '@lib/assert';
-import { useContext, type Accessor, createContext } from 'solid-js';
+import { type Accessor, createContext } from 'solid-js';
 
 export interface SegmentedControlContextValue {
   /** Shared `name` applied to every input. */
@@ -40,13 +39,4 @@ export interface SegmentedControlContextValue {
 }
 
 export const SegmentedControlContext =
-  createContext<SegmentedControlContextValue | null>(null);
-
-export const useSegmentedControlContext = (): SegmentedControlContextValue => {
-  const ctx = useContext(SegmentedControlContext);
-  assert(
-    ctx,
-    '<SegmentedControlItem> rendered outside of <SegmentedControlRoot>.',
-  );
-  return ctx;
-};
+  createContext<SegmentedControlContextValue>();

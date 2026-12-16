@@ -30,7 +30,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/ui`'s scroll area: fix the `STRICT_READ_UNTRACKED` warnings Solid 2 logs for reading `sizesX` and `sizesY` inside effect callbacks.
 - `@lib/ui`'s `native` link prop: revisit whether `Link` and `LinkButton` still need it, its scheme inference and its `rel="external"`, since router 2 already leaves `mailto:`, `tel:` and `sms:` alone and only same-origin `blob:` links need to opt out.
 - `@lib/ui`'s `resolveRouterHref`: revisit whether links should keep dropping script-running `href`s, a guard that only stands in for what router 1's `<A>` did by accident.
-- `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/ui`'s `defaults`: revisit whether a helper that lays getters over props is the right way to give a prop a fallback on Solid 2, which was carried over from the Solid 1 compatibility layer and not designed for it.
 - Banned Solid primitives: revisit the set the `no-restricted-imports` lint rule covers, which still names `createResource` and `solid-js/store` and misses the `createStore` that Solid 2 exports from `solid-js`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).

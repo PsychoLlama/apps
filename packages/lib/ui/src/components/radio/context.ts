@@ -8,8 +8,7 @@
  * declare its own `value` and optional `disabled`.
  */
 
-import { assert } from '@lib/assert';
-import { useContext, type Accessor, createContext } from 'solid-js';
+import { type Accessor, createContext } from 'solid-js';
 import type { RadioColor, RadioSize, RadioVariant } from './radio-group';
 
 export interface RadioGroupContextValue {
@@ -42,12 +41,4 @@ export interface RadioGroupContextValue {
   notifyChange: (value: string) => void;
 }
 
-export const RadioGroupContext = createContext<RadioGroupContextValue | null>(
-  null,
-);
-
-export const useRadioGroupContext = (): RadioGroupContextValue => {
-  const ctx = useContext(RadioGroupContext);
-  assert(ctx, '<RadioGroupItem> rendered outside of <RadioGroupRoot>.');
-  return ctx;
-};
+export const RadioGroupContext = createContext<RadioGroupContextValue>();

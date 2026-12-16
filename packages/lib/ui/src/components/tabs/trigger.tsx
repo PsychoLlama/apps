@@ -1,9 +1,15 @@
-import { createMemo, type ParentComponent, createEffect, omit } from 'solid-js';
+import {
+  createMemo,
+  type ParentComponent,
+  createEffect,
+  omit,
+  useContext,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
-  useTabsContext,
-  useTabsListContext,
+  TabsContext,
+  TabsListContext,
   type TabsTriggerRecord,
 } from './context';
 import {
@@ -25,8 +31,8 @@ export interface TabsTriggerProps
 
 /** A single tab control. Renders `<button role="tab">`. */
 export const TabsTrigger: ParentComponent<TabsTriggerProps> = (props) => {
-  const ctx = useTabsContext();
-  const listCtx = useTabsListContext();
+  const ctx = useContext(TabsContext);
+  const listCtx = useContext(TabsListContext);
   const rest = omit(
     props,
     ...testIdPropKeys,
