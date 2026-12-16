@@ -50,7 +50,6 @@
     "@dev/vite-plugin-substrate": "workspace:*",
     "@dev/vitest-config": "workspace:*",
     "filesystem-routing": "catalog:",
-    "typescript": "catalog:",
     "vite": "catalog:",
     "wrangler": "catalog:"
   }
