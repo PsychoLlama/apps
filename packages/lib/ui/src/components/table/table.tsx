@@ -80,9 +80,15 @@ export interface TableRootProps
   children?: JSX.Element;
 }
 
+/** What `TableRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'ghost',
+} satisfies Partial<TableRootProps>;
+
 /** Scroll wrapper around a `<table>`. Owns size and variant. */
 export const TableRoot: ParentComponent<TableRootProps> = (rawProps) => {
-  const props = merge({ size: 2, variant: 'ghost' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

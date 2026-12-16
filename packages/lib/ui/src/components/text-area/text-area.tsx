@@ -89,6 +89,14 @@ export interface TextAreaProps
   onPointerDown?: JSX.EventHandlerUnion<HTMLDivElement, PointerEvent>;
 }
 
+/** What `TextArea` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  radius: 'medium',
+  resize: 'none',
+} satisfies Partial<TextAreaProps>;
+
 /**
  * Multi-line text input. Renders a wrapping `<div>` plus an inner
  * `<textarea>`. The wrapper owns resize, so dragging the handle
@@ -96,15 +104,7 @@ export interface TextAreaProps
  * Radix.
  */
 const TextArea: Component<TextAreaProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      radius: 'medium',
-      resize: 'none',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

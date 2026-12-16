@@ -138,6 +138,21 @@ export interface SliderProps
   form?: string;
 }
 
+/** What `Slider` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  radius: 'full',
+  color: 'accent',
+  orientation: 'horizontal',
+  inverted: false,
+  disabled: false,
+  min: 0,
+  max: 100,
+  step: 1,
+  minStepsBetweenThumbs: 0,
+} satisfies Partial<SliderProps>;
+
 /**
  * Range input with one or more thumbs. Thumbs render at percentages
  * of `[min, max]`; the filled range visualizes the gap between them.
@@ -145,22 +160,7 @@ export interface SliderProps
  * `value` for a range.
  */
 const Slider: Component<SliderProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      radius: 'full',
-      color: 'accent',
-      orientation: 'horizontal',
-      inverted: false,
-      disabled: false,
-      min: 0,
-      max: 100,
-      step: 1,
-      minStepsBetweenThumbs: 0,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

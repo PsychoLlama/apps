@@ -51,6 +51,12 @@ export type CardProps<T extends CardTag> = PolymorphicProps<
 
 const interactiveTags = new Set<CardTag>(['a', 'button', 'label']);
 
+/** What `Card` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 1,
+  variant: 'surface',
+} satisfies Partial<CardOwnProps>;
+
 /** Surface container with consistent padding, border, and elevation. */
 function Card<const T extends CardTag>(props: CardProps<T>): JSX.Element;
 function Card(
@@ -60,7 +66,7 @@ function Card(
     TestIdProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = merge({ size: 1, variant: 'surface' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

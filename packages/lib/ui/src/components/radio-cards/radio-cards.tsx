@@ -142,22 +142,22 @@ export interface RadioCardsRootProps
   onValueChange: (value: string) => void;
 }
 
+/** What `RadioCardsRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  gap: 4,
+  orientation: 'vertical',
+  disabled: false,
+  required: false,
+} satisfies Partial<RadioCardsRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const RadioCardsRoot: ParentComponent<RadioCardsRootProps> = (
   rawProps,
 ) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      color: 'accent',
-      gap: 4,
-      orientation: 'vertical',
-      disabled: false,
-      required: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

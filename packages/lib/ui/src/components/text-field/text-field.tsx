@@ -111,20 +111,20 @@ export interface TextFieldProps
   onPointerDown?: JSX.EventHandlerUnion<HTMLDivElement, PointerEvent>;
 }
 
+/** What `TextField` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  radius: 'medium',
+} satisfies Partial<TextFieldProps>;
+
 /**
  * Single-line text input with optional inline content on either side.
  * Always renders a wrapping `<div>` plus an inner `<input>`. Clicking
  * empty space inside the wrapper focuses the input.
  */
 const TextField: Component<TextFieldProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      radius: 'medium',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

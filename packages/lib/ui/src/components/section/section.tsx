@@ -42,9 +42,12 @@ export type SectionProps = SectionOwnProps &
   TestIdProps &
   JSX.HTMLAttributes<HTMLElement>;
 
+/** What `Section` fills in unless told otherwise. */
+const DEFAULTS = { size: 3 } satisfies Partial<SectionProps>;
+
 /** Landmark `<section>` with vertical padding for page rhythm. */
 const Section: Component<SectionProps> = (rawProps) => {
-  const props = merge({ size: 3 } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

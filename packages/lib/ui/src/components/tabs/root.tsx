@@ -37,14 +37,14 @@ export interface TabsRootProps
   activationMode?: TabsActivationMode;
 }
 
+/** What `TabsRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  activationMode: 'automatic',
+} satisfies Partial<TabsRootProps>;
+
 /** Container that owns the tabs context. */
 export const TabsRoot: ParentComponent<TabsRootProps> = (rawProps) => {
-  const props = merge(
-    {
-      activationMode: 'automatic',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

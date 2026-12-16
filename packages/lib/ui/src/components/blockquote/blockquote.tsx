@@ -65,9 +65,12 @@ export interface BlockquoteProps
   color?: Color;
 }
 
+/** What `Blockquote` fills in unless told otherwise. */
+const DEFAULTS = { color: 'accent' } satisfies Partial<BlockquoteProps>;
+
 /** Block-level quotation set off by a colored leading rail. */
 const Blockquote: ParentComponent<BlockquoteProps> = (rawProps) => {
-  const props = merge({ color: 'accent' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

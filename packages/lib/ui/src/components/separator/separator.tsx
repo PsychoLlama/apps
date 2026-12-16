@@ -50,16 +50,16 @@ export interface SeparatorProps
   decorative: boolean;
 }
 
+/** What `Separator` fills in unless told otherwise. */
+const DEFAULTS = {
+  orientation: 'horizontal',
+  size: 1,
+  color: 'neutral',
+} satisfies Partial<SeparatorProps>;
+
 /** Visual divider between sibling content. */
 const Separator: Component<SeparatorProps> = (rawProps) => {
-  const props = merge(
-    {
-      orientation: 'horizontal',
-      size: 1,
-      color: 'neutral',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

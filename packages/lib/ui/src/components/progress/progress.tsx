@@ -135,25 +135,25 @@ const safeValue = (
     ? value
     : null;
 
+/** What `Progress` fills in unless told otherwise. */
+const DEFAULTS = {
+  value: null,
+  max: 100,
+  size: 2,
+  variant: 'surface',
+  radius: 'full',
+  color: 'accent',
+  duration: '5s',
+  getValueLabel: defaultGetValueLabel,
+} satisfies Partial<ProgressProps>;
+
 /**
  * Linear progress bar. Renders a `<div role="progressbar">` with an
  * inner indicator. Pass `value` (0–`max`) for a determinate bar; omit
  * or pass `null` for an indeterminate animation.
  */
 const Progress: Component<ProgressProps> = (rawProps) => {
-  const props = merge(
-    {
-      value: null,
-      max: 100,
-      size: 2,
-      variant: 'surface',
-      radius: 'full',
-      color: 'accent',
-      duration: '5s',
-      getValueLabel: defaultGetValueLabel,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

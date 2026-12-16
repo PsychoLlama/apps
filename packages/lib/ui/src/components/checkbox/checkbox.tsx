@@ -164,23 +164,23 @@ export interface CheckboxProps
   children?: JSX.Element;
 }
 
+/** What `Checkbox` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  value: 'on',
+  required: false,
+  selectable: false,
+} satisfies Partial<CheckboxProps>;
+
 /**
  * Tri-state checkbox. Renders a styled native
  * `<input type="checkbox">`, optionally wrapped in a `<label>` when
  * inline children are supplied.
  */
 const Checkbox: Component<CheckboxProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      color: 'accent',
-      value: 'on',
-      required: false,
-      selectable: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

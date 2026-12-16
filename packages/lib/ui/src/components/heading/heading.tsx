@@ -66,6 +66,9 @@ export type HeadingProps<T extends HtmlHeadingTag> = PolymorphicProps<
     TestIdProps
 >;
 
+/** What `Heading` fills in unless told otherwise. */
+const DEFAULTS = { size: 6, weight: 'bold' } satisfies Partial<HeadingOwnProps>;
+
 /** Semantic heading with size independent of level. Pick the `as` level for document hierarchy and `size` for visual weight. */
 function Heading<const T extends HtmlHeadingTag>(
   props: HeadingProps<T>,
@@ -81,7 +84,7 @@ function Heading(
     TestIdProps &
     JSX.HTMLAttributes<HTMLHeadingElement>,
 ) {
-  const props = merge({ size: 6, weight: 'bold' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     'as',

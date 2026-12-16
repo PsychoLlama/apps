@@ -60,6 +60,12 @@ export type ContainerProps<T extends ContainerTag> = PolymorphicProps<
 
 const containerOwnPropKeys = ['size', 'align'] as const;
 
+/** What `Container` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 4,
+  align: 'center',
+} satisfies Partial<ContainerOwnProps>;
+
 /** Caps content width at a fixed max and aligns the column horizontally. */
 function Container<const T extends ContainerTag>(
   props: ContainerProps<T>,
@@ -69,7 +75,7 @@ function Container(
     BoxBaseProps &
     JSX.HTMLAttributes<HTMLElement>,
 ) {
-  const props = merge({ size: 4, align: 'center' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(props, ...containerOwnPropKeys, ...boxPropKeys);
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 

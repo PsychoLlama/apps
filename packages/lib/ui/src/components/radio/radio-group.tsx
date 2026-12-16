@@ -120,21 +120,21 @@ export interface RadioGroupRootProps
   onValueChange: (value: string) => void;
 }
 
+/** What `RadioGroupRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  orientation: 'vertical',
+  disabled: false,
+  required: false,
+} satisfies Partial<RadioGroupRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const RadioGroupRoot: ParentComponent<RadioGroupRootProps> = (
   rawProps,
 ) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      color: 'accent',
-      orientation: 'vertical',
-      disabled: false,
-      required: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
 
   // Margin props, skeleton, testId, class, and the rest of the
   // standard HTML attributes pass through to `<Flex>` directly — Flex

@@ -55,17 +55,17 @@ export interface BadgeProps
   highContrast?: boolean;
 }
 
+/** What `Badge` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 1,
+  variant: 'soft',
+  color: 'accent',
+  highContrast: false,
+} satisfies Partial<BadgeProps>;
+
 /** Compact label or status indicator. Inline; pill-shaped by default. */
 const Badge: ParentComponent<BadgeProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 1,
-      variant: 'soft',
-      color: 'accent',
-      highContrast: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

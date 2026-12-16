@@ -132,21 +132,21 @@ export interface CheckboxCardsRootProps
   onValueChange: (value: string[]) => void;
 }
 
+/** What `CheckboxCardsRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  gap: 4,
+  disabled: false,
+  required: false,
+} satisfies Partial<CheckboxCardsRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const CheckboxCardsRoot: ParentComponent<CheckboxCardsRootProps> = (
   rawProps,
 ) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      color: 'accent',
-      gap: 4,
-      disabled: false,
-      required: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

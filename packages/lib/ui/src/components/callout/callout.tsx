@@ -49,17 +49,17 @@ export interface CalloutProps
   icon?: JSX.Element;
 }
 
+/** What `Callout` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'soft',
+  color: 'accent',
+  highContrast: false,
+} satisfies Partial<CalloutProps>;
+
 /** Informational container with an optional icon. Multiple children stack vertically alongside the icon. */
 const Callout: ParentComponent<CalloutProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'soft',
-      color: 'accent',
-      highContrast: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

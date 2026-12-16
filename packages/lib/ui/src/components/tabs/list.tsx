@@ -42,22 +42,22 @@ export interface TabsListProps
   loop?: boolean;
 }
 
+/** What `TabsList` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  color: 'accent',
+  highContrast: false,
+  justify: 'start',
+  wrap: 'nowrap',
+  loop: true,
+} satisfies Partial<TabsListProps>;
+
 /** Container for `TabsTrigger` elements. Renders `<div role="tablist">`. */
 export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
   // Subscribes to context just to enforce the "must be inside <TabsRoot>"
   // invariant; doesn't actually need the value.
   useContext(TabsContext);
-  const props = merge(
-    {
-      size: 2,
-      color: 'accent',
-      highContrast: false,
-      justify: 'start',
-      wrap: 'nowrap',
-      loop: true,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

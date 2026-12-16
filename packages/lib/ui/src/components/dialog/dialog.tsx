@@ -137,20 +137,20 @@ export interface DialogProps
   children?: JSX.Element;
 }
 
+/** What `Dialog` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 3,
+  align: 'center',
+  dismissal: 'any',
+} satisfies Partial<DialogProps>;
+
 /**
  * Modal dialog. Renders a `<dialog>` in place — no portal — and
  * promotes it to the top layer while open, so it paints above the page
  * regardless of where it sits in the tree.
  */
 const Dialog: ParentComponent<DialogProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 3,
-      align: 'center',
-      dismissal: 'any',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

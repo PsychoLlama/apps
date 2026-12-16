@@ -97,20 +97,20 @@ export interface CheckboxGroupRootProps
   onValueChange: (value: string[]) => void;
 }
 
+/** What `CheckboxGroupRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  color: 'accent',
+  disabled: false,
+  required: false,
+} satisfies Partial<CheckboxGroupRootProps>;
+
 /** Group container. Owns the shared name, value, and visual config. */
 export const CheckboxGroupRoot: ParentComponent<CheckboxGroupRootProps> = (
   rawProps,
 ) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'surface',
-      color: 'accent',
-      disabled: false,
-      required: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     'size',

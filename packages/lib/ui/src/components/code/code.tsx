@@ -69,9 +69,15 @@ export interface CodeProps
   weight?: FontWeight;
 }
 
+/** What `Code` fills in unless told otherwise. */
+const DEFAULTS = {
+  variant: 'soft',
+  color: 'accent',
+} satisfies Partial<CodeProps>;
+
 /** Inline monospace snippet — names, identifiers, short literals. */
 const Code: ParentComponent<CodeProps> = (rawProps) => {
-  const props = merge({ variant: 'soft', color: 'accent' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

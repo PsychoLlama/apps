@@ -87,11 +87,16 @@ export const DropdownMenuSeparator = MenuSeparator;
 /** `DropdownMenuTriggerIcon` props. */
 export type DropdownMenuTriggerIconProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 
+/** What `DropdownMenuTriggerIcon` fills in unless told otherwise. */
+const DEFAULTS = {
+  'aria-hidden': 'true',
+} satisfies Partial<DropdownMenuTriggerIconProps>;
+
 /** The chevron a trigger shows to say it opens a menu. */
 export const DropdownMenuTriggerIcon = (
   rawProps: DropdownMenuTriggerIconProps,
 ) => {
-  const props = merge({ 'aria-hidden': 'true' } as const, rawProps);
+  const props = merge(DEFAULTS, rawProps);
 
   return <IconChevronDown {...props} />;
 };

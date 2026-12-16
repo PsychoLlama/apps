@@ -74,12 +74,15 @@ export interface DataListRootProps
   size?: DataListSize;
 }
 
+/** What `DataListRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  orientation: 'horizontal',
+  size: 2,
+} satisfies Partial<DataListRootProps>;
+
 /** Description-list container. Owns orientation, size, and gap. */
 export const DataListRoot: ParentComponent<DataListRootProps> = (rawProps) => {
-  const props = merge(
-    { orientation: 'horizontal', size: 2 } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

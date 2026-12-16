@@ -90,17 +90,17 @@ export interface LinkProps
   selectable?: boolean;
 }
 
+/** What `Link` fills in unless told otherwise. */
+const DEFAULTS = {
+  underline: 'auto',
+  color: 'accent',
+  highContrast: false,
+  selectable: false,
+} satisfies Partial<LinkProps>;
+
 /** Inline navigation link for in-app routing. */
 const Link = (rawProps: LinkProps): JSX.Element => {
-  const props = merge(
-    {
-      underline: 'auto',
-      color: 'accent',
-      highContrast: false,
-      selectable: false,
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

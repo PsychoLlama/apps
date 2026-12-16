@@ -119,6 +119,13 @@ export interface AlertDialogProps
   children?: JSX.Element;
 }
 
+/** What `AlertDialog` fills in unless told otherwise. */
+const DEFAULTS = {
+  cancelText: 'Cancel',
+  color: 'accent',
+  maxWidth: '450px',
+} satisfies Partial<AlertDialogProps>;
+
 /**
  * Modal dialog that interrupts with a decision. Unlike `Dialog` it
  * can't be waved away by clicking outside, and it opens with the
@@ -126,14 +133,7 @@ export interface AlertDialogProps
  * answer.
  */
 const AlertDialog: Component<AlertDialogProps> = (rawProps) => {
-  const props = merge(
-    {
-      cancelText: 'Cancel',
-      color: 'accent',
-      maxWidth: '450px',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...testIdPropKeys,

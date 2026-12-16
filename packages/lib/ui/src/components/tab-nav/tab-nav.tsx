@@ -71,18 +71,18 @@ export interface TabNavRootProps
   wrap?: TabNavWrap;
 }
 
+/** What `TabNavRoot` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  color: 'accent',
+  highContrast: false,
+  justify: 'start',
+  wrap: 'nowrap',
+} satisfies Partial<TabNavRootProps>;
+
 /** Navigation strip styled like a tab list. Renders `<nav><ul role="list">`. */
 export const TabNavRoot: ParentComponent<TabNavRootProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      color: 'accent',
-      highContrast: false,
-      justify: 'start',
-      wrap: 'nowrap',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

@@ -53,12 +53,15 @@ export interface KbdProps
   selectable?: boolean;
 }
 
+/** What `Kbd` fills in unless told otherwise. */
+const DEFAULTS = {
+  variant: 'classic',
+  selectable: false,
+} satisfies Partial<KbdProps>;
+
 /** Inline keyboard input — typically a single key or chord. */
 const Kbd: ParentComponent<KbdProps> = (rawProps) => {
-  const props = merge(
-    { variant: 'classic', selectable: false } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,

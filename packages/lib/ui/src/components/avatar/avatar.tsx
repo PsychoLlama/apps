@@ -120,20 +120,20 @@ export interface AvatarProps
   crossorigin?: JSX.ImgHTMLAttributes<HTMLImageElement>['crossorigin'];
 }
 
+/** What `Avatar` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'soft',
+  color: 'accent',
+  radius: 'full',
+} satisfies Partial<AvatarProps>;
+
 /**
  * User avatar with image + fallback. Shows the image once it loads;
  * falls back to `fallback` while loading or after an error.
  */
 const Avatar: Component<AvatarProps> = (rawProps) => {
-  const props = merge(
-    {
-      size: 2,
-      variant: 'soft',
-      color: 'accent',
-      radius: 'full',
-    } as const,
-    rawProps,
-  );
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
     ...marginPropKeys,
