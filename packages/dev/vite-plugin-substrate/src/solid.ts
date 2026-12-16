@@ -2,44 +2,9 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import solidPlugin from '@solidjs/vite-plugin';
-import {
-  defaultClientConditions,
-  defaultServerConditions,
-  type Plugin,
-  type PluginOption,
-} from 'vite';
+import type { Plugin, PluginOption } from 'vite';
 import type { ReportError } from '@dev/vite-plugin-prerender';
 import { eraseOverloadSignatures } from '@dev/babel-plugin-erase-overload-signatures';
-
-/**
- * The export condition that selects the Solid 2 half of a package that
- * runs on both versions.
- */
-export const SOLID_2_CONDITION = 'solid2';
-
-/**
- * Set the `solid2` condition, in the browser and on the server alike.
- *
- * Which copy of Solid an import reaches is left to whoever builds.
- * Workspace libraries are consumed as source and still depend on Solid 1
- * themselves, so a Solid 2 build has to point their `solid-js` imports
- * at Solid 2.
- */
-const solid2Condition = (): Plugin => ({
-  name: 'substrate:solid-2-condition',
-  config: () => ({
-    resolve: {
-      // Naming any condition replaces Vite's defaults, so they are
-      // named again.
-      conditions: [SOLID_2_CONDITION, ...defaultClientConditions],
-    },
-    ssr: {
-      resolve: {
-        conditions: [SOLID_2_CONDITION, ...defaultServerConditions],
-      },
-    },
-  }),
-});
 
 /**
  * Solid's Vite plugin, for packages.
@@ -48,10 +13,8 @@ const solid2Condition = (): Plugin => ({
  * so they are erased first. That costs a Babel pass the plugin
  * otherwise does without.
  */
-export const solid = (): PluginOption => [
-  solidPlugin({ babel: { plugins: [eraseOverloadSignatures()] } }),
-  solid2Condition(),
-];
+export const solid = (): PluginOption =>
+  solidPlugin({ babel: { plugins: [eraseOverloadSignatures()] } });
 
 /** The part of the app's `@solidjs/web` server build this file calls. */
 interface SolidWebServer {
@@ -107,7 +70,6 @@ export const solidStart = (): PluginOption => [
     },
     babel: { plugins: [eraseOverloadSignatures()] },
   }),
-  solid2Condition(),
   appSolid2(),
 ];
 
