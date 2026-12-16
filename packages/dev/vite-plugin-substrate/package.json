@@ -28,12 +28,10 @@
     "@holz/core": "catalog:",
     "@holz/json-backend": "catalog:",
     "@lib/holz-vite-backend": "workspace:*",
-    "@solidjs/start": "catalog:",
-    "@solidjs/vite-plugin": "catalog:solid2",
+    "@solidjs/vite-plugin": "catalog:",
     "@vanilla-extract/vite-plugin": "catalog:",
     "filesystem-routing": "catalog:",
-    "unplugin-icons": "catalog:",
-    "vite-plugin-solid": "catalog:"
+    "unplugin-icons": "catalog:"
   },
   "peerDependencies": {
     "vite": "catalog:"

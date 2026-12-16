@@ -30,15 +30,10 @@ allowBuilds:
 # Force framework singletons to the catalog version everywhere, including
 # transitive dependents. Duplicate copies of solid-js break reactivity and
 # duplicate vite breaks plugin identity, so they must resolve once.
-#
-# `solid-js`, the router and meta are forced only where a range for
-# their Solid 1 release asks for them. Packages already on Solid 2 ask
-# for the `solid2` catalog below and resolve to that instead, so both
-# install side by side while apps migrate.
 overrides:
-  '@solidjs/meta@0': 'catalog:'
-  '@solidjs/router@1': 'catalog:'
-  'solid-js@1': 'catalog:'
+  '@solidjs/meta': 'catalog:'
+  '@solidjs/router': 'catalog:'
+  'solid-js': 'catalog:'
   vite: 'catalog:'
 
 catalog:
@@ -56,9 +51,11 @@ catalog:
   '@holz/stream-backend': 0.11.1
   '@iconify/json': ^2.2.470
   '@resvg/resvg-wasm': ^2.6.2
-  '@solidjs/meta': ^0.29.4
-  '@solidjs/router': ^1.0.0
-  '@solidjs/start': 2.2.5
+  '@solidjs/meta': 2.0.0
+  '@solidjs/router': 2.0.1
+  '@solidjs/testing-library': 1.0.0-rc.2
+  '@solidjs/vite-plugin': ^3.0.1
+  '@solidjs/web': 2.0.5
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/user-event': ^14.6.1
   '@types/web-app-manifest': ^1.0.9
@@ -84,32 +81,21 @@ catalog:
   playwright: ^1.59.1
   prettier: ^3.8.1
   serialize-error: ^13.1.0
-  # Pinned exact, not a caret range: the `overrides` above force every
-  # solid-js (runtime and transitive) to this catalog entry, but a caret
-  # still lets pnpm pick different patches per peer context — which lands
-  # two copies in one bundle and breaks reactivity (the router throws
-  # "<A> ... only used inside a Route"). An exact pin makes it resolve once.
-  'solid-js': 1.9.21
+  # Pinned exact, not a caret range, as are the `@solidjs/*` packages
+  # above: the `overrides` force every solid-js (runtime and transitive)
+  # to this catalog entry, but a caret still lets pnpm pick different
+  # patches per peer context — which lands two copies in one bundle and
+  # breaks reactivity (the router throws "<A> ... only used inside a
+  # Route"). An exact pin makes it resolve once.
+  'solid-js': 2.0.5
   tinyexec: ^1.1.2
   turbo: ^2.5.8
   typescript: ^6.0.3
   typescript-eslint: ^8.59.0
   'unplugin-icons': ^24.0.0
   vite: ^8.0.0
-  vite-plugin-solid: ^2.11.11
   vitest: ^5.0.0
   wrangler: ^4.65.0
-
-# Solid 2, for packages that have migrated. Reference as `catalog:solid2`.
-# Pinned exact for the same reason as Solid 1 above: one copy per bundle.
-catalogs:
-  solid2:
-    '@solidjs/meta': 2.0.0
-    '@solidjs/router': 2.0.1
-    '@solidjs/testing-library': 1.0.0-rc.2
-    '@solidjs/vite-plugin': ^3.0.1
-    '@solidjs/web': 2.0.5
-    'solid-js': 2.0.5
 
 # My own logging tools. Published independently.
 minimumReleaseAgeExclude:

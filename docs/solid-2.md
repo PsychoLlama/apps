@@ -4,14 +4,9 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 
 ## Build
 
-- `substrate()`: drop the `solidVersion` option, the Solid 1 compiler (`solid()`, `vite-plugin-solid`) and the `Solid1Options`/`Solid2Options` split.
 - `substrate()`: drop the Babel pass that erases overload signatures (`@dev/babel-plugin-erase-overload-signatures`) once Solid 2's refresh handles them or components stop using them.
-- `substrate()`: drop SolidStart (`solidStart()`, `@solidjs/start`, `Solid1AppOptions`), leaving start mode (`solid2Start()`) as the only way an app builds.
-- `substrate()`: drop `appSolid2`'s `dedupe` of `@solidjs/router` and `@solidjs/meta` once no library depends on their Solid 1 releases.
-- Prerender errors: revisit how a page that errors fails the build (`@dev/vite-plugin-prerender`'s `watchErrors`, `watchSolid2Errors`, `productionErrorBoundary: false`, and the server-side rethrow in `@lib/effects`'s `ErrorBoundary`), since Solid 2's plugin has its own error handling that may make some of it obsolete.
-- `substrate()`: drop the `solid2` export condition (`SOLID_2_CONDITION`, `solid2Condition`) once nothing exports under it.
+- Prerender errors: revisit how a page that errors fails the build (`@dev/vite-plugin-prerender`'s `watchErrors`, `watchSolidErrors`, `productionErrorBoundary: false`, and the server-side rethrow in `@lib/effects`'s `ErrorBoundary`), since Solid 2's plugin has its own error handling that may make some of it obsolete.
 - `.github/renovate.json`: remove `"enabled": false`, which pauses Renovate so its lockfile changes stop conflicting with migration branches.
-- `pnpm-workspace.yaml`: fold the `solid2` catalog into the default one, remove the Solid 1 entries, and drop the `@1` from the `solid-js` and `@solidjs/router` overrides and the `@0` from `@solidjs/meta`'s.
 
 ## Packages
 

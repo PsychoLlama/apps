@@ -35,11 +35,11 @@
     "@lib/state": "workspace:*",
     "@lib/theme": "workspace:*",
     "@lib/ui": "workspace:*",
-    "@solidjs/meta": "catalog:solid2",
-    "@solidjs/router": "catalog:solid2",
-    "@solidjs/web": "catalog:solid2",
+    "@solidjs/meta": "catalog:",
+    "@solidjs/router": "catalog:",
+    "@solidjs/web": "catalog:",
     "@vanilla-extract/css": "catalog:",
-    "solid-js": "catalog:solid2"
+    "solid-js": "catalog:"
   },
   "devDependencies": {
     "@dev/vite-plugin-icon-packs": "workspace:*",
