@@ -1,5 +1,4 @@
 import type { SpaceScale } from '@lib/design';
-import clx from '@lib/classnames';
 import { isStatic, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import {
@@ -64,20 +63,19 @@ function Grid(
   const rest = omit(props, ...gridOwnPropKeys, ...boxPropKeys);
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveBoxClasses(props),
-      css.base,
-      props.columns && css.columns[props.columns],
-      props.rows && css.rows[props.rows],
-      props.align && css.align[props.align],
-      props.justify && css.justify[props.justify],
-      props.gap && css.gap[props.gap],
-      props.gapX && css.gapX[props.gapX],
-      props.gapY && css.gapY[props.gapY],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveBoxClasses(props),
+    css.base,
+    props.columns && css.columns[props.columns],
+    props.rows && css.rows[props.rows],
+    props.align && css.align[props.align],
+    props.justify && css.justify[props.justify],
+    props.gap && css.gap[props.gap],
+    props.gapX && css.gapX[props.gapX],
+    props.gapY && css.gapY[props.gapY],
+    skeletonClass(),
+    props.class,
+  ];
 
   const Tag = dynamic(() => props.as, { static: isStatic(props, 'as') });
 

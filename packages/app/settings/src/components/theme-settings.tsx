@@ -1,5 +1,4 @@
 import { For } from 'solid-js';
-import clx from '@lib/classnames';
 import { useAction, useClientValue } from '@lib/effects-next/solid';
 import { RadioCardsItem, RadioCardsRoot } from '@lib/ui';
 import { DEFAULT_THEME_ID, THEMES, type ThemeId } from '@lib/theme';
@@ -49,7 +48,7 @@ const ThemePicker = () => {
           <RadioCardsItem
             testId={`theme-picker-${entry.id}`}
             value={entry.id}
-            class={clx(css.swatchBase, css.swatchTint[entry.id])}
+            class={[css.swatchBase, css.swatchTint[entry.id]]}
           >
             {entry.label}
           </RadioCardsItem>

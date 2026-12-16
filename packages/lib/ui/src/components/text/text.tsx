@@ -1,5 +1,4 @@
 import type { TypeScale, FontWeight, TextColor } from '@lib/design';
-import clx from '@lib/classnames';
 import { isStatic, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import {
@@ -103,21 +102,20 @@ function Text(
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      css.base,
-      props.size && css.size[props.size],
-      props.weight && css.weight[props.weight],
-      props.align && css.align[props.align],
-      props.color && css.color[props.color],
-      resolveTrimClass(props),
-      !props.truncate && resolveWrapClass(props),
-      resolveTruncateClass(props),
-      resolveSelectableClass(props),
-      skeletonClass(),
-      resolveMarginClasses(props),
-      props.class,
-    );
+  const className = () => [
+    css.base,
+    props.size && css.size[props.size],
+    props.weight && css.weight[props.weight],
+    props.align && css.align[props.align],
+    props.color && css.color[props.color],
+    resolveTrimClass(props),
+    !props.truncate && resolveWrapClass(props),
+    resolveTruncateClass(props),
+    resolveSelectableClass(props),
+    skeletonClass(),
+    resolveMarginClasses(props),
+    props.class,
+  ];
 
   const Tag = dynamic(() => props.as, { static: isStatic(props, 'as') });
 

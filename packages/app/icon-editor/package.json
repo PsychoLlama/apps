@@ -27,7 +27,6 @@
   },
   "dependencies": {
     "@lib/assert": "workspace:*",
-    "@lib/classnames": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects-next": "workspace:*",
     "@lib/observability": "workspace:*",

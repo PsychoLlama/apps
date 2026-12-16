@@ -13,7 +13,6 @@
  * @see https://www.radix-ui.com/themes/docs/components/container
  */
 
-import clx from '@lib/classnames';
 import { isStatic, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -75,20 +74,19 @@ function Container(
   const rest = omit(props, ...containerOwnPropKeys, ...boxPropKeys);
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveBoxClasses(props),
-      css.base,
-      css.align[props.align],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveBoxClasses(props),
+    css.base,
+    css.align[props.align],
+    skeletonClass(),
+    props.class,
+  ];
 
   const Tag = dynamic(() => rawProps.as, { static: isStatic(rawProps, 'as') });
 
   return (
     <Tag class={className()} data-testid={props.testId} {...skeletonProps}>
-      <div class={clx(css.inner, css.size[props.size])}>{props.children}</div>
+      <div class={[css.inner, css.size[props.size]]}>{props.children}</div>
     </Tag>
   );
 }

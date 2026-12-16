@@ -39,7 +39,6 @@
 import { Show, type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -238,19 +237,21 @@ const Checkbox: Component<CheckboxProps> = (rawProps) => {
   // otherwise the input itself is the root.
   const hasLabel = () => props.children !== undefined;
 
-  const inputClassName = () =>
-    clx(
-      !hasLabel() && resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.color[props.color],
-      css.variant[props.variant],
-      skeletonClass(),
-      !hasLabel() && props.class,
-    );
+  const inputClassName = () => [
+    !hasLabel() && resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.color[props.color],
+    css.variant[props.variant],
+    skeletonClass(),
+    !hasLabel() && props.class,
+  ];
 
-  const labelClassName = () =>
-    clx(resolveMarginClasses(props), css.item, props.class);
+  const labelClassName = () => [
+    resolveMarginClasses(props),
+    css.item,
+    props.class,
+  ];
 
   const renderInput = () => (
     <input

@@ -22,7 +22,6 @@
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -99,17 +98,19 @@ export const TabNavRoot: ParentComponent<TabNavRootProps> = (rawProps) => {
 
   const contrast = () => (props.highContrast ? 'high' : 'normal');
 
-  const navClassName = () =>
-    clx(resolveMarginClasses(props), skeletonClass(), props.class);
+  const navClassName = () => [
+    resolveMarginClasses(props),
+    skeletonClass(),
+    props.class,
+  ];
 
-  const listClassName = () =>
-    clx(
-      shared.list,
-      shared.size[props.size],
-      shared.justify[props.justify],
-      shared.wrap[props.wrap],
-      shared.color[props.color][contrast()],
-    );
+  const listClassName = () => [
+    shared.list,
+    shared.size[props.size],
+    shared.justify[props.justify],
+    shared.wrap[props.wrap],
+    shared.color[props.color][contrast()],
+  ];
 
   return (
     <nav {...skeletonProps} class={navClassName()} data-testid={props.testId}>
@@ -157,7 +158,7 @@ export const TabNavLink: ParentComponent<TabNavLinkProps> = (props) => {
     'onKeyDown',
   );
 
-  const className = () => clx(shared.trigger, props.class);
+  const className = () => [shared.trigger, props.class];
 
   const onKeyDown: JSX.EventHandler<HTMLAnchorElement, KeyboardEvent> = (
     event,

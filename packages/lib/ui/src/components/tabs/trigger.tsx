@@ -1,6 +1,5 @@
 import { createMemo, type ParentComponent, createEffect, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import clx from '@lib/classnames';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   useTabsContext,
@@ -136,7 +135,7 @@ export const TabsTrigger: ParentComponent<TabsTriggerProps> = (props) => {
     record?.el.focus();
   };
 
-  const className = () => clx(shared.trigger, props.class);
+  const className = () => [shared.trigger, props.class];
 
   return (
     <button

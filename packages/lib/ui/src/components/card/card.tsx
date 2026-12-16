@@ -9,7 +9,6 @@
  * @see https://www.radix-ui.com/themes/docs/components/card
  */
 
-import clx from '@lib/classnames';
 import { isStatic, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -76,16 +75,15 @@ function Card(
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      css.size[props.size],
-      css.variant[props.variant],
-      interactiveTags.has(props.as) && css.interactive,
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    css.size[props.size],
+    css.variant[props.variant],
+    interactiveTags.has(props.as) && css.interactive,
+    skeletonClass(),
+    props.class,
+  ];
 
   const Tag = dynamic(() => rawProps.as, { static: isStatic(rawProps, 'as') });
 

@@ -1,7 +1,6 @@
 import { createSignal, type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import { testIdPropKeys, type RequiredTestIdProps } from '../../props/test-id';
 import {
   TabsListContext,
@@ -66,15 +65,14 @@ export const TabsList: ParentComponent<TabsListProps> = (rawProps) => {
 
   const contrast = () => (props.highContrast ? 'high' : 'normal');
 
-  const className = () =>
-    clx(
-      shared.list,
-      shared.size[props.size],
-      shared.justify[props.justify],
-      shared.wrap[props.wrap],
-      shared.color[props.color][contrast()],
-      props.class,
-    );
+  const className = () => [
+    shared.list,
+    shared.size[props.size],
+    shared.justify[props.justify],
+    shared.wrap[props.wrap],
+    shared.color[props.color][contrast()],
+    props.class,
+  ];
 
   const triggers = new Map<string, TabsTriggerRecord>();
   const [version, setVersion] = createSignal(0);

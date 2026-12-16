@@ -1,6 +1,5 @@
 import { createSignal, untrack, type Accessor, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
-import clx from '@lib/classnames';
 import { type TestIdProps } from '../../../props/test-id';
 import { FloatingContext, useFloatingContext } from './context';
 import { type TetherState } from './tether/use-tether';
@@ -73,7 +72,7 @@ export interface FloatingRootProps
    * wrapper can't infer: it shrink-wraps to its content, so an anchor
    * meant to stretch is sized here instead of on the element inside.
    */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * The element being anchored to, alongside the
@@ -132,7 +131,7 @@ export const FloatingRoot = (props: FloatingRootProps) => {
   // picks, and none of them follows a change to it.
   const display = untrack(() => props.display);
   const Tag = dynamic(() => TAG_BY_DISPLAY[display], { static: true });
-  const className = () => clx(css.root[display], props.class);
+  const className = () => [css.root[display], props.class];
 
   // The slot the window inside publishes its tether state into. Empty
   // until it does, and the root never looks at it — it only holds it

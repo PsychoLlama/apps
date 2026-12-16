@@ -4,7 +4,6 @@
  * default, or override with `native`. See {@link LinkButtonProps.native}.
  */
 
-import clx from '@lib/classnames';
 import { omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
@@ -65,18 +64,17 @@ const LinkButton = (rawProps: LinkButtonProps): JSX.Element => {
   const native = () => resolveNative(props.native, props.href);
   const href = () => (native() ? props.href : resolveRouterHref(props.href));
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      resolveButtonStyleClasses(
-        props.size,
-        props.variant,
-        props.color,
-        props.radius,
-      ),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    resolveButtonStyleClasses(
+      props.size,
+      props.variant,
+      props.color,
+      props.radius,
+    ),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <a

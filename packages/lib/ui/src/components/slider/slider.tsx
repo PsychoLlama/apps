@@ -35,7 +35,6 @@
 import { Show, type Component, createEffect, For, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -406,17 +405,16 @@ const Slider: Component<SliderProps> = (rawProps) => {
     }
   };
 
-  const className = (): string =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.color[props.color],
-      css.variant[props.variant],
-      css.radiusVariant[props.radius],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.color[props.color],
+    css.variant[props.variant],
+    css.radiusVariant[props.radius],
+    skeletonClass(),
+    props.class,
+  ];
 
   const percent = (value: number): number =>
     convertValueToPercentage(value, props.min, props.max);

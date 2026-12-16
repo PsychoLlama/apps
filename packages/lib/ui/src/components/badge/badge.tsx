@@ -12,7 +12,6 @@
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -82,16 +81,15 @@ const Badge: ParentComponent<BadgeProps> = (rawProps) => {
 
   const contrast = () => (props.highContrast ? 'high' : 'normal');
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      css.size[props.size],
-      props.radius && css.cornerRadius[props.radius],
-      css.variantColor[props.variant][props.color][contrast()],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    css.size[props.size],
+    props.radius && css.cornerRadius[props.radius],
+    css.variantColor[props.variant][props.color][contrast()],
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <span class={className()} data-testid={props.testId} {...skeletonProps}>

@@ -19,7 +19,6 @@
 import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -75,18 +74,17 @@ const IconButton: ParentComponent<IconButtonProps> = (rawProps) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      resolveIconButtonStyleClasses(
-        props.size,
-        props.variant,
-        props.color,
-        props.radius,
-      ),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    resolveIconButtonStyleClasses(
+      props.size,
+      props.variant,
+      props.color,
+      props.radius,
+    ),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <button class={className()} data-testid={props.testId} {...skeletonProps}>

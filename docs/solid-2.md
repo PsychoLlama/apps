@@ -34,7 +34,6 @@ What to delete or fix once every package is on Solid 2. One sentence each.
 - `@lib/effects-next` and `@lib/state-next`: rename over `@lib/effects` and `@lib/state`.
 - `@lib/ui` and `@lib/shell` contexts: drop the `null` defaults and the `use*Context` assertions, leaning on Solid 2's default-less contexts, which throw on their own outside a provider.
 - `@lib/ui`'s `defaults`: revisit whether a helper that lays getters over props is the right way to give a prop a fallback on Solid 2, which was carried over from the Solid 1 compatibility layer and not designed for it.
-- `@lib/classnames`: delete it, passing lists and maps to Solid 2's native `class` instead of `clx`.
 - `@app/icon-editor`'s preview: put the `loading ? '' : svg()` ternary back on `innerHTML` once Solid compiles it to the same hydration ids on the server and in the browser (2.0.5 does not).
 - `@app/icon-editor`'s route: go back to reading `useSearchParams`' params object once router 2 stops making a memo per key under the router on first read, which shifts hydration ids (2.0.1 does).
 - `@lib/effects-next`'s `useClientValue` and `isPending`: work out how they integrate. `isPending` reads `false` on an accessor that is still waiting, so pages treat an `undefined` value as loading.

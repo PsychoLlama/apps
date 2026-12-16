@@ -17,7 +17,6 @@ import { type ParentComponent, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import type { FontWeight, TypeScale } from '@lib/design';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -86,19 +85,18 @@ const Blockquote: ParentComponent<BlockquoteProps> = (rawProps) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      props.size && css.size[props.size],
-      props.weight && css.weight[props.weight],
-      css.color[props.color],
-      !props.truncate && resolveWrapClass(props),
-      resolveTruncateClass(props),
-      resolveSelectableClass(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    props.size && css.size[props.size],
+    props.weight && css.weight[props.weight],
+    css.color[props.color],
+    !props.truncate && resolveWrapClass(props),
+    resolveTruncateClass(props),
+    resolveSelectableClass(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <blockquote

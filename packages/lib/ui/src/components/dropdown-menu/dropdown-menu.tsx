@@ -176,7 +176,7 @@ export interface DropdownMenuProps
   color?: DropdownMenuColor;
 
   /** Class merged onto the menu surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Renders the trigger: a single button, with the given props spread

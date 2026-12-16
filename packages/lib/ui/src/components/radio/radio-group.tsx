@@ -33,7 +33,6 @@ import {
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import { type MarginProps } from '../../props/margin';
 import {
   type SelectableProps,
@@ -64,9 +63,12 @@ const resolveRadioClasses = (
   size: RadioSize,
   variant: RadioVariant,
   color: RadioColor,
-): string => {
-  return clx(css.root, css.size[size], css.color[color], css.variant[variant]);
-};
+): string[] => [
+  css.root,
+  css.size[size],
+  css.color[color],
+  css.variant[variant],
+];
 
 /**
  * `RadioGroupRoot` props. Renders a `<div role="radiogroup">` and
@@ -293,14 +295,14 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (props) => {
     if (event.key === 'Enter') event.preventDefault();
   };
 
-  const inputClassName = () =>
-    clx(
-      resolveRadioClasses(ctx.size(), ctx.variant(), ctx.color()),
-      // When no children are present, the consumer's `class` lands on
-      // the input itself; otherwise it lands on the wrapping label
-      // (set in the JSX below).
-      props.children === undefined && props.class,
-    );
+  const inputClassName = () => [
+    resolveRadioClasses(ctx.size(), ctx.variant(), ctx.color()),
+
+    // When no children are present, the consumer's `class` lands on
+    // the input itself; otherwise it lands on the wrapping label
+    // (set in the JSX below).
+    props.children === undefined && props.class,
+  ];
 
   const renderInput = () => (
     <input
@@ -335,7 +337,7 @@ export const RadioGroupItem: ParentComponent<RadioGroupItemProps> = (props) => {
         // so dragging across the disc never starts a selection — only the
         // label text does, and only when `selectable` is set.
         selectable={props.selectable ?? false}
-        class={clx(css.item, props.class)}
+        class={[css.item, props.class]}
         style={props.style}
       >
         {renderInput()}

@@ -1,7 +1,6 @@
 import { type ParentComponent, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -54,18 +53,17 @@ const Button: ParentComponent<ButtonProps> = (rawProps) => {
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
   const Tag = dynamic(() => props.as);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      resolveButtonStyleClasses(
-        props.size,
-        props.variant,
-        props.color,
-        props.radius,
-      ),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    resolveButtonStyleClasses(
+      props.size,
+      props.variant,
+      props.color,
+      props.radius,
+    ),
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <Tag

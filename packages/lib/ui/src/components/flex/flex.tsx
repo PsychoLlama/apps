@@ -1,4 +1,3 @@
-import clx from '@lib/classnames';
 import { isStatic, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import {
@@ -33,13 +32,12 @@ function Flex(
   const rest = omit(props, ...flexPropKeys, ...boxPropKeys);
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveBoxClasses(props),
-      resolveFlexClasses(props),
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveBoxClasses(props),
+    resolveFlexClasses(props),
+    skeletonClass(),
+    props.class,
+  ];
 
   const Tag = dynamic(() => props.as, { static: isStatic(props, 'as') });
 

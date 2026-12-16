@@ -12,7 +12,6 @@ import { type Accessor, type Setter, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { flip, limitShift, shift } from '@floating-ui/dom';
-import clx from '@lib/classnames';
 import {
   AXIS_BY_SIDE,
   FloatingBody,
@@ -111,7 +110,7 @@ export interface TooltipWindowProps
   setPointer: Setter<TooltipPointer | undefined>;
 
   /** Class merged onto the surface. */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /** Receives the window element. */
   ref: (element: FloatingElement) => void;
@@ -264,7 +263,7 @@ const TooltipWindow = (props: TooltipWindowProps) => {
         testId={`${props.testId}-surface`}
         py={1}
         px={2}
-        class={clx(css.content, props.class)}
+        class={[css.content, props.class]}
       >
         <Text
           as={textTag}

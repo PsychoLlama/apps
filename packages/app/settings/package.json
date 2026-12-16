@@ -16,7 +16,6 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
-    "@lib/classnames": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects-next": "workspace:*",
     "@lib/holz-idb-backend": "workspace:*",

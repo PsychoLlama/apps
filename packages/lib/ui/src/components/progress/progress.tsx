@@ -26,7 +26,6 @@ import { type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -178,25 +177,23 @@ const Progress: Component<ProgressProps> = (rawProps) => {
     return current === null ? undefined : props.getValueLabel(current, max());
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.color[props.color],
-      css.variant[props.variant],
-      css.radius[props.radius],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.color[props.color],
+    css.variant[props.variant],
+    css.radius[props.radius],
+    skeletonClass(),
+    props.class,
+  ];
 
-  const indicatorClass = () =>
-    clx(
-      css.indicator,
-      isDeterminate()
-        ? css.indicatorState.determinate
-        : css.indicatorState.indeterminate,
-    );
+  const indicatorClass = () => [
+    css.indicator,
+    isDeterminate()
+      ? css.indicatorState.determinate
+      : css.indicatorState.indeterminate,
+  ];
 
   // Determinate: drive scaleX from value/max. Indeterminate: hand
   // `progressDuration` to the keyframe schedule and let the animation

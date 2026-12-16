@@ -2,7 +2,6 @@ import { createSignal, Show, omit } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { radius, type RadiusScale } from '@lib/design';
-import clx from '@lib/classnames';
 import { type RequiredTestIdProps } from '../../../props/test-id';
 import {
   type FloatingAlignment,
@@ -144,7 +143,7 @@ export interface FloatingWindowProps
    * animation goes: it scales the arrow and the surface together, out
    * of the corner that faces the anchor.
    */
-  class?: string;
+  class?: JSX.ClassValue;
 
   /**
    * Inline styles merged onto the positioned box, under the window's
@@ -271,12 +270,11 @@ export const FloatingWindow = (props: FloatingWindowProps) => {
       depth: props.arrow.depth ?? 6,
     };
 
-  const className = () =>
-    clx(
-      css.window,
-      props.radius && css.radiusVariants[props.radius],
-      props.class,
-    );
+  const className = () => [
+    css.window,
+    props.radius && css.radiusVariants[props.radius],
+    props.class,
+  ];
 
   // Continuous pixel inputs ride in as inline vars; the static rules fold
   // them into the placement math. The measured coordinates join them once

@@ -14,7 +14,6 @@
 import { type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -142,17 +141,16 @@ const TextArea: Component<TextAreaProps> = (rawProps) => {
     });
   };
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.variant[props.variant],
-      css.radiusVariant[props.radius],
-      css.resize[props.resize],
-      resolveSkeletonClass(props),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.variant[props.variant],
+    css.radiusVariant[props.radius],
+    css.resize[props.resize],
+    resolveSkeletonClass(props),
+    props.class,
+  ];
 
   const wrapperAttrs = () => resolveSkeletonAttrs(props);
 

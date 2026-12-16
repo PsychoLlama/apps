@@ -15,7 +15,6 @@
 import { type Component, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -58,14 +57,13 @@ const Section: Component<SectionProps> = (rawProps) => {
   );
   const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.base,
-      css.size[props.size],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.base,
+    css.size[props.size],
+    skeletonClass(),
+    props.class,
+  ];
 
   return (
     <section class={className()} data-testid={props.testId} {...skeletonProps}>

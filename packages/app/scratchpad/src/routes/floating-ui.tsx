@@ -3,7 +3,6 @@ import type { JSX } from '@solidjs/web';
 import { flip, shift, type Middleware, type Placement } from '@floating-ui/dom';
 import { useAction, useClientValue, useValue } from '@lib/effects-next/solid';
 import type { RadiusScale } from '@lib/design';
-import clx from '@lib/classnames';
 import { FrameBody, SiteHeader } from '@lib/shell';
 import {
   Button,
@@ -456,10 +455,7 @@ const FloatingUiScratchpad = () => {
                   <FloatingRoot display="block" class={css.anchorSlot}>
                     <Flex
                       as="section"
-                      class={clx(
-                        css.target,
-                        controls().point && css.pointArmed,
-                      )}
+                      class={[css.target, controls().point && css.pointArmed]}
                       onClick={placePoint}
                     />
                     {floatingWindow()}
@@ -472,7 +468,7 @@ const FloatingUiScratchpad = () => {
                     <Text
                       as="span"
                       selectable={false}
-                      class={clx(css.word, controls().point && css.pointArmed)}
+                      class={[css.word, controls().point && css.pointArmed]}
                       onClick={placePoint}
                     >
                       word

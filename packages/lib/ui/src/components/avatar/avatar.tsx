@@ -38,7 +38,6 @@ import {
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { defaults } from '../_internal/defaults';
-import clx from '@lib/classnames';
 import {
   marginPropKeys,
   resolveMarginClasses,
@@ -220,18 +219,19 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
     },
   );
 
-  const className = () =>
-    clx(
-      resolveMarginClasses(props),
-      css.root,
-      css.size[props.size],
-      css.cornerRadius[props.radius],
-      skeletonClass(),
-      props.class,
-    );
+  const className = () => [
+    resolveMarginClasses(props),
+    css.root,
+    css.size[props.size],
+    css.cornerRadius[props.radius],
+    skeletonClass(),
+    props.class,
+  ];
 
-  const fallbackClass = () =>
-    clx(css.fallback, css.variantColor[props.variant][props.color]);
+  const fallbackClass = () => [
+    css.fallback,
+    css.variantColor[props.variant][props.color],
+  ];
 
   // The root carries the accessible name so it stays stable across the
   // image/fallback swap. The inner `<img>` is decorative (`alt=""`) and
