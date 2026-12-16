@@ -42,7 +42,7 @@ import {
 } from '../../icons';
 import { $loadMissingPackData } from '../../effects';
 import {
-  $iconEntries,
+  $packCache,
   $packSearchChanged,
   $pageChanged,
   $picker,
@@ -89,7 +89,7 @@ interface IconGridProps {
  */
 export const IconGrid: Component<IconGridProps> = (props) => {
   const picker = useValue($picker);
-  const iconEntries = useValue($iconEntries);
+  const packCache = useValue($packCache);
   const [changeView] = useAction($pickerViewChanged);
   const [changeSearch] = useAction($searchChanged);
   const [changePackSearch] = useAction($packSearchChanged);
@@ -118,7 +118,7 @@ export const IconGrid: Component<IconGridProps> = (props) => {
   const entries = createMemo(
     () => {
       void picker().entriesVersion;
-      return iconEntries();
+      return packCache().entries;
     },
     { equals: false },
   );

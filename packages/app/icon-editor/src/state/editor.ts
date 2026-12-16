@@ -4,15 +4,16 @@ import {
   defineStore,
   type WritableStore,
 } from '@lib/state';
-import type { IconEntry, IconRef } from '../icons';
+import type { IconRef } from '../icons';
 import { encodeIconRef } from '../icons';
 import type { PaletteName } from '../palette';
 import {
-  $iconEntries,
+  $packCache,
   $picker,
   DEFAULT_PACK_ID,
   adoptIcon,
   openPack,
+  type PackCache,
   type PickerState,
   type PickerView,
 } from './picker';
@@ -118,7 +119,7 @@ const pickIcon = (
   [, writeEditor]: WritableStore<IconEditorState>,
   [, writeLoad]: WritableStore<LoadingState>,
   [, writePicker]: WritableStore<PickerState>,
-  entries: Map<string, IconEntry>,
+  cache: PackCache,
   icon: IconRef | undefined,
 ): void => {
   writeEditor((editor) => {
@@ -129,7 +130,7 @@ const pickIcon = (
 
   if (icon) {
     writePicker((picker) => {
-      adoptIcon(picker, entries, icon);
+      adoptIcon(picker, cache, icon);
     });
   }
 };
@@ -142,10 +143,10 @@ const pickIcon = (
  * one view.
  */
 export const $iconPicked = defineCommand(
-  [$editor, $loading, $picker, $iconEntries, $rail],
-  (editor, load, picker, [entries], [, setRail]) =>
+  [$editor, $loading, $picker, $packCache, $rail],
+  (editor, load, picker, [cache], [, setRail]) =>
     (icon: IconRef) => {
-      pickIcon(editor, load, picker, entries(), icon);
+      pickIcon(editor, load, picker, cache(), icon);
       setRail('properties');
     },
 );
@@ -189,8 +190,8 @@ export const $paddingChanged = defineCommand(
  * card matches the blank slate.
  */
 export const $editorReset = defineCommand(
-  [$editor, $loading, $picker, $iconEntries],
-  ([, writeEditor], [, writeLoad], [, writePicker], [entries]) =>
+  [$editor, $loading, $picker, $packCache],
+  ([, writeEditor], [, writeLoad], [, writePicker], [cache]) =>
     () => {
       writeEditor((editor) => {
         Object.assign(editor, DEFAULT_ICON_EDITOR_STATE);
@@ -199,7 +200,7 @@ export const $editorReset = defineCommand(
       writeLoad(supersede);
 
       writePicker((picker) => {
-        openPack(picker, entries(), DEFAULT_PACK_ID);
+        openPack(picker, cache(), DEFAULT_PACK_ID);
       });
     },
 );
@@ -211,8 +212,8 @@ export const $editorReset = defineCommand(
  * clears it when the param is genuinely gone.
  */
 export const $urlHydrated = defineCommand(
-  [$editor, $loading, $picker, $iconEntries],
-  (editor, load, picker, [entries]) =>
+  [$editor, $loading, $picker, $packCache],
+  (editor, load, picker, [cache]) =>
     (style: IconEditorStyle, icon: string | undefined) => {
       const [, writeEditor] = editor;
       const [, writeLoad] = load;
@@ -237,7 +238,7 @@ export const $urlHydrated = defineCommand(
       // back here looking exactly like a deliberate clear. Only treat it
       // as one once nothing is pending.
       if (icon === undefined && hasIcon && settled) {
-        pickIcon(editor, load, picker, entries(), undefined);
+        pickIcon(editor, load, picker, cache(), undefined);
       }
     },
 );
@@ -267,8 +268,8 @@ export const $pickerClosed = defineCommand([$rail], ([, setRail]) => () => {
  * old pack's manifest, bodies, and request ledger rides along.
  */
 export const $packChosen = defineCommand(
-  [$editor, $loading, $picker, $iconEntries, $rail],
-  (editor, load, picker, [entries], [, setRail]) =>
+  [$editor, $loading, $picker, $packCache, $rail],
+  (editor, load, picker, [cache], [, setRail]) =>
     (packId: string) => {
       const [, writeEditor] = editor;
       const [, writePicker] = picker;
@@ -280,10 +281,10 @@ export const $packChosen = defineCommand(
         stranded = draft.icon !== undefined && draft.icon.pack !== packId;
       });
 
-      if (stranded) pickIcon(editor, load, picker, entries(), undefined);
+      if (stranded) pickIcon(editor, load, picker, cache(), undefined);
 
       writePicker((draft) => {
-        openPack(draft, entries(), packId);
+        openPack(draft, cache(), packId);
       });
 
       setRail('properties');
@@ -319,8 +320,8 @@ export const $iconResolveStarted = defineCommand(
  * Either way the loading counter unwinds.
  */
 export const $iconResolved = defineCommand(
-  [$editor, $loading, $picker, $iconEntries],
-  ([, writeEditor], [, writeLoad], [, writePicker], [entries]) =>
+  [$editor, $loading, $picker, $packCache],
+  ([, writeEditor], [, writeLoad], [, writePicker], [cache]) =>
     (requestId: number, icon: IconRef | undefined) => {
       let latest = false;
 
@@ -336,7 +337,7 @@ export const $iconResolved = defineCommand(
       });
 
       writePicker((picker) => {
-        adoptIcon(picker, entries(), icon);
+        adoptIcon(picker, cache(), icon);
       });
     },
 );

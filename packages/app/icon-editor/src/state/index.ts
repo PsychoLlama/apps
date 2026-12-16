@@ -37,9 +37,8 @@ export {
 export { $editorLifetime } from './lifetime';
 export {
   DEFAULT_PACK_ID,
-  $iconEntries,
   $manifestLoaded,
-  $packAssetsRequested,
+  $packCache,
   $packSearchChanged,
   $packsLoaded,
   $pageChanged,

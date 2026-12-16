@@ -18,7 +18,7 @@ import {
   $urlHydrated,
   shareParamsOf,
 } from '../editor';
-import { $iconEntries, $picker, DEFAULT_PACK_ID, entryKey } from '../picker';
+import { $packCache, $picker, DEFAULT_PACK_ID, entryKey } from '../picker';
 import type { IconRef } from '../../icons';
 
 const sampleIcon: IconRef = {
@@ -63,7 +63,7 @@ describe('$iconPicked', () => {
   it('pulls the picker to the icon’s pack, seeds its body, and closes the picker', async () => {
     await using effects = createTestController();
     const picker = effects.run($picker);
-    const entries = effects.run($iconEntries);
+    const cache = effects.run($packCache);
     const rail = effects.run($rail);
     const pickerOpened = effects.run($pickerOpened);
     const iconPicked = effects.run($iconPicked);
@@ -73,7 +73,7 @@ describe('$iconPicked', () => {
 
     flush();
     expect(picker.activePackId).toBe('tabler');
-    expect(entries().get(entryKey('tabler', 'rocket'))?.body).toBe(
+    expect(cache().entries.get(entryKey('tabler', 'rocket'))?.body).toBe(
       otherIcon.body,
     );
     expect(rail()).toBe('properties');
