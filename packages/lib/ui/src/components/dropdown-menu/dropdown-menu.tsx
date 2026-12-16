@@ -54,6 +54,7 @@ import {
   createEffect,
   omit,
   merge,
+  untrack,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import {
@@ -284,7 +285,7 @@ const DropdownMenu = (rawProps: DropdownMenuProps) => {
       else {
         // An open the trigger didn't ask for lands on the surface.
         entry = 'surface';
-        if (wasOpen && returnFocus) trigger()?.focus(NO_SCROLL);
+        if (wasOpen && returnFocus) untrack(trigger)?.focus(NO_SCROLL);
       }
     },
   );
