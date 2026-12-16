@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import { substrate } from '@dev/vite-plugin-substrate';
 import { iconPacks } from '@dev/vite-plugin-icon-packs';
 import { DEFAULT_THEME_ID, THEME_COLORS } from '@lib/theme/constants';
-import * as app from './src/constants';
+import * as app from './src/constants.ts';
 
 // Manifest theme bakes in at build time — the spec has no light/dark
 // variants, and browsers ignore `<meta name="theme-color">` for the
