@@ -61,6 +61,7 @@ catalog:
   '@types/web-app-manifest': ^1.0.9
   '@typescript-eslint/rule-tester': ^8.59.0
   '@typescript-eslint/utils': ^8.59.0
+  '@typescript/native': npm:typescript@^7.0.0
   '@vanilla-extract/css': ^1.20.1
   '@vanilla-extract/dynamic': ^2.1.5
   '@vanilla-extract/vite-plugin': ^5.2.2
@@ -90,7 +91,12 @@ catalog:
   'solid-js': 2.0.5
   tinyexec: ^1.1.2
   turbo: ^2.5.8
-  typescript: ^7.0.0
+  # TS 7 has no programmatic API yet, so the two halves of the compiler are
+  # installed side by side: `typescript` is the TS 6 API that
+  # typescript-eslint loads, `@typescript/native` provides `tsc`. Collapse
+  # them once typescript-eslint supports TS 7.
+  # https://github.com/typescript-eslint/typescript-eslint/issues/10940
+  typescript: npm:@typescript/typescript6@^6.0.2
   typescript-eslint: ^8.59.0
   'unplugin-icons': ^24.0.0
   vite: ^8.0.0

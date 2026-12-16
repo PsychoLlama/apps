@@ -32,6 +32,7 @@
     "@eslint/json": "catalog:",
     "@iconify/json": "catalog:",
     "@testing-library/jest-dom": "catalog:",
+    "@typescript/native": "catalog:",
     "@vanilla-extract/css": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-import": "catalog:",
