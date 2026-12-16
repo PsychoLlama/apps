@@ -493,8 +493,8 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
     const viewport = viewportEl();
     if (!viewport) return;
 
-    // Hoist DOM reads ahead of signal writes. The thumb-priming
-    // effect subscribes to both `sizesX` and `sizesY` and writes
+    // Hoist DOM reads ahead of signal writes. The scroll effect
+    // subscribes to both `sizesX` and `sizesY` and writes
     // `transform` on the thumb — so an interleaved
     // setSizesX/read-Y/setSizesY pattern dirties layout between the
     // X and Y geometry reads, forcing a second sync layout flush.
@@ -627,31 +627,6 @@ const ScrollArea: ParentComponent<ScrollAreaProps> = (rawProps) => {
         cancelAnimationFrame(rAF);
         viewport.removeEventListener('scroll', onScroll);
       };
-    },
-  );
-
-  // Re-prime thumb transforms when sizes change (resize, layout
-  // shifts, mount). The scroll effect only fires on scroll events.
-  createEffect(
-    () => [viewportEl(), sizesX(), sizesY()] as const,
-    ([viewport, horizontal, vertical]) => {
-      if (!viewport) return;
-
-      // Read both scroll positions before writing either transform —
-      // interleaving forces a second sync layout flush each time
-      // sizes change.
-      const xOffset = thumbXEl
-        ? getThumbOffsetFromScroll(viewport.scrollLeft, horizontal)
-        : null;
-      const yOffset = thumbYEl
-        ? getThumbOffsetFromScroll(viewport.scrollTop, vertical)
-        : null;
-      if (thumbXEl && xOffset !== null) {
-        thumbXEl.style.transform = `translate3d(${xOffset}px, 0, 0)`;
-      }
-      if (thumbYEl && yOffset !== null) {
-        thumbYEl.style.transform = `translate3d(0, ${yOffset}px, 0)`;
-      }
     },
   );
 
