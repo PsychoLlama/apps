@@ -31,12 +31,16 @@ allowBuilds:
 # transitive dependents. Duplicate copies of solid-js or
 # `@solidjs/web` break reactivity and duplicate vite breaks plugin
 # identity, so they must resolve once.
+#
+# Keep the `@*` selectors. With a bare name, pnpm drops the package from
+# the lockfile's `catalogs` section. Renovate reads installed versions
+# there, so it stops updating the package without saying so.
 overrides:
-  '@solidjs/meta': 'catalog:'
-  '@solidjs/router': 'catalog:'
-  '@solidjs/web': 'catalog:'
-  'solid-js': 'catalog:'
-  vite: 'catalog:'
+  '@solidjs/meta@*': 'catalog:'
+  '@solidjs/router@*': 'catalog:'
+  '@solidjs/web@*': 'catalog:'
+  'solid-js@*': 'catalog:'
+  'vite@*': 'catalog:'
 
 catalog:
   '@eslint/config-helpers': ^0.7.0
