@@ -200,16 +200,18 @@ const Dialog: ParentComponent<DialogProps> = (rawProps) => {
   const [restored, setRestored] = createSignal(false);
 
   createEffect(
-    () => [resyncTick(), presence.mounted()] as const,
-    ([, mounted]) => {
+    () => [resyncTick(), presence.mounted(), props.open] as const,
+    ([, mounted, open]) => {
       const overlay = overlayRef;
       if (!overlay) return;
 
       if (mounted) {
         // `showModal()` throws on an already-open dialog, which is exactly
         // what a reopen mid-exit looks like: presence cancels the unmount
-        // and re-runs this while `[open]` still stands.
-        if (!overlay.open) overlay.showModal();
+        // and re-runs this while `[open]` still stands. And a native close
+        // the call site accepted stays closed, though presence hasn't
+        // unmounted it yet.
+        if (open && !overlay.open) overlay.showModal();
       } else {
         // Fully unmounted, so the next open is a real one and animates.
         setRestored(false);
