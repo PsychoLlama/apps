@@ -90,7 +90,8 @@ export const $loadPage = seq([
     const { pageRequests } = cache();
 
     return (request: IconPageRequest): Promise<void> => {
-      const requests = pageRequests.get(request.packId) ?? new Map();
+      const requests =
+        pageRequests.get(request.packId) ?? new Map<string, Promise<void>>();
       pageRequests.set(request.packId, requests);
 
       const pending = requests.get(request.pageUrl);
