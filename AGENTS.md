@@ -9,8 +9,9 @@
 
 ## Layout
 
-- Packages live at `packages/{app,lib,dev}/<name>` and publish as `@<tier>/<name>`.
+- Packages live at `packages/{app,kit,lib,dev}/<name>` and publish as `@<tier>/<name>`.
   - `@app/*` — shipped apps.
+  - `@kit/*` — product features shared between apps. Not shipped alone.
   - `@lib/*` — shared libraries.
   - `@dev/*` — internal tooling.
 - To discover packages: `jq -r '[.name, .description] | @tsv' packages/*/*/package.json`
