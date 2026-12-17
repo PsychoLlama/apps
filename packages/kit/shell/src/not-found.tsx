@@ -3,7 +3,8 @@ import { createLogger } from '@lib/observability';
 import { onSettled } from 'solid-js';
 import { Container, Flex, Heading, Link, Text } from '@lib/ui';
 import { useAppConfig } from './context';
-import { Frame, FrameBody } from './frame';
+import { Frame } from './frame';
+import { FrameBody } from './frame-body';
 import SiteHeader from './site-header';
 import * as css from './not-found.css';
 

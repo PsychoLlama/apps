@@ -9,7 +9,9 @@
     "**/*.css.ts"
   ],
   "exports": {
-    "./routes/*": "./src/routes/*.tsx",
+    "./layout": "./src/layout.tsx",
+    "./page": "./src/page.tsx",
+    "./floating-ui/page": "./src/floating-ui/page.tsx",
     "./config": "./src/config.ts"
   },
   "scripts": {

@@ -9,9 +9,7 @@
     "**/*.css.ts"
   ],
   "exports": {
-    "./constants": "./src/constants.ts",
-    "./effects": "./src/effects/index.ts",
-    "./state": "./src/state/index.ts"
+    "./constants": "./src/constants.ts"
   },
   "config": {
     "localhost": "icon-editor.localhost"
