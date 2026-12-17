@@ -1,4 +1,5 @@
 import { Flex, Text } from '@lib/ui';
+import IconMailbox from 'virtual:icons/noto/open-mailbox-with-lowered-flag';
 
 /**
  * What a group's feed shows when nothing is in it: that it's empty, and
@@ -12,8 +13,8 @@ export const FeedEmpty = () => (
     gap={2}
     testId="feed-empty"
   >
-    <Text as="span" size={8} selectable={false} aria-hidden="true">
-      📭
+    <Text as="span" size={8} selectable={false}>
+      <IconMailbox aria-hidden="true" />
     </Text>
 
     <Text as="p" weight="medium" align="center" selectable={false}>
