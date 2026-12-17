@@ -16,8 +16,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@app/settings": "workspace:*",
     "@floating-ui/dom": "catalog:",
+    "@kit/settings": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/runtime-config": "workspace:*",

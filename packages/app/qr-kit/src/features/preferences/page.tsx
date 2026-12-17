@@ -5,7 +5,7 @@ import {
   LogStorageSettings,
   MotionSettings,
   ThemeSettings,
-} from '@app/settings/components';
+} from '@kit/settings/components';
 import { Frame, FrameBody } from '@lib/shell';
 import { Callout, Container, Flex, Heading, NoScript, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';

@@ -29,7 +29,7 @@
   "dependencies": {
     "@app/logs": "workspace:*",
     "@app/scratchpad": "workspace:*",
-    "@app/settings": "workspace:*",
+    "@kit/settings": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/observability": "workspace:*",

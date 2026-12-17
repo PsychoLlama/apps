@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { AppearanceToggle } from '@app/settings/components';
+import { AppearanceToggle } from '@kit/settings/components';
 import { Frame, FrameBody, SiteHeader, type SiteHeaderCrumb } from '@lib/shell';
 import { LinkButton } from '@lib/ui';
 import IconCog from 'virtual:icons/mdi/cog-outline';

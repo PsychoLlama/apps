@@ -213,7 +213,7 @@ const config: KnipConfig = {
       // As in `@lib/runtime-config`.
       project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
     },
-    'packages/app/settings': {
+    'packages/kit/settings': {
       // As in `@lib/runtime-config`.
       project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
     },

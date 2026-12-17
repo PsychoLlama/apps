@@ -414,15 +414,15 @@ importers:
 
   packages/app/beam:
     dependencies:
-      '@app/settings':
-        specifier: workspace:*
-        version: link:../settings
       '@crate/beam':
         specifier: workspace:*
         version: link:../../../crates/beam
       '@crate/qr-code':
         specifier: workspace:*
         version: link:../../../crates/qr-code
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../../kit/settings
       '@lib/assert':
         specifier: workspace:*
         version: link:../../lib/assert
@@ -490,9 +490,9 @@ importers:
 
   packages/app/gallery:
     dependencies:
-      '@app/settings':
+      '@kit/settings':
         specifier: workspace:^0.0.0
-        version: link:../settings
+        version: link:../../kit/settings
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -667,9 +667,9 @@ importers:
       '@app/scratchpad':
         specifier: workspace:*
         version: link:../scratchpad
-      '@app/settings':
+      '@kit/settings':
         specifier: workspace:*
-        version: link:../settings
+        version: link:../../kit/settings
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -725,12 +725,12 @@ importers:
 
   packages/app/qr-kit:
     dependencies:
-      '@app/settings':
-        specifier: workspace:*
-        version: link:../settings
       '@crate/qr-code':
         specifier: workspace:*
         version: link:../../../crates/qr-code
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../../kit/settings
       '@lib/assert':
         specifier: workspace:*
         version: link:../../lib/assert
@@ -804,12 +804,12 @@ importers:
 
   packages/app/scratchpad:
     dependencies:
-      '@app/settings':
-        specifier: workspace:*
-        version: link:../settings
       '@floating-ui/dom':
         specifier: 'catalog:'
         version: 1.8.0
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../../kit/settings
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -837,55 +837,6 @@ importers:
       solid-js:
         specifier: 'catalog:'
         version: 2.0.5
-
-  packages/app/settings:
-    dependencies:
-      '@lib/design':
-        specifier: workspace:*
-        version: link:../../lib/design
-      '@lib/effects':
-        specifier: workspace:*
-        version: link:../../lib/effects
-      '@lib/holz-idb-backend':
-        specifier: workspace:*
-        version: link:../../lib/holz-idb-backend
-      '@lib/observability':
-        specifier: workspace:*
-        version: link:../../lib/observability
-      '@lib/runtime-config':
-        specifier: workspace:*
-        version: link:../../lib/runtime-config
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../../lib/state
-      '@lib/theme':
-        specifier: workspace:*
-        version: link:../../lib/theme
-      '@lib/ui':
-        specifier: workspace:*
-        version: link:../../lib/ui
-      '@solidjs/web':
-        specifier: 'catalog:'
-        version: 2.0.5(solid-js@2.0.5)
-      '@vanilla-extract/css':
-        specifier: 'catalog:'
-        version: 1.21.3
-      solid-js:
-        specifier: 'catalog:'
-        version: 2.0.5
-    devDependencies:
-      '@dev/vitest-config':
-        specifier: workspace:*
-        version: link:../../dev/vitest-config
-      '@lib/assert':
-        specifier: workspace:*
-        version: link:../../lib/assert
-      '@solidjs/testing-library':
-        specifier: 'catalog:'
-        version: 1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
-      '@testing-library/user-event':
-        specifier: 'catalog:'
-        version: 14.6.15(@testing-library/dom@10.4.2)
 
   packages/dev/babel-plugin-erase-overload-signatures: {}
 
@@ -1129,6 +1080,55 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../vitest-config
+
+  packages/kit/settings:
+    dependencies:
+      '@lib/design':
+        specifier: workspace:*
+        version: link:../../lib/design
+      '@lib/effects':
+        specifier: workspace:*
+        version: link:../../lib/effects
+      '@lib/holz-idb-backend':
+        specifier: workspace:*
+        version: link:../../lib/holz-idb-backend
+      '@lib/observability':
+        specifier: workspace:*
+        version: link:../../lib/observability
+      '@lib/runtime-config':
+        specifier: workspace:*
+        version: link:../../lib/runtime-config
+      '@lib/state':
+        specifier: workspace:*
+        version: link:../../lib/state
+      '@lib/theme':
+        specifier: workspace:*
+        version: link:../../lib/theme
+      '@lib/ui':
+        specifier: workspace:*
+        version: link:../../lib/ui
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.5(solid-js@2.0.5)
+      '@vanilla-extract/css':
+        specifier: 'catalog:'
+        version: 1.21.3
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.5
+    devDependencies:
+      '@dev/vitest-config':
+        specifier: workspace:*
+        version: link:../../dev/vitest-config
+      '@lib/assert':
+        specifier: workspace:*
+        version: link:../../lib/assert
+      '@solidjs/testing-library':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.15(@testing-library/dom@10.4.2)
 
   packages/lib/assert: {}
 
