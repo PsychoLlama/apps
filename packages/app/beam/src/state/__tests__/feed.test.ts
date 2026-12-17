@@ -3,11 +3,11 @@
 import { flush } from 'solid-js';
 import type { Item } from '@crate/beam';
 import { createTestController } from '@lib/effects/testing';
+import { $feedChanged, $membersChanged } from '../device';
 import {
   $feed,
-  $feedChanged,
+  $followFeed,
   $groupViewed,
-  $membersChanged,
   ITEM_MAX_LENGTH,
   linkOf,
   normalizeBody,
@@ -80,6 +80,7 @@ describe('$groupViewed', () => {
     await using effects = createTestController();
     const feed = effects.run($feed);
     const groupViewed = effects.run($groupViewed);
+    effects.run($followFeed);
     const feedChanged = effects.run($feedChanged);
 
     groupViewed(GROUP);
@@ -99,6 +100,7 @@ describe('$groupViewed', () => {
     await using effects = createTestController();
     const feed = effects.run($feed);
     const groupViewed = effects.run($groupViewed);
+    effects.run($followFeed);
     const feedChanged = effects.run($feedChanged);
 
     groupViewed(GROUP);
@@ -111,11 +113,12 @@ describe('$groupViewed', () => {
   });
 });
 
-describe('$feedChanged', () => {
+describe('$followFeed, on new items', () => {
   it('replaces the items of the group on screen', async () => {
     await using effects = createTestController();
     const feed = effects.run($feed);
     const groupViewed = effects.run($groupViewed);
+    effects.run($followFeed);
     const feedChanged = effects.run($feedChanged);
 
     groupViewed(GROUP);
@@ -131,6 +134,7 @@ describe('$feedChanged', () => {
     await using effects = createTestController();
     const feed = effects.run($feed);
     const groupViewed = effects.run($groupViewed);
+    effects.run($followFeed);
     const feedChanged = effects.run($feedChanged);
 
     groupViewed(OTHER);
@@ -253,13 +257,14 @@ describe('formatBytes', () => {
   });
 });
 
-describe('$membersChanged', () => {
+describe('$followFeed, on new members', () => {
   const laptop = { id: 'a1', name: 'Laptop', me: true, online: true };
 
   it('replaces the devices of the group on screen', async () => {
     await using effects = createTestController();
     const feed = effects.run($feed);
     const groupViewed = effects.run($groupViewed);
+    effects.run($followFeed);
     const membersChanged = effects.run($membersChanged);
 
     groupViewed(GROUP);
@@ -273,6 +278,7 @@ describe('$membersChanged', () => {
     await using effects = createTestController();
     const feed = effects.run($feed);
     const groupViewed = effects.run($groupViewed);
+    effects.run($followFeed);
     const membersChanged = effects.run($membersChanged);
 
     groupViewed(GROUP);

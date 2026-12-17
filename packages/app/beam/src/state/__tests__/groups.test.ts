@@ -2,9 +2,10 @@
 
 import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
+import { $groupsChanged } from '../device';
 import {
+  $followGroups,
   $groups,
-  $groupsChanged,
   GROUP_NAME_MAX_LENGTH,
   groupLabel,
   nextGroupName,
@@ -20,10 +21,11 @@ describe('$groups', () => {
   });
 });
 
-describe('$groupsChanged', () => {
+describe('$followGroups', () => {
   it('replaces the list whole', async () => {
     await using effects = createTestController();
     const groups = effects.run($groups);
+    effects.run($followGroups);
     const groupsChanged = effects.run($groupsChanged);
 
     groupsChanged([{ id: 'a', name: 'Home', member: true, deviceName: '' }]);
@@ -39,6 +41,7 @@ describe('$groupsChanged', () => {
   it('marks an empty answer as an answer', async () => {
     await using effects = createTestController();
     const groups = effects.run($groups);
+    effects.run($followGroups);
     const groupsChanged = effects.run($groupsChanged);
 
     groupsChanged([]);

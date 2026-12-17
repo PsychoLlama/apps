@@ -23,7 +23,7 @@ const openDeviceInputs = gather([
 /**
  * This device, open for as long as the plan is held: the worker, the
  * database in it, and its place on the network. What happens to it lands on
- * `$device`, and what it holds on `$groups` and `$feed`.
+ * `$device`. What it holds is announced, for whoever follows it.
  *
  * Releasing it closes the device and ends the worker.
  *

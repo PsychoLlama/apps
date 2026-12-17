@@ -10,7 +10,7 @@ import { GroupMissing } from '../../../components/group-missing';
 import { GroupOutside } from '../../../components/group-outside';
 import { InviteDialog } from '../../../components/invite-dialog';
 import { $viewGroup } from '../../../effects';
-import { $groups, groupLabel } from '../../../state';
+import { $feed, $groups, groupLabel } from '../../../state';
 
 /**
  * One group at `/group/:id`: everything shared to it, oldest at the top,
@@ -25,6 +25,7 @@ import { $groups, groupLabel } from '../../../state';
 const BeamGroup = () => {
   const params = useParams<{ id: string }>();
   const groups = useValue($groups);
+  const feed = useValue($feed);
   const [viewGroup] = useAction($viewGroup);
 
   // Effects don't run during SSG, which is what keeps the worker off the
@@ -40,6 +41,10 @@ const BeamGroup = () => {
 
   /** This group, once this device's database has listed it. */
   const group = () => groups().list.find((it) => it.id === params.id);
+
+  /** The group's devices, once the feed has answered for this group. */
+  const members = () =>
+    feed().loaded && feed().groupId === params.id ? feed().members : undefined;
 
   /**
    * The group's own crumb, once this device knows the group. Until then
@@ -88,7 +93,7 @@ const BeamGroup = () => {
         )}
       </Show>
 
-      <InviteDialog />
+      <InviteDialog groupId={params.id} members={members()} />
     </BeamFrame>
   );
 };

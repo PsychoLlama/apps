@@ -1,5 +1,6 @@
 import type { Group } from '@crate/beam';
-import { defineCommand, defineStore } from '@lib/state';
+import { defineExtension, defineStore } from '@lib/state';
+import { $groupsChanged } from './device';
 
 /** Longest name a group can be given. A label, not a description. */
 export const GROUP_NAME_MAX_LENGTH = 60;
@@ -22,11 +23,15 @@ export const $groups = defineStore<GroupsState>(() => ({
   list: [],
 }));
 
-/** The database listed its groups again. Replaces the list whole. */
-export const $groupsChanged = defineCommand(
+/**
+ * Keeps {@link $groups} up with the device, for as long as it's held. Each
+ * listing replaces the last one whole.
+ */
+export const $followGroups = defineExtension(
+  $groupsChanged,
   [$groups],
   ([, write]) =>
-    (list: Group[]) => {
+    (list) => {
       write((groups) => {
         groups.loaded = true;
         groups.list = list;

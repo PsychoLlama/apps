@@ -1,5 +1,7 @@
 import type { Item, Member } from '@crate/beam';
-import { defineCommand, defineStore } from '@lib/state';
+import { gather } from '@lib/effects';
+import { defineCommand, defineExtension, defineStore } from '@lib/state';
+import { $feedChanged, $membersChanged } from './device';
 
 /**
  * Longest note or link that can be shared, in characters. Anything bigger
@@ -56,10 +58,11 @@ export const $groupViewed = defineCommand(
  * The database read a group's items again. Replaces the feed whole, unless
  * the page has moved on to another group since the read was asked for.
  */
-export const $feedChanged = defineCommand(
+const $followItems = defineExtension(
+  $feedChanged,
   [$feed],
   ([, write]) =>
-    (groupId: string, items: Item[]) => {
+    (groupId, items) => {
       write((feed) => {
         if (feed.groupId !== groupId) return;
 
@@ -73,10 +76,11 @@ export const $feedChanged = defineCommand(
  * The database listed a group's devices again. Replaces them whole, unless
  * the page has moved on to another group.
  */
-export const $membersChanged = defineCommand(
+const $followMembers = defineExtension(
+  $membersChanged,
   [$feed],
   ([, write]) =>
-    (groupId: string, members: Member[]) => {
+    (groupId, members) => {
       write((feed) => {
         if (feed.groupId !== groupId) return;
 
@@ -84,6 +88,9 @@ export const $membersChanged = defineCommand(
       });
     },
 );
+
+/** Keeps {@link $feed} up with the device, for as long as it's held. */
+export const $followFeed = gather([$followItems, $followMembers]);
 
 /** The kinds of item the app writes for itself that this build can show. */
 const SYSTEM_KINDS = new Set(['welcome']);

@@ -1,3 +1,4 @@
+import type { Group, Item, Member } from '@crate/beam';
 import { defineCommand, defineStore } from '@lib/state';
 
 /**
@@ -111,3 +112,25 @@ export const $relayChanged = defineCommand(
       });
     },
 );
+
+/**
+ * The device listed its groups again, whole. Writes nothing here: the
+ * features that keep what the device holds extend this and the topics
+ * below, so the device depends on none of them.
+ */
+export const $groupsChanged = defineCommand<[], [groups: Group[]]>(
+  [],
+  () => () => {},
+);
+
+/** The device read a group's items again, whole, oldest first. */
+export const $feedChanged = defineCommand<[], [groupId: string, items: Item[]]>(
+  [],
+  () => () => {},
+);
+
+/** The device listed a group's devices again, whole. */
+export const $membersChanged = defineCommand<
+  [],
+  [groupId: string, members: Member[]]
+>([], () => () => {});

@@ -3,15 +3,17 @@ export {
   $deviceFailed,
   $deviceHeldElsewhere,
   $deviceOpened,
+  $feedChanged,
+  $groupsChanged,
+  $membersChanged,
   $relayChanged,
   connectionOf,
   type Connection,
 } from './device';
 export {
   $feed,
-  $feedChanged,
+  $followFeed,
   $groupViewed,
-  $membersChanged,
   FILE_NAME_MAX_LENGTH,
   firstPending,
   formatBytes,
@@ -28,8 +30,8 @@ export {
   normalizeDeviceName,
 } from './device-name';
 export {
+  $followGroups,
   $groups,
-  $groupsChanged,
   GROUP_NAME_MAX_LENGTH,
   groupLabel,
   nextGroupName,

@@ -1,7 +1,8 @@
+import type { Member } from '@crate/beam';
 import { createEffect, Show } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Dialog, Flex, TextField } from '@lib/ui';
-import { $feed, $invite, $inviteClosed } from '../state';
+import { $invite, $inviteClosed } from '../state';
 import { QrCode } from './qr-code';
 
 /**
@@ -15,26 +16,30 @@ import { QrCode } from './qr-code';
  * It puts itself away once a device it didn't know is in the group: the
  * errand is done, and the other screen is where to look next.
  */
-export const InviteDialog = () => {
+export const InviteDialog = (props: {
+  /** The group the page is showing. */
+  groupId: string;
+
+  /** The devices in that group, or nothing until they're known. */
+  members: readonly Member[] | undefined;
+}) => {
   const invite = useValue($invite);
   const [closeInvite] = useAction($inviteClosed);
-  const feed = useValue($feed);
 
   /** The devices in the group when the invitation went up. */
   let before: Set<string> | null = null;
 
   /**
    * The devices in the invitation's group right now: `null` with no
-   * invitation up, and nothing until the feed has answered for the group.
+   * invitation up, and nothing until they're known.
    */
   const members = () => {
     const shown = invite();
-    const current = feed();
 
     if (!shown) return null;
-    if (!current.loaded || current.groupId !== shown.groupId) return undefined;
+    if (props.groupId !== shown.groupId) return undefined;
 
-    return current.members.map((member) => member.id);
+    return props.members?.map((member) => member.id);
   };
 
   createEffect(members, (current) => {

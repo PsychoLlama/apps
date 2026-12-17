@@ -11,7 +11,9 @@ import { ThemeMeta } from '@lib/theme/meta';
 import { PwaMeta } from '@kit/shell/pwa';
 import { AppProvider, type AppConfig } from '@kit/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
-import { DeviceRoot } from './components/device-root';
+import { DeviceSession } from './components/device-session';
+import { FeedSession } from './components/feed-session';
+import { GroupsSession } from './components/groups-session';
 import { name } from './constants';
 import { runStartupTasks } from './startup-tasks';
 
@@ -46,9 +48,11 @@ export default function App() {
                 <ErrorBoundaryFallback error={error()} reset={reset} />
               )}
             >
-              <DeviceRoot>
-                <Loading>{page.children}</Loading>
-              </DeviceRoot>
+              <GroupsSession />
+              <FeedSession />
+              <DeviceSession />
+
+              <Loading>{page.children}</Loading>
             </ErrorBoundary>
           </AppProvider>
         </EffectsRoot>
