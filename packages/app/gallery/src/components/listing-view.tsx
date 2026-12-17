@@ -1,17 +1,9 @@
 import { Show } from 'solid-js';
 import { Flex, Heading, Link } from '@lib/ui';
-import type { GalleryListing } from '@lib/gallery';
+import type { Listing } from './listing';
 import { SectionGrid } from './section-grid';
 import { SectionTabs } from './section-tabs';
 import { slugify } from './slugify';
-
-/** A listing erased to the registry's shared shape (see `@lib/gallery`). */
-type Listing = GalleryListing<unknown, string>;
-
-/** A no-variant listing's body — `render` invoked once with no overrides. */
-const NoVariant = (props: { listing: Listing }) => (
-  <>{props.listing.render({})}</>
-);
 
 /**
  * A resolved listing: its title over its permutation grids. Multiple sections
@@ -47,10 +39,7 @@ export const ListingView = (props: {
       <Show
         when={sections().length > 1}
         fallback={
-          <Show
-            when={sections()[0]}
-            fallback={<NoVariant listing={props.listing} />}
-          >
+          <Show when={sections()[0]} fallback={props.listing.render({})}>
             {(section) => (
               <SectionGrid listing={props.listing} section={section()} />
             )}

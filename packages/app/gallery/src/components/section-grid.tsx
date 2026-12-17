@@ -1,31 +1,13 @@
 import { For, Match, Switch } from 'solid-js';
-import type { JSX } from '@solidjs/web';
-import { Grid, Text } from '@lib/ui';
-import type { GalleryListing, GallerySection } from '@lib/gallery';
+import { Grid } from '@lib/ui';
+import { AxisHeader } from './axis-header';
+import type { Listing, Section } from './listing';
 import * as css from './section-grid.css';
-
-/** A listing erased to the registry's shared shape (see `@lib/gallery`). */
-type Listing = GalleryListing<unknown, string>;
-type Section = GallerySection<unknown>;
 
 // Caps the `grid-template-columns` lookup — wider sections clamp to this many
 // tracks. Sized for the widest axis we render: the color scale's 12 steps plus
 // a header column.
 const MAX_TRACKS = 13;
-
-/** Axis title shown above a column or beside a row. */
-const AxisHeader = (props: { title: string; class?: JSX.ClassValue }) => (
-  <Text
-    as="span"
-    size={1}
-    weight="medium"
-    color="lowContrast"
-    selectable={false}
-    class={props.class}
-  >
-    {props.title}
-  </Text>
-);
 
 // Total grid tracks for a section — selects the `grid-template-columns` variant.
 // Both axes add a header column; columns-only spans its columns; rows-only pairs

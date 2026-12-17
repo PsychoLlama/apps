@@ -33,13 +33,6 @@ export const grid = style({
 });
 
 /**
- * `grid-template-columns` by total track count. Tracks are sized to their widest
- * cell (`max-content`) so every cell aligns down its column, dynamic variants
- * stay aligned, and cells never shrink below their content (no wrapping when the
- * viewport is constrained). The count is dynamic — a header column plus one per
- * axis entry — so it's selected here rather than expressed as a single rule.
- */
-/**
  * Pins each header to its own axis so a section's `align` only affects the axis
  * it names. The grid's `align-items`/`justify-items` apply to every cell, which
  * would drag a column header's vertical alignment or a row header's horizontal
@@ -59,6 +52,13 @@ export const rowHeader = style({ justifySelf: 'start' });
 export const columnHeaderGutter = style({ paddingBlockEnd: space[2] });
 export const rowHeaderGutter = style({ paddingInlineEnd: space[2] });
 
+/**
+ * `grid-template-columns` by total track count. Tracks are sized to their widest
+ * cell (`max-content`) so every cell aligns down its column, dynamic variants
+ * stay aligned, and cells never shrink below their content (no wrapping when the
+ * viewport is constrained). The count is dynamic — a header column plus one per
+ * axis entry — so it's selected here rather than expressed as a single rule.
+ */
 export const templateColumns = styleVariants(
   {
     1: 1,

@@ -1,5 +1,6 @@
 import { Flex, Heading, Text } from '@lib/ui';
-import type { GalleryGroup, GalleryListing } from '@lib/gallery';
+import type { GalleryGroup } from '@lib/gallery';
+import type { Listing } from './listing';
 import { ManifestListings } from './manifest-listings';
 import { GalleryView } from './gallery-view';
 
@@ -10,9 +11,8 @@ import { GalleryView } from './gallery-view';
  * listing renders together on one page.
  */
 const collectListings = (
-  modules: Record<string, { default: GalleryListing<unknown, string> }>,
-): GalleryListing<unknown, string>[] =>
-  Object.values(modules).map((module) => module.default);
+  modules: Record<string, { default: Listing }>,
+): Listing[] => Object.values(modules).map((module) => module.default);
 
 /**
  * A manifest's page, rendered by its dedicated `/<slug>` route. The
@@ -39,7 +39,7 @@ export const ManifestPage = (props: {
   groups: ReadonlyArray<GalleryGroup>;
 
   /** Eager `import.meta.glob` of the package's `*.gallery.tsx` modules. */
-  listings: Record<string, { default: GalleryListing<unknown, string> }>;
+  listings: Record<string, { default: Listing }>;
 }) => {
   const listings = () =>
     collectListings(props.listings).sort((left, right) =>
