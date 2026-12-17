@@ -1,7 +1,7 @@
 import { Callout, Code, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import { errorChain, type ErrorFrame } from './error-chain';
-import * as css from './log-panel.css';
+import * as css from './log-entry.css';
 
 /**
  * An error attribute under the entry's message: a danger callout rendering

@@ -1,8 +1,6 @@
 import { For, Show } from 'solid-js';
-import type { JSX } from '@solidjs/web';
 import { flip, shift, type Middleware, type Placement } from '@floating-ui/dom';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
-import type { RadiusScale } from '@lib/design';
 import { FrameBody, SiteHeader } from '@kit/shell';
 import {
   Button,
@@ -14,13 +12,7 @@ import {
   Heading,
   RadioCardsItem,
   RadioCardsRoot,
-  RadioGroupItem,
-  RadioGroupRoot,
-  SegmentedControlItem,
-  SegmentedControlRoot,
-  Switch,
   Text,
-  TextField,
 } from '@lib/ui';
 import {
   FloatingBody,
@@ -56,6 +48,14 @@ import {
   type FlipMode,
   type TetherMiddleware,
 } from '../state/floating-ui';
+import { ChoiceControl } from '../components/choice-control';
+import { ControlGroup } from '../components/control-group';
+import { ControlLabel } from '../components/control-label';
+import { ControlSubgroup } from '../components/control-subgroup';
+import { NumberControl } from '../components/number-control';
+import { RadiusControl } from '../components/radius-control';
+import { ToggleControl } from '../components/toggle-control';
+import * as controlCss from '../components/control.css';
 import * as css from './floating-ui.css';
 
 const DISPLAYS = ['block', 'inline'] as const satisfies FloatingRootDisplay[];
@@ -70,7 +70,6 @@ const ALIGNMENTS = [
   'center',
   'end',
 ] as const satisfies FloatingAlignment[];
-const RADII = ['1', '2', '3', '4', '5', '6'] as const;
 
 /**
  * The chain the `chain` mode walks — a deliberately odd order so it's
@@ -125,182 +124,6 @@ const flipFor = (mode: FlipMode): Middleware => {
       return flip({ fallbackPlacements: [...FALLBACK_CHAIN] });
   }
 };
-
-/** A titled run of related controls, stacked one per row. */
-const ControlGroup = (props: { label: string; children: JSX.Element }) => (
-  <Flex as="section" direction="column" gap={5}>
-    <Heading as="h2" size={4} selectable={false}>
-      {props.label}
-    </Heading>
-    {props.children}
-  </Flex>
-);
-
-/**
- * A titled run nested inside a {@link ControlGroup} — a cluster of
- * controls that all configure one part, where repeating that part's name
- * in every label ("Arrow base", "Arrow depth") would be noise.
- */
-const ControlSubgroup = (props: { label: string; children: JSX.Element }) => (
-  <Flex as="section" direction="column" gap={5}>
-    <Heading as="h3" size={2} selectable={false}>
-      {props.label}
-    </Heading>
-    {props.children}
-  </Flex>
-);
-
-/** The label (and optional note) every control shares. */
-const ControlLabel = (props: { label: string; hint?: string }) => (
-  <>
-    <Text as="p" size={2} weight="medium" selectable={false}>
-      {props.label}
-    </Text>
-    {props.hint && (
-      <Text as="p" size={1} selectable={false} class={css.hint}>
-        {props.hint}
-      </Text>
-    )}
-  </>
-);
-
-/**
- * A labeled segmented control binding one named-mode axis to the store.
- * Every option here is a mode with a word for it, so a track of exclusive
- * segments reads better than a column of radios.
- */
-const ChoiceControl = <Value extends string>(props: {
-  label: string;
-  name: string;
-  value: Value;
-  options: readonly Value[];
-  onValueChange: (value: Value) => void;
-}) => {
-  return (
-    <Flex as="div" direction="column" align="start" gap={2}>
-      <ControlLabel label={props.label} />
-      <SegmentedControlRoot
-        testId={`control-${props.name}`}
-        name={props.name}
-        value={props.value}
-        onValueChange={(value) => props.onValueChange(value as Value)}
-        aria-label={props.label}
-      >
-        <For each={props.options}>
-          {(option) => (
-            <SegmentedControlItem
-              value={option}
-              testId={`${props.name}-${option}`}
-            >
-              {option}
-            </SegmentedControlItem>
-          )}
-        </For>
-      </SegmentedControlRoot>
-    </Flex>
-  );
-};
-
-/**
- * The surface's border radius. Stays a radio group where the named axes
- * went segmented: it's a six-step numeric ramp, and a track of bare
- * digits reads as a scale to sample rather than a set of modes to pick.
- */
-const RadiusControl = (props: {
-  value: RadiusScale;
-  onValueChange: (radius: RadiusScale) => void;
-}) => (
-  <Flex as="div" direction="column" gap={2}>
-    <ControlLabel label="Radius" />
-    <RadioGroupRoot
-      testId="control-radius"
-      name="radius"
-      value={String(props.value)}
-      onValueChange={(value) =>
-        props.onValueChange(Number(value) as RadiusScale)
-      }
-      orientation="horizontal"
-      aria-label="Radius"
-    >
-      <For each={RADII}>
-        {(option) => (
-          <RadioGroupItem value={option} testId={`radius-${option}`}>
-            {option}
-          </RadioGroupItem>
-        )}
-      </For>
-    </RadioGroupRoot>
-  </Flex>
-);
-
-/**
- * A labeled number field binding one pixel-valued control to the store.
- * A field over a slider: these are exact values you want to type and
- * step, not a range to sweep, and the field shows the number outright.
- *
- * Commits on `input` so the window re-places as you step, but only for a
- * value the browser parsed — mid-edit an empty or half-typed field reads
- * back as `''`, and coercing that would snap the control to zero.
- */
-const NumberControl = (props: {
-  label: string;
-
-  /** Accessible name, when the visible label leans on a subheading. */
-  ariaLabel?: string;
-  name: string;
-  value: number;
-
-  /** Floor, where one is real. Omit where the control takes negatives. */
-  min?: number;
-  onValueChange: (value: number) => void;
-}) => (
-  <Flex as="div" direction="column" gap={2} class={css.numberControl}>
-    <ControlLabel label={props.label} />
-    <TextField
-      testId={`control-${props.name}`}
-      type="number"
-      value={String(props.value)}
-      onInput={(event) => {
-        const next = event.currentTarget.valueAsNumber;
-        if (Number.isNaN(next)) return;
-
-        props.onValueChange(next);
-      }}
-      min={props.min}
-      right={
-        <Text as="span" size={1} selectable={false} class={css.hint}>
-          px
-        </Text>
-      }
-      aria-label={props.ariaLabel ?? props.label}
-      autocomplete="off"
-      autocapitalize={undefined}
-      enterkeyhint={undefined}
-    />
-  </Flex>
-);
-
-/** A labeled switch binding one boolean control to the store. */
-const ToggleControl = (props: {
-  label: string;
-
-  /** Accessible name, when the visible label leans on a subheading. */
-  ariaLabel?: string;
-  name: string;
-  hint?: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}) => (
-  <Flex as="div" direction="column" gap={2}>
-    <ControlLabel label={props.label} hint={props.hint} />
-    <Switch
-      testId={`control-${props.name}`}
-      checked={props.checked}
-      onCheckedChange={props.onCheckedChange}
-      aria-label={props.ariaLabel ?? props.label}
-    />
-  </Flex>
-);
 
 /**
  * Parks a fresh scrollport in the middle of its canvas so the target —
@@ -568,7 +391,12 @@ const FloatingUiScratchpad = () => {
                 >
                   Enable tether
                 </Checkbox>
-                <Text as="p" size={1} selectable={false} class={css.hint}>
+                <Text
+                  as="p"
+                  size={1}
+                  selectable={false}
+                  class={controlCss.hint}
+                >
                   Take over CSS-based positioning to avoid overflow clipping.
                 </Text>
               </Flex>
@@ -603,7 +431,7 @@ const FloatingUiScratchpad = () => {
                             as="p"
                             size={1}
                             selectable={false}
-                            class={css.hint}
+                            class={controlCss.hint}
                           >
                             {card.hint}
                           </Text>
@@ -643,7 +471,7 @@ const FloatingUiScratchpad = () => {
                             as="p"
                             size={1}
                             selectable={false}
-                            class={css.hint}
+                            class={controlCss.hint}
                           >
                             {card.hint}
                           </Text>

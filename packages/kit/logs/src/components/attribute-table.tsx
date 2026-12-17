@@ -10,7 +10,7 @@ import {
 import type { LogContext } from '@lib/observability';
 import { AttributeValue } from './attribute-value';
 import { flattenAttributes } from './log-context';
-import * as css from './log-panel.css';
+import * as css from './log-entry.css';
 
 /** A log's context as key/value rows, keys dotted down through objects. */
 export const AttributeTable = (props: { context: LogContext }) => (

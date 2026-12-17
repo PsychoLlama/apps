@@ -1,7 +1,8 @@
 import { Match, Switch } from 'solid-js';
-import { Code, Text } from '@lib/ui';
+import { Text } from '@lib/ui';
+import { AttributeLiteral } from './attribute-literal';
 import type { AttributeValue as Value } from './log-context';
-import * as css from './log-panel.css';
+import * as css from './log-entry.css';
 
 /**
  * One attribute value, styled by its JSON type so a glance tells `"3"`
@@ -11,14 +12,22 @@ import * as css from './log-panel.css';
  * arrays and empty objects as compact JSON.
  */
 export const AttributeValue = (props: { value: Value }) => (
-  <Switch fallback={<Literal>{JSON.stringify(props.value)}</Literal>}>
+  <Switch
+    fallback={
+      <AttributeLiteral>{JSON.stringify(props.value)}</AttributeLiteral>
+    }
+  >
     <Match when={typeof props.value === 'string'}>
-      <Literal class={css.string}>{JSON.stringify(props.value)}</Literal>
+      <AttributeLiteral class={css.string}>
+        {JSON.stringify(props.value)}
+      </AttributeLiteral>
     </Match>
     <Match
       when={typeof props.value === 'number' || typeof props.value === 'boolean'}
     >
-      <Literal class={css.primitive}>{JSON.stringify(props.value)}</Literal>
+      <AttributeLiteral class={css.primitive}>
+        {JSON.stringify(props.value)}
+      </AttributeLiteral>
     </Match>
     <Match when={props.value === null}>
       <Text as="span" size={1} color="lowContrast" selectable>
@@ -26,15 +35,4 @@ export const AttributeValue = (props: { value: Value }) => (
       </Text>
     </Match>
   </Switch>
-);
-
-const Literal = (props: { class?: string; children: string }) => (
-  <Code
-    size={1}
-    variant="ghost"
-    color="neutral"
-    class={props.class ? `${css.literal} ${props.class}` : css.literal}
-  >
-    {props.children}
-  </Code>
 );

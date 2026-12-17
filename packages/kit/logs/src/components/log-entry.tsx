@@ -6,7 +6,7 @@ import { $entryToggled, $expansion } from '../state';
 import { AttributeTable } from './attribute-table';
 import { hasAttributes } from './log-context';
 import { LogSummary } from './log-summary';
-import * as css from './log-panel.css';
+import * as css from './log-entry.css';
 
 /**
  * One entry in the day's list. A log with attributes is a `<details>`:

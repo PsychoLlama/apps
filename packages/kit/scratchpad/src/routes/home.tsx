@@ -1,64 +1,9 @@
 import { For } from 'solid-js';
-import type { Component } from 'solid-js';
-import { Card, Container, Flex, Heading, Text } from '@lib/ui';
+import { Container, Flex, Heading, Text } from '@lib/ui';
 import { FrameBody, SiteHeader } from '@kit/shell';
-import IconTooltip from 'virtual:icons/mdi/tooltip-outline';
+import { ExperimentCard } from '../components/experiment-card';
+import { EXPERIMENTS } from '../experiments';
 import * as css from './home.css';
-
-/** One experiment, listed on the scratchpad's front page. */
-interface ExperimentEntry {
-  id: string;
-  name: string;
-  href: string;
-  description: string;
-  Icon: Component<{ width?: string; height?: string; class?: string }>;
-}
-
-/**
- * Every experiment living under `/scratchpad`, one entry per route file
- * beside this one. Add the route first, then list it here — an entry with
- * nothing behind it is a dead link, and there's no "planned" tier.
- */
-const EXPERIMENTS: ReadonlyArray<ExperimentEntry> = [
-  {
-    id: 'floating-ui',
-    name: 'Floating UI',
-    href: '/scratchpad/floating-ui',
-    description:
-      'Interactive testing for anchored window placement primitives.',
-    Icon: IconTooltip,
-  },
-];
-
-/** A single experiment entry — a card linking to one route. */
-const ExperimentCard: Component<{ experiment: ExperimentEntry }> = (props) => (
-  <Flex as="li" class={css.item}>
-    <Card
-      as="a"
-      href={props.experiment.href}
-      size={3}
-      variant="surface"
-      class={css.card}
-    >
-      <Flex as="div" direction="column" gap={2}>
-        <Flex as="div" align="center" gap={2}>
-          <props.experiment.Icon
-            width="20"
-            height="20"
-            class={css.icon}
-            aria-hidden="true"
-          />
-          <Heading as="h2" size={3} weight="medium" selectable={false}>
-            {props.experiment.name}
-          </Heading>
-        </Flex>
-        <Text as="p" size={2} color="lowContrast" trim="end" selectable={false}>
-          {props.experiment.description}
-        </Text>
-      </Flex>
-    </Card>
-  </Flex>
-);
 
 /**
  * The scratchpad's front door at `/scratchpad`: an index of the

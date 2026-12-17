@@ -5,7 +5,7 @@ import type { ArchivedLog } from '../effects';
 import { ErrorDetails } from './error-details';
 import { contextErrors } from './log-context';
 import { levelDisplay } from './level-display';
-import * as css from './log-panel.css';
+import * as css from './log-entry.css';
 
 /**
  * An entry's always-visible content, beside its disclosure chevron: a lead

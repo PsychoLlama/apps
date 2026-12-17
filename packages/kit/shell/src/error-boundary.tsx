@@ -18,7 +18,8 @@ import {
 import IconChevron from 'virtual:icons/mdi/chevron-right';
 import IconHome from 'virtual:icons/mdi/home-outline';
 import IconRefresh from 'virtual:icons/mdi/refresh';
-import { Frame, FrameBody } from './frame';
+import { Frame } from './frame';
+import { FrameBody } from './frame-body';
 import SiteHeader from './site-header';
 import * as css from './error-boundary.css';
 

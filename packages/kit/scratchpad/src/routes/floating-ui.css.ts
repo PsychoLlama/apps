@@ -6,7 +6,6 @@ import {
   radius,
   shadow,
   space,
-  text,
 } from '@lib/design';
 
 /**
@@ -144,11 +143,6 @@ export const pointArmed = style({
   cursor: 'crosshair',
 });
 
-/** Keeps a number field to roughly the digits it will ever hold. */
-export const numberControl = style({
-  maxWidth: '10rem',
-});
-
 /**
  * Runs the reset button across the full width of {@link configs}. It
  * clears both groups, so it belongs to neither column — parking it under
@@ -156,11 +150,6 @@ export const numberControl = style({
  */
 export const reset = style({
   gridColumn: '1 / -1',
-});
-
-/** Sets a control's explanatory note back from its label. */
-export const hint = style({
-  color: text.lowContrast,
 });
 
 /**
