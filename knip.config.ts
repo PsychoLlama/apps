@@ -152,7 +152,7 @@ const config: KnipConfig = {
       vite: false,
     },
     'packages/app/beam': {
-      // Same shape as the QR reader: file routes, entries, and the p2p
+      // Same shape as the QR reader: file routes, entries, and the device
       // and service workers.
       entry: [
         'src/routes/**/*.tsx!',
@@ -160,9 +160,9 @@ const config: KnipConfig = {
         'src/document.tsx!',
         'src/client-setup.ts!',
 
-        // Imported as `../worker/index?worker`; the query suffix hides
-        // the specifier from knip's resolver.
-        'src/worker/index.ts!',
+        // Imported with a `?worker` query; the query suffix hides the
+        // specifier from knip's resolver.
+        'src/device-worker/index.ts!',
 
         // Its own bundle, built and registered separately from the app.
         'src/service-worker/index.ts!',

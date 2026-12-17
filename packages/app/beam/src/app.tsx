@@ -11,11 +11,11 @@ import { ThemeMeta } from '@lib/theme/meta';
 import { PwaMeta } from '@kit/shell/pwa';
 import { AppProvider, type AppConfig } from '@kit/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
-import { DeviceSession } from './components/device-session';
-import { FeedSession } from './components/feed-session';
-import { GroupsSession } from './components/groups-session';
+import { DeviceSession } from './features/device/device-session';
+import { GroupsSession } from './features/groups/groups-session';
+import { FeedSession } from './features/feed/feed-session';
+import { pruneStaleOverrides } from './features/preferences/prune-overrides';
 import { name } from './constants';
-import { runStartupTasks } from './startup-tasks';
 
 // Sources:
 // - Favicon: https://icon-editor.psychollama.io/?icon=mdi%3Aswap-horizontal&pad=0
@@ -30,7 +30,7 @@ const Router = createRouter({ routes: fileRoutes(pageRoutes) });
 
 export default function App() {
   onSettled(() => {
-    runStartupTasks();
+    pruneStaleOverrides();
     installServiceWorker();
   });
 

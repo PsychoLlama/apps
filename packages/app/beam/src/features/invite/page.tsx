@@ -1,0 +1,73 @@
+import { createEffect, Show, untrack } from 'solid-js';
+import { useLocation, useNavigate } from '@solidjs/router';
+import { useAction, useValue } from '@lib/effects/solid';
+import { Callout, Flex, Link, Text } from '@lib/ui';
+import { BeamFrame } from '../../layout/beam-frame';
+import { $device } from '../device/device';
+import { inviteCodeOf } from './invite';
+import { $joinFailure, $joinGroup } from './join';
+
+/**
+ * Where an invitation link lands, at `/join/#<code>`. It uses the
+ * invitation as soon as this device is open, and moves on to the group.
+ *
+ * There's nothing to confirm. Opening the link is the decision, and the
+ * group's name isn't known until the inviting device has answered.
+ *
+ * The code is in the fragment, so none of this is prerendered: the server
+ * never sees it, and the effects that read it only run on the client.
+ */
+export const JoinPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const device = useValue($device);
+  const [joinGroup] = useAction($joinGroup);
+  const failure = useValue($joinFailure);
+
+  // Once, when the device opens. A code that isn't one is still sent: the
+  // device says why, the same way it does for one that's expired.
+  createEffect(
+    () => device().status === 'open',
+    (open) => {
+      if (!open) return;
+
+      // The router's word for where this is, and not the window's: on a
+      // move within the app the address bar follows the page.
+      //
+      // The group replaces this page in history, so Back doesn't replay
+      // a spent code.
+      joinGroup(inviteCodeOf(untrack(() => location.hash)) ?? '', (groupId) =>
+        navigate(`/group/${groupId}`, { replace: true }),
+      );
+    },
+  );
+
+  return (
+    <BeamFrame trail={[{ label: 'Join' }]}>
+      <Show
+        when={failure()}
+        fallback={
+          <Text as="p" selectable={false} color="lowContrast" testId="joining">
+            Joining…
+          </Text>
+        }
+      >
+        {(reason) => (
+          <Callout testId="join-failed" color="danger">
+            <Flex as="div" direction="column" gap={2}>
+              <Text as="p" selectable>
+                Couldn't join: {reason()}. The device that made the invitation
+                has to be online with it still showing.
+              </Text>
+              <Text as="p" selectable={false}>
+                <Link testId="join-home" href="/">
+                  Back to your groups
+                </Link>
+              </Text>
+            </Flex>
+          </Callout>
+        )}
+      </Show>
+    </BeamFrame>
+  );
+};
