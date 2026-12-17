@@ -1,9 +1,9 @@
 import { For } from 'solid-js';
 import { Container, Flex, Heading, Text } from '@lib/ui';
 import { FrameBody, SiteHeader } from '@kit/shell';
-import { ExperimentCard } from '../components/experiment-card';
-import { EXPERIMENTS } from '../experiments';
-import * as css from './home.css';
+import { ExperimentCard } from './experiment-card';
+import { EXPERIMENTS } from './experiments';
+import * as css from './page.css';
 
 /**
  * The scratchpad's front door at `/scratchpad`: an index of the
@@ -11,10 +11,10 @@ import * as css from './home.css';
  * with here — this page only points at the subroutes that do, the way the
  * suite launcher points at apps.
  *
- * Starting a new experiment means adding a route file beside this one and
- * an entry in {@link EXPERIMENTS}.
+ * Starting a new experiment means giving it a directory here, mounting
+ * its page in the host app, and adding an entry in {@link EXPERIMENTS}.
  */
-const ScratchpadHome = () => (
+export const ScratchpadPage = () => (
   <>
     <SiteHeader title="Scratchpad" />
 
@@ -52,5 +52,3 @@ const ScratchpadHome = () => (
     </FrameBody>
   </>
 );
-
-export default ScratchpadHome;

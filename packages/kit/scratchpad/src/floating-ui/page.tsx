@@ -29,7 +29,7 @@ import {
   $setTetherEnabled,
   $tetherEnabled,
   defaultTetherEnabled,
-} from '../effects/floating-ui';
+} from './tether';
 import {
   $alignChanged,
   $alignOffsetChanged,
@@ -47,16 +47,16 @@ import {
   TETHER_MIDDLEWARE,
   type FlipMode,
   type TetherMiddleware,
-} from '../state/floating-ui';
-import { ChoiceControl } from '../components/choice-control';
-import { ControlGroup } from '../components/control-group';
-import { ControlLabel } from '../components/control-label';
-import { ControlSubgroup } from '../components/control-subgroup';
-import { NumberControl } from '../components/number-control';
-import { RadiusControl } from '../components/radius-control';
-import { ToggleControl } from '../components/toggle-control';
-import * as controlCss from '../components/control.css';
-import * as css from './floating-ui.css';
+} from './placement';
+import { ChoiceControl } from './controls/choice-control';
+import { ControlGroup } from './controls/control-group';
+import { ControlLabel } from './controls/control-label';
+import { ControlSubgroup } from './controls/control-subgroup';
+import { NumberControl } from './controls/number-control';
+import { RadiusControl } from './controls/radius-control';
+import { ToggleControl } from './controls/toggle-control';
+import * as controlCss from './controls/control.css';
+import * as css from './page.css';
 
 const DISPLAYS = ['block', 'inline'] as const satisfies FloatingRootDisplay[];
 const SIDES = [
@@ -146,7 +146,7 @@ const centerScroll = (element: HTMLElement) => {
  * controls for every placement input the container takes. Change one and
  * watch the window re-place live.
  */
-const FloatingUiScratchpad = () => {
+export const FloatingUiPage = () => {
   const controls = useValue($floatingControls);
   const [chooseDisplay] = useAction($displayChanged);
   const [chooseSide] = useAction($sideChanged);
@@ -498,5 +498,3 @@ const FloatingUiScratchpad = () => {
     </>
   );
 };
-
-export default FloatingUiScratchpad;

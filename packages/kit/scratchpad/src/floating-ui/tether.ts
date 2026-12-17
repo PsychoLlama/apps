@@ -7,7 +7,7 @@ import {
 } from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
 import { tetherEnabled } from '../config';
-import { $controlsReset } from '../state/floating-ui';
+import { $controlsReset } from './placement';
 
 /**
  * Whether the tether is enabled for the active environment before the

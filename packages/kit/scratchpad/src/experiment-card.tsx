@@ -1,5 +1,5 @@
 import { Card, Flex, Heading, Text } from '@lib/ui';
-import type { ExperimentEntry } from '../experiments';
+import type { ExperimentEntry } from './experiments';
 import * as css from './experiment-card.css';
 
 /** A single experiment entry — a card linking to one route. */

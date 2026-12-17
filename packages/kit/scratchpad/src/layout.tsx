@@ -7,11 +7,9 @@ import { Frame } from '@kit/shell';
  * breadcrumb can name the experiment in view without the layout
  * reverse-engineering the active route.
  *
- * Beneath it, `./home` is the index at `/scratchpad` and each sibling
- * file is one work-in-progress experiment on its own route.
+ * Beneath it, `ScratchpadPage` is the index at `/scratchpad` and each
+ * directory here is one work-in-progress experiment on its own route.
  */
-const ScratchpadLayout = (props: { children?: JSX.Element }) => (
+export const ScratchpadLayout = (props: { children?: JSX.Element }) => (
   <Frame>{props.children}</Frame>
 );
-
-export default ScratchpadLayout;

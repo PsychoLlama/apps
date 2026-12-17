@@ -1,3 +1,3 @@
-import FloatingUiScratchpad from '@kit/scratchpad/routes/floating-ui';
+import { FloatingUiPage } from '@kit/scratchpad/floating-ui/page';
 
-export default FloatingUiScratchpad;
+export default FloatingUiPage;

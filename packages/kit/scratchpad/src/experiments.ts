@@ -11,8 +11,8 @@ export interface ExperimentEntry {
 }
 
 /**
- * Every experiment living under `/scratchpad`, one entry per route file
- * beside this one. Add the route first, then list it here — an entry with
+ * Every experiment living under `/scratchpad`, one entry per
+ * directory here. Mount its page first, then list it here — an entry with
  * nothing behind it is a dead link, and there's no "planned" tier.
  */
 export const EXPERIMENTS: ReadonlyArray<ExperimentEntry> = [
