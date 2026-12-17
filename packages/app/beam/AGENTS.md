@@ -1,7 +1,5 @@
-Layout for `@app/beam`. Organized by feature, under the same rules as
-`packages/app/qr-kit/AGENTS.md`. Read that first. Where either disagrees
-with `packages/app/AGENTS.md`, they win. This file is what's particular to
-Beam.
+What's particular to `@app/beam`. The shared layout is in
+`packages/app/AGENTS.md`.
 
 # Device worker
 
@@ -11,10 +9,9 @@ Beam.
 
 # Features
 
-- Dependencies between features go one direction only. Today: group-settings
-  depends on feed, groups, and device; feed on groups, invite, and device;
-  groups and invite on device. `layout/` depends on device.
+- Dependencies: group-settings depends on feed, groups, and device; feed on
+  groups, invite, and device; groups and invite on device. `layout/`
+  depends on device.
 - The device announces what it holds (`$groupsChanged`, `$feedChanged`,
   `$membersChanged`) and never writes another feature's store. A feature
-  that keeps some of it follows with an extension, held at the app root by
-  its `*-session.tsx`.
+  that keeps some of it follows with an extension.
