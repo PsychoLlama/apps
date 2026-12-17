@@ -1,11 +1,5 @@
-/* eslint-disable solid/no-innerhtml -- the glyph body comes from a
- * resolved iconify entry already held in state; no untrusted input
- * ever reaches innerHTML. */
-
-import { Show } from 'solid-js';
 import type { Component } from 'solid-js';
-import { Badge, Button, Flex, ScrollArea, Separator, Text } from '@lib/ui';
-import IconPlaceholder from 'virtual:icons/mdi/image-outline';
+import { Button, Flex, ScrollArea, Separator } from '@lib/ui';
 import IconReset from 'virtual:icons/mdi/restart';
 import IconShuffle from 'virtual:icons/mdi/shuffle-variant';
 import type { IconPackSummary } from '../icons';
@@ -13,6 +7,7 @@ import type { IconEditorShape, IconEditorState } from '../state';
 import type { PaletteName } from '../palette';
 import { ExportActions } from './export-actions';
 import { Field } from './field';
+import { IconChooser } from './icon-chooser';
 import { InlineField } from './inline-field';
 import { PackCard } from './pack-card';
 import { PaddingSlider } from './padding-slider';
@@ -48,71 +43,6 @@ interface PropertiesPanelProps {
   /** Clear the icon + style and return to the default pack. */
   onReset: () => void;
 }
-
-/**
- * Selected-icon row — the glyph thumbnail is itself the button that
- * opens the active pack's grid, with the icon id alongside as a neutral
- * badge. Empty state swaps in a dashed placeholder and a prompt.
- */
-const IconChooser: Component<{
-  icon: IconEditorState['icon'];
-  onClick: () => void;
-}> = (props) => (
-  <Flex as="div" align="start" gap={3}>
-    <Show
-      when={props.icon}
-      fallback={
-        <>
-          {/* The thumbnail is the click target; no @lib/ui analogue
-              for a framed glyph button. */}
-          {/* eslint-disable-next-line custom/require-ui-primitives */}
-          <button
-            type="button"
-            class={[css.thumbButton, css.thumbButtonEmpty]}
-            aria-label="Choose an icon"
-            onClick={props.onClick}
-          >
-            <IconPlaceholder class={css.thumbIcon} aria-hidden="true" />
-          </button>
-          <Flex as="div" grow class={css.idSlot}>
-            <Text as="span" size={2} color="lowContrast" selectable={false}>
-              Choose an icon
-            </Text>
-          </Flex>
-        </>
-      }
-    >
-      {(icon) => (
-        <>
-          {/* eslint-disable-next-line custom/require-ui-primitives */}
-          <button
-            type="button"
-            class={css.thumbButton}
-            aria-label={`Change icon: ${icon().name}`}
-            onClick={props.onClick}
-          >
-            <svg
-              class={css.thumbIcon}
-              viewBox={`0 0 ${icon().width} ${icon().height}`}
-              innerHTML={icon().body}
-              aria-hidden="true"
-            />
-          </button>
-          <Flex as="div" grow class={css.idSlot}>
-            <Badge
-              class={css.iconBadge}
-              size={2}
-              variant="soft"
-              color="neutral"
-            >
-              {icon().name}
-            </Badge>
-          </Flex>
-        </>
-      )}
-    </Show>
-  </Flex>
-);
 
 /**
  * The always-on editing inspector — the selected icon and pack, style

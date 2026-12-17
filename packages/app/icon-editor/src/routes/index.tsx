@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, SiteHeader } from '@kit/shell';
 import { Flex } from '@lib/ui';
-import { IconGrid } from '../components/icon-grid';
+import { IconGrid } from '../components/icon-grid/icon-grid';
 import { Preview } from '../components/preview';
 import { PropertiesPanel } from '../components/properties-panel';
 import { $randomizeIcon, $resolveIconParam } from '../effects';
