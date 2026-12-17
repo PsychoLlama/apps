@@ -7,7 +7,7 @@ import type * as RuntimeConfig from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
 import { assert } from '@lib/assert';
 import { filter } from '@lib/observability/config';
-import { defaultLogFilter } from '../../effects/log-filter';
+import { defaultLogFilter } from '../log-filter';
 import { LogFilterSettings } from '../log-filter-settings';
 
 vi.mock('@lib/runtime-config', async (importOriginal) => ({

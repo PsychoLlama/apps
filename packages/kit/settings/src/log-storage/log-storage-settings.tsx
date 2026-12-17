@@ -3,9 +3,12 @@ import { useAction, useValue } from '@lib/effects/solid';
 import { Button, Dialog, Flex, Heading, LinkButton, Text } from '@lib/ui';
 import IconDelete from 'virtual:icons/mdi/delete-outline';
 import IconDownload from 'virtual:icons/mdi/download-outline';
-import { $deleteLogs } from '../effects/log-storage';
-import { $serviceWorkerActive } from '../effects/service-worker';
-import { $closeDeletedNotice, $deletedNoticeOpen } from '../state/log-storage';
+import {
+  $closeDeletedNotice,
+  $deletedNoticeOpen,
+  $deleteLogs,
+} from './log-storage';
+import { $serviceWorkerActive } from './service-worker';
 
 const logStorageHeadingId = 'settings-log-storage-heading';
 

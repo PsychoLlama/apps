@@ -1,7 +1,7 @@
 import type { Group } from '@crate/beam';
 import { Show } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
-import { SettingsSection } from '@kit/settings/components';
+import { SettingsSection } from '@kit/settings';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Button, Flex } from '@lib/ui';
 import { DEVICE_NAME_MAX_LENGTH } from '../device/device-name';

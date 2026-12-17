@@ -2,8 +2,12 @@ import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';
-import { $deletedNoticeOpen } from '../../state/log-storage';
-import { $deleteLogs } from '../log-storage';
+import {
+  $closeDeletedNotice,
+  $deletedNoticeOpen,
+  $deleteLogs,
+  $logsDeleted,
+} from '../log-storage';
 
 vi.mock('@lib/holz-idb-backend/database', () => ({
   deleteDatabase: vi.fn(),
@@ -11,6 +15,43 @@ vi.mock('@lib/holz-idb-backend/database', () => ({
 
 beforeEach(() => {
   vi.mocked(deleteDatabase).mockReset();
+});
+
+describe('$deletedNoticeOpen', () => {
+  it('starts closed', async () => {
+    await using effects = createTestController();
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+
+    expect(deletedNoticeOpen()).toBe(false);
+  });
+});
+
+describe('$logsDeleted', () => {
+  it('shows the notice', async () => {
+    await using effects = createTestController();
+    const logsDeleted = effects.run($logsDeleted);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+
+    logsDeleted();
+    flush();
+
+    expect(deletedNoticeOpen()).toBe(true);
+  });
+});
+
+describe('$closeDeletedNotice', () => {
+  it('closes the notice', async () => {
+    await using effects = createTestController();
+    const logsDeleted = effects.run($logsDeleted);
+    const closeNotice = effects.run($closeDeletedNotice);
+    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+
+    logsDeleted();
+    closeNotice();
+    flush();
+
+    expect(deletedNoticeOpen()).toBe(false);
+  });
 });
 
 describe('$deleteLogs', () => {

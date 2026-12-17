@@ -1,10 +1,32 @@
 import { seq, task } from '@lib/effects';
-import { createLogger } from '@lib/observability';
 import { deleteDatabase } from '@lib/holz-idb-backend/database';
+import { createLogger } from '@lib/observability';
 import { LOGS_DATABASE } from '@lib/observability/storage';
-import { $logsDeleted } from '../state/log-storage';
+import { defineCell, defineCommand } from '@lib/state';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
+
+/**
+ * Whether the notice confirming a delete is showing, live while anything
+ * holds it.
+ */
+export const $deletedNoticeOpen = defineCell(() => false);
+
+/** Every persisted log was deleted. Shows the notice. */
+export const $logsDeleted = defineCommand(
+  [$deletedNoticeOpen],
+  ([, setOpen]) =>
+    () =>
+      setOpen(true),
+);
+
+/** Dismiss the notice confirming a delete. */
+export const $closeDeletedNotice = defineCommand(
+  [$deletedNoticeOpen],
+  ([, setOpen]) =>
+    () =>
+      setOpen(false),
+);
 
 /**
  * Delete every log persisted on this origin, then show the notice. Logs

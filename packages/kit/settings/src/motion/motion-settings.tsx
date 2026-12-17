@@ -3,8 +3,8 @@ import { useAction, useClientValue } from '@lib/effects/solid';
 import { SegmentedControlItem, SegmentedControlRoot } from '@lib/ui';
 import type { MotionOption } from '@lib/theme';
 import { $motion, $setMotion } from '@lib/theme/behavior';
-import { ResetButton } from './reset-button';
-import { SettingsSection } from './settings-section';
+import { ResetButton } from '../reset-button';
+import { SettingsSection } from '../settings-section';
 import * as css from './motion-settings.css';
 
 const headingId = 'settings-motion-heading';

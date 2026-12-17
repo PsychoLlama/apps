@@ -232,13 +232,11 @@ export default [
   {
     // @lib/state and @lib/effects internals may use Solid's raw state
     // primitives directly — they implement the sanctioned surfaces.
-    // App, kit, and library effects and behaviors hand signals out through
+    // Library effects and behaviors hand signals out through
     // `reactive`, so they hold raw state too.
     files: [
       'packages/lib/effects/src/**/*.{ts,tsx}',
       'packages/lib/state/src/**/*.{ts,tsx}',
-      'packages/app/*/src/effects/**/*.ts',
-      'packages/kit/*/src/effects/**/*.ts',
       'packages/lib/*/src/effects/**/*.ts',
       'packages/lib/*/src/behavior/**/*.ts',
     ],

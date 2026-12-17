@@ -3,8 +3,8 @@ import { useAction, useClientValue } from '@lib/effects/solid';
 import { RadioCardsItem, RadioCardsRoot } from '@lib/ui';
 import { DEFAULT_THEME_ID, THEMES, type ThemeId } from '@lib/theme';
 import { $setTheme, $theme } from '@lib/theme/behavior';
-import { ResetButton } from './reset-button';
-import { SettingsSection } from './settings-section';
+import { ResetButton } from '../reset-button';
+import { SettingsSection } from '../settings-section';
 import * as css from './theme-settings.css';
 
 const headingId = 'settings-theme-heading';

@@ -1,12 +1,12 @@
 import { useAction, useClientValue } from '@lib/effects/solid';
 import { Code, Flex, Heading, Link, Text, TextField } from '@lib/ui';
-import { ResetButton } from './reset-button';
+import { ResetButton } from '../reset-button';
 import {
   defaultLogFilter,
   $logFilter,
   $resetFilter,
   $updateFilter,
-} from '../effects/log-filter';
+} from './log-filter';
 
 const headingId = 'settings-log-filter-heading';
 

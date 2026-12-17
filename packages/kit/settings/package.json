@@ -9,7 +9,7 @@
     "**/*.css.ts"
   ],
   "exports": {
-    "./components": "./src/components/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",

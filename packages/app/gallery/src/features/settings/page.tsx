@@ -4,7 +4,7 @@ import {
   LogStorageSettings,
   MotionSettings,
   ThemeSettings,
-} from '@kit/settings/components';
+} from '@kit/settings';
 import { GalleryView } from '../../layout/gallery-view';
 
 /** The gallery's settings page. */

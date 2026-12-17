@@ -14,7 +14,7 @@ import {
   LogStorageSettings,
   MotionSettings,
   ThemeSettings,
-} from '@kit/settings/components';
+} from '@kit/settings';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import IconChevron from 'virtual:icons/mdi/chevron-right';
 import * as css from './page.css';
