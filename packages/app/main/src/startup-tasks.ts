@@ -5,7 +5,7 @@ import {
   type Option,
 } from '@lib/runtime-config';
 import { filter as consoleLogFilter } from '@lib/observability/config';
-import { tetherEnabled as scratchpadTetherEnabled } from '@app/scratchpad/config';
+import { tetherEnabled as scratchpadTetherEnabled } from '@kit/scratchpad/config';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 

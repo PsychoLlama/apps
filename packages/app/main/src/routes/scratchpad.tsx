@@ -1,3 +1,3 @@
-import ScratchpadLayout from '@app/scratchpad/routes/layout';
+import ScratchpadLayout from '@kit/scratchpad/routes/layout';
 
 export default ScratchpadLayout;

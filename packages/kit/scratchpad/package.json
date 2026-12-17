@@ -1,9 +1,9 @@
 {
-  "name": "@app/scratchpad",
+  "name": "@kit/scratchpad",
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Scratchpad app. An index of work-in-progress experiments.",
+  "description": "Scratchpad. An index of work-in-progress experiments.",
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts"

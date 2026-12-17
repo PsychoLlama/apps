@@ -29,3 +29,9 @@ Guidelines for each `@kit/*` package.
 
 - Under `src/effects/*`.
 - Uses `@lib/effects`.
+
+# Config
+
+- Under `src/config.ts`.
+- Exports `@lib/runtime-config` flags and settings.
+- Package export: `./config`.

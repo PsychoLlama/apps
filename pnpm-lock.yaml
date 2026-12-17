@@ -621,12 +621,12 @@ importers:
 
   packages/app/main:
     dependencies:
-      '@app/scratchpad':
-        specifier: workspace:*
-        version: link:../scratchpad
       '@kit/logs':
         specifier: workspace:*
         version: link:../../kit/logs
+      '@kit/scratchpad':
+        specifier: workspace:*
+        version: link:../../kit/scratchpad
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
@@ -761,42 +761,6 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.173.1(@types/node@26.1.2)(vitest@5.1.2)
-
-  packages/app/scratchpad:
-    dependencies:
-      '@floating-ui/dom':
-        specifier: 'catalog:'
-        version: 1.8.0
-      '@kit/settings':
-        specifier: workspace:*
-        version: link:../../kit/settings
-      '@kit/shell':
-        specifier: workspace:*
-        version: link:../../kit/shell
-      '@lib/design':
-        specifier: workspace:*
-        version: link:../../lib/design
-      '@lib/effects':
-        specifier: workspace:*
-        version: link:../../lib/effects
-      '@lib/runtime-config':
-        specifier: workspace:*
-        version: link:../../lib/runtime-config
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../../lib/state
-      '@lib/ui':
-        specifier: workspace:*
-        version: link:../../lib/ui
-      '@solidjs/web':
-        specifier: 'catalog:'
-        version: 2.0.5(solid-js@2.0.5)
-      '@vanilla-extract/css':
-        specifier: 'catalog:'
-        version: 1.21.3
-      solid-js:
-        specifier: 'catalog:'
-        version: 2.0.5
 
   packages/dev/babel-plugin-erase-overload-signatures: {}
 
@@ -1080,6 +1044,42 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+
+  packages/kit/scratchpad:
+    dependencies:
+      '@floating-ui/dom':
+        specifier: 'catalog:'
+        version: 1.8.0
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../settings
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../shell
+      '@lib/design':
+        specifier: workspace:*
+        version: link:../../lib/design
+      '@lib/effects':
+        specifier: workspace:*
+        version: link:../../lib/effects
+      '@lib/runtime-config':
+        specifier: workspace:*
+        version: link:../../lib/runtime-config
+      '@lib/state':
+        specifier: workspace:*
+        version: link:../../lib/state
+      '@lib/ui':
+        specifier: workspace:*
+        version: link:../../lib/ui
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.5(solid-js@2.0.5)
+      '@vanilla-extract/css':
+        specifier: 'catalog:'
+        version: 1.21.3
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.5
 
   packages/kit/settings:
     dependencies:

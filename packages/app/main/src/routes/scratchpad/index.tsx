@@ -1,3 +1,3 @@
-import ScratchpadHome from '@app/scratchpad/routes/home';
+import ScratchpadHome from '@kit/scratchpad/routes/home';
 
 export default ScratchpadHome;

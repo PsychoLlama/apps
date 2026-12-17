@@ -27,8 +27,8 @@
     "deploy:preview": "rm -f .wrangler/deploy/preview.ndjson && WRANGLER_OUTPUT_FILE_PATH=.wrangler/deploy/preview.ndjson wrangler versions upload --preview-alias \"pr-${PR_NUMBER:?}\""
   },
   "dependencies": {
-    "@app/scratchpad": "workspace:*",
     "@kit/logs": "workspace:*",
+    "@kit/scratchpad": "workspace:*",
     "@kit/settings": "workspace:*",
     "@kit/shell": "workspace:*",
     "@lib/design": "workspace:*",

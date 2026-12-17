@@ -12,7 +12,7 @@ description: Reference for `@lib/runtime-config` — per-environment feature fla
 ## Defining
 
 - One `config.ts` per owning package, exported as `@<scope>/<name>/config`.
-- IDs are stable and namespaced: `@app/scratchpad:tether-disabled`, `@kit/logs:export`.
+- IDs are stable and namespaced: `@kit/scratchpad:tether-disabled`, `@kit/logs:export`.
 - Every environment needs a value. Defaults ship in the bundle, so they're the only value available during prerender.
 
 ```ts
