@@ -8,6 +8,12 @@ Guidelines for each `@kit/*` package.
 - Never depend on `@app/*`. `@lib/*` never depends on `@kit/*`.
 - 1 file per component.
 
+# Routes
+
+- Under `src/routes/*.tsx`. Optional: only for kits that own whole pages.
+- Package export: `./routes/*`.
+- The host app mounts them from its own `src/routes/`.
+
 # Components
 
 - Under `src/components/*`.
