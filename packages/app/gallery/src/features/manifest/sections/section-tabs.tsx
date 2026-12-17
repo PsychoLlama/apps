@@ -1,10 +1,10 @@
 import { For } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '@lib/ui';
-import type { Listing, Section } from './listing';
-import { $gallery, $sectionSelected, FIRST_SECTION } from '../state';
+import type { Listing, Section } from '../listing';
+import { $gallery, $sectionSelected, FIRST_SECTION } from './sections';
 import { SectionGrid } from './section-grid';
-import { slugify } from './slugify';
+import { slugify } from '../slugify';
 
 /**
  * A listing's sections as a tab strip, each panel holding its permutation

@@ -11,7 +11,7 @@ import { Branding } from '@kit/shell/branding';
 import { ThemeMeta } from '@lib/theme/meta';
 import { AppProvider, type AppConfig } from '@kit/shell/context';
 import { name } from './constants';
-import { runStartupTasks } from './startup-tasks';
+import { pruneStaleOverrides } from './features/preferences/prune-overrides';
 
 // Sources:
 // - Favicon: https://icon-editor.psychollama.io/?icon=mdi%3Abrush-variant&pad=5
@@ -25,7 +25,7 @@ const Router = createRouter({ routes: fileRoutes(pageRoutes) });
 
 export default function App() {
   onSettled(() => {
-    runStartupTasks();
+    pruneStaleOverrides();
     installServiceWorker();
   });
 

@@ -1,5 +1,5 @@
 import gallery, { listings } from '@lib/ui/gallery';
-import { ManifestPage } from '../components/manifest-page';
+import { ManifestPage } from '../features/manifest/page';
 
 /** `@lib/ui`'s gallery page. Listings come pre-globbed from the manifest. */
 export default function LibUiGallery() {

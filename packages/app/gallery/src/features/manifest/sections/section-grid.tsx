@@ -1,7 +1,7 @@
 import { For, Match, Switch } from 'solid-js';
 import { Grid } from '@lib/ui';
 import { AxisHeader } from './axis-header';
-import type { Listing, Section } from './listing';
+import type { Listing, Section } from '../listing';
 import * as css from './section-grid.css';
 
 // Caps the `grid-template-columns` lookup — wider sections clamp to this many

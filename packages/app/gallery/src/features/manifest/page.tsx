@@ -2,7 +2,7 @@ import { Flex, Heading, Text } from '@lib/ui';
 import type { GalleryGroup } from '@lib/gallery';
 import type { Listing } from './listing';
 import { ManifestListings } from './manifest-listings';
-import { GalleryView } from './gallery-view';
+import { GalleryView } from '../../layout/gallery-view';
 
 /**
  * Collect an eager `import.meta.glob` of a package's `*.gallery.tsx` modules

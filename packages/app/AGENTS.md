@@ -1,7 +1,7 @@
 Guidelines for each `@app/*` package.
 
-`@app/gallery` and `@app/main` still use an older layout, with
-`src/components/` and `src/state/`. Follow what's there until they move.
+`@app/main` hasn't moved to this layout. Its pages are still written in
+`src/routes/`.
 
 # Source root
 

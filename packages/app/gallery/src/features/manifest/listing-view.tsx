@@ -1,8 +1,8 @@
 import { Show } from 'solid-js';
 import { Flex, Heading, Link } from '@lib/ui';
 import type { Listing } from './listing';
-import { SectionGrid } from './section-grid';
-import { SectionTabs } from './section-tabs';
+import { SectionGrid } from './sections/section-grid';
+import { SectionTabs } from './sections/section-tabs';
 import { slugify } from './slugify';
 
 /**
