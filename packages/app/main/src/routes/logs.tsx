@@ -1,3 +1,3 @@
-import LogsLayout from '@kit/logs/routes/layout';
+import { LogsLayout } from '@kit/logs/layout';
 
 export default LogsLayout;

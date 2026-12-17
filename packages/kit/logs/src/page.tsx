@@ -1,10 +1,10 @@
 import { Match, Show, Switch } from 'solid-js';
 import { useClientValue } from '@lib/effects/solid';
-import { EmptyState } from '../components/empty-state';
-import { LoadingState } from '../components/loading-state';
-import { LogPanel } from '../components/log-panel';
-import { LogsView } from '../components/logs-view';
-import { $archivedLogs } from '../effects';
+import { EmptyState } from './empty-state';
+import { LoadingState } from './loading-state';
+import { LogPanel } from './log-panel';
+import { LogsView } from './logs-view';
+import { $archivedLogs } from './archive';
 
 /**
  * The log archive at `/logs`. Reads this device's persisted sessions from
@@ -13,7 +13,7 @@ import { $archivedLogs } from '../effects';
  * empty-state callout when the archive is genuinely empty, otherwise the
  * {@link LogPanel}. A failed read reaches the error boundary.
  */
-const LogList = () => {
+export const LogsPage = () => {
   const logs = useClientValue($archivedLogs);
 
   return (
@@ -31,5 +31,3 @@ const LogList = () => {
     </LogsView>
   );
 };
-
-export default LogList;

@@ -6,9 +6,8 @@
   "description": "Log viewer for on-device session logs.",
   "license": "MIT",
   "exports": {
-    "./routes/*": "./src/routes/*.tsx",
-    "./state": "./src/state/index.ts",
-    "./effects": "./src/effects/index.ts"
+    "./layout": "./src/layout.tsx",
+    "./page": "./src/page.tsx"
   },
   "scripts": {
     "typecheck": "tsc",

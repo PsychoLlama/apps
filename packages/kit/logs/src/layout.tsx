@@ -6,10 +6,8 @@ import { Frame } from '@kit/shell';
  * renders its own `LogsView` inside, so the breadcrumb can name the page in
  * view without the layout reverse-engineering the route.
  *
- * Beneath it, `./home` renders the archive index at `/logs`.
+ * Beneath it, `LogsPage` renders the archive index at `/logs`.
  */
-const LogsLayout = (props: { children?: JSX.Element }) => (
+export const LogsLayout = (props: { children?: JSX.Element }) => (
   <Frame>{props.children}</Frame>
 );
-
-export default LogsLayout;
