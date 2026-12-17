@@ -1,5 +1,5 @@
 import { type Component } from 'solid-js';
-import { SettingsSection } from '@app/settings/components';
+import { SettingsSection } from '@kit/settings/components';
 import { useAction, useClientValue } from '@lib/effects/solid';
 import { CheckboxCardsItem, CheckboxCardsRoot } from '@lib/ui';
 import { $autoStart, $setAutoStart } from './auto-start';

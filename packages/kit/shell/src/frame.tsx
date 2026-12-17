@@ -36,7 +36,7 @@ export const Frame = (props: { children?: JSX.Element }) => (
  * content (`article`, `section`, …); it defaults to a neutral `div`. Holds
  * its content off the viewport edges by the `inset` gutter — a horizontally
  * scrolling child can break flush to the edges by reading that var from
- * `@lib/shell/frame.css`.
+ * `@kit/shell/frame.css`.
  */
 export const FrameBody = (props: {
   as?: HtmlBoxTag;

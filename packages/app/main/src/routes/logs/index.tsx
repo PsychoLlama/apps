@@ -1,3 +1,3 @@
-import LogList from '@app/logs/routes/home';
+import LogList from '@kit/logs/routes/home';
 
 export default LogList;

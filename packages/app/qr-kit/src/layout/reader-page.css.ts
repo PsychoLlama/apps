@@ -1,6 +1,6 @@
 import { style, styleVariants } from '@vanilla-extract/css';
 import { background, breakpoint, space } from '@lib/design';
-import { inset } from '@lib/shell/frame.css';
+import { inset } from '@kit/shell/frame.css';
 
 // Fills the scrolling body top to bottom so the action can rest at the
 // bottom of the screen, and caps its width so lines stay readable.

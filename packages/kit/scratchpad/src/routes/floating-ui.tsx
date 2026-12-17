@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { flip, shift, type Middleware, type Placement } from '@floating-ui/dom';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import type { RadiusScale } from '@lib/design';
-import { FrameBody, SiteHeader } from '@lib/shell';
+import { FrameBody, SiteHeader } from '@kit/shell';
 import {
   Button,
   Checkbox,
@@ -31,7 +31,7 @@ import {
   type FloatingSide,
   type FloatingTether,
 } from '@lib/ui/_internal/floating-ui';
-import { AppearanceToggle } from '@app/settings/components';
+import { AppearanceToggle } from '@kit/settings/components';
 import {
   $resetControls,
   $setTetherEnabled,

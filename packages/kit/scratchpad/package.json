@@ -1,9 +1,9 @@
 {
-  "name": "@app/scratchpad",
+  "name": "@kit/scratchpad",
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Scratchpad app. An index of work-in-progress experiments.",
+  "description": "Scratchpad. An index of work-in-progress experiments.",
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts"
@@ -16,12 +16,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@app/settings": "workspace:*",
     "@floating-ui/dom": "catalog:",
+    "@kit/settings": "workspace:*",
+    "@kit/shell": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/runtime-config": "workspace:*",
-    "@lib/shell": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/ui": "workspace:*",
     "@solidjs/web": "catalog:",

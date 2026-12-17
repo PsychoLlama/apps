@@ -9,7 +9,7 @@ import {
   Separator,
   Text,
 } from '@lib/ui';
-import { Frame, FrameBody, SiteHeader } from '@lib/shell';
+import { Frame, FrameBody, SiteHeader } from '@kit/shell';
 import IconPalette from 'virtual:icons/mdi/palette-outline';
 import IconQrcodeScan from 'virtual:icons/mdi/qrcode-scan';
 import IconTextBox from 'virtual:icons/mdi/text-box-outline';

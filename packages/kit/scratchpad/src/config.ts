@@ -8,7 +8,7 @@ import { defineConfig } from '@lib/runtime-config';
  * that gets you back to it.
  */
 export const tetherEnabled = defineConfig<{ enabled: boolean }>(
-  '@app/scratchpad:tether-enabled',
+  '@kit/scratchpad:tether-enabled',
   {
     development: { enabled: true },
     staging: { enabled: true },

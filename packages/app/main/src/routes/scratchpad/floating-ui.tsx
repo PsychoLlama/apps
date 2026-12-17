@@ -1,3 +1,3 @@
-import FloatingUiScratchpad from '@app/scratchpad/routes/floating-ui';
+import FloatingUiScratchpad from '@kit/scratchpad/routes/floating-ui';
 
 export default FloatingUiScratchpad;

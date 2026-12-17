@@ -1,7 +1,7 @@
 import { For, Show, type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
-import { Frame, FrameBody } from '@lib/shell';
+import { Frame, FrameBody } from '@kit/shell';
 import { Button, Callout, Container, Flex, Heading, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import { visibleFields } from './forms';

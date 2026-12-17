@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { FrameBody, SiteHeader, type SiteHeaderCrumb } from '@lib/shell';
+import { FrameBody, SiteHeader, type SiteHeaderCrumb } from '@kit/shell';
 
 /**
  * A logs view: the breadcrumb header over the scrollable content region. Each

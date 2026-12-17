@@ -1,5 +1,5 @@
 import { type Component } from 'solid-js';
-import { SiteHeader, type SiteHeaderCrumb } from '@lib/shell';
+import { SiteHeader, type SiteHeaderCrumb } from '@kit/shell';
 import IconCog from 'virtual:icons/mdi/cog-outline';
 import IconHistory from 'virtual:icons/mdi/history';
 import IconQrcodePlus from 'virtual:icons/mdi/qrcode-plus';

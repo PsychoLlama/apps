@@ -10,7 +10,7 @@ import { background, space } from '@lib/design';
  * exists to prevent).
  *
  * Read it from a `.css.ts` via the package's `./frame.css` subpath export:
- * `import { inset } from '@lib/shell/frame.css'`.
+ * `import { inset } from '@kit/shell/frame.css'`.
  */
 export const inset = createVar();
 
