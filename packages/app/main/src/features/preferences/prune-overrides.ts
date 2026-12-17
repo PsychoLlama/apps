@@ -25,18 +25,11 @@ const KNOWN_OPTIONS: readonly Option<JsonValue>[] = [
 ];
 
 /**
- * Housekeeping the app runs once per page load, whichever route the visitor
- * landed on. Every task here is best-effort background maintenance: nothing
- * on screen waits for one, and a failure is logged rather than surfaced.
- *
- * Returns immediately — the work runs unawaited. Call it from the app root's
- * `onMount`, which keeps it off the prerender (OPFS is client-only) and off
- * the critical path.
- *
- * Today that's clearing the persisted remains of runtime options that no
- * longer exist. Later tasks of the same character belong here too.
+ * Best-effort housekeeping, once per page load: drop overrides for options
+ * that no longer exist. Runs unawaited once the app root settles, which
+ * keeps it off the prerender (OPFS is client-only).
  */
-export const runStartupTasks = (): void => {
+export const pruneStaleOverrides = (): void => {
   pruneOverrides(KNOWN_OPTIONS).catch((error: unknown) => {
     logger.error('Failed to prune stale config overrides.', {
       error: toError(error),

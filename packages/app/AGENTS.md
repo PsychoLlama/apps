@@ -1,8 +1,5 @@
 Guidelines for each `@app/*` package.
 
-`@app/main` hasn't moved to this layout. Its pages are still written in
-`src/routes/`.
-
 # Source root
 
 - Framework entries (`app.tsx`, `document.tsx`, `client-setup.ts`),
