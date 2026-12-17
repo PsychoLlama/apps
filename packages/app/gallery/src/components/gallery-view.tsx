@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { AppearanceToggle } from '@kit/settings/components';
-import { Frame, FrameBody, SiteHeader, type SiteHeaderCrumb } from '@lib/shell';
+import { Frame, FrameBody, SiteHeader, type SiteHeaderCrumb } from '@kit/shell';
 import { LinkButton } from '@lib/ui';
 import IconCog from 'virtual:icons/mdi/cog-outline';
 

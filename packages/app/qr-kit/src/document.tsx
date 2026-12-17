@@ -2,7 +2,7 @@ import type { ParentProps } from 'solid-js';
 import { HydrationScript } from '@solidjs/web';
 import { Flex } from '@lib/ui';
 import { DEFAULT_THEME_ID } from '@lib/theme/meta';
-import { RealUserMeasurements } from '@lib/shell/rum';
+import { RealUserMeasurements } from '@kit/shell/rum';
 
 /**
  * The page around the app, rendered once on the server. The build adds

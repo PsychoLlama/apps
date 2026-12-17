@@ -18,10 +18,10 @@
   "dependencies": {
     "@floating-ui/dom": "catalog:",
     "@kit/settings": "workspace:*",
+    "@kit/shell": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/runtime-config": "workspace:*",
-    "@lib/shell": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/ui": "workspace:*",
     "@solidjs/web": "catalog:",

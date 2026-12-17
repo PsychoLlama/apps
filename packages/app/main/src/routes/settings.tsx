@@ -7,7 +7,7 @@ import {
   NoScript,
   Text,
 } from '@lib/ui';
-import { Frame, FrameBody, SiteHeader } from '@lib/shell';
+import { Frame, FrameBody, SiteHeader } from '@kit/shell';
 import {
   AppearanceSettings,
   LogFilterSettings,

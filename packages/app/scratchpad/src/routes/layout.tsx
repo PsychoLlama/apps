@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { Frame } from '@lib/shell';
+import { Frame } from '@kit/shell';
 
 /**
  * The scratchpad layout: the `<main>` frame for every `/scratchpad/*`

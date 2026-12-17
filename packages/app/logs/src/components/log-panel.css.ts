@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 import { neutral, space, typeScale } from '@lib/design';
 import { cyan } from '@lib/design/palette/cyan';
 import { violet } from '@lib/design/palette/violet';
-import { inset } from '@lib/shell/frame.css';
+import { inset } from '@kit/shell/frame.css';
 
 /**
  * The day list, broken out of the frame's inset so rows run edge to edge.

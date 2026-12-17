@@ -177,7 +177,7 @@ export const scrollPadding = style({
   // these gutters start at the screen edge — under the notch and the
   // home indicator. Adding the safe-area insets measures the panel's
   // breathing room from the safe area inward instead, matching how
-  // `@lib/shell` pads its header. Upstream doesn't handle this at all.
+  // `@kit/shell` pads its header. Upstream doesn't handle this at all.
   paddingBlockStart: `calc(${space[6]} + env(safe-area-inset-top))`,
 
   // Leaves the panel visibly off the bottom edge on tall viewports

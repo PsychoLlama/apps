@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 import type { Component } from 'solid-js';
 import { Card, Container, Flex, Heading, Text } from '@lib/ui';
-import { FrameBody, SiteHeader } from '@lib/shell';
+import { FrameBody, SiteHeader } from '@kit/shell';
 import IconTooltip from 'virtual:icons/mdi/tooltip-outline';
 import * as css from './home.css';
 

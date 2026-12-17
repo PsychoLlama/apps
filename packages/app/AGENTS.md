@@ -11,7 +11,7 @@ Guidelines for each `@app/*` package.
 - Under `src/routes/*.tsx`.
 - Package export: `./routes/*`.
 - Thin: delegates to `components/`.
-- Provides `@lib/shell` layout.
+- Provides `@kit/shell` layout.
 
 # Components
 

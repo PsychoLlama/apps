@@ -6,10 +6,10 @@ import { pageRoutes } from 'virtual:file-routes';
 import { Loading, onSettled } from 'solid-js';
 import { EffectsRoot, ErrorBoundary } from '@lib/effects/solid';
 import { installServiceWorker } from '@lib/service-worker/client';
-import { ErrorBoundaryFallback } from '@lib/shell';
-import { Branding } from '@lib/shell/branding';
+import { ErrorBoundaryFallback } from '@kit/shell';
+import { Branding } from '@kit/shell/branding';
 import { ThemeMeta } from '@lib/theme/meta';
-import { AppProvider, type AppConfig } from '@lib/shell/context';
+import { AppProvider, type AppConfig } from '@kit/shell/context';
 import { name } from './constants';
 import { runStartupTasks } from './startup-tasks';
 

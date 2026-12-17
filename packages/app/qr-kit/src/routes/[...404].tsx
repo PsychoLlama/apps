@@ -1,3 +1,3 @@
-import { NotFound } from '@lib/shell';
+import { NotFound } from '@kit/shell';
 
 export default NotFound;

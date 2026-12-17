@@ -423,6 +423,9 @@ importers:
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/assert':
         specifier: workspace:*
         version: link:../../lib/assert
@@ -444,9 +447,6 @@ importers:
       '@lib/service-worker':
         specifier: workspace:*
         version: link:../../lib/service-worker
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -493,6 +493,9 @@ importers:
       '@kit/settings':
         specifier: workspace:^0.0.0
         version: link:../../kit/settings
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -511,9 +514,6 @@ importers:
       '@lib/service-worker':
         specifier: workspace:^0.0.0
         version: link:../../lib/service-worker
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -557,6 +557,9 @@ importers:
 
   packages/app/icon-editor:
     dependencies:
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/assert':
         specifier: workspace:*
         version: link:../../lib/assert
@@ -572,9 +575,6 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -621,6 +621,9 @@ importers:
 
   packages/app/logs:
     dependencies:
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -633,9 +636,6 @@ importers:
       '@lib/observability':
         specifier: workspace:*
         version: link:../../lib/observability
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -670,6 +670,9 @@ importers:
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -685,9 +688,6 @@ importers:
       '@lib/service-worker':
         specifier: workspace:*
         version: link:../../lib/service-worker
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -731,6 +731,9 @@ importers:
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/assert':
         specifier: workspace:*
         version: link:../../lib/assert
@@ -752,9 +755,6 @@ importers:
       '@lib/service-worker':
         specifier: workspace:*
         version: link:../../lib/service-worker
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -810,6 +810,9 @@ importers:
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -819,9 +822,6 @@ importers:
       '@lib/runtime-config':
         specifier: workspace:*
         version: link:../../lib/runtime-config
-      '@lib/shell':
-        specifier: workspace:*
-        version: link:../../lib/shell
       '@lib/state':
         specifier: workspace:*
         version: link:../../lib/state
@@ -1130,6 +1130,49 @@ importers:
         specifier: 'catalog:'
         version: 14.6.15(@testing-library/dom@10.4.2)
 
+  packages/kit/shell:
+    dependencies:
+      '@lib/design':
+        specifier: workspace:*
+        version: link:../../lib/design
+      '@lib/observability':
+        specifier: workspace:*
+        version: link:../../lib/observability
+      '@lib/runtime-config':
+        specifier: workspace:*
+        version: link:../../lib/runtime-config
+      '@lib/ui':
+        specifier: workspace:*
+        version: link:../../lib/ui
+      '@vanilla-extract/css':
+        specifier: 'catalog:'
+        version: 1.21.3
+    devDependencies:
+      '@dev/vite-plugin-pwa':
+        specifier: workspace:*
+        version: link:../../dev/vite-plugin-pwa
+      '@dev/vitest-config':
+        specifier: workspace:*
+        version: link:../../dev/vitest-config
+      '@solidjs/meta':
+        specifier: 'catalog:'
+        version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@solidjs/router':
+        specifier: 'catalog:'
+        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.2(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+      '@solidjs/testing-library':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.5(solid-js@2.0.5)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.15(@testing-library/dom@10.4.2)
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.5
+
   packages/lib/assert: {}
 
   packages/lib/design:
@@ -1311,49 +1354,6 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
-
-  packages/lib/shell:
-    dependencies:
-      '@lib/design':
-        specifier: workspace:*
-        version: link:../design
-      '@lib/observability':
-        specifier: workspace:*
-        version: link:../observability
-      '@lib/runtime-config':
-        specifier: workspace:*
-        version: link:../runtime-config
-      '@lib/ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@vanilla-extract/css':
-        specifier: 'catalog:'
-        version: 1.21.3
-    devDependencies:
-      '@dev/vite-plugin-pwa':
-        specifier: workspace:*
-        version: link:../../dev/vite-plugin-pwa
-      '@dev/vitest-config':
-        specifier: workspace:*
-        version: link:../../dev/vitest-config
-      '@solidjs/meta':
-        specifier: 'catalog:'
-        version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
-      '@solidjs/router':
-        specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.2(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
-      '@solidjs/testing-library':
-        specifier: 'catalog:'
-        version: 1.0.0-rc.2(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
-      '@solidjs/web':
-        specifier: 'catalog:'
-        version: 2.0.5(solid-js@2.0.5)
-      '@testing-library/user-event':
-        specifier: 'catalog:'
-        version: 14.6.15(@testing-library/dom@10.4.2)
-      solid-js:
-        specifier: 'catalog:'
-        version: 2.0.5
 
   packages/lib/state:
     dependencies:
