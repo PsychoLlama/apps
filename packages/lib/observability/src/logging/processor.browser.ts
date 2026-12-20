@@ -16,22 +16,12 @@ import { LOGS_DATABASE } from './storage';
 // this to `true` and drop the gate.
 const notTest = import.meta.env.MODE !== 'test';
 
-// Checked through `globalThis` because this module also compiles for the
-// service worker, where `document` isn't typed.
-const isMainThread = 'document' in globalThis;
-
 // Opens IndexedDB as soon as it's created, so don't create it under test:
 // suites would race over the shared database.
 const createPersistence = (): LogProcessor => {
   const { processor, flush } = createIdbBackend({
     db: LOGS_DATABASE,
     buffer: { capacity: 1_000 },
-
-    // Workers get no warning before they stop, so a pending batch would be
-    // lost. Only the page can flush (e.g. on hide); everything else writes
-    // each log as it comes.
-    batch: { size: isMainThread ? 10 : 1 },
-
     retain: 2_000,
 
     // Not through the logger: a failing backend would feed itself.
@@ -39,7 +29,7 @@ const createPersistence = (): LogProcessor => {
     onError: (error) => console.error('Log persistence failed.', error),
   });
 
-  onExit(flush);
+  onExit(() => void flush());
 
   return processor;
 };
