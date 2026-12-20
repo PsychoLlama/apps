@@ -12,6 +12,9 @@ import HoverCard from '../hover-card';
 /** Longer than either delay, so a settled state has had time to land. */
 const SETTLE = 400;
 
+/** Shorter than the close delay: a pointer that's back in time. */
+const RETURN = 75;
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -75,6 +78,14 @@ const press = (target: EventTarget, type: 'pointerdown' | 'pointerup') =>
   target.dispatchEvent(
     new PointerEvent(type, { bubbles: true, pointerType: 'mouse' }),
   );
+
+/**
+ * The pointer crossing the card's edge, with no trip through the
+ * driver. A driver hover takes however long it takes, which is no way
+ * to land inside a delay.
+ */
+const cross = (target: EventTarget, type: 'pointerenter' | 'pointerleave') =>
+  target.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse' }));
 
 describe('HoverCard', () => {
   // --- At rest ---
@@ -151,18 +162,29 @@ describe('HoverCard', () => {
   });
 
   it('stays open when the pointer returns within the close delay', async () => {
-    const { trigger, outside, surface } = setup();
+    const { trigger, window, surface } = setup();
+    const root = window.parentElement as HTMLElement;
 
     await userEvent.hover(trigger);
     await shown(surface);
 
-    await userEvent.hover(outside);
+    const states: (string | null)[] = [];
+    const observer = new MutationObserver(() => {
+      states.push(window.getAttribute('data-state'));
+    });
+    observer.observe(window, { attributeFilter: ['data-state'] });
 
-    // Straight back: waiting for the card to look stable would outlast
-    // the delay being tested.
-    await userEvent.hover(surface, { force: true });
+    // Away and back on the page's own clock. This wait is set after
+    // the card's close delay and comes due sooner, so it always fires
+    // first, however slow the machine.
+    cross(root, 'pointerleave');
+    await wait(RETURN);
+    cross(root, 'pointerenter');
     await wait(SETTLE);
+    observer.disconnect();
 
+    // Never closed, rather than closed and opened again.
+    expect(states).toEqual([]);
     expect(surface).toBeVisible();
   });
 
