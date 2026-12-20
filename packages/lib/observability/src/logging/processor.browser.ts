@@ -29,7 +29,7 @@ const createPersistence = (): LogProcessor => {
     onError: (error) => console.error('Log persistence failed.', error),
   });
 
-  onExit(flush);
+  onExit(() => void flush());
 
   return processor;
 };
