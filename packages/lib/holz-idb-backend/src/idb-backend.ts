@@ -1,9 +1,5 @@
-import type { Log, LogProcessor } from '@holz/core';
-import {
-  createBuffer,
-  createRouter,
-  type LogBufferOptions,
-} from '@holz/core/functions';
+import type { LogProcessor } from '@holz/core';
+import { createBuffer, type LogBufferOptions } from '@holz/core/functions';
 
 import {
   connect,
@@ -20,7 +16,11 @@ export interface IdbBackendConfig {
    */
   db?: DatabaseDefinition;
 
-  /** Holds logs while the database opens. Unlimited by default. */
+  /**
+   * Holds logs until they can be written: while the database opens, and
+   * behind a write in flight. Once full, each new log replaces the oldest.
+   * Unlimited by default.
+   */
   buffer?: LogBufferOptions;
 
   /**
@@ -71,17 +71,19 @@ export const createIdbBackend = ({
   onError,
 }: IdbBackendConfig): IdbBackend => {
   let connection: IDBDatabase | null = null;
-
-  // Logs waiting on the writes in flight. Only fills while connected.
-  let pending: Log[] = [];
+  let closed = false;
   let inFlight = 0;
 
-  // Write every pending log in one transaction.
-  const commit = () => {
-    if (!connection || !pending.length) return;
+  // Logs waiting on a connection or on the writes in flight.
+  const { drain, processor: buffer } = createBuffer(bufferOptions);
 
-    const logs = pending;
-    pending = [];
+  // Write every pending log in one transaction.
+  const flush = () => {
+    if (!connection) return;
+
+    const logs = drain();
+    if (!logs.length) return;
+
     inFlight += 1;
 
     void insert(connection, logs, { db, retain })
@@ -95,25 +97,20 @@ export const createIdbBackend = ({
   // One write at a time. IndexedDB would queue more, but holding back is
   // what lets the logs behind a slow write share a transaction.
   const pump = () => {
-    if (!inFlight) commit();
+    if (!inFlight) flush();
   };
 
-  const enqueue: LogProcessor = (log) => {
-    pending.push(log);
+  const processor: LogProcessor = (log) => {
+    if (closed) return;
+
+    buffer(log);
     pump();
   };
 
-  const { drain, processor: buffer } = createBuffer(bufferOptions);
-  const { select, processor: router } = createRouter('buffer', {
-    buffer, // Queue while connecting.
-    db: enqueue, // Persist to IndexedDB.
-    noop: discard, // Terminal state.
-  });
-
+  // Terminal. Happens on fatal errors or when explicitly closed.
   const discardAndYield = () => {
-    select('noop'); // Ignore future logs.
-    pending = []; // Clear logs waiting on a write.
-    drain(); // Clear queued logs.
+    closed = true; // Ignore future logs.
+    drain(); // Clear unwritten logs.
   };
 
   const disconnect = connect({
@@ -122,19 +119,12 @@ export const createIdbBackend = ({
     // May invoke multiple times. Handle is released and re-acquired if new
     // tabs/processes have new migrations, if the DB is deleted, or if the
     // browser closes it (e.g. storage was cleared).
+    //
+    // Losing it strands nothing: pending logs wait for the next one, and a
+    // write in flight still finishes, since closing waits for transactions.
     onChange: (next) => {
       connection = next;
-      select(connection ? 'db' : 'buffer');
-
-      if (connection) {
-        pending = drain();
-        pump();
-      } else {
-        // Move unwritten logs to the buffer. A write in flight still
-        // finishes: closing a connection waits for its transactions.
-        pending.forEach(buffer);
-        pending = [];
-      }
+      pump();
     },
 
     // Unrecoverable error. Give up and sinkhole future logs.
@@ -145,17 +135,14 @@ export const createIdbBackend = ({
   });
 
   const close = () => {
-    commit();
+    flush();
     disconnect();
     discardAndYield();
   };
 
   // Skips the queue: the app may stop before the write in flight reports
   // back. IndexedDB still runs the two in order.
-  return { processor: router, flush: commit, close };
+  return { processor, flush, close };
 };
 
 const DEFAULT_DB = defineDatabase('@holz', 'logs');
-
-/** Drop logs. Happens on fatal errors or when explicitly closed. */
-const discard: LogProcessor = () => {};
