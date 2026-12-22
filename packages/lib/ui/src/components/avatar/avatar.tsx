@@ -177,7 +177,8 @@ const Avatar: Component<AvatarProps> = (rawProps) => {
       const img = new Image();
       if (image.referrerpolicy) img.referrerPolicy = image.referrerpolicy;
       if (typeof image.crossorigin === 'string') {
-        img.crossOrigin = image.crossorigin;
+        // The bare attribute (`crossorigin=""`) means `anonymous`.
+        img.crossOrigin = image.crossorigin || 'anonymous';
       }
 
       const handleLoad = () => setStatus('loaded');
