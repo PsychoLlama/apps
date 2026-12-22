@@ -61,6 +61,19 @@ const shown = (element: HTMLElement) =>
 const hidden = (element: HTMLElement) =>
   waitFor(() => expect(element).not.toBeVisible());
 
+/**
+ * Rest the pointer outside the card and wait out whatever it leaves
+ * behind. The last test can leave it over this one's trigger, and a slow
+ * trip away gives the card time to open.
+ */
+const park = async ({
+  outside,
+  surface,
+}: Pick<ReturnType<typeof setup>, 'outside' | 'surface'>) => {
+  await userEvent.hover(outside);
+  await hidden(surface);
+};
+
 /** Hover the trigger and wait for the card. */
 const openByHover = async ({
   trigger,
@@ -195,7 +208,7 @@ describe('HoverCard', () => {
 
   it('opens on keyboard focus after a delay', async () => {
     const { trigger, outside, surface } = setup();
-    await userEvent.hover(outside);
+    await park({ outside, surface });
 
     await userEvent.tab(); // Outside.
     await userEvent.tab();
@@ -207,7 +220,7 @@ describe('HoverCard', () => {
 
   it('stays open while focus moves into the card', async () => {
     const { inner, outside, surface } = setup();
-    await userEvent.hover(outside);
+    await park({ outside, surface });
 
     await userEvent.tab();
     await userEvent.tab();
@@ -222,7 +235,7 @@ describe('HoverCard', () => {
 
   it('closes once focus leaves the card', async () => {
     const { trigger, outside, surface } = setup();
-    await userEvent.hover(outside);
+    await park({ outside, surface });
 
     await userEvent.tab();
     await userEvent.tab();
@@ -262,7 +275,7 @@ describe('HoverCard', () => {
 
   it('stays open when focus leaves while the pointer rests on it', async () => {
     const { trigger, outside, surface } = setup();
-    await userEvent.hover(outside);
+    await park({ outside, surface });
 
     await userEvent.tab();
     await userEvent.tab();
