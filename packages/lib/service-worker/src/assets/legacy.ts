@@ -6,6 +6,12 @@
 const LEGACY_CACHE_NAME = 'assets:1';
 
 /**
+ * Whether this device last ran a worker that used the old cache. Its open
+ * tabs can't get their files from this worker.
+ */
+export const hasLegacyCache = () => caches.has(LEGACY_CACHE_NAME);
+
+/**
  * Deletes the cache left by workers from before hashed files were keyed by
  * path. Call it from the `activate` event through `waitUntil`.
  */

@@ -9,6 +9,7 @@ export const install = async () => {
 
   // Without a manifest (dev), the worker stays on the network.
   if (manifest !== undefined) await assets.download(manifest);
+  await assets.takeOver();
 
   logger.info('Service worker installed.', {
     serveFrom: manifest === undefined ? 'network' : 'cache',
