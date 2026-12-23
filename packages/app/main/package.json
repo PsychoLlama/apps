@@ -10,6 +10,7 @@
   "repository": "github:PsychoLlama/apps",
   "sideEffects": [
     "**/*.css.ts",
+    "src/client-setup.ts",
     "src/service-worker/index.ts"
   ],
   "exports": {

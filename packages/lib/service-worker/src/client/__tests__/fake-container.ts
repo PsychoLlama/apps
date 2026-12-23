@@ -4,6 +4,7 @@ export class FakeContainer extends EventTarget {
   registration = {
     installing: null as EventTarget | null,
     waiting: null as EventTarget | null,
+    active: null as object | null,
     update: vi.fn(() => Promise.resolve(this.registration)),
   };
 
@@ -14,11 +15,12 @@ export class FakeContainer extends EventTarget {
   constructor(controller: object | null) {
     super();
     this.controller = controller;
+    this.registration.active = controller;
   }
 
   /** A new worker takes over the page. */
   takeOver() {
-    this.controller = {};
+    this.controller = this.registration.active = {};
     this.dispatchEvent(new Event('controllerchange'));
   }
 }
