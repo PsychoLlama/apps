@@ -225,6 +225,10 @@ const config: KnipConfig = {
       // Test tooling beside the database code: only tests import these.
       project: ['src/**/*.ts!', '!src/database/testing.ts!'],
     },
+    'packages/lib/service-worker': {
+      // As in `@lib/runtime-config`.
+      project: ['src/**/*.ts!', '!src/**/__tests__/**!'],
+    },
     'packages/dev/vitest-config': {
       // Deps the shared preset pulls in by side effect rather than by a
       // named import, so knip can't see them: the browser-mode runtime and

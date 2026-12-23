@@ -1,6 +1,8 @@
 import { createLogger } from '@lib/observability';
 import * as assets from '@lib/service-worker/assets';
 
+declare const self: ServiceWorkerGlobalScope;
+
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
 /**
@@ -25,6 +27,9 @@ export const install = async () => {
 /** Handles `activate`. Pass to `waitUntil`. */
 export const activate = async () => {
   await assets.deleteLegacyCache();
+
+  // Start serving tabs that loaded before there was a worker.
+  await self.clients.claim();
   await caches.delete(LEGACY_HTML_CACHE);
 
   logger.info('Service worker activated.');

@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json.schemastore.org/tsconfig",
+  // Runs in the page, unlike the rest of the package.
+  "extends": "../../../../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "customConditions": ["browser"],
+    "types": ["@dev/vite-plugin-substrate/types", "vitest/globals"]
+  },
+  "include": ["."]
+}
