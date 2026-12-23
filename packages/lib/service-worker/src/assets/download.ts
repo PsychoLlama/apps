@@ -1,7 +1,7 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
 import { assert } from '@lib/assert';
 import { createLogger, toError } from '@lib/observability';
-import { CACHE_NAME, cacheKey } from './cache';
+import { CACHE_LOCK, CACHE_NAME, cacheKey } from './cache';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -12,8 +12,14 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  *
  * Entries are keyed by content. Assets that didn't change between builds are
  * already cached and cost nothing.
+ *
+ * Holds the cache lock, so a running worker can't prune files this one has
+ * found in the cache and is counting on.
  */
-export const download = async (manifest: OfflineManifest) => {
+export const download = (manifest: OfflineManifest) =>
+  navigator.locks.request(CACHE_LOCK, () => downloadMissing(manifest));
+
+const downloadMissing = async (manifest: OfflineManifest) => {
   const cache = await caches.open(CACHE_NAME);
   const assets = byCacheKey(manifest);
   const missing = await findMissing(cache, assets);

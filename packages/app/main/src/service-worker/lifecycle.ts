@@ -23,12 +23,16 @@ export const install = async () => {
 
 /** Handles `activate`. Pass to `waitUntil`. */
 export const activate = async () => {
-  const manifest = assets.getManifest();
-
-  // Nothing cached to clean up.
-  if (manifest !== undefined) await assets.prune(manifest);
   await assets.deleteLegacyCache();
   await caches.delete(LEGACY_HTML_CACHE);
 
   logger.info('Service worker activated.');
+};
+
+/** Handles a page load. Pass to `waitUntil`. */
+export const navigate = async () => {
+  const manifest = assets.getManifest();
+
+  // Without a manifest (dev), nothing is cached.
+  if (manifest !== undefined) await assets.prune(manifest);
 };

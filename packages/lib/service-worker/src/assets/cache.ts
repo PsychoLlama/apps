@@ -1,5 +1,8 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
 
+/** Held while adding to or deleting from the cache. */
+export const CACHE_LOCK = 'assets';
+
 /** Bump the version when the meaning of cached entries changes. */
 export const CACHE_NAME = 'assets:2';
 
