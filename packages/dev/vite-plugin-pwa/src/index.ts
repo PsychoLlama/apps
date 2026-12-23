@@ -67,7 +67,7 @@ const collectVariants = (icon: IconConfig): Variant[] => {
  * Stable manifest URL, identical in dev and builds. Installed PWAs
  * persist this URL and re-fetch it directly (never re-reading the
  * `<link>`), so it must stay constant across deploys and revalidate —
- * hence unhashed and off the `immutable` `/_build/` prefix. See
+ * hence unhashed and outside the `immutable` assets directory. See
  * `@app/main`'s redirects for the 301 that rescues installs on the old
  * hash.
  */
