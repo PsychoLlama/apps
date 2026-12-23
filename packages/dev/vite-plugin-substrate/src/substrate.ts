@@ -51,7 +51,7 @@ export interface AppOptions {
 
   /**
    * More rules for Cloudflare's `_headers`, after the headers plugin's
-   * defaults (immutable `/_build/*`). Builds only.
+   * defaults (immutable hashed assets). Builds only.
    */
   headers?: HeadersConfig;
 }

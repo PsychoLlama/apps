@@ -4,9 +4,9 @@ describe('formatHeaders', () => {
   it('renders a pattern followed by its indented headers', () => {
     expect(
       formatHeaders([
-        { pattern: '/_build/*', headers: { 'Cache-Control': 'immutable' } },
+        { pattern: '/assets/*', headers: { 'Cache-Control': 'immutable' } },
       ]),
-    ).toBe('/_build/*\n  Cache-Control: immutable\n');
+    ).toBe('/assets/*\n  Cache-Control: immutable\n');
   });
 
   it('merges rules with the same pattern where it first appears', () => {
