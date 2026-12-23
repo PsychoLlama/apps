@@ -108,6 +108,7 @@ export const serviceWorker = (config: ServiceWorkerConfig): Plugin => {
 
         await writeOfflineManifest(
           resolve(client.config.root, client.config.build.outDir),
+          client.config.build.assetsDir,
           redirects?.getCompiledRules() ?? [],
         );
       },

@@ -10,23 +10,20 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  * the `install` event through `waitUntil`, so a failed download fails the
  * install and the previous worker keeps serving.
  *
- * Entries are keyed by content hash, not path. Assets that didn't change
- * between builds are already cached and cost nothing.
+ * Entries are keyed by content. Assets that didn't change between builds are
+ * already cached and cost nothing.
  */
 export const download = async (manifest: OfflineManifest) => {
   const cache = await caches.open(CACHE_NAME);
-  const assets = byIntegrityHash(manifest);
+  const assets = byCacheKey(manifest);
   const missing = await findMissing(cache, assets);
 
   if (!missing.length) return;
 
   try {
     await Promise.all(
-      missing.map(async ([integrityHash, path]) => {
-        await cache.put(
-          cacheKey(integrityHash),
-          await downloadAsset(path, integrityHash),
-        );
+      missing.map(async ([key, path]) => {
+        await cache.put(key, await downloadAsset(path, manifest.assets[path]));
       }),
     );
 
@@ -41,24 +38,23 @@ export const download = async (manifest: OfflineManifest) => {
 };
 
 /**
- * One path per integrity hash. Files with identical content share an entry,
- * so any one of their paths will do.
+ * One path per cache key. Files that share a key have identical content, so
+ * any one of their paths will do.
  */
-const byIntegrityHash = (manifest: OfflineManifest) =>
+const byCacheKey = (manifest: OfflineManifest) =>
   new Map(
-    Object.entries(manifest.assets).map(([path, integrityHash]) => [
-      integrityHash,
+    Object.keys(manifest.assets).map((path) => [
+      cacheKey(manifest, path),
       path,
     ]),
   );
 
-/** The `[integrityHash, path]` pairs not yet in the cache. */
+/** The `[key, path]` pairs not yet in the cache. */
 const findMissing = async (cache: Cache, assets: Map<string, string>) => {
   const cached = await Promise.all(
     Array.from(
       assets.keys(),
-      async (integrityHash) =>
-        (await cache.match(cacheKey(integrityHash))) !== undefined,
+      async (key) => (await cache.match(key)) !== undefined,
     ),
   );
 

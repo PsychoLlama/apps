@@ -21,6 +21,7 @@ export const activate = async () => {
 
   // Nothing cached to clean up.
   if (manifest !== undefined) await assets.prune(manifest);
+  await assets.deleteLegacyCache();
 
   logger.info('Service worker activated.');
 };

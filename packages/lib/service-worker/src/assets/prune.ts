@@ -11,7 +11,9 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  */
 export const prune = async (manifest: OfflineManifest) => {
   const cache = await caches.open(CACHE_NAME);
-  const current = new Set(Object.values(manifest.assets).map(cacheKey));
+  const current = new Set(
+    Object.keys(manifest.assets).map((path) => cacheKey(manifest, path)),
+  );
   const stale = (await cache.keys()).filter(
     (request) => !current.has(request.url),
   );

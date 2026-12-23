@@ -61,13 +61,15 @@ const serveFromCache = async (
   const path = resolveAsset(manifest, asset.path);
   if (path === undefined) return undefined;
 
-  const integrityHash = manifest.assets[path];
-  const response = await caches.match(cacheKey(integrityHash), {
+  const response = await caches.match(cacheKey(manifest, path), {
     cacheName: CACHE_NAME,
   });
 
   if (response === undefined) {
-    logger.error('Asset missing from the cache.', { path, integrityHash });
+    logger.error('Asset missing from the cache.', {
+      path,
+      integrityHash: manifest.assets[path],
+    });
     return Response.error();
   }
 
