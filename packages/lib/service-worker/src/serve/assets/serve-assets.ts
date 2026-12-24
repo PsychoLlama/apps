@@ -3,7 +3,7 @@ import { assert } from '@lib/assert';
 import { createLogger } from '@lib/observability';
 import type { IRequestStrict } from 'itty-router';
 import { IttyRouter } from 'itty-router/IttyRouter';
-import { CACHE_NAME, cacheKey, hashedFileKey } from '../../assets/cache';
+import { entryFor, hashedFileEntry, readEntry } from '../../assets/cache';
 import { getManifest } from '../../assets/manifest';
 import type { ServerContext } from './context';
 import { decodePath, resolveAsset } from './resolve-asset';
@@ -67,9 +67,7 @@ const serveFromCache = async (
   const path = resolveAsset(manifest, asset.path);
   if (path === undefined) return undefined;
 
-  const response = await caches.match(cacheKey(manifest, path), {
-    cacheName: CACHE_NAME,
-  });
+  const response = await readEntry(entryFor(manifest, path));
 
   if (response === undefined) {
     logger.error('Asset missing from the cache.', {
@@ -84,8 +82,8 @@ const serveFromCache = async (
 
 /**
  * Serves a hashed file this build doesn't have, for a tab still running an
- * older build. Passes when it isn't cached. Page loads never get here with
- * a match: files like HTML aren't cached under their own path.
+ * older build. Passes when it isn't cached. Only looks at hashed files,
+ * so a page load can never get an older build's HTML.
  */
 const serveFromOldBuild = async (
   _request: Request,
@@ -94,9 +92,7 @@ const serveFromOldBuild = async (
   const path = decodePath(asset.path);
   if (path === undefined) return undefined;
 
-  const response = await caches.match(hashedFileKey(path), {
-    cacheName: CACHE_NAME,
-  });
+  const response = await readEntry(hashedFileEntry(path));
 
   // Pruned too early, or a URL no build ever had. Whatever asked for it is
   // likely broken until it reloads.

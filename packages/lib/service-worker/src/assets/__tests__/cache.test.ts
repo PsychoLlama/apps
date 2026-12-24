@@ -1,5 +1,5 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
-import { cacheKey, hashedFileKey } from '../cache';
+import { entryFor, hashedFileEntry } from '../cache';
 
 const manifest: OfflineManifest = {
   assets: {
@@ -13,20 +13,26 @@ const manifest: OfflineManifest = {
 
 const pathOf = (key: string) => new URL(key).pathname;
 
-describe('cacheKey', () => {
+describe('entryFor', () => {
   it('keys hashed files by path', () => {
-    expect(pathOf(cacheKey(manifest, '/assets/app-abc.js'))).toBe(
-      '/assets/app-abc.js',
-    );
+    const { key } = entryFor(manifest, '/assets/app-abc.js');
+    expect(pathOf(key)).toBe('/assets/app-abc.js');
   });
 
   it('keys other files by integrity hash', () => {
-    expect(pathOf(cacheKey(manifest, '/404.html'))).toBe('/sha256-4%2F4%3D');
+    const { key } = entryFor(manifest, '/404.html');
+    expect(pathOf(key)).toBe('/sha256-4%2F4%3D');
   });
 
-  it('gives a hashed file the same key without its manifest', () => {
+  it('keeps the two kinds in separate caches', () => {
+    expect(entryFor(manifest, '/assets/app-abc.js').cacheName).not.toBe(
+      entryFor(manifest, '/404.html').cacheName,
+    );
+  });
+
+  it('finds a hashed file without its manifest', () => {
     for (const path of ['/assets/app-abc.js', '/assets/[id]-def.js']) {
-      expect(hashedFileKey(path)).toBe(cacheKey(manifest, path));
+      expect(hashedFileEntry(path)).toEqual(entryFor(manifest, path));
     }
   });
 });

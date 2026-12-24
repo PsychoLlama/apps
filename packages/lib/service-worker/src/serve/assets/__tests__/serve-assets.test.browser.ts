@@ -1,5 +1,5 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
-import { CACHE_NAME, cacheKey } from '../../../assets/cache';
+import { CACHE_NAMES, entryFor, writeEntry } from '../../../assets/cache';
 import { serveAssets } from '../serve-assets';
 
 const build = (id: string): OfflineManifest => ({
@@ -17,12 +17,10 @@ const v2 = build('v2');
 
 describe('serveAssets', () => {
   beforeEach(async () => {
-    const cache = await caches.open(CACHE_NAME);
-
     for (const [id, manifest] of Object.entries({ v1, v2 })) {
       for (const path of Object.keys(manifest.assets)) {
-        await cache.put(
-          cacheKey(manifest, path),
+        await writeEntry(
+          entryFor(manifest, path),
           new Response(`${id} ${path}`),
         );
       }
@@ -30,7 +28,7 @@ describe('serveAssets', () => {
   });
 
   afterEach(async () => {
-    await caches.delete(CACHE_NAME);
+    await Promise.all(CACHE_NAMES.map((name) => caches.delete(name)));
   });
 
   const get = async (manifest: OfflineManifest, path: string) => {

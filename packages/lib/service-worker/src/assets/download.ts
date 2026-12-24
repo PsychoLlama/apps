@@ -1,9 +1,20 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
 import { assert } from '@lib/assert';
 import { createLogger, toError } from '@lib/observability';
-import { CACHE_LOCK, CACHE_NAME, cacheKey } from './cache';
+import {
+  CACHE_LOCK,
+  entryFor,
+  readEntry,
+  writeEntry,
+  type CacheEntry,
+} from './cache';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
+
+interface Download {
+  path: string;
+  entry: CacheEntry;
+}
 
 /**
  * Downloads every asset in the manifest that isn't cached yet. Call it from
@@ -20,21 +31,23 @@ export const download = (manifest: OfflineManifest) =>
   navigator.locks.request(CACHE_LOCK, () => downloadMissing(manifest));
 
 const downloadMissing = async (manifest: OfflineManifest) => {
-  const cache = await caches.open(CACHE_NAME);
-  const assets = byCacheKey(manifest);
-  const missing = await findMissing(cache, assets);
+  const downloads = listDownloads(manifest);
+  const missing = await findMissing(downloads);
 
   if (!missing.length) return;
 
   try {
     await Promise.all(
-      missing.map(async ([key, path]) => {
-        await cache.put(key, await downloadAsset(path, manifest.assets[path]));
+      missing.map(async ({ path, entry }) => {
+        await writeEntry(
+          entry,
+          await downloadAsset(path, manifest.assets[path]),
+        );
       }),
     );
 
     logger.info('Assets downloaded and cached.', {
-      total: assets.size - missing.length,
+      total: downloads.length - missing.length,
       new: missing.length,
     });
   } catch (error) {
@@ -44,27 +57,27 @@ const downloadMissing = async (manifest: OfflineManifest) => {
 };
 
 /**
- * One path per cache key. Files that share a key have identical content, so
- * any one of their paths will do.
+ * Every file to cache, by key. Files that share a key have identical
+ * content, so any one of their paths will do.
  */
-const byCacheKey = (manifest: OfflineManifest) =>
-  new Map(
-    Object.keys(manifest.assets).map((path) => [
-      cacheKey(manifest, path),
-      path,
-    ]),
-  );
+const listDownloads = (manifest: OfflineManifest): Download[] => {
+  const downloads = Object.keys(manifest.assets).map((path) => ({
+    path,
+    entry: entryFor(manifest, path),
+  }));
 
-/** The `[key, path]` pairs not yet in the cache. */
-const findMissing = async (cache: Cache, assets: Map<string, string>) => {
+  return Array.from(
+    new Map(downloads.map((item) => [item.entry.key, item])).values(),
+  );
+};
+
+/** The downloads not yet in the cache. */
+const findMissing = async (downloads: Download[]) => {
   const cached = await Promise.all(
-    Array.from(
-      assets.keys(),
-      async (key) => (await cache.match(key)) !== undefined,
-    ),
+    downloads.map(async ({ entry }) => (await readEntry(entry)) !== undefined),
   );
 
-  return Array.from(assets).filter((_entry, index) => !cached[index]);
+  return downloads.filter((_download, index) => !cached[index]);
 };
 
 /**

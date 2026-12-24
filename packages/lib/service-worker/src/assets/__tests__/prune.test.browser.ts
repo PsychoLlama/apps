@@ -1,5 +1,5 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
-import { CACHE_LOCK, CACHE_NAME, cacheKey } from '../cache';
+import { CACHE_LOCK, CACHE_NAMES, entryFor, writeEntry } from '../cache';
 import { prune } from '../prune';
 
 const build = (id: string): OfflineManifest => ({
@@ -15,12 +15,18 @@ const build = (id: string): OfflineManifest => ({
 const v1 = build('v1');
 const v2 = build('v2');
 
-const keysOf = (...manifests: OfflineManifest[]) =>
-  new Set(
-    manifests.flatMap((manifest) =>
-      Object.keys(manifest.assets).map((path) => cacheKey(manifest, path)),
-    ),
+const entriesOf = (...manifests: OfflineManifest[]) =>
+  manifests.flatMap((manifest) =>
+    Object.keys(manifest.assets).map((path) => entryFor(manifest, path)),
   );
+
+const keysOf = (...manifests: OfflineManifest[]) =>
+  new Set(entriesOf(...manifests).map((entry) => entry.key));
+
+const readKeys = async (cacheName: string) => {
+  const cache = await caches.open(cacheName);
+  return (await cache.keys()).map((request) => request.url);
+};
 
 describe('prune', () => {
   // The suite runs in a page, so stand in for what only a worker has.
@@ -36,20 +42,19 @@ describe('prune', () => {
       waiting: waiting ? {} : null,
     });
 
-    const cache = await caches.open(CACHE_NAME);
     await Promise.all(
-      Array.from(keysOf(v1, v2), (key) => cache.put(key, new Response())),
+      entriesOf(v1, v2).map((entry) => writeEntry(entry, new Response())),
     );
 
     return {
       cached: async () =>
-        new Set((await cache.keys()).map((request) => request.url)),
+        new Set((await Promise.all(CACHE_NAMES.map(readKeys))).flat()),
     };
   };
 
   afterEach(async () => {
     vi.unstubAllGlobals();
-    await caches.delete(CACHE_NAME);
+    await Promise.all(CACHE_NAMES.map((name) => caches.delete(name)));
   });
 
   it('deletes what only older builds had', async () => {

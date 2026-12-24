@@ -1,6 +1,6 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
 import { createLogger, toError } from '@lib/observability';
-import { CACHE_LOCK, CACHE_NAME, cacheKey } from './cache';
+import { CACHE_LOCK, CACHE_NAMES, entryFor } from './cache';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -44,16 +44,25 @@ const isUpdating = () =>
   self.registration.installing !== null || self.registration.waiting !== null;
 
 const deleteStale = async (manifest: OfflineManifest) => {
-  const cache = await caches.open(CACHE_NAME);
   const current = new Set(
-    Object.keys(manifest.assets).map((path) => cacheKey(manifest, path)),
+    Object.keys(manifest.assets).map((path) => entryFor(manifest, path).key),
   );
-  const stale = (await cache.keys()).filter(
-    (request) => !current.has(request.url),
+  const counts = await Promise.all(
+    CACHE_NAMES.map((cacheName) => deleteUnlisted(cacheName, current)),
   );
+  const count = counts.reduce((total, deleted) => total + deleted, 0);
 
-  if (!stale.length) return;
+  if (count) logger.info('Stale assets deleted.', { count });
+};
+
+/** Deletes entries outside the set, resolving with how many there were. */
+const deleteUnlisted = async (cacheName: string, keep: Set<string>) => {
+  const cache = await caches.open(cacheName);
+  const stale = (await cache.keys()).filter(
+    (request) => !keep.has(request.url),
+  );
 
   await Promise.all(stale.map((request) => cache.delete(request)));
-  logger.info('Stale assets deleted.', { count: stale.length });
+
+  return stale.length;
 };
