@@ -9,6 +9,7 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  *
  * Only logs, to learn whether it ever happens.
  */
+// TODO: Remove this if the warning hasn't shown up in practice after a while.
 export const watchForStaleRestore = () => {
   const { serviceWorker } = navigator;
   let original = serviceWorker.controller;
