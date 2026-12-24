@@ -20,21 +20,24 @@ export interface LogExportConfig {
  * serialized errors.
  */
 export const serveLogExport = ({ filename = 'logs' }: LogExportConfig = {}) => {
-  return async () =>
-    new Response(await readLogs(), {
+  return () => {
+    const stream = new ReadableStream<Uint8Array>({
+      start: streamLogsFromIdb,
+    });
+
+    return new Response(stream, {
       headers: {
         'Content-Type': CONTENT_TYPE,
         'Content-Disposition': `attachment; filename="${filename}.ndjson"`,
       },
     });
+  };
 };
 
-/**
- * Collects the logs into a blob, which outlives the worker. A stream dies
- * with it, and a new worker taking over would cut the download short.
- */
-const readLogs = async (): Promise<Blob> => {
-  const lines: string[] = [];
+const streamLogsFromIdb = async (
+  controller: ReadableStreamDefaultController<Uint8Array>,
+): Promise<void> => {
+  const encoder = new TextEncoder();
   let db: IDBDatabase | undefined;
 
   try {
@@ -47,21 +50,22 @@ const readLogs = async (): Promise<Blob> => {
       .index(TIMESTAMP_INDEX);
 
     const count = await forEachLog(index, (log) => {
-      lines.push(`${JSON.stringify(toJSON(log))}\n`);
+      controller.enqueue(encoder.encode(`${JSON.stringify(toJSON(log))}\n`));
     });
 
+    controller.close();
     logger.info('Logs exported to file.', { count });
-
-    return new Blob(lines);
   } catch (error) {
     logger.error('Failed to export logs.', { error: toError(error) });
-    throw error;
+    controller.error(error);
   } finally {
     db?.close();
   }
 };
 
-// Walks the index in order, resolving with how many logs it visited.
+// Walks the index in order, resolving with how many logs it visited. Enqueue
+// eagerly instead of waiting on backpressure: IndexedDB commits a transaction
+// as soon as it goes idle, which would cut the read short.
 const forEachLog = (
   index: IDBIndex,
   visit: (log: Log) => void,

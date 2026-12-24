@@ -65,7 +65,7 @@ describe('serveLogExport', () => {
       { message: 'older', timestamp: 1000 },
     ]);
 
-    const response = await exportLogs();
+    const response = exportLogs();
     expect(response.headers.get('Content-Type')).toBe(CONTENT_TYPE);
     expect(response.headers.get('Content-Disposition')).toBe(
       'attachment; filename="debug-logs.ndjson"',
@@ -77,7 +77,7 @@ describe('serveLogExport', () => {
   });
 
   it('exports an empty body before the database exists', async () => {
-    const response = await serveLogExport()();
+    const response = serveLogExport()();
     expect(response.headers.get('Content-Disposition')).toBe(
       'attachment; filename="logs.ndjson"',
     );
