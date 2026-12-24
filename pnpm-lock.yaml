@@ -319,7 +319,7 @@ catalogs:
       version: 24.0.1
     vite:
       specifier: ^8.0.0
-      version: 8.4.4
+      version: 8.4.5
     vitest:
       specifier: ^5.0.0
       version: 5.1.2
@@ -403,10 +403,10 @@ importers:
         version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.2)
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
 
   crates/beam: {}
 
@@ -461,7 +461,7 @@ importers:
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.5)
@@ -480,10 +480,10 @@ importers:
         version: link:../../dev/vitest-config
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.1.2)(vitest@5.1.2)
@@ -528,7 +528,7 @@ importers:
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.5)
@@ -547,10 +547,10 @@ importers:
         version: link:../../dev/vitest-config
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.1.2)(vitest@5.1.2)
@@ -589,7 +589,7 @@ importers:
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.5)
@@ -611,10 +611,10 @@ importers:
         version: link:../../dev/vitest-config
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.1.2)(vitest@5.1.2)
@@ -659,7 +659,7 @@ importers:
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.5)
@@ -675,10 +675,10 @@ importers:
         version: link:../../dev/vite-plugin-substrate
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.1.2)(vitest@5.1.2)
@@ -729,7 +729,7 @@ importers:
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.5)
@@ -754,10 +754,10 @@ importers:
         version: link:../../dev/vitest-config
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       wrangler:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.1.2)(vitest@5.1.2)
@@ -793,7 +793,7 @@ importers:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-gitignore:
     dependencies:
@@ -802,19 +802,19 @@ importers:
         version: link:../gitignore
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-headers:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-icon-packs:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     devDependencies:
       '@iconify/json':
         specifier: 'catalog:'
@@ -824,7 +824,7 @@ importers:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     devDependencies:
       esbuild:
         specifier: 'catalog:'
@@ -834,7 +834,7 @@ importers:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-prerender:
     dependencies:
@@ -843,16 +843,16 @@ importers:
         version: link:../../lib/assert
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-pwa:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     devDependencies:
       '@dev/vite-plugin-svg-to-png':
         specifier: workspace:*
@@ -871,7 +871,7 @@ importers:
         version: link:../../lib/url-pattern
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-service-worker:
     dependencies:
@@ -886,7 +886,7 @@ importers:
         version: link:../../lib/url-pattern
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-substrate:
     dependencies:
@@ -937,25 +937,25 @@ importers:
         version: link:../../lib/holz-vite-backend
       '@solidjs/vite-plugin':
         specifier: 'catalog:'
-        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.6(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.6(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vanilla-extract/vite-plugin':
         specifier: 'catalog:'
-        version: 5.2.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@10.2.2)(terser@5.48.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(yaml@2.9.1)
+        version: 5.2.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@10.2.2)(terser@5.48.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(yaml@2.9.1)
       filesystem-routing:
         specifier: 'catalog:'
-        version: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       unplugin-icons:
         specifier: 'catalog:'
-        version: 24.0.1(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 24.0.1(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/dev/vite-plugin-svg-to-png:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     devDependencies:
       '@resvg/resvg-wasm':
         specifier: 'catalog:'
@@ -965,10 +965,10 @@ importers:
     dependencies:
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     devDependencies:
       '@dev/vite-plugin-substrate':
         specifier: workspace:*
@@ -981,10 +981,10 @@ importers:
         version: link:../../lib/assert
       '@vitest/browser':
         specifier: 'catalog:'
-        version: 5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
+        version: 5.1.2(playwright@1.66.1)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
@@ -1159,7 +1159,7 @@ importers:
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/testing-library':
         specifier: 'catalog:'
         version: 1.0.0-rc.2(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
@@ -1201,7 +1201,7 @@ importers:
         version: link:../../dev/vitest-config
       '@solidjs/vite-plugin':
         specifier: 'catalog:'
-        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.6(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.6(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.5)
@@ -1254,7 +1254,7 @@ importers:
         version: 13.1.0
       vite:
         specifier: 'catalog:'
-        version: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   packages/lib/messaging:
     dependencies:
@@ -1447,7 +1447,7 @@ importers:
         version: link:../gallery
       '@solidjs/router':
         specifier: 'catalog:'
-        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)
       '@solidjs/testing-library':
         specifier: 'catalog:'
         version: 1.0.0-rc.2(@solidjs/web@2.0.6(solid-js@2.0.5))(solid-js@2.0.5)
@@ -4913,8 +4913,8 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -5302,7 +5302,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 8.13.1
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -6102,12 +6102,12 @@ snapshots:
       '@solidjs/web': 2.0.6(solid-js@2.0.5)
       solid-js: 2.0.5
 
-  '@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)':
+  '@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.5))(filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.5)':
     dependencies:
       '@solidjs/web': 2.0.6(solid-js@2.0.5)
       solid-js: 2.0.5
     optionalDependencies:
-      filesystem-routing: 0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      filesystem-routing: 0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
 
   '@solidjs/signals@2.0.5': {}
 
@@ -6117,7 +6117,7 @@ snapshots:
       '@testing-library/dom': 10.4.2
       solid-js: 2.0.5
 
-  '@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.6(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
+  '@solidjs/vite-plugin@3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/web@2.0.6(solid-js@2.0.5))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2))(solid-js@2.0.5)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@solidjs/compiler': 2.0.4
@@ -6125,8 +6125,8 @@ snapshots:
       magic-string: 0.30.21
       merge-anything: 5.1.7
       solid-js: 2.0.5
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
-      vitefu: 1.1.3(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vitefu: 1.1.3(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     optionalDependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@testing-library/jest-dom': 7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -6163,7 +6163,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     optional: true
 
   '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)':
@@ -6176,7 +6176,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
 
   '@testing-library/user-event@14.6.15(@testing-library/dom@10.4.2)':
     dependencies:
@@ -6445,7 +6445,7 @@ snapshots:
     dependencies:
       '@vanilla-extract/css': 1.21.3
       '@vanilla-extract/integration': 8.0.10(supports-color@10.2.2)
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       vite-node: 6.0.0(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
@@ -6501,11 +6501,11 @@ snapshots:
 
   '@vanilla-extract/private@1.0.9': {}
 
-  '@vanilla-extract/vite-plugin@5.2.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@10.2.2)(terser@5.48.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(yaml@2.9.1)':
+  '@vanilla-extract/vite-plugin@5.2.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@10.2.2)(terser@5.48.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(yaml@2.9.1)':
     dependencies:
       '@vanilla-extract/compiler': 0.7.2(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@10.2.2)(terser@5.48.0)(yaml@2.9.1)
       '@vanilla-extract/integration': 8.0.10(supports-color@10.2.2)
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -6522,30 +6522,30 @@ snapshots:
       - tsx
       - yaml
 
-  '@vitest/browser-playwright@5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(playwright@1.66.1)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
-      '@vitest/browser': 5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      '@vitest/browser': 5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       playwright: 1.66.1
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -6563,9 +6563,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     optionalDependencies:
-      '@vitest/browser': 5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
     optional: true
 
   '@vitest/istanbul-lib-coverage@2.1.1':
@@ -6576,14 +6576,14 @@ snapshots:
       '@vitest/istanbul-lib-coverage': 2.1.1
     optional: true
 
-  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -6599,7 +6599,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -7196,7 +7196,7 @@ snapshots:
     dependencies:
       flat-cache: 6.1.23
 
-  filesystem-routing@0.5.0(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
+  filesystem-routing@0.5.0(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
     dependencies:
       '@types/micromatch': 4.0.10
       fast-glob: 3.3.3
@@ -7205,7 +7205,7 @@ snapshots:
       oxc-parser: 0.139.0
       radix3: 1.1.2
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   fill-range@7.1.1:
     dependencies:
@@ -8461,13 +8461,13 @@ snapshots:
     dependencies:
       pathe: 2.0.3
 
-  unplugin-icons@24.0.1(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
+  unplugin-icons@24.0.1(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
     dependencies:
       '@antfu/install-pkg': 1.1.0
       '@iconify/utils': 3.1.7
       local-pkg: 1.2.1
       obug: 2.2.1
-      unplugin: 3.3.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      unplugin: 3.3.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -8479,7 +8479,7 @@ snapshots:
       - vite
       - webpack
 
-  unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
+  unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.62.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       picomatch: 4.0.7
@@ -8488,7 +8488,7 @@ snapshots:
       esbuild: 0.28.2
       rolldown: 1.5.1
       rollup: 4.62.0
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
   update-browserslist-db@1.2.3(browserslist@4.28.2):
     dependencies:
@@ -8508,7 +8508,7 @@ snapshots:
       es-module-lexer: 2.3.2
       obug: 2.2.1
       pathe: 2.0.3
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -8523,7 +8523,7 @@ snapshots:
       - tsx
       - yaml
 
-  vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1):
+  vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -8539,14 +8539,14 @@ snapshots:
       terser: 5.48.0
       yaml: 2.9.1
 
-  vitefu@1.1.3(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
+  vitefu@1.1.3(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
 
-  vitest@5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.1.2)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -8557,11 +8557,11 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.1.2
-      '@vitest/browser-playwright': 5.1.2(playwright@1.66.1)(vite@8.4.4(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(playwright@1.66.1)(vite@8.4.5(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/coverage-v8': 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       jsdom: 31.3.0
