@@ -298,6 +298,11 @@ export default [
     },
   },
   {
+    // Coordinate maths. Spelling out x, y and z would only obscure it.
+    files: ['packages/kit/scratchpad/src/pocket-watch/**/*.ts'],
+    rules: { 'id-length': 'off' },
+  },
+  {
     // `*.gallery.tsx` files demo components in isolation. Local UI state
     // belongs to the demo wrapper, not application state, so plain Solid
     // primitives are the right fit.

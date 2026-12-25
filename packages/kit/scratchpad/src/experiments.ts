@@ -1,4 +1,5 @@
 import type { Component } from 'solid-js';
+import IconClock from 'virtual:icons/mdi/clock-outline';
 import IconTooltip from 'virtual:icons/mdi/tooltip-outline';
 
 /** One experiment, listed on the scratchpad's front page. */
@@ -23,5 +24,13 @@ export const EXPERIMENTS: ReadonlyArray<ExperimentEntry> = [
     description:
       'Interactive testing for anchored window placement primitives.',
     Icon: IconTooltip,
+  },
+  {
+    id: 'pocket-watch',
+    name: 'Pocket watch',
+    href: '/scratchpad/pocket-watch',
+    description:
+      'A running mechanical watch in 3D. Turn it over, pull it apart.',
+    Icon: IconClock,
   },
 ];

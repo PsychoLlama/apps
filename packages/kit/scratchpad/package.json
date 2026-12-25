@@ -12,6 +12,7 @@
     "./layout": "./src/layout.tsx",
     "./page": "./src/page.tsx",
     "./floating-ui/page": "./src/floating-ui/page.tsx",
+    "./pocket-watch/page": "./src/pocket-watch/page.tsx",
     "./config": "./src/config.ts"
   },
   "scripts": {
@@ -28,6 +29,10 @@
     "@lib/ui": "workspace:*",
     "@solidjs/web": "catalog:",
     "@vanilla-extract/css": "catalog:",
-    "solid-js": "catalog:"
+    "solid-js": "catalog:",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@types/three": "catalog:"
   }
 }

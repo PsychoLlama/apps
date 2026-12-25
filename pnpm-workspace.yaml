@@ -65,6 +65,7 @@ catalog:
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/user-event': ^14.6.1
   '@types/web-app-manifest': ^1.0.9
+  '@types/three': ^0.188.0
   '@typescript-eslint/rule-tester': ^8.76.0
   '@typescript-eslint/utils': ^8.76.0
   '@typescript/native': npm:typescript@^7.0.0
@@ -90,6 +91,7 @@ catalog:
   serialize-error: ^13.1.0
   'solid-js': ^2.0.5
   tinyexec: ^1.1.2
+  three: ^0.188.0
   turbo: ^2.5.8
   # TS 7 has no programmatic API yet, so the two halves of the compiler are
   # installed side by side: `typescript` is the TS 6 API that
