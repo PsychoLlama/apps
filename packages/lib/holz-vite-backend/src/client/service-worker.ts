@@ -23,7 +23,7 @@ export const queueUntilConnected = (
   socket: DevSocket,
   send: LogProcessor,
 ): LogProcessor => {
-  const { processor: buffer, drain } = createBuffer({ capacity: 100 });
+  const { processor: buffer, clear } = createBuffer({ capacity: 100 });
 
   // Service workers never reconnect, so `disconnected` is final.
   const { processor: router, select } = createRouter('connecting', {
@@ -34,7 +34,7 @@ export const queueUntilConnected = (
 
   socket.on('vite:ws:connect', () => {
     select('connected');
-    drain().forEach(send);
+    clear().forEach(send);
   });
 
   socket.on('vite:ws:disconnect', () => {

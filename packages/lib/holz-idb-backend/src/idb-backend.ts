@@ -80,11 +80,11 @@ export const createIdbBackend = ({
   const writes = new Set<Promise<void>>();
 
   // Logs waiting on a connection or on the writes in flight.
-  const { drain, processor: buffer } = createBuffer(bufferOptions);
+  const { clear, processor: buffer } = createBuffer(bufferOptions);
 
   // Write every pending log in one transaction.
   const write = (database: IDBDatabase) => {
-    const logs = drain();
+    const logs = clear();
     if (!logs.length) return;
 
     const pending = insert(database, logs, { db, retain })
@@ -123,7 +123,7 @@ export const createIdbBackend = ({
   // Terminal. Happens on fatal errors or when explicitly closed.
   const discardAndYield = () => {
     closed = true; // Ignore future logs.
-    drain(); // Clear unwritten logs.
+    clear(); // Clear unwritten logs.
   };
 
   const disconnect = connect({
