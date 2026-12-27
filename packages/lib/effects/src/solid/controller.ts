@@ -101,6 +101,7 @@ export const release = (
   else if (isServer) deliver(controller, [], failures);
   // A teardown that failed at once did so while Solid was still
   // disposing the component. Which error boundaries survive is only known once
-  // that is over, so the failure is delivered after the flush.
-  else onFlush(settle);
+  // that is over, so the failure is delivered after the flush. Solid may
+  // run the cleanup under an owner, where its dev build warns of `onFlush`.
+  else outsideReactivity(() => onFlush(settle));
 };
