@@ -20,7 +20,7 @@ export interface ServiceWorkerConfig {
   /**
    * Whether builds inject an offline manifest. Defaults to `true`. Turn it
    * off for apps that don't serve offline: the worker sees no manifest, as
-   * in dev.
+   * in development mode.
    */
   offline?: boolean;
 }
@@ -31,12 +31,12 @@ export interface ServiceWorkerConfig {
  * (`type: 'module'`).
  *
  * Builds also inject an offline manifest into the built worker, unless
- * `offline` is off. Register this plugin after any that add files to the
- * client build's output, like a prerenderer: the manifest lists what is
- * there when its turn comes.
+ * `offline` is off or Vite's mode is `development`. Register this plugin
+ * after any that add files to the client build's output, like a
+ * prerenderer: the manifest lists what is there when its turn comes.
  */
 export const serviceWorker = (config: ServiceWorkerConfig): Plugin => {
-  const offline = config.offline ?? true;
+  let offline: boolean;
   let entry: string;
   let devUrl: string;
   let redirects: RedirectsApi | undefined;
@@ -51,20 +51,26 @@ export const serviceWorker = (config: ServiceWorkerConfig): Plugin => {
 
     // Build-time constants, so code can read them without a runtime import
     // of this plugin.
-    config: (_config, { command }) => ({
-      define: {
-        'import.meta.env.SERVICE_WORKER_PATH': JSON.stringify(
-          SERVICE_WORKER_FILE_PATH,
-        ),
+    config(_config, { command, mode }) {
+      // A development build must show the latest build, never a cached one.
+      offline =
+        (config.offline ?? true) &&
+        command === 'build' &&
+        mode !== 'development';
 
-        // Builds leave a sentinel for `buildApp` to swap the manifest
-        // into. Dev, and apps that don't serve offline, have no manifest.
-        'import.meta.env.OFFLINE_MANIFEST':
-          offline && command === 'build'
+      return {
+        define: {
+          'import.meta.env.SERVICE_WORKER_PATH': JSON.stringify(
+            SERVICE_WORKER_FILE_PATH,
+          ),
+
+          // A sentinel for `buildApp` to swap the manifest into.
+          'import.meta.env.OFFLINE_MANIFEST': offline
             ? OFFLINE_MANIFEST_SENTINEL
             : 'undefined',
-      },
-    }),
+        },
+      };
+    },
 
     configResolved({ root, plugins }) {
       entry = resolve(root, config.path);
