@@ -1,3 +1,4 @@
+import { seq, task } from '@lib/effects';
 import { inInstalledApp } from '../preferences/open-links';
 
 /**
@@ -5,11 +6,14 @@ import { inInstalledApp } from '../preferences/open-links';
  * Guards on the Vibration API, which desktop browsers and iOS Safari
  * don't implement — a silent no-op there rather than a thrown call.
  */
-export const vibrate = (pattern: VibratePattern): void => {
+const vibrate = (pattern: VibratePattern): void => {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     navigator.vibrate(pattern);
   }
 };
+
+/** Fire a haptic pulse, where the device can. */
+export const $vibrate = seq([task(() => vibrate)]);
 
 /** How often, and how many times, to look for the router's navigation. */
 const SETTLE_POLL_MS = 10;
@@ -40,10 +44,7 @@ const addressSettled = async (address: string): Promise<void> => {
  *
  * The caller vouches for the address (see `resolveScanTarget`).
  */
-export const openExternalLink = async (
-  href: string,
-  from: string,
-): Promise<void> => {
+const openExternalLink = async (href: string, from: string): Promise<void> => {
   if (inInstalledApp()) {
     window.open(href, '_blank', 'noopener,noreferrer');
     return;
@@ -52,3 +53,6 @@ export const openExternalLink = async (
   await addressSettled(from);
   window.location.assign(href);
 };
+
+/** Open a scanned link that leads off our origin. */
+export const $openExternalLink = seq([task(() => openExternalLink)]);

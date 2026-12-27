@@ -30,7 +30,7 @@ const resolveOpenLinks = (option: { enabled: boolean | null }): boolean =>
   option.enabled ?? inInstalledApp();
 
 /** Read whether a scanned link should open on its own. */
-export const readOpenLinks = async (): Promise<boolean> =>
+const readOpenLinks = async (): Promise<boolean> =>
   resolveOpenLinks(await readEnvironment(openLinks));
 
 /** Save whether a scanned link should open on its own. */
@@ -47,6 +47,14 @@ export const $opensLinks = seq([
     reactive(() => resolveOpenLinks(option())),
   ),
 ]);
+
+/**
+ * Read, when called, whether scanned links open on their own. For work
+ * that asks once and has to carry on if the setting can't be read.
+ * Holding `$opensLinks` would make it wait for the setting, and fail
+ * with it.
+ */
+export const $readOpenLinks = seq([task(() => readOpenLinks)]);
 
 /**
  * Save whether a scanned link opens on its own. The write echoes back
