@@ -7,7 +7,6 @@
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts",
-    "src/client-setup.ts",
     "src/service-worker/index.ts",
     "src/decoder-worker/index.ts"
   ],
