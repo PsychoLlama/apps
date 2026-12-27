@@ -1,15 +1,15 @@
 import { flush } from 'solid-js';
+import { constant, type ValueOf } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
 import { openExternalLink, vibrate } from '../device';
-import { recordCode } from '../../history/history-db';
+import { $recordCode } from '../../history/history';
 import { readOpenLinks } from '../../preferences/open-links';
 import { $camera, $cameraOpened } from '../camera/camera';
 import type { ScanResult } from '../../../decoder-worker/rpc';
 import { $finishScan } from '../finish-scan';
 
 vi.mock('../device');
-vi.mock('../../history/history-db');
 vi.mock('../../preferences/open-links');
 
 const result: ScanResult = {
@@ -18,7 +18,16 @@ const result: ScanResult = {
   payload: { kind: 'url', url: 'https://example.com' },
 };
 
+const recordCode = vi.fn<ValueOf<typeof $recordCode>>();
 const navigate = vi.fn() as unknown as Navigator;
+
+/** A controller whose history is a fake. */
+const createEffects = () => {
+  const effects = createTestController();
+  effects.replace($recordCode, constant(recordCode));
+
+  return effects;
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -29,7 +38,7 @@ const RESULT_PAGE = '/result?from=scan#text=https%3A%2F%2Fexample.com';
 
 describe('$finishScan', () => {
   it('buzzes, ends the session, and goes to the result page', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const camera = effects.use($camera);
     const cameraOpened = effects.use($cameraOpened);
     const finishScan = effects.use($finishScan);
@@ -46,7 +55,7 @@ describe('$finishScan', () => {
 
   it('opens a link from the result page when links open on their own', async () => {
     vi.mocked(readOpenLinks).mockResolvedValue(true);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
     await finishScan(result, navigate);
@@ -62,7 +71,7 @@ describe('$finishScan', () => {
   it('routes a link into our own pages in place of the result', async () => {
     vi.mocked(readOpenLinks).mockResolvedValue(true);
     const href = `${window.location.origin}/history`;
-    await using effects = createTestController();
+    await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
     await finishScan(
@@ -77,7 +86,7 @@ describe('$finishScan', () => {
 
   it('never opens a code that is not a link', async () => {
     vi.mocked(readOpenLinks).mockResolvedValue(true);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
     await finishScan(
@@ -94,7 +103,7 @@ describe('$finishScan', () => {
 
   it('leaves the link alone when the setting cannot be read', async () => {
     vi.mocked(readOpenLinks).mockRejectedValue(new Error('blocked'));
-    await using effects = createTestController();
+    await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
     await finishScan(result, navigate);
@@ -105,8 +114,7 @@ describe('$finishScan', () => {
   });
 
   it('records the code in the history', async () => {
-    vi.useFakeTimers({ now: 1_700_000_000_000 });
-    await using effects = createTestController();
+    await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
     await finishScan(result, navigate);
@@ -116,19 +124,6 @@ describe('$finishScan', () => {
       origin: 'scanned',
       text: 'https://example.com',
       format: 'QR_CODE',
-      createdAt: 1_700_000_000_000,
     });
-    vi.useRealTimers();
-  });
-
-  it('still goes to the result when the history write fails', async () => {
-    vi.mocked(recordCode).mockRejectedValue(new Error('quota'));
-    await using effects = createTestController();
-    const finishScan = effects.use($finishScan);
-
-    await finishScan(result, navigate);
-
-    flush();
-    expect(navigate).toHaveBeenCalledOnce();
   });
 });

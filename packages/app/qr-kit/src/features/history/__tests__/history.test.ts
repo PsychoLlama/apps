@@ -1,14 +1,13 @@
 import { flush } from 'solid-js';
+import { task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import {
-  createDecoder,
-  requestParse,
-  type DecoderConnection,
-} from '../../decoder/connection';
+import { createFakeDecoder } from '../../decoder/__tests__/fake-decoder';
+import { $decoder } from '../../decoder/decoder';
 import {
   clearHistory,
   deleteCode,
   readHistory,
+  recordCode,
   type HistoryEntry,
 } from '../history-db';
 import {
@@ -17,15 +16,10 @@ import {
   $entryMenu,
   $entryMenuToggled,
   $history,
+  $recordCode,
   type HistoryItem,
 } from '../history';
 
-// Never spawn the real `?worker` module.
-vi.mock('../../decoder/connection', () => ({
-  createDecoder: vi.fn(),
-  terminateDecoder: vi.fn(),
-  requestParse: vi.fn(),
-}));
 vi.mock('../history-db');
 
 const entry = (id: number): HistoryEntry => ({
@@ -42,16 +36,28 @@ const item = (id: number): HistoryItem => ({
   payload: { kind: 'text' },
 });
 
+const decoder = createFakeDecoder();
+
+/** A controller whose decoder is a fake. */
+const createEffects = () => {
+  const effects = createTestController();
+  effects.replace(
+    $decoder,
+    task(async () => decoder.connection),
+  );
+
+  return effects;
+};
+
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(createDecoder).mockResolvedValue({} as DecoderConnection);
-  vi.mocked(requestParse).mockResolvedValue({ kind: 'text' });
+  decoder.parse.mockReturnValue({ kind: 'text' });
 });
 
 describe('$history', () => {
   it('reads what is already recorded', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(2), entry(1)]);
-    await using effects = createTestController();
+    await using effects = createEffects();
 
     const history = await effects.use($history);
 
@@ -62,12 +68,12 @@ describe('$history', () => {
   it('reads again on the next hold', async () => {
     vi.mocked(readHistory).mockResolvedValueOnce([entry(1)]);
     {
-      await using effects = createTestController();
+      await using effects = createEffects();
       await effects.use($history);
     }
 
     vi.mocked(readHistory).mockResolvedValueOnce([entry(2), entry(1)]);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const history = await effects.use($history);
 
     flush();
@@ -83,8 +89,8 @@ describe('$history classification', () => {
       hidden: false,
     } as const;
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
-    vi.mocked(requestParse).mockResolvedValue(payload);
-    await using effects = createTestController();
+    decoder.parse.mockReturnValue(payload);
+    await using effects = createEffects();
 
     const history = await effects.use($history);
 
@@ -94,8 +100,10 @@ describe('$history classification', () => {
 
   it('keeps a scan the parser fails on, as plain text', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
-    vi.mocked(requestParse).mockRejectedValue(new Error('parser'));
-    await using effects = createTestController();
+    decoder.parse.mockImplementation(() => {
+      throw new Error('parser');
+    });
+    await using effects = createEffects();
 
     const history = await effects.use($history);
 
@@ -104,10 +112,42 @@ describe('$history classification', () => {
   });
 });
 
+describe('$recordCode', () => {
+  const code = {
+    origin: 'scanned',
+    text: 'https://example.com',
+    format: 'QR_CODE',
+  } as const;
+
+  it('stamps the code with the current time', async () => {
+    vi.useFakeTimers({ now: 1_700_000_000_000 });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    await using effects = createEffects();
+    const record = effects.use($recordCode);
+
+    await record(code);
+
+    expect(recordCode).toHaveBeenCalledExactlyOnceWith({
+      ...code,
+      createdAt: 1_700_000_000_000,
+    });
+  });
+
+  it('never rejects, even when the database refuses', async () => {
+    vi.mocked(recordCode).mockRejectedValue(new Error('quota'));
+    await using effects = createEffects();
+    const record = effects.use($recordCode);
+
+    await expect(record(code)).resolves.toBeUndefined();
+  });
+});
+
 describe('$clearHistory', () => {
   it('erases the database and empties the list', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const history = await effects.use($history);
     const clear = await effects.use($clearHistory);
 
@@ -121,7 +161,7 @@ describe('$clearHistory', () => {
   it('leaves the list alone when the database refuses', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
     vi.mocked(clearHistory).mockRejectedValue(new Error('blocked'));
-    await using effects = createTestController();
+    await using effects = createEffects();
     const history = await effects.use($history);
     const clear = await effects.use($clearHistory);
 
@@ -135,7 +175,7 @@ describe('$clearHistory', () => {
 describe('$deleteCode', () => {
   it('erases one scan and drops it from the list', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(3), entry(2), entry(1)]);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const history = await effects.use($history);
     const remove = await effects.use($deleteCode);
 
@@ -149,7 +189,7 @@ describe('$deleteCode', () => {
   it('leaves the list alone when the database refuses', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
     vi.mocked(deleteCode).mockRejectedValue(new Error('blocked'));
-    await using effects = createTestController();
+    await using effects = createEffects();
     const history = await effects.use($history);
     const remove = await effects.use($deleteCode);
 
@@ -162,7 +202,7 @@ describe('$deleteCode', () => {
 
 describe('$entryMenu', () => {
   it('holds the entry whose menu opened until it closes', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const entryMenu = effects.use($entryMenu);
     const toggled = effects.use($entryMenuToggled);
 
@@ -176,7 +216,7 @@ describe('$entryMenu', () => {
   });
 
   it('ignores a close from a menu that is no longer the open one', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const entryMenu = effects.use($entryMenu);
     const toggled = effects.use($entryMenuToggled);
 
