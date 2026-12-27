@@ -51,6 +51,7 @@ catalog:
   '@holz/console-backend': 0.12.0
   '@holz/core': 0.12.0
   '@holz/env-filter': 0.12.0
+  '@holz/idb-backend': 0.12.0
   '@holz/json-backend': 0.12.0
   '@holz/log-collector': 0.12.0
   '@holz/pattern-filter': 0.12.0
