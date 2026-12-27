@@ -30,8 +30,8 @@ describe('$decoder', () => {
     await using effects = createTestController();
 
     {
-      await using compute = effects.use($decoder);
-      await compute();
+      await using scope = effects.createScope();
+      await scope.run($decoder);
       expect(terminateDecoder).not.toHaveBeenCalled();
     }
 

@@ -18,31 +18,34 @@ import type { ComponentController } from '../solid/controller';
 import { outsideReactivity } from '../solid/outside';
 import { createRenderContext } from './render-context';
 
+/** What a holder of plans keeps: a controller, or a scope made from one. */
+export interface HolderState {
+  /** The graph plans are requested from. Each test has one of its own. */
+  readonly graph: Graph;
+
+  /**
+   * The node held for each plan that was run. One hold for each plan,
+   * however many times it is run.
+   */
+  readonly held: Map<AnyPlan, Node>;
+}
+
 /**
  * What a test controller keeps. It is also the controller of the
  * components rendered under its render context, so they and the test
  * reach one graph.
  */
-export interface TestState extends ComponentController {
-  /** The graph this controller reaches. Each test has one of its own. */
-  readonly graph: Graph;
-
+export interface TestState extends HolderState, ComponentController {
   /**
-   * The node this controller holds for each plan it has run. One hold
-   * for each plan, however many times it is run.
+   * Every scope made from this controller, ended or not. Whatever they
+   * still hold is released with the controller.
    */
-  readonly held: Map<AnyPlan, Node>;
-
-  /**
-   * The node behind each hold taken with `use` and not yet released. A
-   * node is here once for each such hold.
-   */
-  readonly scoped: Set<{ readonly node: Node }>;
+  readonly scopes: Set<HolderState>;
 
   /**
    * Teardowns that failed with nobody left to take them: no error
-   * boundary still mounted, or a `use` scope that had already ended.
-   * Always kept here, and raised when the controller is disposed.
+   * boundary still mounted, or a scope that had already ended. Always
+   * kept here, and raised when the controller is disposed.
    */
   readonly unclaimed: TeardownError[];
 }
@@ -81,7 +84,7 @@ const deliver = <Subject extends Plan<void, unknown>>(
  * a promise, even when it has already settled.
  */
 export const run = <Subject extends Plan<void, unknown>>(
-  state: TestState,
+  state: HolderState,
   plan: Subject,
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
   let node = state.held.get(plan);
@@ -91,63 +94,6 @@ export const run = <Subject extends Plan<void, unknown>>(
   }
 
   return deliver<Subject>(node);
-};
-
-/**
- * One hold on a plan, for a test that decides when it ends. Bind it
- * with `await using`: leaving the scope releases the hold, waits for
- * any teardown, and throws if a teardown failed.
- *
- * If the plan's work is still in flight, leaving the scope does not wait
- * for it. The controller's disposal does, and raises any failure.
- *
- * Call it for what the plan produces: the value of a `sync` plan, a
- * promise of the value of an `async` one. The call throws or rejects if
- * the plan failed.
- */
-export interface Hold<
-  Subject extends Plan<void, unknown>,
-> extends AsyncDisposable {
-  (): Delivered<ValueOf<Subject>, ModeOf<Subject>>;
-}
-
-/**
- * Request a complete plan and hold it until the hold is disposed. Each
- * call is a hold of its own, apart from any other and from `run`'s.
- */
-export const use = <Subject extends Plan<void, unknown>>(
-  state: TestState,
-  plan: Subject,
-): Hold<Subject> => {
-  const mine = {
-    node: outsideReactivity(() => request(state.graph, plan, undefined)),
-  };
-  state.scoped.add(mine);
-
-  return Object.assign(() => deliver<Subject>(mine.node), {
-    [Symbol.asyncDispose]: async () => {
-      // Released once, however many times it is disposed.
-      if (!state.scoped.delete(mine)) return;
-
-      const failures: TeardownError[] = [];
-      const inFlight = mine.node.outcome.status === 'pending';
-      const ending = release(state.graph, mine.node, failures);
-
-      // The release waits for the work to land, and that may take the
-      // test moving past this scope. Leave it to the controller.
-      if (ending && inFlight) {
-        const teardown = ending.then(() => {
-          state.unclaimed.push(...failures);
-          state.teardowns.delete(teardown);
-        });
-        state.teardowns.add(teardown);
-        return;
-      }
-
-      await ending;
-      raise(failures);
-    },
-  });
 };
 
 /**
@@ -186,7 +132,7 @@ const raise = (failures: readonly TeardownError[]): void => {
 
 /** Give up the hold on a plan that was run. */
 const drop = (
-  state: TestState,
+  state: HolderState,
   plan: AnyPlan,
   failures: TeardownError[],
 ): Promise<void> | undefined => {
@@ -202,7 +148,7 @@ const drop = (
  * Rejects if a teardown failed.
  */
 export const releasePlan = async (
-  state: TestState,
+  state: HolderState,
   plan: AnyPlan,
 ): Promise<void> => {
   const failures: TeardownError[] = [];
@@ -210,52 +156,90 @@ export const releasePlan = async (
   raise(failures);
 };
 
+/** Start a scope on the controller's graph, holding nothing yet. */
+export const createScope = (state: TestState): TestScope => {
+  const scope: HolderState = { graph: state.graph, held: new Map() };
+  state.scopes.add(scope);
+
+  return {
+    run: (plan) => run(scope, plan),
+    release: (plan) => releasePlan(scope, plan),
+    [Symbol.asyncDispose]: () => endScope(state, scope),
+  };
+};
+
+/**
+ * Release every hold a scope has, and wait for teardown. Rejects if a
+ * teardown failed. Work still in flight is left to the controller.
+ */
+const endScope = async (
+  state: TestState,
+  scope: HolderState,
+): Promise<void> => {
+  const failures: TeardownError[] = [];
+  const endings: Promise<void>[] = [];
+
+  for (const [plan, node] of [...scope.held]) {
+    const inFlight = node.outcome.status === 'pending';
+    const late: TeardownError[] = [];
+    const ending = drop(scope, plan, inFlight ? late : failures);
+    if (!ending) continue;
+
+    if (!inFlight) {
+      endings.push(ending);
+      continue;
+    }
+
+    // The release waits for the work to land, and that may take the
+    // test moving past this scope. Leave it to the controller.
+    const teardown = ending.then(() => {
+      state.unclaimed.push(...late);
+      state.teardowns.delete(teardown);
+    });
+    state.teardowns.add(teardown);
+  }
+
+  await Promise.all(endings);
+  raise(failures);
+};
+
 /**
  * Release every hold, and wait for all teardown to finish, including
- * what components started when they unmounted and what `use` scopes left
- * in flight. Rejects if a teardown failed, or if one failed earlier with
+ * what components started when they unmounted and what scopes left in
+ * flight. Rejects if a teardown failed, or if one failed earlier with
  * nobody left to take it.
  */
 export const releaseAll = async (state: TestState): Promise<void> => {
   const failures: TeardownError[] = [];
-  const plans = [...state.held.keys()];
-  const scoped = [...state.scoped];
-  state.scoped.clear();
+  const endings = [state, ...state.scopes].flatMap((holder) =>
+    [...holder.held.keys()].map((plan) => drop(holder, plan, failures)),
+  );
 
-  await Promise.all([
-    ...plans.map((plan) => Promise.resolve(drop(state, plan, failures))),
-    ...scoped.map(({ node }) =>
-      Promise.resolve(release(state.graph, node, failures)),
-    ),
-    ...state.teardowns,
-  ]);
+  await Promise.all([...endings, ...state.teardowns]);
 
   raise([...failures, ...state.unclaimed.splice(0)]);
 };
 
-/** How a test reaches a graph. */
-export interface TestController extends AsyncDisposable {
+/**
+ * Holds plans on its controller's graph until it ends. Reach for one when
+ * a test decides when a hold ends, or needs a second hold on a plan. Bind
+ * it with `await using`: leaving the scope releases everything it holds,
+ * waits for teardown, and throws if a teardown failed.
+ *
+ * Work still in flight is not waited for. The controller's disposal does
+ * that, and raises any failure.
+ */
+export interface TestScope extends AsyncDisposable {
   /**
    * Request a complete plan, hold it, and return what it produces: the
    * value of a `sync` plan, a promise of the value of an `async` one. A
    * plan that failed throws or rejects the same way.
    *
-   * The plan stays held until it is released or the controller is
-   * disposed.
+   * The plan stays held until it is released or its holder is disposed.
    */
   run<Subject extends Plan<void, unknown>>(
     plan: Subject,
   ): Delivered<ValueOf<Subject>, ModeOf<Subject>>;
-
-  /**
-   * Request a complete plan and hold it for the scope it is bound in,
-   * for a test that decides when the hold ends. Call the hold for what
-   * the plan produces.
-   *
-   * Each call is a hold of its own. One left undisposed is released
-   * with the controller.
-   */
-  use<Subject extends Plan<void, unknown>>(plan: Subject): Hold<Subject>;
 
   /**
    * Release the hold on a plan that was run. Resolves once anything torn
@@ -263,6 +247,18 @@ export interface TestController extends AsyncDisposable {
    * a teardown failed.
    */
   release(plan: Plan<void, unknown>): Promise<void>;
+}
+
+/** How a test reaches a graph. */
+export interface TestController extends TestScope {
+  /**
+   * Start a scope that holds plans on this controller's graph, apart from
+   * the controller's own holds and any other scope's. A plan they share
+   * runs once, and lives until the last of them lets go.
+   *
+   * A scope left undisposed is released with the controller.
+   */
+  createScope(): TestScope;
 
   /**
    * Put a stand-in in place of a plan: a fake for a platform capability,
@@ -295,15 +291,15 @@ export const createTestController = (): TestController => {
   const state: TestState = {
     graph: createGraph(),
     held: new Map(),
-    scoped: new Set(),
+    scopes: new Set(),
     unclaimed: [],
     teardowns: new Set(),
   };
 
   return {
     run: (plan) => run(state, plan),
-    use: (plan) => use(state, plan),
     release: (plan) => releasePlan(state, plan),
+    createScope: () => createScope(state),
     replace: (plan, standIn) => replace(state, plan, standIn),
     createRenderContext: () => createRenderContext(state),
     [Symbol.asyncDispose]: () => releaseAll(state),

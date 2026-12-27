@@ -75,8 +75,8 @@ describe('$liveCamera', () => {
     await using effects = createTestController();
 
     {
-      await using compute = effects.use($liveCamera);
-      await compute();
+      await using scope = effects.createScope();
+      await scope.run($liveCamera);
       flush();
       expect(stopStream).not.toHaveBeenCalled();
     }
@@ -91,8 +91,8 @@ describe('$liveCamera', () => {
     await using effects = createTestController();
     let computed;
     {
-      await using compute = effects.use($liveCamera);
-      computed = compute();
+      await using scope = effects.createScope();
+      computed = scope.run($liveCamera);
     }
 
     resolve(live);

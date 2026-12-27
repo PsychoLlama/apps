@@ -36,8 +36,8 @@ describe('$logFilter', () => {
     await using effects = createTestController();
 
     {
-      await using compute = effects.use($logFilter);
-      const logFilter = await compute();
+      await using scope = effects.createScope();
+      const logFilter = await scope.run($logFilter);
 
       expect(logFilter()).toEqual({ pattern: 'app:*' });
       expect(observeOption).toHaveBeenCalledWith(filter);

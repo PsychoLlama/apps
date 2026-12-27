@@ -145,16 +145,6 @@ describe('reactive', () => {
       expect(counter()).toBe(1);
     });
 
-    it('gives the accessor through a hold', async () => {
-      await using effects = createTestController();
-      const $counter = task(() => reactive(() => 3));
-
-      await using held = effects.use($counter);
-      const counter = held();
-
-      expect(counter()).toBe(3);
-    });
-
     describe('types', () => {
       it('gives an accessor of the value inside a reactive one', () => {
         const run = (effects: ReturnType<typeof createTestController>) =>

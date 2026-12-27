@@ -74,8 +74,8 @@ describe('extension', () => {
 
     send();
     {
-      await using held = effects.use($extension);
-      held();
+      await using scope = effects.createScope();
+      scope.run($extension);
       send();
     }
     send();

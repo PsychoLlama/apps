@@ -91,8 +91,8 @@ describe('observeOption', () => {
     await using effects = createTestController();
 
     {
-      await using compute = effects.use($filter);
-      await compute();
+      await using scope = effects.createScope();
+      await scope.run($filter);
       expect(listeners.size).toBe(1);
     }
 
