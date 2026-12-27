@@ -49,10 +49,10 @@ const REQUEST_ID = 7;
 describe('$iconPicked', () => {
   it('writes the icon and supersedes any in-flight resolve', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const iconResolveStarted = effects.run($iconResolveStarted);
-    const iconPicked = effects.run($iconPicked);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const iconResolveStarted = effects.use($iconResolveStarted);
+    const iconPicked = effects.use($iconPicked);
 
     iconResolveStarted(REQUEST_ID);
     iconPicked(sampleIcon);
@@ -66,11 +66,11 @@ describe('$iconPicked', () => {
 
   it('pulls the picker to the icon’s pack, seeds its body, and closes the picker', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const cache = effects.run($packCache);
-    const rail = effects.run($rail);
-    const pickerOpened = effects.run($pickerOpened);
-    const iconPicked = effects.run($iconPicked);
+    const picker = effects.use($picker);
+    const cache = effects.use($packCache);
+    const rail = effects.use($rail);
+    const pickerOpened = effects.use($pickerOpened);
+    const iconPicked = effects.use($iconPicked);
 
     pickerOpened('pack-detail');
     iconPicked(otherIcon);
@@ -87,10 +87,10 @@ describe('$iconPicked', () => {
 describe('$paletteChanged / $shapeChanged / $paddingChanged', () => {
   it('write the corresponding style fields', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const paletteChanged = effects.run($paletteChanged);
-    const shapeChanged = effects.run($shapeChanged);
-    const paddingChanged = effects.run($paddingChanged);
+    const editor = effects.use($editor);
+    const paletteChanged = effects.use($paletteChanged);
+    const shapeChanged = effects.use($shapeChanged);
+    const paddingChanged = effects.use($paddingChanged);
 
     paletteChanged('red');
     shapeChanged('circle');
@@ -104,12 +104,12 @@ describe('$paletteChanged / $shapeChanged / $paddingChanged', () => {
 describe('$editorReset', () => {
   it('restores the canonical defaults and supersedes any pending resolve', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const iconPicked = effects.run($iconPicked);
-    const paletteChanged = effects.run($paletteChanged);
-    const iconResolveStarted = effects.run($iconResolveStarted);
-    const editorReset = effects.run($editorReset);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const iconPicked = effects.use($iconPicked);
+    const paletteChanged = effects.use($paletteChanged);
+    const iconResolveStarted = effects.use($iconResolveStarted);
+    const editorReset = effects.use($editorReset);
 
     iconPicked(sampleIcon);
     paletteChanged('red');
@@ -123,9 +123,9 @@ describe('$editorReset', () => {
 
   it('returns the picker to the default pack so the panel’s pack card matches the blank slate', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const iconPicked = effects.run($iconPicked);
-    const editorReset = effects.run($editorReset);
+    const picker = effects.use($picker);
+    const iconPicked = effects.use($iconPicked);
+    const editorReset = effects.use($editorReset);
 
     iconPicked(otherIcon);
     editorReset();
@@ -138,9 +138,9 @@ describe('$editorReset', () => {
 describe('$urlHydrated', () => {
   it('applies style fields without touching the icon while the param is present', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const iconPicked = effects.run($iconPicked);
-    const urlHydrated = effects.run($urlHydrated);
+    const editor = effects.use($editor);
+    const iconPicked = effects.use($iconPicked);
+    const urlHydrated = effects.use($urlHydrated);
 
     iconPicked(sampleIcon);
     urlHydrated(style, 'mdi:home');
@@ -151,9 +151,9 @@ describe('$urlHydrated', () => {
 
   it('clears the icon when the param is genuinely gone', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const iconPicked = effects.run($iconPicked);
-    const urlHydrated = effects.run($urlHydrated);
+    const editor = effects.use($editor);
+    const iconPicked = effects.use($iconPicked);
+    const urlHydrated = effects.use($urlHydrated);
 
     iconPicked(sampleIcon);
     urlHydrated(style, undefined);
@@ -164,10 +164,10 @@ describe('$urlHydrated', () => {
 
   it('leaves the icon alone when the absent param is a mirror echo of a pending resolve', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const iconPicked = effects.run($iconPicked);
-    const iconResolveStarted = effects.run($iconResolveStarted);
-    const urlHydrated = effects.run($urlHydrated);
+    const editor = effects.use($editor);
+    const iconPicked = effects.use($iconPicked);
+    const iconResolveStarted = effects.use($iconResolveStarted);
+    const urlHydrated = effects.use($urlHydrated);
 
     iconPicked(sampleIcon);
     iconResolveStarted(REQUEST_ID);
@@ -179,9 +179,9 @@ describe('$urlHydrated', () => {
 
   it('leaves the icon alone when the param is unparseable', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const iconPicked = effects.run($iconPicked);
-    const urlHydrated = effects.run($urlHydrated);
+    const editor = effects.use($editor);
+    const iconPicked = effects.use($iconPicked);
+    const urlHydrated = effects.use($urlHydrated);
 
     iconPicked(sampleIcon);
     urlHydrated(style, ':broken');
@@ -194,10 +194,10 @@ describe('$urlHydrated', () => {
 describe('$pickerOpened / $pickerClosed', () => {
   it('swaps the rail to the icon browser on a given view, and back', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const rail = effects.run($rail);
-    const pickerOpened = effects.run($pickerOpened);
-    const pickerClosed = effects.run($pickerClosed);
+    const picker = effects.use($picker);
+    const rail = effects.use($rail);
+    const pickerOpened = effects.use($pickerOpened);
+    const pickerClosed = effects.use($pickerClosed);
 
     pickerOpened('packs');
     flush();
@@ -213,12 +213,12 @@ describe('$pickerOpened / $pickerClosed', () => {
 describe('$packChosen', () => {
   it('swaps the pack, closes the picker, and strands the old icon', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const picker = effects.run($picker);
-    const rail = effects.run($rail);
-    const iconPicked = effects.run($iconPicked);
-    const pickerOpened = effects.run($pickerOpened);
-    const packChosen = effects.run($packChosen);
+    const editor = effects.use($editor);
+    const picker = effects.use($picker);
+    const rail = effects.use($rail);
+    const iconPicked = effects.use($iconPicked);
+    const pickerOpened = effects.use($pickerOpened);
+    const packChosen = effects.use($packChosen);
 
     iconPicked(sampleIcon);
     pickerOpened('packs');
@@ -232,9 +232,9 @@ describe('$packChosen', () => {
 
   it('keeps the icon when the chosen pack is the one it already belongs to', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const iconPicked = effects.run($iconPicked);
-    const packChosen = effects.run($packChosen);
+    const editor = effects.use($editor);
+    const iconPicked = effects.use($iconPicked);
+    const packChosen = effects.use($packChosen);
 
     iconPicked(sampleIcon);
     packChosen('mdi');
@@ -247,11 +247,11 @@ describe('$packChosen', () => {
 describe('$iconResolveStarted / $iconResolved', () => {
   it('counts the resolve in flight, then lands its icon in the editor and the picker', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const picker = effects.run($picker);
-    const iconResolveStarted = effects.run($iconResolveStarted);
-    const iconResolved = effects.run($iconResolved);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const picker = effects.use($picker);
+    const iconResolveStarted = effects.use($iconResolveStarted);
+    const iconResolved = effects.use($iconResolved);
 
     iconResolveStarted(REQUEST_ID);
     flush();
@@ -266,11 +266,11 @@ describe('$iconResolveStarted / $iconResolved', () => {
 
   it('treats a missing icon as a no-op write but still unwinds pending', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const iconPicked = effects.run($iconPicked);
-    const iconResolveStarted = effects.run($iconResolveStarted);
-    const iconResolved = effects.run($iconResolved);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const iconPicked = effects.use($iconPicked);
+    const iconResolveStarted = effects.use($iconResolveStarted);
+    const iconResolved = effects.use($iconResolved);
 
     iconPicked(sampleIcon);
     iconResolveStarted(REQUEST_ID);
@@ -283,11 +283,11 @@ describe('$iconResolveStarted / $iconResolved', () => {
 
   it('discards a resolve something newer superseded, without going negative', async () => {
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const iconResolveStarted = effects.run($iconResolveStarted);
-    const iconPicked = effects.run($iconPicked);
-    const iconResolved = effects.run($iconResolved);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const iconResolveStarted = effects.use($iconResolveStarted);
+    const iconPicked = effects.use($iconPicked);
+    const iconResolved = effects.use($iconResolved);
 
     iconResolveStarted(REQUEST_ID);
     iconPicked(sampleIcon);

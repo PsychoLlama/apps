@@ -6,13 +6,13 @@ describe('$removal', () => {
   it('starts with nothing asked', async () => {
     await using effects = createTestController();
 
-    expect(effects.run($removal)()).toBeNull();
+    expect(effects.use($removal)()).toBeNull();
   });
 
   it('holds the device asked about until the question is put away', async () => {
     await using effects = createTestController();
-    const removal = effects.run($removal);
-    const removalAsked = effects.run($removalAsked);
+    const removal = effects.use($removal);
+    const removalAsked = effects.use($removalAsked);
 
     removalAsked('phone');
     flush();

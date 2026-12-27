@@ -18,7 +18,7 @@ describe('gather', () => {
     const $socket = task(() => 'socket');
     const $user = task(() => ({ id: 'a' }));
 
-    expect(effects.run(gather([$socket, $user]))).toEqual([
+    expect(effects.use(gather([$socket, $user]))).toEqual([
       'socket',
       { id: 'a' },
     ]);
@@ -30,7 +30,7 @@ describe('gather', () => {
     const $square = task((input: number) => input ** 2);
     const $both = seq([constant(5), gather([$double, $square])]);
 
-    expect(effects.run($both)).toEqual([10, 25]);
+    expect(effects.use($both)).toEqual([10, 25]);
   });
 
   it('starts every branch before any has finished', async () => {
@@ -46,7 +46,7 @@ describe('gather', () => {
       return 'user';
     });
 
-    const both = effects.run(gather([$socket, $user]));
+    const both = effects.use(gather([$socket, $user]));
     expect(order).toEqual(['socket', 'user']);
 
     opened.resolve('socket');
@@ -61,7 +61,7 @@ describe('gather', () => {
       ([socket, user]: [string, string]) => `${socket}/${user}`,
     );
 
-    expect(effects.run(seq([gather([$socket, $user]), $subscribe]))).toBe(
+    expect(effects.use(seq([gather([$socket, $user]), $subscribe]))).toBe(
       'socket/user',
     );
   });
@@ -72,8 +72,8 @@ describe('gather', () => {
       const $socket = task(() => 'socket');
       const $user = task(() => 'user');
 
-      const first = effects.run(gather([$socket, $user]));
-      const second = effects.run(gather([$socket, $user]));
+      const first = effects.use(gather([$socket, $user]));
+      const second = effects.use(gather([$socket, $user]));
 
       expect(second).toBe(first);
     });
@@ -83,10 +83,10 @@ describe('gather', () => {
       const $socket = task(() => 'socket');
       const $user = task(() => 'user');
 
-      const both = effects.run(gather([$socket, $user]));
+      const both = effects.use(gather([$socket, $user]));
 
-      expect(effects.run(gather([$user, $socket]))).not.toBe(both);
-      expect(effects.run(gather([$socket]))).not.toBe(both);
+      expect(effects.use(gather([$user, $socket]))).not.toBe(both);
+      expect(effects.use(gather([$socket]))).not.toBe(both);
     });
 
     it('is identified by the nodes its branches reach', () => {
@@ -94,8 +94,8 @@ describe('gather', () => {
       const $socket = task(() => 'socket');
       const $nested = gather([$socket, constant('user')]);
 
-      const first = effects.run(gather([$nested, constant(1)]));
-      const second = effects.run(
+      const first = effects.use(gather([$nested, constant(1)]));
+      const second = effects.use(
         gather([gather([$socket, constant('user')]), constant(1)]),
       );
 
@@ -108,9 +108,9 @@ describe('gather', () => {
       const $square = task((input: number) => input ** 2);
       const $both = gather([$double, $square]);
 
-      const five = effects.run(seq([constant(5), $both]));
-      const fiveAgain = effects.run(seq([constant(5), $both]));
-      const six = effects.run(seq([constant(6), $both]));
+      const five = effects.use(seq([constant(5), $both]));
+      const fiveAgain = effects.use(seq([constant(5), $both]));
+      const six = effects.use(seq([constant(6), $both]));
 
       expect(fiveAgain).toBe(five);
       expect(six).toEqual([12, 36]);
@@ -123,8 +123,8 @@ describe('gather', () => {
       const $user = task(() => 'user');
       const $subscribe = task(subscribe);
 
-      effects.run(seq([gather([$socket, $user]), $subscribe]));
-      effects.run(seq([gather([$socket, $user]), $subscribe]));
+      effects.use(seq([gather([$socket, $user]), $subscribe]));
+      effects.use(seq([gather([$socket, $user]), $subscribe]));
 
       expect(subscribe).toHaveBeenCalledTimes(1);
     });
@@ -134,9 +134,9 @@ describe('gather', () => {
       const connect = vi.fn(() => ({}));
       const $socket = task(connect);
 
-      const [socket] = effects.run(gather([$socket, constant('user')]));
+      const [socket] = effects.use(gather([$socket, constant('user')]));
 
-      expect(effects.run($socket)).toBe(socket);
+      expect(effects.use($socket)).toBe(socket);
       expect(connect).toHaveBeenCalledTimes(1);
     });
   });
@@ -150,7 +150,7 @@ describe('gather', () => {
       const $worker = task(() => withTeardown('worker', stopWorker));
       const $both = gather([$socket, $worker]);
 
-      effects.run($both);
+      effects.use($both);
       await effects.release($both);
 
       expect(closeSocket).toHaveBeenCalledTimes(1);
@@ -172,7 +172,7 @@ describe('gather', () => {
       );
       const $both = gather([$socket, $worker]);
 
-      await effects.run($both);
+      await effects.use($both);
       const released = effects.release($both).then(() => order.push('done'));
       await Promise.resolve();
       expect(order).toEqual(['worker']);
@@ -197,7 +197,7 @@ describe('gather', () => {
       );
       const $chat = seq([gather([$socket, $user]), $subscribe]);
 
-      effects.run($chat);
+      effects.use($chat);
       await effects.release($chat);
 
       expect(order[0]).toBe('subscription');
@@ -230,7 +230,7 @@ describe('gather', () => {
         throw error;
       });
 
-      expect(() => effects.run(gather([constant('user'), $socket]))).toThrow(
+      expect(() => effects.use(gather([constant('user'), $socket]))).toThrow(
         error,
       );
     });
@@ -241,7 +241,7 @@ describe('gather', () => {
       const $socket = task((): Promise<string> => Promise.reject(error));
       const $never = task(() => new Promise<string>(() => {}));
 
-      await expect(effects.run(gather([$never, $socket]))).rejects.toBe(error);
+      await expect(effects.use(gather([$never, $socket]))).rejects.toBe(error);
     });
 
     it('still tears down the branches that were produced', async () => {
@@ -253,7 +253,7 @@ describe('gather', () => {
       });
       const $both = gather([$socket, $worker]);
 
-      expect(() => effects.run($both)).toThrow('refused');
+      expect(() => effects.use($both)).toThrow('refused');
       await effects.release($both);
 
       expect(close).toHaveBeenCalledTimes(1);
@@ -269,7 +269,7 @@ describe('gather', () => {
         task(() => withTeardown('worker', fail)),
       ]);
 
-      effects.run($both);
+      effects.use($both);
       const released = effects.release($both);
 
       await expect(released).rejects.toBeInstanceOf(AggregateError);
@@ -286,7 +286,7 @@ describe('gather', () => {
       const $both = gather([task(() => 'socket'), task(() => 1)]);
 
       expectTypeOf($both).toExtend<Plan<void, [string, number], 'sync'>>();
-      expectTypeOf(effects.run($both)).toEqualTypeOf<[string, number]>();
+      expectTypeOf(effects.use($both)).toEqualTypeOf<[string, number]>();
     });
 
     it('takes an input every branch accepts', () => {
@@ -313,7 +313,7 @@ describe('gather', () => {
       const effects = createTestController();
       const $both = gather([task(() => 'socket'), task(async () => 1)]);
 
-      expectTypeOf(effects.run($both)).toEqualTypeOf<
+      expectTypeOf(effects.use($both)).toEqualTypeOf<
         Promise<[string, number]>
       >();
     });

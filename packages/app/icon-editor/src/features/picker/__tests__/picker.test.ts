@@ -71,9 +71,9 @@ const pickerState = (overrides: Partial<PickerState> = {}): PickerState => ({
 describe('$searchChanged', () => {
   it('snaps the page index back to 0 so results aren’t hidden behind a stale page', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const pageChanged = effects.run($pageChanged);
-    const searchChanged = effects.run($searchChanged);
+    const picker = effects.use($picker);
+    const pageChanged = effects.use($pageChanged);
+    const searchChanged = effects.use($searchChanged);
 
     pageChanged(4);
     searchChanged('arrow');
@@ -86,11 +86,11 @@ describe('$searchChanged', () => {
 describe('$pickerViewChanged / $packSearchChanged / $pageChanged / $packsLoaded', () => {
   it('write the corresponding fields', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const pickerViewChanged = effects.run($pickerViewChanged);
-    const packSearchChanged = effects.run($packSearchChanged);
-    const pageChanged = effects.run($pageChanged);
-    const packsLoaded = effects.run($packsLoaded);
+    const picker = effects.use($picker);
+    const pickerViewChanged = effects.use($pickerViewChanged);
+    const packSearchChanged = effects.use($packSearchChanged);
+    const pageChanged = effects.use($pageChanged);
+    const packsLoaded = effects.use($packsLoaded);
     const packs = [pack('mdi')];
 
     pickerViewChanged('pack-info');
@@ -111,9 +111,9 @@ describe('$pickerViewChanged / $packSearchChanged / $pageChanged / $packsLoaded'
 describe('$pageIngested', () => {
   it('bulk-inserts a chunk and bumps the version exactly once', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const cache = effects.run($packCache);
-    const pageIngested = effects.run($pageIngested);
+    const picker = effects.use($picker);
+    const cache = effects.use($packCache);
+    const pageIngested = effects.use($pageIngested);
 
     pageIngested(pageResult('mdi', [entry('home'), entry('cog')]));
 
@@ -124,9 +124,9 @@ describe('$pageIngested', () => {
 
   it('preserves reference identity for entries already cached — a fresh object would re-bind the tile’s innerHTML and restart its CSS animations', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const cache = effects.run($packCache);
-    const pageIngested = effects.run($pageIngested);
+    const picker = effects.use($picker);
+    const cache = effects.use($packCache);
+    const pageIngested = effects.use($pageIngested);
     const original = entry('home');
 
     pageIngested(pageResult('mdi', [original]));

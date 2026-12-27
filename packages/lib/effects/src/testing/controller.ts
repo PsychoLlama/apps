@@ -24,8 +24,8 @@ export interface HolderState {
   readonly graph: Graph;
 
   /**
-   * The node held for each plan that was run. One hold for each plan,
-   * however many times it is run.
+   * The node held for each plan in use. One hold for each plan,
+   * however many times it is used.
    */
   readonly held: Map<AnyPlan, Node>;
 }
@@ -83,7 +83,7 @@ const deliver = <Subject extends Plan<void, unknown>>(
  * plan returns its value, or throws if it failed. An `async` plan returns
  * a promise, even when it has already settled.
  */
-export const run = <Subject extends Plan<void, unknown>>(
+export const use = <Subject extends Plan<void, unknown>>(
   state: HolderState,
   plan: Subject,
 ): Delivered<ValueOf<Subject>, ModeOf<Subject>> => {
@@ -130,7 +130,7 @@ const raise = (failures: readonly TeardownError[]): void => {
   if (first) throw first;
 };
 
-/** Give up the hold on a plan that was run. */
+/** Give up the hold on a plan that was used. */
 const drop = (
   state: HolderState,
   plan: AnyPlan,
@@ -144,7 +144,7 @@ const drop = (
 };
 
 /**
- * Release the hold on a plan that was run, and wait for any teardown.
+ * Release the hold on a plan that was used, and wait for any teardown.
  * Rejects if a teardown failed.
  */
 export const releasePlan = async (
@@ -162,7 +162,7 @@ export const createScope = (state: TestState): TestScope => {
   state.scopes.add(scope);
 
   return {
-    run: (plan) => run(scope, plan),
+    use: (plan) => use(scope, plan),
     release: (plan) => releasePlan(scope, plan),
     [Symbol.asyncDispose]: () => endScope(state, scope),
   };
@@ -237,12 +237,12 @@ export interface TestScope extends AsyncDisposable {
    *
    * The plan stays held until it is released or its holder is disposed.
    */
-  run<Subject extends Plan<void, unknown>>(
+  use<Subject extends Plan<void, unknown>>(
     plan: Subject,
   ): Delivered<ValueOf<Subject>, ModeOf<Subject>>;
 
   /**
-   * Release the hold on a plan that was run. Resolves once anything torn
+   * Release the hold on a plan that was used. Resolves once anything torn
    * down as a result has finished, and rejects with a `TeardownError` if
    * a teardown failed.
    */
@@ -265,7 +265,7 @@ export interface TestController extends TestScope {
    * or a task that fails. Everything that depends on the plan gets the
    * stand-in instead, and the plan's own work never runs.
    *
-   * Applies to requests made afterwards, so replace before running.
+   * Applies to requests made afterwards, so replace before using.
    */
   replace<Subject extends AnyPlan>(
     plan: Subject,
@@ -297,7 +297,7 @@ export const createTestController = (): TestController => {
   };
 
   return {
-    run: (plan) => run(state, plan),
+    use: (plan) => use(state, plan),
     release: (plan) => releasePlan(state, plan),
     createScope: () => createScope(state),
     replace: (plan, standIn) => replace(state, plan, standIn),

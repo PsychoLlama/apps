@@ -26,7 +26,7 @@ const item = (id: string, body: string): Item => ({
 describe('$feed', () => {
   it('starts out looking at nothing', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
+    const feed = effects.use($feed);
 
     expect(feed).toEqual({
       groupId: null,
@@ -40,8 +40,8 @@ describe('$feed', () => {
 describe('$groupViewed', () => {
   it('turns to a group, unanswered', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
 
     groupViewed(GROUP);
 
@@ -56,10 +56,10 @@ describe('$groupViewed', () => {
 
   it('empties the feed when the group changes', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
-    effects.run($followFeed);
-    const feedChanged = effects.run($feedChanged);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
+    effects.use($followFeed);
+    const feedChanged = effects.use($feedChanged);
 
     groupViewed(GROUP);
     feedChanged(GROUP, [item('1', 'hello')]);
@@ -76,10 +76,10 @@ describe('$groupViewed', () => {
 
   it('keeps the feed when asked for the group it already shows', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
-    effects.run($followFeed);
-    const feedChanged = effects.run($feedChanged);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
+    effects.use($followFeed);
+    const feedChanged = effects.use($feedChanged);
 
     groupViewed(GROUP);
     feedChanged(GROUP, [item('1', 'hello')]);
@@ -94,10 +94,10 @@ describe('$groupViewed', () => {
 describe('$followFeed, on new items', () => {
   it('replaces the items of the group on screen', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
-    effects.run($followFeed);
-    const feedChanged = effects.run($feedChanged);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
+    effects.use($followFeed);
+    const feedChanged = effects.use($feedChanged);
 
     groupViewed(GROUP);
     feedChanged(GROUP, [item('1', 'first')]);
@@ -110,10 +110,10 @@ describe('$followFeed, on new items', () => {
 
   it('ignores an answer for a group the page has left', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
-    effects.run($followFeed);
-    const feedChanged = effects.run($feedChanged);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
+    effects.use($followFeed);
+    const feedChanged = effects.use($feedChanged);
 
     groupViewed(OTHER);
     feedChanged(GROUP, [item('1', 'stale')]);
@@ -172,10 +172,10 @@ describe('$followFeed, on new members', () => {
 
   it('replaces the devices of the group on screen', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
-    effects.run($followFeed);
-    const membersChanged = effects.run($membersChanged);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
+    effects.use($followFeed);
+    const membersChanged = effects.use($membersChanged);
 
     groupViewed(GROUP);
     membersChanged(GROUP, [laptop]);
@@ -186,10 +186,10 @@ describe('$followFeed, on new members', () => {
 
   it('ignores an answer for a group the page has left', async () => {
     await using effects = createTestController();
-    const feed = effects.run($feed);
-    const groupViewed = effects.run($groupViewed);
-    effects.run($followFeed);
-    const membersChanged = effects.run($membersChanged);
+    const feed = effects.use($feed);
+    const groupViewed = effects.use($groupViewed);
+    effects.use($followFeed);
+    const membersChanged = effects.use($membersChanged);
 
     groupViewed(GROUP);
     membersChanged(GROUP, [laptop]);

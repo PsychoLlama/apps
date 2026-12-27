@@ -19,9 +19,9 @@ describe('reactive', () => {
     const produce = vi.fn(() => reactive(() => count));
     const $counter = task(produce);
 
-    effects.run($counter);
+    effects.use($counter);
     count = 2;
-    effects.run($counter);
+    effects.use($counter);
 
     expect(produce).toHaveBeenCalledTimes(1);
   });
@@ -37,7 +37,7 @@ describe('reactive', () => {
 
     {
       await using effects = createTestController();
-      const counter = effects.run($counter);
+      const counter = effects.use($counter);
       expect(counter()).toBe(1);
     }
 
@@ -54,7 +54,7 @@ describe('reactive', () => {
         task((counter: () => number) => () => `count is ${counter()}`),
       ]);
 
-      const describeCount = effects.run($describe);
+      const describeCount = effects.use($describe);
       count = 5;
 
       expect(describeCount()).toBe('count is 5');
@@ -69,7 +69,7 @@ describe('reactive', () => {
         task((counter: () => number) => reactive(() => counter() * 2)),
       ]);
 
-      const doubled = effects.run($doubled);
+      const doubled = effects.use($doubled);
       count = 5;
 
       expect(doubled()).toBe(10);
@@ -81,10 +81,10 @@ describe('reactive', () => {
       const double = vi.fn((counter: () => number) => counter() * 2);
       const $doubled = seq([task(() => reactive(() => count)), task(double)]);
 
-      expect(effects.run($doubled)).toBe(2);
+      expect(effects.use($doubled)).toBe(2);
 
       count = 5;
-      expect(effects.run($doubled)).toBe(2);
+      expect(effects.use($doubled)).toBe(2);
       expect(double).toHaveBeenCalledTimes(1);
     });
 
@@ -94,7 +94,7 @@ describe('reactive', () => {
       const $counter = task(() => reactive(() => count));
       const $both = gather([$counter, task(() => 'beside')]);
 
-      const [counter, beside] = effects.run($both);
+      const [counter, beside] = effects.use($both);
       count = 5;
 
       expect(counter()).toBe(5);
@@ -106,7 +106,7 @@ describe('reactive', () => {
       const $counter = task(() => reactive(() => 1));
       const $both = gather([$counter, task(() => Promise.resolve('beside'))]);
 
-      const [counter] = await effects.run($both);
+      const [counter] = await effects.use($both);
 
       expect(counter()).toBe(1);
     });
@@ -130,7 +130,7 @@ describe('reactive', () => {
       let count = 1;
       const $counter = task(() => reactive(() => count));
 
-      const counter = effects.run($counter);
+      const counter = effects.use($counter);
       count = 2;
 
       expect(counter()).toBe(2);
@@ -140,17 +140,17 @@ describe('reactive', () => {
       await using effects = createTestController();
       const $counter = task(() => Promise.resolve(reactive(() => 1)));
 
-      const counter = await effects.run($counter);
+      const counter = await effects.use($counter);
 
       expect(counter()).toBe(1);
     });
 
     describe('types', () => {
       it('gives an accessor of the value inside a reactive one', () => {
-        const run = (effects: ReturnType<typeof createTestController>) =>
-          effects.run(task(() => reactive(() => 1)));
+        const use = (effects: ReturnType<typeof createTestController>) =>
+          effects.use(task(() => reactive(() => 1)));
 
-        expectTypeOf(run).returns.toEqualTypeOf<() => number>();
+        expectTypeOf(use).returns.toEqualTypeOf<() => number>();
       });
     });
   });
@@ -163,7 +163,7 @@ describe('reactive', () => {
         task(() => reactive(count)),
         task((counter: () => number) => counter() * 2),
       ]);
-      const asked = vi.fn(() => effects.run($doubled));
+      const asked = vi.fn(() => effects.use($doubled));
 
       const dispose = createRoot((disposeRoot) => {
         createRenderEffect(asked, () => {});

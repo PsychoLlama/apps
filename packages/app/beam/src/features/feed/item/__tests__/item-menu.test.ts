@@ -6,13 +6,13 @@ describe('$itemMenu', () => {
   it('starts with no menu open', async () => {
     await using effects = createTestController();
 
-    expect(effects.run($itemMenu)()).toBeNull();
+    expect(effects.use($itemMenu)()).toBeNull();
   });
 
   it('holds the item whose menu opened until it closes', async () => {
     await using effects = createTestController();
-    const itemMenu = effects.run($itemMenu);
-    const toggled = effects.run($itemMenuToggled);
+    const itemMenu = effects.use($itemMenu);
+    const toggled = effects.use($itemMenuToggled);
 
     toggled('note', true);
     flush();
@@ -25,8 +25,8 @@ describe('$itemMenu', () => {
 
   it('ignores a close from a menu that is no longer the open one', async () => {
     await using effects = createTestController();
-    const itemMenu = effects.run($itemMenu);
-    const toggled = effects.run($itemMenuToggled);
+    const itemMenu = effects.use($itemMenu);
+    const toggled = effects.use($itemMenuToggled);
 
     toggled('note', true);
     flush();

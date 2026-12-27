@@ -17,7 +17,7 @@ const RELAY = 'https://relay.example/';
 describe('$device', () => {
   it('starts out opening, with no identity and no relay', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
+    const device = effects.use($device);
 
     expect(device).toEqual({
       status: 'opening',
@@ -31,8 +31,8 @@ describe('$device', () => {
 describe('$deviceOpened', () => {
   it('records the identity the device opened under', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
-    const opened = effects.run($deviceOpened);
+    const device = effects.use($device);
+    const opened = effects.use($deviceOpened);
 
     opened(ID);
 
@@ -42,9 +42,9 @@ describe('$deviceOpened', () => {
 
   it('takes over from a wait on another tab', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
-    const heldElsewhere = effects.run($deviceHeldElsewhere);
-    const opened = effects.run($deviceOpened);
+    const device = effects.use($device);
+    const heldElsewhere = effects.use($deviceHeldElsewhere);
+    const opened = effects.use($deviceOpened);
 
     heldElsewhere();
     flush();
@@ -59,10 +59,10 @@ describe('$deviceOpened', () => {
 describe('$deviceFailed', () => {
   it('fails the device and forgets the relay', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
-    const opened = effects.run($deviceOpened);
-    const relayChanged = effects.run($relayChanged);
-    const failed = effects.run($deviceFailed);
+    const device = effects.use($device);
+    const opened = effects.use($deviceOpened);
+    const relayChanged = effects.use($relayChanged);
+    const failed = effects.use($deviceFailed);
 
     opened(ID);
     relayChanged(RELAY);
@@ -76,9 +76,9 @@ describe('$deviceFailed', () => {
 describe('connectionOf', () => {
   it('is connecting until a relay carries the open device', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
-    const opened = effects.run($deviceOpened);
-    const relayChanged = effects.run($relayChanged);
+    const device = effects.use($device);
+    const opened = effects.use($deviceOpened);
+    const relayChanged = effects.use($relayChanged);
 
     expect(connectionOf(device)).toBe('connecting');
 
@@ -95,9 +95,9 @@ describe('connectionOf', () => {
 
   it('is offline once a relay it had is gone, and online when one is back', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
-    const opened = effects.run($deviceOpened);
-    const relayChanged = effects.run($relayChanged);
+    const device = effects.use($device);
+    const opened = effects.use($deviceOpened);
+    const relayChanged = effects.use($relayChanged);
 
     opened(ID);
     relayChanged(RELAY);
@@ -112,9 +112,9 @@ describe('connectionOf', () => {
 
   it('has nothing to say for a device this tab does not have', async () => {
     await using effects = createTestController();
-    const device = effects.run($device);
-    const heldElsewhere = effects.run($deviceHeldElsewhere);
-    const failed = effects.run($deviceFailed);
+    const device = effects.use($device);
+    const heldElsewhere = effects.use($deviceHeldElsewhere);
+    const failed = effects.use($deviceFailed);
 
     heldElsewhere();
     flush();

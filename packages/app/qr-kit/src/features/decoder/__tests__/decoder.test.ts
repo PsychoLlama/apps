@@ -23,7 +23,7 @@ describe('$decoder', () => {
   it('yields the live connection', async () => {
     await using effects = createTestController();
 
-    await expect(effects.run($decoder)).resolves.toBe(connection);
+    await expect(effects.use($decoder)).resolves.toBe(connection);
   });
 
   it('terminates the worker on release', async () => {
@@ -31,7 +31,7 @@ describe('$decoder', () => {
 
     {
       await using scope = effects.createScope();
-      await scope.run($decoder);
+      await scope.use($decoder);
       expect(terminateDecoder).not.toHaveBeenCalled();
     }
 

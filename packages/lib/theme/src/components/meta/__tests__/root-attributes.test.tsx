@@ -66,9 +66,9 @@ describe('RootAttributes', () => {
   it('follows changes made here', async () => {
     await using effects = createTestController();
     const { unmount } = await renderRoot(effects);
-    const setTheme = effects.run($setTheme);
-    const setAppearance = effects.run($setAppearance);
-    const setMotion = effects.run($setMotion);
+    const setTheme = effects.use($setTheme);
+    const setAppearance = effects.use($setAppearance);
+    const setMotion = effects.use($setMotion);
 
     setTheme('jade');
     setAppearance('dark');

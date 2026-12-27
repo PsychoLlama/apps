@@ -19,7 +19,7 @@ describe('sequence', () => {
     const $label = task((input: number) => `total: ${input}`);
     const $total = seq([constant(5), $double, $label]);
 
-    expect(effects.run($total)).toBe('total: 10');
+    expect(effects.use($total)).toBe('total: 10');
   });
 
   it('produces each step before the next begins', async () => {
@@ -29,7 +29,7 @@ describe('sequence', () => {
     const $channel = task(() => void order.push('channel'));
     const $room = task(() => void order.push('room'));
 
-    await effects.run(seq([$socket, $channel, $room]));
+    await effects.use(seq([$socket, $channel, $room]));
 
     expect(order).toEqual(['socket', 'channel', 'room']);
   });
@@ -39,7 +39,7 @@ describe('sequence', () => {
     const $double = task((input: number) => input * 2);
     const $quadruple = seq([$double, $double]);
 
-    expect(effects.run(seq([constant(5), $quadruple]))).toBe(20);
+    expect(effects.use(seq([constant(5), $quadruple]))).toBe(20);
   });
 
   describe('identity', () => {
@@ -48,8 +48,8 @@ describe('sequence', () => {
       const load = vi.fn((id: string) => ({ id }));
       const $user = task(load);
 
-      const first = effects.run(seq([constant('a'), $user]));
-      const second = effects.run(seq([constant('a'), $user]));
+      const first = effects.use(seq([constant('a'), $user]));
+      const second = effects.use(seq([constant('a'), $user]));
 
       expect(second).toBe(first);
       expect(load).toHaveBeenCalledTimes(1);
@@ -60,8 +60,8 @@ describe('sequence', () => {
       const load = vi.fn((id: string) => ({ id }));
       const $user = task(load);
 
-      const first = effects.run(seq([constant('a'), $user]));
-      const second = effects.run(seq([constant('b'), $user]));
+      const first = effects.use(seq([constant('a'), $user]));
+      const second = effects.use(seq([constant('b'), $user]));
 
       expect(first).toEqual({ id: 'a' });
       expect(second).toEqual({ id: 'b' });
@@ -73,8 +73,8 @@ describe('sequence', () => {
       const load = vi.fn((options: { id: string }) => options.id);
       const $user = task(load);
 
-      effects.run(seq([constant({ id: 'a' }), $user]));
-      effects.run(seq([constant({ id: 'a' }), $user]));
+      effects.use(seq([constant({ id: 'a' }), $user]));
+      effects.use(seq([constant({ id: 'a' }), $user]));
 
       expect(load).toHaveBeenCalledTimes(2);
     });
@@ -87,8 +87,8 @@ describe('sequence', () => {
       const $socket = task(() => socket);
       const $socketLater = task(async () => socket);
 
-      const first = effects.run(seq([$socket, $subscribe]));
-      const second = await effects.run(seq([$socketLater, $subscribe]));
+      const first = effects.use(seq([$socket, $subscribe]));
+      const second = await effects.use(seq([$socketLater, $subscribe]));
 
       expect(second).toBe(first);
       expect(subscribe).toHaveBeenCalledTimes(1);
@@ -101,7 +101,7 @@ describe('sequence', () => {
       const $socket = task(connect);
       const $chat = seq([$socket, task((socket: object) => socket)]);
 
-      expect(effects.run($chat)).toBe(effects.run($socket));
+      expect(effects.use($chat)).toBe(effects.use($socket));
       expect(connect).toHaveBeenCalledTimes(1);
 
       await effects.release($chat);
@@ -118,8 +118,8 @@ describe('sequence', () => {
       const $chat = seq([$socket, task((socket: object) => socket)]);
       const $presence = seq([$socket, task((socket: object) => socket)]);
 
-      const chat = effects.run($chat);
-      const presence = effects.run($presence);
+      const chat = effects.use($chat);
+      const presence = effects.use($presence);
 
       expect(await presence).toBe(await chat);
       expect(connect).toHaveBeenCalledTimes(1);
@@ -135,7 +135,7 @@ describe('sequence', () => {
       const $later = task(async () => void order.push('later'));
       const $after = task(() => void order.push('after'));
 
-      void effects.run(seq([$first, $second, $later, $after]));
+      void effects.use(seq([$first, $second, $later, $after]));
 
       expect(order).toEqual(['first', 'second', 'later']);
     });
@@ -144,9 +144,9 @@ describe('sequence', () => {
       const effects = createTestController();
       const $five = task(async () => 5);
       const $double = task((input: number) => input * 2);
-      await effects.run($five);
+      await effects.use($five);
 
-      const ten = effects.run(seq([$five, $double]));
+      const ten = effects.use(seq([$five, $double]));
 
       expect(ten).toBeInstanceOf(Promise);
       await expect(ten).resolves.toBe(10);
@@ -165,7 +165,7 @@ describe('sequence', () => {
       );
       const $chat = seq([$socket, $channel]);
 
-      expect(effects.run($chat)).toBe('socket/chat');
+      expect(effects.use($chat)).toBe('socket/chat');
       await effects.release($chat);
 
       expect(order).toEqual(['channel', 'socket']);
@@ -187,7 +187,7 @@ describe('sequence', () => {
       );
       const $chat = seq([$socket, $channel]);
 
-      await effects.run($chat);
+      await effects.use($chat);
       const released = effects.release($chat);
       await Promise.resolve();
       expect(order).toEqual(['channel closing']);
@@ -217,8 +217,8 @@ describe('sequence', () => {
         ),
       ]);
 
-      effects.run($chat);
-      effects.run($presence);
+      effects.use($chat);
+      effects.use($presence);
       await effects.release($chat);
       expect(order).toEqual(['chat']);
 
@@ -236,7 +236,7 @@ describe('sequence', () => {
       );
       const $chat = seq([$socket, task(subscribe)]);
 
-      const chat = effects.run($chat);
+      const chat = effects.use($chat);
       const released = effects.release($chat);
       opened.resolve('socket');
       await released;
@@ -272,7 +272,7 @@ describe('sequence', () => {
         throw error;
       });
 
-      expect(() => effects.run(seq([$socket, task(subscribe)]))).toThrow(error);
+      expect(() => effects.use(seq([$socket, task(subscribe)]))).toThrow(error);
       expect(subscribe).not.toHaveBeenCalled();
     });
 
@@ -282,7 +282,7 @@ describe('sequence', () => {
       const subscribe = vi.fn((socket: string) => socket);
       const $socket = task((): Promise<string> => Promise.reject(error));
 
-      await expect(effects.run(seq([$socket, task(subscribe)]))).rejects.toBe(
+      await expect(effects.use(seq([$socket, task(subscribe)]))).rejects.toBe(
         error,
       );
       expect(subscribe).not.toHaveBeenCalled();
@@ -296,8 +296,8 @@ describe('sequence', () => {
       const $chat = seq([$socket, task((socket: string) => socket)]);
       const $presence = seq([$socket, task((socket: string) => socket)]);
 
-      await expect(effects.run($chat)).rejects.toBe(error);
-      await expect(effects.run($presence)).rejects.toBe(error);
+      await expect(effects.use($chat)).rejects.toBe(error);
+      await expect(effects.use($presence)).rejects.toBe(error);
       expect(connect).toHaveBeenCalledTimes(1);
     });
 
@@ -310,7 +310,7 @@ describe('sequence', () => {
       });
       const $chat = seq([$socket, $subscribe]);
 
-      expect(() => effects.run($chat)).toThrow('no channel on socket');
+      expect(() => effects.use($chat)).toThrow('no channel on socket');
       await effects.release($chat);
 
       expect(close).toHaveBeenCalledExactlyOnceWith('socket');
@@ -326,8 +326,8 @@ describe('sequence', () => {
       );
       const $chat = seq([$socket, task((socket: string) => socket)]);
       const $presence = seq([$socket, task((socket: string) => socket)]);
-      effects.run($chat);
-      effects.run($presence);
+      effects.use($chat);
+      effects.use($presence);
 
       await expect(effects.release($chat)).resolves.toBeUndefined();
       await expect(effects.release($presence)).rejects.toHaveProperty(
@@ -348,7 +348,7 @@ describe('sequence', () => {
       );
       const $chat = seq([$socket, $channel]);
 
-      await effects.run($chat);
+      await effects.use($chat);
       const released = effects.release($chat);
 
       await expect(released).rejects.toBeInstanceOf(TeardownError);
@@ -406,7 +406,7 @@ describe('sequence', () => {
       const $ten = seq([constant(5), $double]);
 
       expectTypeOf($ten).toExtend<Plan<void, number, 'sync'>>();
-      expectTypeOf(effects.run($ten)).toEqualTypeOf<number>();
+      expectTypeOf(effects.use($ten)).toEqualTypeOf<number>();
     });
 
     it('is either when a step may wait and none always does', () => {
@@ -416,7 +416,7 @@ describe('sequence', () => {
       const $chat = seq([$socket, $label]);
 
       expectTypeOf($chat).not.toExtend<Plan<void, string, 'sync'>>();
-      expectTypeOf(effects.run($chat)).toEqualTypeOf<
+      expectTypeOf(effects.use($chat)).toEqualTypeOf<
         string | Promise<string>
       >();
     });
@@ -429,7 +429,7 @@ describe('sequence', () => {
 
       expectTypeOf($ten).toExtend<Plan<void, string, 'async'>>();
       expectTypeOf($ten).not.toExtend<Plan<void, string, 'sync'>>();
-      expectTypeOf(effects.run($ten)).toEqualTypeOf<Promise<string>>();
+      expectTypeOf(effects.use($ten)).toEqualTypeOf<Promise<string>>();
     });
   });
 });

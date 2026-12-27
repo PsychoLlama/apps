@@ -6,13 +6,13 @@ describe('$copied', () => {
   it('starts with nothing copied', async () => {
     await using effects = createTestController();
 
-    expect(effects.run($copied)()).toBeNull();
+    expect(effects.use($copied)()).toBeNull();
   });
 
   it('holds the item that was copied until it is done saying so', async () => {
     await using effects = createTestController();
-    const copied = effects.run($copied);
-    const copyMarked = effects.run($copyMarked);
+    const copied = effects.use($copied);
+    const copyMarked = effects.use($copyMarked);
 
     copyMarked('note', true);
     flush();
@@ -25,8 +25,8 @@ describe('$copied', () => {
 
   it('keeps the latest copy when an earlier one runs out', async () => {
     await using effects = createTestController();
-    const copied = effects.run($copied);
-    const copyMarked = effects.run($copyMarked);
+    const copied = effects.use($copied);
+    const copyMarked = effects.use($copyMarked);
 
     copyMarked('first', true);
     flush();

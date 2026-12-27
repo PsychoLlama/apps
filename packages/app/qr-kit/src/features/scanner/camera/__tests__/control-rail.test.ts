@@ -29,7 +29,7 @@ describe('$railUpright', () => {
     stubMatchMedia(false);
     await using effects = createTestController();
 
-    effects.run($railUpright);
+    effects.use($railUpright);
 
     flush();
     expect(matchMedia).toHaveBeenCalledWith(
@@ -41,7 +41,7 @@ describe('$railUpright', () => {
     stubMatchMedia(true);
     await using effects = createTestController();
 
-    const upright = effects.run($railUpright);
+    const upright = effects.use($railUpright);
 
     flush();
     expect(upright()).toBe(true);
@@ -50,7 +50,7 @@ describe('$railUpright', () => {
   it('follows the device as it turns', async () => {
     const { turn } = stubMatchMedia(false);
     await using effects = createTestController();
-    const upright = effects.run($railUpright);
+    const upright = effects.use($railUpright);
 
     turn(true);
 
@@ -64,7 +64,7 @@ describe('$railUpright', () => {
 
     {
       await using effects = createTestController();
-      effects.run($railUpright);
+      effects.use($railUpright);
     }
 
     flush();

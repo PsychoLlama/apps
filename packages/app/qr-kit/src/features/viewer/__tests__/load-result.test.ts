@@ -27,7 +27,7 @@ beforeEach(() => {
 describe('$loadResult', () => {
   it('attaches what the code carries and its picture', async () => {
     await using effects = createTestController();
-    const load = await effects.run($loadResult);
+    const load = await effects.use($loadResult);
 
     await expect(load({ text: 'hi', format: 'QR_CODE' })).resolves.toEqual({
       text: 'hi',
@@ -39,7 +39,7 @@ describe('$loadResult', () => {
 
   it('draws nothing for another symbology', async () => {
     await using effects = createTestController();
-    const load = await effects.run($loadResult);
+    const load = await effects.use($loadResult);
 
     const result = await load({ text: '9780306406157', format: 'EAN_13' });
 
@@ -50,7 +50,7 @@ describe('$loadResult', () => {
   it('still loads when the code cannot be drawn', async () => {
     vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
     await using effects = createTestController();
-    const load = await effects.run($loadResult);
+    const load = await effects.use($loadResult);
 
     const result = await load({ text: 'hi', format: 'QR_CODE' });
 

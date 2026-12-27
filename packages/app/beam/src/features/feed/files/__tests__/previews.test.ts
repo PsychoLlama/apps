@@ -6,13 +6,13 @@ describe('$previews', () => {
   it('starts with none', async () => {
     await using effects = createTestController();
 
-    expect(effects.run($previews)).toEqual({});
+    expect(effects.use($previews)).toEqual({});
   });
 
   it('holds a picture by the item that carries it', async () => {
     await using effects = createTestController();
-    const previews = effects.run($previews);
-    const loaded = effects.run($previewLoaded);
+    const previews = effects.use($previews);
+    const loaded = effects.use($previewLoaded);
 
     loaded('photo', 'blob:photo');
     flush();
@@ -22,9 +22,9 @@ describe('$previews', () => {
 
   it('lets one go and keeps the rest', async () => {
     await using effects = createTestController();
-    const previews = effects.run($previews);
-    const loaded = effects.run($previewLoaded);
-    const dropped = effects.run($previewDropped);
+    const previews = effects.use($previews);
+    const loaded = effects.use($previewLoaded);
+    const dropped = effects.use($previewDropped);
 
     loaded('photo', 'blob:photo');
     loaded('scan', 'blob:scan');

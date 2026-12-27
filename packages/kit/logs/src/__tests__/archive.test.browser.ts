@@ -43,7 +43,7 @@ describe('$archivedLogs', () => {
     );
     await using effects = createTestController();
 
-    const logs = await effects.run($archivedLogs);
+    const logs = await effects.use($archivedLogs);
 
     expect(logs.map((log) => log.message)).toEqual(['newer', 'older']);
   });
@@ -51,7 +51,7 @@ describe('$archivedLogs', () => {
   it('reads nothing from a fresh origin', async () => {
     await using effects = createTestController();
 
-    const logs = await effects.run($archivedLogs);
+    const logs = await effects.use($archivedLogs);
 
     expect(logs).toEqual([]);
   });

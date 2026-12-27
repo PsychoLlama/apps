@@ -37,7 +37,7 @@ describe('$logFilter', () => {
 
     {
       await using scope = effects.createScope();
-      const logFilter = await scope.run($logFilter);
+      const logFilter = await scope.use($logFilter);
 
       expect(logFilter()).toEqual({ pattern: 'app:*' });
       expect(observeOption).toHaveBeenCalledWith(filter);
@@ -51,7 +51,7 @@ describe('$updateFilter', () => {
   it("overrides the active environment's pattern", async () => {
     await using effects = createTestController();
 
-    const updateFilter = effects.run($updateFilter);
+    const updateFilter = effects.use($updateFilter);
     await updateFilter('app:*');
 
     expect(updateConfig).toHaveBeenCalledWith(filter, {
@@ -64,7 +64,7 @@ describe('$resetFilter', () => {
   it("clears only the active environment's override", async () => {
     await using effects = createTestController();
 
-    const resetFilter = effects.run($resetFilter);
+    const resetFilter = effects.use($resetFilter);
     await resetFilter();
 
     expect(reset).toHaveBeenCalledWith(filter, [environment]);

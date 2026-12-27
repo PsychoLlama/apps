@@ -19,9 +19,9 @@ describe('$packIndex', () => {
   it('lands the catalog in the picker', async () => {
     serveAssets();
     await using effects = createTestController();
-    const picker = effects.run($picker);
+    const picker = effects.use($picker);
 
-    const packs = await effects.run($packIndex);
+    const packs = await effects.use($packIndex);
 
     flush();
     expect(packs).toEqual([samplePack]);
@@ -32,7 +32,7 @@ describe('$packIndex', () => {
     const fetch = serveAssets();
     await using effects = createTestController();
 
-    await Promise.all([effects.run($packIndex), effects.run($packIndex)]);
+    await Promise.all([effects.use($packIndex), effects.use($packIndex)]);
 
     flush();
     expect(fetch).toHaveBeenCalledOnce();
@@ -43,8 +43,8 @@ describe('$loadManifest', () => {
   it('lands the manifest', async () => {
     serveAssets();
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const loadManifest = effects.run($loadManifest);
+    const picker = effects.use($picker);
+    const loadManifest = effects.use($loadManifest);
 
     await expect(loadManifest(samplePack)).resolves.toEqual(sampleManifest);
     flush();
@@ -54,7 +54,7 @@ describe('$loadManifest', () => {
   it('shares one request between callers asking at once', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const loadManifest = effects.run($loadManifest);
+    const loadManifest = effects.use($loadManifest);
 
     const manifests = await Promise.all([
       loadManifest(samplePack),
@@ -68,7 +68,7 @@ describe('$loadManifest', () => {
   it('skips the fetch once the manifest is in state', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const loadManifest = effects.run($loadManifest);
+    const loadManifest = effects.use($loadManifest);
 
     await loadManifest(samplePack);
     await loadManifest(samplePack);
@@ -80,7 +80,7 @@ describe('$loadManifest', () => {
   it('fails loudly when an asset is missing', async () => {
     serveAssets();
     await using effects = createTestController();
-    const loadManifest = effects.run($loadManifest);
+    const loadManifest = effects.use($loadManifest);
 
     await expect(
       loadManifest({ ...samplePack, manifestUrl: '/missing.json' }),
@@ -92,8 +92,8 @@ describe('$loadPage', () => {
   it('lands a chunk’s bodies in the entry cache', async () => {
     serveAssets();
     await using effects = createTestController();
-    const cache = effects.run($packCache);
-    const loadPage = effects.run($loadPage);
+    const cache = effects.use($packCache);
+    const loadPage = effects.use($loadPage);
 
     await loadPage({ packId: 'mdi', pageUrl: PAGE_URLS[0] });
 
@@ -107,7 +107,7 @@ describe('$loadPage', () => {
   it('skips a chunk already asked for', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const loadPage = effects.run($loadPage);
+    const loadPage = effects.use($loadPage);
     const request = { packId: 'mdi', pageUrl: PAGE_URLS[0] };
 
     await Promise.all([loadPage(request), loadPage(request)]);
@@ -121,7 +121,7 @@ describe('$loadMissingPackData', () => {
   it('loads the manifest alone while it’s missing', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const loadMissing = effects.run($loadMissingPackData);
+    const loadMissing = effects.use($loadMissingPackData);
 
     await loadMissing({ manifest: samplePack, pages: [] });
 
@@ -132,8 +132,8 @@ describe('$loadMissingPackData', () => {
   it('loads every missing chunk', async () => {
     serveAssets();
     await using effects = createTestController();
-    const cache = effects.run($packCache);
-    const loadMissing = effects.run($loadMissingPackData);
+    const cache = effects.use($packCache);
+    const loadMissing = effects.use($loadMissingPackData);
 
     await loadMissing({
       manifest: undefined,

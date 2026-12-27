@@ -16,7 +16,7 @@ describe('cell', () => {
       const $count = defineCell(() => 1);
       await using effects = createTestController();
 
-      const count = effects.run($count);
+      const count = effects.use($count);
 
       expect(count()).toBe(1);
     });
@@ -27,9 +27,9 @@ describe('cell', () => {
       const $two = seq([constant(2), $count]);
       await using effects = createTestController();
 
-      const first = effects.run($one);
-      const again = effects.run(seq([constant(1), $count]));
-      const other = effects.run($two);
+      const first = effects.use($one);
+      const again = effects.use(seq([constant(1), $count]));
+      const other = effects.use($two);
 
       expect(again).toBe(first);
       expect(other).not.toBe(first);
@@ -41,9 +41,9 @@ describe('cell', () => {
       const $count = defineCell(init);
       await using effects = createTestController();
 
-      effects.run($count);
+      effects.use($count);
       await effects.release($count);
-      effects.run($count);
+      effects.use($count);
 
       expect(init).toHaveBeenCalledTimes(2);
     });
@@ -52,7 +52,7 @@ describe('cell', () => {
       const $count = defineCell(() => 0);
       await using effects = createTestController();
 
-      const count = effects.run($count);
+      const count = effects.use($count);
 
       expect(count).toBeTypeOf('function');
       expect(count).toHaveLength(0);
@@ -78,7 +78,7 @@ describe('cell', () => {
       });
       await using effects = createTestController();
 
-      const [read, write] = writableCell(effects.run($count));
+      const [read, write] = writableCell(effects.use($count));
       write(2);
       flush();
       await effects.release($count);
@@ -92,7 +92,7 @@ describe('cell', () => {
     it('gives the accessor readers have, and the setter behind it', async () => {
       const $count = defineCell(() => 0);
       await using effects = createTestController();
-      const count = effects.run($count);
+      const count = effects.use($count);
 
       const [read, write] = writableCell(count);
       write((value) => value + 1);
@@ -105,7 +105,7 @@ describe('cell', () => {
     it('notifies whatever follows the cell', async () => {
       const $count = defineCell(() => 0);
       await using effects = createTestController();
-      const count = effects.run($count);
+      const count = effects.use($count);
       const [, write] = writableCell(count);
 
       const seen: number[] = [];

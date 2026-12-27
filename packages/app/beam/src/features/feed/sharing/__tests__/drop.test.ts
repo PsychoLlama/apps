@@ -21,8 +21,8 @@ const payload = (
 describe('$dropping', () => {
   it('follows a drag over the page and off it', async () => {
     await using effects = createTestController();
-    const dropping = effects.run($dropping);
-    const hovered = effects.run($dropHovered);
+    const dropping = effects.use($dropping);
+    const hovered = effects.use($dropHovered);
 
     expect(dropping()).toBe(false);
 

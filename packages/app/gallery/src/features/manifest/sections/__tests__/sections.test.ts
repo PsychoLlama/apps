@@ -5,7 +5,7 @@ import { $gallery, $sectionSelected, FIRST_SECTION } from '../sections';
 describe('$gallery', () => {
   it('starts empty so every listing falls back to its first section', async () => {
     await using effects = createTestController();
-    const gallery = effects.run($gallery);
+    const gallery = effects.use($gallery);
 
     expect(gallery.activeSections).toEqual({});
     expect(gallery.activeSections.Button ?? FIRST_SECTION).toBe(FIRST_SECTION);
@@ -15,8 +15,8 @@ describe('$gallery', () => {
 describe('$sectionSelected', () => {
   it('takes a selected section for a listing', async () => {
     await using effects = createTestController();
-    const gallery = effects.run($gallery);
-    const sectionSelected = effects.run($sectionSelected);
+    const gallery = effects.use($gallery);
+    const sectionSelected = effects.use($sectionSelected);
 
     sectionSelected('Button', '2');
     flush();
@@ -26,8 +26,8 @@ describe('$sectionSelected', () => {
 
   it("replaces a listing's previous selection", async () => {
     await using effects = createTestController();
-    const gallery = effects.run($gallery);
-    const sectionSelected = effects.run($sectionSelected);
+    const gallery = effects.use($gallery);
+    const sectionSelected = effects.use($sectionSelected);
 
     sectionSelected('Button', '2');
     sectionSelected('Button', '1');
@@ -38,8 +38,8 @@ describe('$sectionSelected', () => {
 
   it('tracks each listing separately', async () => {
     await using effects = createTestController();
-    const gallery = effects.run($gallery);
-    const sectionSelected = effects.run($sectionSelected);
+    const gallery = effects.use($gallery);
+    const sectionSelected = effects.use($sectionSelected);
 
     sectionSelected('Button', '2');
     sectionSelected('Callout', '1');
