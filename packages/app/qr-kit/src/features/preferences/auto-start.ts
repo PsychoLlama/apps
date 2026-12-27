@@ -1,15 +1,7 @@
 import { seq, task } from '@lib/effects';
-import {
-  environment,
-  readEnvironment,
-  updateConfig,
-} from '@lib/runtime-config';
+import { environment, updateConfig } from '@lib/runtime-config';
 import { observeOption } from '@lib/runtime-config/effects';
 import { autoStart } from '../../config';
-
-/** Read whether the camera should open on its own when the app loads. */
-export const readAutoStart = async (): Promise<boolean> =>
-  (await readEnvironment(autoStart)).enabled;
 
 /** Save whether the camera should open on its own when the app loads. */
 const writeAutoStart = (enabled: boolean): Promise<void> =>

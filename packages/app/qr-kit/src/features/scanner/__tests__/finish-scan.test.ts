@@ -2,15 +2,12 @@ import { flush } from 'solid-js';
 import { constant, type ValueOf } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
-import { openExternalLink, vibrate } from '../device';
+import { $openExternalLink, $vibrate } from '../device';
 import { $recordCode } from '../../history/history';
-import { readOpenLinks } from '../../preferences/open-links';
+import { $readOpenLinks } from '../../preferences/open-links';
 import { $camera, $cameraOpened } from '../camera/camera';
 import type { ScanResult } from '../../../decoder-worker/rpc';
 import { $finishScan } from '../finish-scan';
-
-vi.mock('../device');
-vi.mock('../../preferences/open-links');
 
 const result: ScanResult = {
   text: 'https://example.com',
@@ -19,19 +16,25 @@ const result: ScanResult = {
 };
 
 const recordCode = vi.fn<ValueOf<typeof $recordCode>>();
+const readOpenLinks = vi.fn<ValueOf<typeof $readOpenLinks>>();
+const vibrate = vi.fn<ValueOf<typeof $vibrate>>();
+const openExternalLink = vi.fn<ValueOf<typeof $openExternalLink>>();
 const navigate = vi.fn() as unknown as Navigator;
 
-/** A controller whose history is a fake. */
+/** A controller whose history, settings, and device are fakes. */
 const createEffects = () => {
   const effects = createTestController();
   effects.replace($recordCode, constant(recordCode));
+  effects.replace($readOpenLinks, constant(readOpenLinks));
+  effects.replace($vibrate, constant(vibrate));
+  effects.replace($openExternalLink, constant(openExternalLink));
 
   return effects;
 };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(readOpenLinks).mockResolvedValue(false);
+  readOpenLinks.mockResolvedValue(false);
 });
 
 const RESULT_PAGE = '/result?from=scan#text=https%3A%2F%2Fexample.com';
@@ -54,7 +57,7 @@ describe('$finishScan', () => {
   });
 
   it('opens a link from the result page when links open on their own', async () => {
-    vi.mocked(readOpenLinks).mockResolvedValue(true);
+    readOpenLinks.mockResolvedValue(true);
     await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
@@ -69,7 +72,7 @@ describe('$finishScan', () => {
   });
 
   it('routes a link into our own pages in place of the result', async () => {
-    vi.mocked(readOpenLinks).mockResolvedValue(true);
+    readOpenLinks.mockResolvedValue(true);
     const href = `${window.location.origin}/history`;
     await using effects = createEffects();
     const finishScan = effects.use($finishScan);
@@ -85,7 +88,7 @@ describe('$finishScan', () => {
   });
 
   it('never opens a code that is not a link', async () => {
-    vi.mocked(readOpenLinks).mockResolvedValue(true);
+    readOpenLinks.mockResolvedValue(true);
     await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 
@@ -102,7 +105,7 @@ describe('$finishScan', () => {
   });
 
   it('leaves the link alone when the setting cannot be read', async () => {
-    vi.mocked(readOpenLinks).mockRejectedValue(new Error('blocked'));
+    readOpenLinks.mockRejectedValue(new Error('blocked'));
     await using effects = createEffects();
     const finishScan = effects.use($finishScan);
 

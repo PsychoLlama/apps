@@ -1,8 +1,8 @@
 import { gather, seq, task, type ValueOf } from '@lib/effects';
 import { createLogger, toError } from '@lib/observability';
 import type { Navigator } from '@solidjs/router';
-import { openExternalLink, vibrate } from './device';
-import { readOpenLinks } from '../preferences/open-links';
+import { $openExternalLink, $vibrate } from './device';
+import { $readOpenLinks } from '../preferences/open-links';
 import { resolveScanTarget } from '../viewer/links';
 import { resultHref } from '../viewer/address';
 import { $scanStopped } from './camera/camera';
@@ -14,7 +14,13 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 /** A short haptic pulse (ms) confirming a recognized code. */
 const SCAN_HAPTIC_MS = 40;
 
-const inputs = gather([$scanStopped, $recordCode]);
+const inputs = gather([
+  $scanStopped,
+  $recordCode,
+  $readOpenLinks,
+  $vibrate,
+  $openExternalLink,
+]);
 
 /**
  * Finalize a scan on the first hit:
@@ -45,7 +51,13 @@ const inputs = gather([$scanStopped, $recordCode]);
 export const $finishScan = seq([
   inputs,
   task(
-    ([scanStopped, recordCode]: ValueOf<typeof inputs>) =>
+    ([
+      scanStopped,
+      recordCode,
+      readOpenLinks,
+      vibrate,
+      openExternalLink,
+    ]: ValueOf<typeof inputs>) =>
       async (result: ScanResult, navigate: Navigator): Promise<void> => {
         vibrate(SCAN_HAPTIC_MS);
         void recordCode({
