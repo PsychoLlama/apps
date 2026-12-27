@@ -1,6 +1,7 @@
 /// <reference types="@dev/vite-plugin-service-worker/types" />
 
 import { createLogger, toError } from '@lib/observability';
+import { watchForStaleRestore } from './stale-restore';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -13,6 +14,8 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
  */
 export const installServiceWorker = () => {
   if (!('serviceWorker' in navigator)) return;
+
+  watchForStaleRestore();
 
   navigator.serviceWorker
     .register(import.meta.env.SERVICE_WORKER_PATH, {

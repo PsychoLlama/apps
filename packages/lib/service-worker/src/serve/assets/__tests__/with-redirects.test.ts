@@ -17,7 +17,11 @@ const rule = (
 const run = (rules: OfflineRedirectRule[], path: string) => {
   const url = new URL(path, 'https://example.com');
   const context: ServerContext = {
-    manifest: { assets: { '/404.html': 'sha256-404' }, redirects: rules },
+    manifest: {
+      assets: { '/404.html': 'sha256-404' },
+      hashedDir: '/assets/',
+      redirects: rules,
+    },
     asset: { path: url.pathname },
   };
 

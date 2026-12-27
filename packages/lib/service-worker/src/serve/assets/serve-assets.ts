@@ -3,10 +3,10 @@ import { assert } from '@lib/assert';
 import { createLogger } from '@lib/observability';
 import type { IRequestStrict } from 'itty-router';
 import { IttyRouter } from 'itty-router/IttyRouter';
-import { CACHE_NAME, cacheKey } from '../../assets/cache';
+import { entryFor, hashedFileEntry, readEntry } from '../../assets/cache';
 import { getManifest } from '../../assets/manifest';
 import type { ServerContext } from './context';
-import { resolveAsset } from './resolve-asset';
+import { decodePath, resolveAsset } from './resolve-asset';
 import { withRedirects } from './with-redirects';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
@@ -34,7 +34,13 @@ export const serveAssets = (
   if (manifest === undefined) return serveFromNetwork;
 
   const router = IttyRouter<IRequestStrict, [ServerContext], Response>();
-  router.get('*', withRedirects, serveFromCache, serveNotFound);
+  router.get(
+    '*',
+    withRedirects,
+    serveFromCache,
+    serveFromOldBuild,
+    serveNotFound,
+  );
   router.all('*', rejectMethod);
 
   return (request: Request) =>
@@ -61,13 +67,13 @@ const serveFromCache = async (
   const path = resolveAsset(manifest, asset.path);
   if (path === undefined) return undefined;
 
-  const integrityHash = manifest.assets[path];
-  const response = await caches.match(cacheKey(integrityHash), {
-    cacheName: CACHE_NAME,
-  });
+  const response = await readEntry(entryFor(manifest, path));
 
   if (response === undefined) {
-    logger.error('Asset missing from the cache.', { path, integrityHash });
+    logger.error('Asset missing from the cache.', {
+      path,
+      integrityHash: manifest.assets[path],
+    });
     return Response.error();
   }
 
@@ -75,8 +81,31 @@ const serveFromCache = async (
 };
 
 /**
+ * Serves a hashed file this build doesn't have, for a tab still running an
+ * older build. Passes when it isn't cached. Only looks at hashed files,
+ * so a page load can never get an older build's HTML.
+ */
+const serveFromOldBuild = async (
+  _request: Request,
+  { manifest, asset }: ServerContext,
+) => {
+  const path = decodePath(asset.path);
+  if (path === undefined) return undefined;
+
+  const response = await readEntry(hashedFileEntry(path));
+
+  // Pruned too early, or a URL no build ever had. Whatever asked for it is
+  // likely broken until it reloads.
+  if (response === undefined && path.startsWith(manifest.hashedDir)) {
+    logger.warn('Hashed asset is not in any cached build.', { path });
+  }
+
+  return response;
+};
+
+/**
  * Serves the 404 page. The install downloaded every asset, so anything
- * the manifest doesn't list is a real 404, offline or not.
+ * neither this build nor an older one has is a real 404, offline or not.
  */
 const serveNotFound = async (request: Request, context: ServerContext) => {
   context.asset.path = NOT_FOUND_PAGE;

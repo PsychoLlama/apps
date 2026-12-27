@@ -7,5 +7,7 @@
     "customConditions": ["browser"],
     "types": ["@dev/vite-plugin-substrate/types", "vitest/globals"]
   },
-  "include": ["src", "*.ts"]
+  "include": ["src", "*.ts"],
+  // Runs in the page. It has a `tsconfig.json` of its own.
+  "exclude": ["src/client"]
 }

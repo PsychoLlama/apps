@@ -12,6 +12,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate') event.waitUntil(lifecycle.navigate());
+
   const { origin } = new URL(event.request.url);
   const serve = servers.get(origin);
 

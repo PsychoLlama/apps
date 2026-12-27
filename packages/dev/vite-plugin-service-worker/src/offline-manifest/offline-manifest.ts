@@ -9,9 +9,12 @@ import { generateAssets } from './assets.ts';
  * Builds an offline manifest with SRI hashes for everything in
  * `publicDir`, and injects it into the built service worker there. Call
  * it once the directory is final, prerendered pages included.
+ *
+ * `assetsDir` is Vite's `build.assetsDir`, relative to `publicDir`.
  */
 export const writeOfflineManifest = async (
   publicDir: string,
+  assetsDir: string,
   redirects: CompiledRedirectRule[],
 ) => {
   const exclude = [
@@ -25,6 +28,7 @@ export const writeOfflineManifest = async (
 
   const manifest: OfflineManifest = {
     assets: await generateAssets(publicDir, exclude),
+    hashedDir: `/${assetsDir}/`,
     redirects: redirects.map(toOfflineRule),
   };
 

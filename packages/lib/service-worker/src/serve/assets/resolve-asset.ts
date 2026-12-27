@@ -23,7 +23,7 @@ export const resolveAsset = (manifest: OfflineManifest, pathname: string) => {
  * Manifest paths are file names, so undo the URL's percent-encoding.
  * `decodeURI` keeps `%2F` encoded, so it can't fake a directory.
  */
-const decodePath = (pathname: string) => {
+export const decodePath = (pathname: string) => {
   try {
     return decodeURI(pathname);
   } catch {

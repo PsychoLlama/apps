@@ -1,37 +1,53 @@
 import type { OfflineManifest } from '@dev/vite-plugin-service-worker/types';
 import { assert } from '@lib/assert';
 import { createLogger, toError } from '@lib/observability';
-import { CACHE_NAME, cacheKey } from './cache';
+import {
+  CACHE_LOCK,
+  entryFor,
+  readEntry,
+  writeEntry,
+  type CacheEntry,
+} from './cache';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
+
+interface Download {
+  path: string;
+  entry: CacheEntry;
+}
 
 /**
  * Downloads every asset in the manifest that isn't cached yet. Call it from
  * the `install` event through `waitUntil`, so a failed download fails the
  * install and the previous worker keeps serving.
  *
- * Entries are keyed by content hash, not path. Assets that didn't change
- * between builds are already cached and cost nothing.
+ * Entries are keyed by content. Assets that didn't change between builds are
+ * already cached and cost nothing.
+ *
+ * Holds the cache lock, so a running worker can't prune files this one has
+ * found in the cache and is counting on.
  */
-export const download = async (manifest: OfflineManifest) => {
-  const cache = await caches.open(CACHE_NAME);
-  const assets = byIntegrityHash(manifest);
-  const missing = await findMissing(cache, assets);
+export const download = (manifest: OfflineManifest) =>
+  navigator.locks.request(CACHE_LOCK, () => downloadMissing(manifest));
+
+const downloadMissing = async (manifest: OfflineManifest) => {
+  const downloads = listDownloads(manifest);
+  const missing = await findMissing(downloads);
 
   if (!missing.length) return;
 
   try {
     await Promise.all(
-      missing.map(async ([integrityHash, path]) => {
-        await cache.put(
-          cacheKey(integrityHash),
-          await downloadAsset(path, integrityHash),
+      missing.map(async ({ path, entry }) => {
+        await writeEntry(
+          entry,
+          await downloadAsset(path, manifest.assets[path]),
         );
       }),
     );
 
     logger.info('Assets downloaded and cached.', {
-      total: assets.size - missing.length,
+      total: downloads.length - missing.length,
       new: missing.length,
     });
   } catch (error) {
@@ -41,28 +57,27 @@ export const download = async (manifest: OfflineManifest) => {
 };
 
 /**
- * One path per integrity hash. Files with identical content share an entry,
- * so any one of their paths will do.
+ * Every file to cache, by key. Files that share a key have identical
+ * content, so any one of their paths will do.
  */
-const byIntegrityHash = (manifest: OfflineManifest) =>
-  new Map(
-    Object.entries(manifest.assets).map(([path, integrityHash]) => [
-      integrityHash,
-      path,
-    ]),
-  );
+const listDownloads = (manifest: OfflineManifest): Download[] => {
+  const downloads = Object.keys(manifest.assets).map((path) => ({
+    path,
+    entry: entryFor(manifest, path),
+  }));
 
-/** The `[integrityHash, path]` pairs not yet in the cache. */
-const findMissing = async (cache: Cache, assets: Map<string, string>) => {
+  return Array.from(
+    new Map(downloads.map((item) => [item.entry.key, item])).values(),
+  );
+};
+
+/** The downloads not yet in the cache. */
+const findMissing = async (downloads: Download[]) => {
   const cached = await Promise.all(
-    Array.from(
-      assets.keys(),
-      async (integrityHash) =>
-        (await cache.match(cacheKey(integrityHash))) !== undefined,
-    ),
+    downloads.map(async ({ entry }) => (await readEntry(entry)) !== undefined),
   );
 
-  return Array.from(assets).filter((_entry, index) => !cached[index]);
+  return downloads.filter((_download, index) => !cached[index]);
 };
 
 /**

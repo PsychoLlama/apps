@@ -11,6 +11,12 @@ import type { Template } from '@lib/url-pattern/cloudflare';
 export interface OfflineManifest {
   assets: Record<string, string> & { '/404.html': string };
 
+  /**
+   * The directory whose file names all contain a content hash, like
+   * `/assets/`. A path in here means the same bytes in every build.
+   */
+  hashedDir: `/${string}/`;
+
   /** The app's Cloudflare `_redirects` rules, compiled, in match order. */
   redirects: OfflineRedirectRule[];
 }

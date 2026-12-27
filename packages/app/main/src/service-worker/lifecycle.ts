@@ -1,6 +1,8 @@
 import { createLogger } from '@lib/observability';
 import * as assets from '@lib/service-worker/assets';
 
+declare const self: ServiceWorkerGlobalScope;
+
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
 /**
@@ -15,6 +17,7 @@ export const install = async () => {
 
   // Without a manifest (dev), the worker stays on the network.
   if (manifest !== undefined) await assets.download(manifest);
+  await assets.takeOver();
 
   logger.info('Service worker installed.', {
     serveFrom: manifest === undefined ? 'network' : 'cache',
@@ -23,11 +26,19 @@ export const install = async () => {
 
 /** Handles `activate`. Pass to `waitUntil`. */
 export const activate = async () => {
-  const manifest = assets.getManifest();
+  await assets.deleteLegacyCache();
 
-  // Nothing cached to clean up.
-  if (manifest !== undefined) await assets.prune(manifest);
+  // Start serving tabs that loaded before there was a worker.
+  await self.clients.claim();
   await caches.delete(LEGACY_HTML_CACHE);
 
   logger.info('Service worker activated.');
+};
+
+/** Handles a page load. Pass to `waitUntil`. */
+export const navigate = async () => {
+  const manifest = assets.getManifest();
+
+  // Without a manifest (dev), nothing is cached.
+  if (manifest !== undefined) await assets.prune(manifest);
 };
