@@ -3,8 +3,8 @@
  * viewer does in production.
  */
 
+import { deleteDatabase, openDatabase } from '@holz/idb-backend/database';
 import { createTestController } from '@lib/effects/testing';
-import { deleteDatabase, openDatabase } from '@lib/holz-idb-backend/database';
 import { level, type Log } from '@lib/observability';
 import { LOGS_DATABASE } from '@lib/observability/storage';
 import { wrap } from 'idb';

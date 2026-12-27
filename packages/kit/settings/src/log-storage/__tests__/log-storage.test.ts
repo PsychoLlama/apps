@@ -1,6 +1,6 @@
 import { flush } from 'solid-js';
+import { deleteDatabase } from '@holz/idb-backend/database';
 import { createTestController } from '@lib/effects/testing';
-import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { LOGS_DATABASE } from '@lib/observability/storage';
 import {
   $closeDeletedNotice,
@@ -9,7 +9,7 @@ import {
   $logsDeleted,
 } from '../log-storage';
 
-vi.mock('@lib/holz-idb-backend/database', () => ({
+vi.mock('@holz/idb-backend/database', () => ({
   deleteDatabase: vi.fn(),
 }));
 

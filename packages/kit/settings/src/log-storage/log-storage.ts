@@ -1,5 +1,5 @@
+import { deleteDatabase } from '@holz/idb-backend/database';
 import { seq, task } from '@lib/effects';
-import { deleteDatabase } from '@lib/holz-idb-backend/database';
 import { createLogger } from '@lib/observability';
 import { LOGS_DATABASE } from '@lib/observability/storage';
 import { defineCell, defineCommand } from '@lib/state';
