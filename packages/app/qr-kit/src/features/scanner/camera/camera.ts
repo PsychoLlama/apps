@@ -1,6 +1,6 @@
 import { gather, seq, task, withTeardown, type ValueOf } from '@lib/effects';
 import { defineCommand, defineStore } from '@lib/state';
-import { readAutoStart } from '../../preferences/auto-start';
+import { $autoStart } from '../../preferences/auto-start';
 import {
   cameraPermissionGranted,
   classifyCameraError,
@@ -196,7 +196,7 @@ export const $liveCamera = seq([
   }),
 ]);
 
-const session = gather([$camera, $scanRequested]);
+const session = gather([$camera, $scanRequested, $autoStart]);
 
 /**
  * Request the camera unprompted when the app loads, skipping the landing
@@ -211,8 +211,8 @@ const session = gather([$camera, $scanRequested]);
  */
 export const $autoStartScan = seq([
   session,
-  task(async ([camera, scanRequested]: ValueOf<typeof session>) => {
-    if (!(await readAutoStart())) return;
+  task(async ([camera, scanRequested, autoStart]: ValueOf<typeof session>) => {
+    if (!autoStart().enabled) return;
     if (!(await cameraPermissionGranted())) return;
     if (camera.status !== 'idle') return;
 

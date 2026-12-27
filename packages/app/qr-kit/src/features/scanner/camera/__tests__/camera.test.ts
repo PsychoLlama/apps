@@ -1,6 +1,7 @@
 import { flush } from 'solid-js';
+import { reactive, task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import { readAutoStart } from '../../../preferences/auto-start';
+import { $autoStart } from '../../../preferences/auto-start';
 import {
   $autoStartScan,
   $camera,
@@ -48,11 +49,8 @@ const namedError = (name: string): Error => {
   return error;
 };
 
-vi.mock('../../../preferences/auto-start');
-
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(readAutoStart).mockResolvedValue(true);
 });
 
 describe('$liveCamera', () => {
@@ -119,9 +117,20 @@ describe('$liveCamera', () => {
 });
 
 describe('$autoStartScan', () => {
+  /** A controller with the auto-start setting on, or off. */
+  const createEffects = ({ autoStart } = { autoStart: true }) => {
+    const effects = createTestController();
+    effects.replace(
+      $autoStart,
+      task(async () => reactive(() => ({ enabled: autoStart }))),
+    );
+
+    return effects;
+  };
+
   it('requests the camera when permission already stands', async () => {
     vi.mocked(cameraPermissionGranted).mockResolvedValue(true);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const camera = effects.use($camera);
 
     await effects.use($autoStartScan);
@@ -131,9 +140,8 @@ describe('$autoStartScan', () => {
   });
 
   it('waits for a tap when the setting is off', async () => {
-    vi.mocked(readAutoStart).mockResolvedValue(false);
     vi.mocked(cameraPermissionGranted).mockResolvedValue(true);
-    await using effects = createTestController();
+    await using effects = createEffects({ autoStart: false });
     const camera = effects.use($camera);
 
     await effects.use($autoStartScan);
@@ -144,7 +152,7 @@ describe('$autoStartScan', () => {
 
   it('leaves the landing pitch up when permission is not granted', async () => {
     vi.mocked(cameraPermissionGranted).mockResolvedValue(false);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const camera = effects.use($camera);
 
     await effects.use($autoStartScan);
@@ -156,7 +164,7 @@ describe('$autoStartScan', () => {
   it('leaves a session the user already moved on alone', async () => {
     const { promise, resolve } = Promise.withResolvers<boolean>();
     vi.mocked(cameraPermissionGranted).mockReturnValue(promise);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const camera = effects.use($camera);
     const cameraFailed = effects.use($cameraFailed);
     const autoStart = effects.use($autoStartScan);
@@ -173,7 +181,7 @@ describe('$autoStartScan', () => {
   it('leaves a session the user already started alone', async () => {
     const { promise, resolve } = Promise.withResolvers<boolean>();
     vi.mocked(cameraPermissionGranted).mockReturnValue(promise);
-    await using effects = createTestController();
+    await using effects = createEffects();
     const camera = effects.use($camera);
     const scanRequested = effects.use($scanRequested);
     const cameraOpened = effects.use($cameraOpened);
