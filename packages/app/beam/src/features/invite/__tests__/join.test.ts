@@ -6,13 +6,13 @@ describe('$joinFailure', () => {
   it('starts with no failure', async () => {
     await using effects = createTestController();
 
-    expect(effects.run($joinFailure)()).toBeNull();
+    expect(effects.use($joinFailure)()).toBeNull();
   });
 
   it('holds why an invitation was refused until another is tried', async () => {
     await using effects = createTestController();
-    const joinFailure = effects.run($joinFailure);
-    const failed = effects.run($joinFailed);
+    const joinFailure = effects.use($joinFailure);
+    const failed = effects.use($joinFailed);
 
     failed('the invitation has expired');
     flush();

@@ -23,16 +23,16 @@ const invite: Invite = {
 describe('$invite', () => {
   it('starts out showing nothing', async () => {
     await using effects = createTestController();
-    const shown = effects.run($invite);
+    const shown = effects.use($invite);
 
     expect(shown()).toBeNull();
   });
 
   it('shows an invitation, then puts it away', async () => {
     await using effects = createTestController();
-    const shown = effects.run($invite);
-    const inviteOpened = effects.run($inviteOpened);
-    const inviteClosed = effects.run($inviteClosed);
+    const shown = effects.use($invite);
+    const inviteOpened = effects.use($inviteOpened);
+    const inviteClosed = effects.use($inviteClosed);
 
     inviteOpened(invite);
     flush();

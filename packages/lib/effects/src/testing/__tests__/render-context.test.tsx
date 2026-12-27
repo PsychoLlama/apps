@@ -21,7 +21,7 @@ describe('createRenderContext', () => {
     };
     const Root = effects.createRenderContext();
 
-    effects.run($socket);
+    effects.use($socket);
     const [root, unmount] = mount(() => (
       <Root>
         <Socket />

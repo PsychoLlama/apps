@@ -2,19 +2,19 @@ import { constant, gather, seq, task, withTeardown } from '../../index';
 import { createTestController } from '../index';
 
 describe('test controller', () => {
-  it('holds a plan once however many times it runs', async () => {
+  it('holds a plan once however many times it is used', async () => {
     const effects = createTestController();
     const close = vi.fn();
     const $socket = task(() => withTeardown({}, close));
 
-    effects.run($socket);
-    effects.run($socket);
+    effects.use($socket);
+    effects.use($socket);
     await effects.release($socket);
 
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('does nothing when releasing a plan it never ran', async () => {
+  it('does nothing when releasing a plan it never used', async () => {
     const effects = createTestController();
     const close = vi.fn();
     const $socket = task(() => withTeardown({}, close));
@@ -32,8 +32,8 @@ describe('test controller', () => {
 
     {
       await using effects = createTestController();
-      effects.run($socket);
-      await effects.run($worker);
+      effects.use($socket);
+      await effects.use($worker);
     }
 
     expect(closeSocket).toHaveBeenCalledTimes(1);
@@ -48,7 +48,7 @@ describe('test controller', () => {
         throw error;
       }),
     );
-    effects.run($socket);
+    effects.use($socket);
 
     const disposed = effects[Symbol.asyncDispose]();
 
@@ -60,8 +60,8 @@ describe('test controller', () => {
     const fail = (): never => {
       throw new Error('stuck');
     };
-    effects.run(task(() => withTeardown('socket', fail)));
-    effects.run(task(() => withTeardown('worker', fail)));
+    effects.use(task(() => withTeardown('socket', fail)));
+    effects.use(task(() => withTeardown('worker', fail)));
 
     const disposed = effects[Symbol.asyncDispose]();
 
@@ -76,59 +76,60 @@ describe('test controller', () => {
         throw new Error('stuck');
       }),
     );
-    effects.run($socket);
+    effects.use($socket);
     await expect(effects.release($socket)).rejects.toThrow();
 
     await expect(effects[Symbol.asyncDispose]()).resolves.toBeUndefined();
   });
 
-  describe('use', () => {
-    it('holds a plan for the scope, and releases it on the way out', async () => {
+  describe('createScope', () => {
+    it('holds plans until it ends', async () => {
       await using effects = createTestController();
       const close = vi.fn();
       const $socket = task(() => withTeardown('socket', close));
 
       {
-        await using socket = effects.use($socket);
-        expect(socket()).toBe('socket');
+        await using scope = effects.createScope();
+        expect(scope.use($socket)).toBe('socket');
         expect(close).not.toHaveBeenCalled();
       }
 
       expect(close).toHaveBeenCalledTimes(1);
     });
 
-    it('gives a promise for a plan that waits', async () => {
-      await using effects = createTestController();
-      const $socket = task(() => Promise.resolve('socket'));
-
-      await using socket = effects.use($socket);
-
-      await expect(socket()).resolves.toBe('socket');
-    });
-
-    it('throws what a failed plan threw when it is called', async () => {
-      await using effects = createTestController();
-      const $socket = task((): string => {
-        throw new Error('refused');
-      });
-
-      await using socket = effects.use($socket);
-
-      expect(socket).toThrow('refused');
-    });
-
-    it('is a hold of its own each time', async () => {
+    it('shares a run with other holders, and holds it apart from them', async () => {
       await using effects = createTestController();
       const close = vi.fn();
-      const $socket = task(() => withTeardown('socket', close));
+      const open = vi.fn(() => withTeardown('socket', close));
+      const $socket = task(open);
 
-      await using outer = effects.use($socket);
+      effects.use($socket);
+      await using outer = effects.createScope();
+      outer.use($socket);
       {
-        await using inner = effects.use($socket);
-        expect(inner()).toBe(outer());
+        await using inner = effects.createScope();
+        inner.use($socket);
       }
+      await effects.release($socket);
 
+      expect(open).toHaveBeenCalledTimes(1);
       expect(close).not.toHaveBeenCalled();
+    });
+
+    it('releases one plan ahead of the rest', async () => {
+      await using effects = createTestController();
+      const close = vi.fn();
+      const stop = vi.fn();
+      const $socket = task(() => withTeardown('socket', close));
+      const $worker = task(() => withTeardown('worker', stop));
+
+      await using scope = effects.createScope();
+      scope.use($socket);
+      scope.use($worker);
+      await scope.release($socket);
+
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(stop).not.toHaveBeenCalled();
     });
 
     it('raises a teardown failure on the way out', async () => {
@@ -140,8 +141,9 @@ describe('test controller', () => {
         }),
       );
 
-      const socket = effects.use($socket);
-      const left = socket[Symbol.asyncDispose]();
+      const scope = effects.createScope();
+      scope.use($socket);
+      const left = scope[Symbol.asyncDispose]();
 
       await expect(left).rejects.toHaveProperty('cause', error);
     });
@@ -151,9 +153,10 @@ describe('test controller', () => {
       const close = vi.fn();
       const $socket = task(() => withTeardown('socket', close));
 
-      const socket = effects.use($socket);
-      await socket[Symbol.asyncDispose]();
-      await socket[Symbol.asyncDispose]();
+      const scope = effects.createScope();
+      scope.use($socket);
+      await scope[Symbol.asyncDispose]();
+      await scope[Symbol.asyncDispose]();
 
       expect(close).toHaveBeenCalledTimes(1);
     });
@@ -165,8 +168,8 @@ describe('test controller', () => {
 
       let opened;
       {
-        await using socket = effects.use(seq([$socket]));
-        opened = socket();
+        await using scope = effects.createScope();
+        opened = scope.use(seq([$socket]));
       }
 
       resolve('socket');
@@ -181,8 +184,8 @@ describe('test controller', () => {
       {
         await using effects = createTestController();
         {
-          await using socket = effects.use($socket);
-          void socket();
+          await using scope = effects.createScope();
+          void scope.use($socket);
         }
 
         expect(close).not.toHaveBeenCalled();
@@ -203,8 +206,8 @@ describe('test controller', () => {
       );
 
       {
-        await using socket = effects.use($socket);
-        void socket();
+        await using scope = effects.createScope();
+        void scope.use($socket);
       }
       resolve('socket');
 
@@ -220,7 +223,7 @@ describe('test controller', () => {
 
       {
         await using effects = createTestController();
-        effects.use($socket);
+        effects.createScope().use($socket);
       }
 
       expect(close).toHaveBeenCalledTimes(1);
@@ -235,7 +238,7 @@ describe('test controller', () => {
 
       effects.replace($socket, constant('fake'));
 
-      expect(effects.run($socket)).toBe('fake');
+      expect(effects.use($socket)).toBe('fake');
       expect(connect).not.toHaveBeenCalled();
     });
 
@@ -248,7 +251,7 @@ describe('test controller', () => {
 
       effects.replace($socket, constant('fake'));
 
-      expect(effects.run($both)).toEqual(['fake', 'fake/chat']);
+      expect(effects.use($both)).toEqual(['fake', 'fake/chat']);
     });
 
     it('takes the input the plan would have', () => {
@@ -260,7 +263,7 @@ describe('test controller', () => {
         task((id: string) => ({ id, name: 'fake' })),
       );
 
-      expect(effects.run(seq([constant('a'), $load]))).toEqual({
+      expect(effects.use(seq([constant('a'), $load]))).toEqual({
         id: 'a',
         name: 'fake',
       });
@@ -278,7 +281,7 @@ describe('test controller', () => {
         }),
       );
 
-      expect(() => effects.run($chat)).toThrow('refused');
+      expect(() => effects.use($chat)).toThrow('refused');
     });
 
     it('replaces a whole sequence', () => {
@@ -288,7 +291,7 @@ describe('test controller', () => {
 
       effects.replace($chat, constant('fake'));
 
-      expect(effects.run($chat)).toBe('fake');
+      expect(effects.use($chat)).toBe('fake');
       expect(connect).not.toHaveBeenCalled();
     });
 
@@ -302,7 +305,7 @@ describe('test controller', () => {
         $socket,
         task(() => withTeardown('fake', closeFake)),
       );
-      effects.run($socket);
+      effects.use($socket);
       await effects.release($socket);
 
       expect(closeFake).toHaveBeenCalledTimes(1);

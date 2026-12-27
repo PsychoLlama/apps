@@ -22,8 +22,8 @@ describe('command', () => {
       });
     });
     await using effects = createTestController();
-    const send = effects.run($send);
-    const store = effects.run($store);
+    const send = effects.use($send);
+    const store = effects.use($store);
 
     send('hello');
     flush();
@@ -38,13 +38,13 @@ describe('command', () => {
     });
     await using effects = createTestController();
 
-    const first = effects.run($increment);
-    const again = effects.run($increment);
+    const first = effects.use($increment);
+    const again = effects.use($increment);
     first();
     flush();
 
     expect(again).toBe(first);
-    expect(effects.run($count)()).toBe(1);
+    expect(effects.use($count)()).toBe(1);
   });
 
   it('commits before the extensions subscribed to it', async () => {
@@ -67,9 +67,9 @@ describe('command', () => {
         },
     );
     await using effects = createTestController();
-    effects.run($echo);
-    const send = effects.run($send);
-    const seen = effects.run($seen);
+    effects.use($echo);
+    const send = effects.use($send);
+    const seen = effects.use($seen);
 
     send('hello');
     flush();
@@ -81,7 +81,7 @@ describe('command', () => {
     const $count = defineCell(() => 0);
     const commit = vi.fn(() => (): void => {});
     await using effects = createTestController();
-    const send = effects.run(defineCommand([$count], commit));
+    const send = effects.use(defineCommand([$count], commit));
 
     send();
     send();

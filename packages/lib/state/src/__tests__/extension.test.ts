@@ -30,10 +30,10 @@ describe('extension', () => {
         },
     );
     await using effects = createTestController();
-    effects.run($extension);
-    const send = effects.run($send);
-    const store = effects.run($store);
-    const count = effects.run($count);
+    effects.use($extension);
+    const send = effects.use($send);
+    const store = effects.use($store);
+    const count = effects.use($count);
 
     send('hello');
     send('world');
@@ -48,8 +48,8 @@ describe('extension', () => {
     const $count = defineCell(() => 0);
     const commit = vi.fn(() => (): void => {});
     await using effects = createTestController();
-    effects.run(defineExtension($send, [$count], commit));
-    const send = effects.run($send);
+    effects.use(defineExtension($send, [$count], commit));
+    const send = effects.use($send);
 
     send();
     send();
@@ -69,13 +69,13 @@ describe('extension', () => {
         },
     );
     await using effects = createTestController();
-    const send = effects.run($send);
-    const count = effects.run($count);
+    const send = effects.use($send);
+    const count = effects.use($count);
 
     send();
     {
-      await using held = effects.use($extension);
-      held();
+      await using scope = effects.createScope();
+      scope.use($extension);
       send();
     }
     send();
@@ -101,9 +101,9 @@ describe('extension', () => {
         },
     );
     await using effects = createTestController();
-    await effects.run($extension);
-    const send = effects.run($send);
-    const store = await effects.run($store);
+    await effects.use($extension);
+    const send = effects.use($send);
+    const store = await effects.use($store);
 
     send('hello');
     flush();
@@ -123,13 +123,13 @@ describe('extension', () => {
         },
     );
     await using effects = createTestController();
-    effects.run($extension);
-    const send = effects.run($send);
+    effects.use($extension);
+    const send = effects.use($send);
 
     send();
     flush();
 
-    expect(effects.run($count)()).toBe(1);
+    expect(effects.use($count)()).toBe(1);
   });
 
   describe('types', () => {

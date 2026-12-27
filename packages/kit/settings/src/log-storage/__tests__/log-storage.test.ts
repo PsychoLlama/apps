@@ -20,7 +20,7 @@ beforeEach(() => {
 describe('$deletedNoticeOpen', () => {
   it('starts closed', async () => {
     await using effects = createTestController();
-    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+    const deletedNoticeOpen = effects.use($deletedNoticeOpen);
 
     expect(deletedNoticeOpen()).toBe(false);
   });
@@ -29,8 +29,8 @@ describe('$deletedNoticeOpen', () => {
 describe('$logsDeleted', () => {
   it('shows the notice', async () => {
     await using effects = createTestController();
-    const logsDeleted = effects.run($logsDeleted);
-    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+    const logsDeleted = effects.use($logsDeleted);
+    const deletedNoticeOpen = effects.use($deletedNoticeOpen);
 
     logsDeleted();
     flush();
@@ -42,9 +42,9 @@ describe('$logsDeleted', () => {
 describe('$closeDeletedNotice', () => {
   it('closes the notice', async () => {
     await using effects = createTestController();
-    const logsDeleted = effects.run($logsDeleted);
-    const closeNotice = effects.run($closeDeletedNotice);
-    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+    const logsDeleted = effects.use($logsDeleted);
+    const closeNotice = effects.use($closeDeletedNotice);
+    const deletedNoticeOpen = effects.use($deletedNoticeOpen);
 
     logsDeleted();
     closeNotice();
@@ -58,8 +58,8 @@ describe('$deleteLogs', () => {
   it('deletes the logs, then shows the notice', async () => {
     vi.mocked(deleteDatabase).mockResolvedValue();
     await using effects = createTestController();
-    const deleteLogs = effects.run($deleteLogs);
-    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+    const deleteLogs = effects.use($deleteLogs);
+    const deletedNoticeOpen = effects.use($deletedNoticeOpen);
 
     await deleteLogs();
     flush();
@@ -72,8 +72,8 @@ describe('$deleteLogs', () => {
     const error = new Error('Testing failures');
     vi.mocked(deleteDatabase).mockRejectedValue(error);
     await using effects = createTestController();
-    const deleteLogs = effects.run($deleteLogs);
-    const deletedNoticeOpen = effects.run($deletedNoticeOpen);
+    const deleteLogs = effects.use($deleteLogs);
+    const deletedNoticeOpen = effects.use($deletedNoticeOpen);
 
     const failure = deleteLogs();
 

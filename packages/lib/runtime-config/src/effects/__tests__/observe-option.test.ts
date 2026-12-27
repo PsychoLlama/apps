@@ -54,7 +54,7 @@ describe('observeOption', () => {
     vi.mocked(readEnvironment).mockResolvedValue({ pattern: 'app:*' });
     await using effects = createTestController();
 
-    const value = await effects.run($filter);
+    const value = await effects.use($filter);
 
     expect(value().pattern).toBe('app:*');
     expect(readEnvironment).toHaveBeenCalledWith(filter);
@@ -65,7 +65,7 @@ describe('observeOption', () => {
     vi.mocked(readEnvironment).mockResolvedValue({ pattern: 'app:*' });
     await using effects = createTestController();
 
-    const value = await effects.run($filter);
+    const value = await effects.use($filter);
     push('*');
 
     // Solid 2 applies a write on its next flush.
@@ -80,7 +80,7 @@ describe('observeOption', () => {
     });
     await using effects = createTestController();
 
-    const value = await effects.run($filter);
+    const value = await effects.use($filter);
 
     expect(value().pattern).toBe('*');
   });
@@ -91,8 +91,8 @@ describe('observeOption', () => {
     await using effects = createTestController();
 
     {
-      await using compute = effects.use($filter);
-      await compute();
+      await using scope = effects.createScope();
+      await scope.use($filter);
       expect(listeners.size).toBe(1);
     }
 
@@ -104,7 +104,7 @@ describe('observeOption', () => {
     vi.mocked(readEnvironment).mockRejectedValue(new Error('No OPFS.'));
     await using effects = createTestController();
 
-    await expect(effects.run($filter)).rejects.toThrow();
+    await expect(effects.use($filter)).rejects.toThrow();
     expect(listeners.size).toBe(0);
   });
 });

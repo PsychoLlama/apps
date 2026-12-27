@@ -82,8 +82,8 @@ describe('Appearance', () => {
         <Appearance />
       </Effects>
     ));
-    const setTheme = effects.run($setTheme);
-    const setAppearance = effects.run($setAppearance);
+    const setTheme = effects.use($setTheme);
+    const setAppearance = effects.use($setAppearance);
 
     setTheme('jade');
     setAppearance('light');

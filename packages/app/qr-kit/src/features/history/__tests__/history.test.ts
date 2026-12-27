@@ -53,7 +53,7 @@ describe('$history', () => {
     vi.mocked(readHistory).mockResolvedValue([entry(2), entry(1)]);
     await using effects = createTestController();
 
-    const history = await effects.run($history);
+    const history = await effects.use($history);
 
     flush();
     expect(history()).toEqual([item(2), item(1)]);
@@ -63,12 +63,12 @@ describe('$history', () => {
     vi.mocked(readHistory).mockResolvedValueOnce([entry(1)]);
     {
       await using effects = createTestController();
-      await effects.run($history);
+      await effects.use($history);
     }
 
     vi.mocked(readHistory).mockResolvedValueOnce([entry(2), entry(1)]);
     await using effects = createTestController();
-    const history = await effects.run($history);
+    const history = await effects.use($history);
 
     flush();
     expect(history()).toEqual([item(2), item(1)]);
@@ -86,7 +86,7 @@ describe('$history classification', () => {
     vi.mocked(requestParse).mockResolvedValue(payload);
     await using effects = createTestController();
 
-    const history = await effects.run($history);
+    const history = await effects.use($history);
 
     flush();
     expect(history()).toEqual([{ ...entry(1), payload }]);
@@ -97,7 +97,7 @@ describe('$history classification', () => {
     vi.mocked(requestParse).mockRejectedValue(new Error('parser'));
     await using effects = createTestController();
 
-    const history = await effects.run($history);
+    const history = await effects.use($history);
 
     flush();
     expect(history()).toEqual([item(1)]);
@@ -108,8 +108,8 @@ describe('$clearHistory', () => {
   it('erases the database and empties the list', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
     await using effects = createTestController();
-    const history = await effects.run($history);
-    const clear = await effects.run($clearHistory);
+    const history = await effects.use($history);
+    const clear = await effects.use($clearHistory);
 
     await clear();
 
@@ -122,8 +122,8 @@ describe('$clearHistory', () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
     vi.mocked(clearHistory).mockRejectedValue(new Error('blocked'));
     await using effects = createTestController();
-    const history = await effects.run($history);
-    const clear = await effects.run($clearHistory);
+    const history = await effects.use($history);
+    const clear = await effects.use($clearHistory);
 
     flush();
     await expect(clear()).rejects.toThrow();
@@ -136,8 +136,8 @@ describe('$deleteCode', () => {
   it('erases one scan and drops it from the list', async () => {
     vi.mocked(readHistory).mockResolvedValue([entry(3), entry(2), entry(1)]);
     await using effects = createTestController();
-    const history = await effects.run($history);
-    const remove = await effects.run($deleteCode);
+    const history = await effects.use($history);
+    const remove = await effects.use($deleteCode);
 
     await remove(2);
 
@@ -150,8 +150,8 @@ describe('$deleteCode', () => {
     vi.mocked(readHistory).mockResolvedValue([entry(1)]);
     vi.mocked(deleteCode).mockRejectedValue(new Error('blocked'));
     await using effects = createTestController();
-    const history = await effects.run($history);
-    const remove = await effects.run($deleteCode);
+    const history = await effects.use($history);
+    const remove = await effects.use($deleteCode);
 
     flush();
     await expect(remove(1)).rejects.toThrow();
@@ -163,8 +163,8 @@ describe('$deleteCode', () => {
 describe('$entryMenu', () => {
   it('holds the entry whose menu opened until it closes', async () => {
     await using effects = createTestController();
-    const entryMenu = effects.run($entryMenu);
-    const toggled = effects.run($entryMenuToggled);
+    const entryMenu = effects.use($entryMenu);
+    const toggled = effects.use($entryMenuToggled);
 
     toggled(1, true);
     flush();
@@ -177,8 +177,8 @@ describe('$entryMenu', () => {
 
   it('ignores a close from a menu that is no longer the open one', async () => {
     await using effects = createTestController();
-    const entryMenu = effects.run($entryMenu);
-    const toggled = effects.run($entryMenuToggled);
+    const entryMenu = effects.use($entryMenu);
+    const toggled = effects.use($entryMenuToggled);
 
     toggled(1, true);
     flush();

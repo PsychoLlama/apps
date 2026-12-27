@@ -24,7 +24,7 @@ describe('store', () => {
       const $store = defineStore<State>(() => ({ count: 1, tags: [] }));
       await using effects = createTestController();
 
-      const store = effects.run($store);
+      const store = effects.use($store);
 
       expect(store.count).toBe(1);
     });
@@ -35,9 +35,9 @@ describe('store', () => {
       const $two = seq([constant(2), $store]);
       await using effects = createTestController();
 
-      const first = effects.run($one);
-      const again = effects.run(seq([constant(1), $store]));
-      const other = effects.run($two);
+      const first = effects.use($one);
+      const again = effects.use(seq([constant(1), $store]));
+      const other = effects.use($two);
 
       expect(again).toBe(first);
       expect(other).not.toBe(first);
@@ -49,9 +49,9 @@ describe('store', () => {
       const $store = defineStore<State>(init);
       await using effects = createTestController();
 
-      effects.run($store);
+      effects.use($store);
       await effects.release($store);
-      effects.run($store);
+      effects.use($store);
 
       expect(init).toHaveBeenCalledTimes(2);
     });
@@ -61,7 +61,7 @@ describe('store', () => {
     it('gives the store readers have, and the setter behind it', async () => {
       const $store = defineStore<State>(() => ({ count: 0, tags: [] }));
       await using effects = createTestController();
-      const store = effects.run($store);
+      const store = effects.use($store);
 
       const [same, write] = writableStore(store);
       write((state) => {
@@ -78,7 +78,7 @@ describe('store', () => {
     it('shows a draft the writes made before the flush', async () => {
       const $store = defineStore<State>(() => ({ count: 0, tags: [] }));
       await using effects = createTestController();
-      const [store, write] = writableStore(effects.run($store));
+      const [store, write] = writableStore(effects.use($store));
 
       write((state) => {
         state.count = 1;
@@ -95,7 +95,7 @@ describe('store', () => {
     it('notifies whatever follows the store', async () => {
       const $store = defineStore<State>(() => ({ count: 0, tags: [] }));
       await using effects = createTestController();
-      const [store, write] = writableStore(effects.run($store));
+      const [store, write] = writableStore(effects.use($store));
 
       const seen: number[] = [];
       const dispose = createRoot((dispose) => {

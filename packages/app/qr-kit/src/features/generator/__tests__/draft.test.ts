@@ -39,7 +39,7 @@ beforeEach(() => {
 describe('$generateCode', () => {
   it('goes to the result page for what the worker spelled', async () => {
     await using effects = createTestController();
-    const generate = await effects.run($generateCode);
+    const generate = await effects.use($generateCode);
 
     await generate(navigate);
 
@@ -51,9 +51,9 @@ describe('$generateCode', () => {
 
   it('spells the content of the form that is showing', async () => {
     await using effects = createTestController();
-    const pickKind = effects.run($draftKindChanged);
-    const edit = effects.run($draftFieldChanged);
-    const generate = await effects.run($generateCode);
+    const pickKind = effects.use($draftKindChanged);
+    const edit = effects.use($draftFieldChanged);
+    const generate = await effects.use($generateCode);
     edit('url', 'example.com');
     pickKind('tel');
     edit('number', '555 0100');
@@ -69,7 +69,7 @@ describe('$generateCode', () => {
 
   it('draws what was spelled, to check that it fits', async () => {
     await using effects = createTestController();
-    const generate = await effects.run($generateCode);
+    const generate = await effects.use($generateCode);
 
     await generate(navigate);
 
@@ -83,7 +83,7 @@ describe('$generateCode', () => {
   it('records the code in the history as generated', async () => {
     vi.useFakeTimers({ now: 1_700_000_000_000 });
     await using effects = createTestController();
-    const generate = await effects.run($generateCode);
+    const generate = await effects.use($generateCode);
 
     await generate(navigate);
 
@@ -100,8 +100,8 @@ describe('$generateCode', () => {
   it('refuses a code too long to draw, and stays put', async () => {
     vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
     await using effects = createTestController();
-    const draft = effects.run($draft);
-    const generate = await effects.run($generateCode);
+    const draft = effects.use($draft);
+    const generate = await effects.use($generateCode);
 
     await generate(navigate);
 
@@ -114,9 +114,9 @@ describe('$generateCode', () => {
   it('forgets the refusal on the next edit', async () => {
     vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
     await using effects = createTestController();
-    const draft = effects.run($draft);
-    const edit = effects.run($draftFieldChanged);
-    const generate = await effects.run($generateCode);
+    const draft = effects.use($draft);
+    const edit = effects.use($draftFieldChanged);
+    const generate = await effects.use($generateCode);
     await generate(navigate);
 
     edit('url', 'shorter');
@@ -127,9 +127,9 @@ describe('$generateCode', () => {
 
   it('keeps each kind its own values', async () => {
     await using effects = createTestController();
-    const draft = effects.run($draft);
-    const pickKind = effects.run($draftKindChanged);
-    const edit = effects.run($draftFieldChanged);
+    const draft = effects.use($draft);
+    const pickKind = effects.use($draftKindChanged);
+    const edit = effects.use($draftFieldChanged);
     edit('url', 'example.com');
 
     pickKind('text');

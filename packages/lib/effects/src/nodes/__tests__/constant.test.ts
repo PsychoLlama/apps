@@ -5,7 +5,7 @@ describe('constant', () => {
   it('produces its value at once', () => {
     const effects = createTestController();
 
-    expect(effects.run(constant(5))).toBe(5);
+    expect(effects.use(constant(5))).toBe(5);
   });
 
   describe('types', () => {
@@ -14,7 +14,7 @@ describe('constant', () => {
       const $word = constant('word');
 
       expectTypeOf($word).toExtend<Plan<void, string, 'sync'>>();
-      expectTypeOf(effects.run($word)).toEqualTypeOf<string>();
+      expectTypeOf(effects.use($word)).toEqualTypeOf<string>();
     });
   });
 });

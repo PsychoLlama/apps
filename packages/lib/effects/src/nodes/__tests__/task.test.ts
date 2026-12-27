@@ -12,14 +12,14 @@ describe('task', () => {
     const effects = createTestController();
     const $greeting = task(() => 'hello');
 
-    expect(effects.run($greeting)).toBe('hello');
+    expect(effects.use($greeting)).toBe('hello');
   });
 
   it('waits for work that takes time', async () => {
     const effects = createTestController();
     const $greeting = task(async () => 'hello');
 
-    await expect(effects.run($greeting)).resolves.toBe('hello');
+    await expect(effects.use($greeting)).resolves.toBe('hello');
   });
 
   it('runs once however many ask', () => {
@@ -27,8 +27,8 @@ describe('task', () => {
     const connect = vi.fn(() => ({}));
     const $socket = task(connect);
 
-    const first = effects.run($socket);
-    const second = effects.run($socket);
+    const first = effects.use($socket);
+    const second = effects.use($socket);
 
     expect(second).toBe(first);
     expect(connect).toHaveBeenCalledTimes(1);
@@ -40,8 +40,8 @@ describe('task', () => {
     const start = vi.fn(() => ready.promise);
     const $worker = task(start);
 
-    const first = effects.run($worker);
-    const second = effects.run($worker);
+    const first = effects.use($worker);
+    const second = effects.use($worker);
     ready.resolve({});
 
     expect(await second).toBe(await first);
@@ -51,9 +51,9 @@ describe('task', () => {
   it('still returns a promise after work that took time', async () => {
     const effects = createTestController();
     const $greeting = task(async () => 'hello');
-    await effects.run($greeting);
+    await effects.use($greeting);
 
-    const again = effects.run($greeting);
+    const again = effects.use($greeting);
 
     expect(again).toBeInstanceOf(Promise);
     await expect(again).resolves.toBe('hello');
@@ -64,14 +64,14 @@ describe('task', () => {
     const $first = task(() => ({}));
     const $second = task(() => ({}));
 
-    expect(effects.run($first)).not.toBe(effects.run($second));
+    expect(effects.use($first)).not.toBe(effects.use($second));
   });
 
   it('is produced separately in each graph', () => {
     const $session = task(() => ({}));
 
-    const first = createTestController().run($session);
-    const second = createTestController().run($session);
+    const first = createTestController().use($session);
+    const second = createTestController().use($session);
 
     expect(second).not.toBe(first);
   });
@@ -83,7 +83,7 @@ describe('task', () => {
       const close = vi.fn();
       const $socket = task(() => withTeardown(socket, close));
 
-      expect(effects.run($socket)).toBe(socket);
+      expect(effects.use($socket)).toBe(socket);
       expect(close).not.toHaveBeenCalled();
 
       await effects.release($socket);
@@ -96,9 +96,9 @@ describe('task', () => {
       const connect = vi.fn(() => withTeardown({}, () => {}));
       const $socket = task(connect);
 
-      const first = effects.run($socket);
+      const first = effects.use($socket);
       await effects.release($socket);
-      const second = effects.run($socket);
+      const second = effects.use($socket);
 
       expect(second).not.toBe(first);
       expect(connect).toHaveBeenCalledTimes(2);
@@ -112,7 +112,7 @@ describe('task', () => {
         withTeardown(await opened.promise, close),
       );
 
-      const socket = effects.run($socket);
+      const socket = effects.use($socket);
       const released = effects.release($socket);
       await Promise.resolve();
       expect(close).not.toHaveBeenCalled();
@@ -136,9 +136,9 @@ describe('task', () => {
         });
       });
 
-      await effects.run($socket);
+      await effects.use($socket);
       const released = effects.release($socket);
-      const again = effects.run($socket);
+      const again = effects.use($socket);
       await Promise.resolve();
       expect(order).toEqual(['open', 'close']);
 
@@ -155,9 +155,9 @@ describe('task', () => {
       const connect = vi.fn(() => withTeardown({}, () => closed.promise));
       const $socket = task(connect);
 
-      await effects.run($socket);
+      await effects.use($socket);
       const released = effects.release($socket);
-      const again = effects.run($socket);
+      const again = effects.use($socket);
       const releasedAgain = effects.release($socket);
       closed.resolve();
       await released;
@@ -176,7 +176,7 @@ describe('task', () => {
         throw error;
       });
 
-      expect(() => effects.run($socket)).toThrow(error);
+      expect(() => effects.use($socket)).toThrow(error);
     });
 
     it('rejects with what its work rejected with', async () => {
@@ -184,7 +184,7 @@ describe('task', () => {
       const error = new Error('refused');
       const $socket = task(() => Promise.reject(error));
 
-      await expect(effects.run($socket)).rejects.toBe(error);
+      await expect(effects.use($socket)).rejects.toBe(error);
     });
 
     it('fails everyone who asks, without running again', async () => {
@@ -193,8 +193,8 @@ describe('task', () => {
       const connect = vi.fn(() => Promise.reject(error));
       const $socket = task(connect);
 
-      await expect(effects.run($socket)).rejects.toBe(error);
-      await expect(effects.run($socket)).rejects.toBe(error);
+      await expect(effects.use($socket)).rejects.toBe(error);
+      await expect(effects.use($socket)).rejects.toBe(error);
       expect(connect).toHaveBeenCalledTimes(1);
     });
 
@@ -208,10 +208,10 @@ describe('task', () => {
         .mockReturnValue('socket');
       const $socket = task(connect);
 
-      expect(() => effects.run($socket)).toThrow('refused');
+      expect(() => effects.use($socket)).toThrow('refused');
       await effects.release($socket);
 
-      expect(effects.run($socket)).toBe('socket');
+      expect(effects.use($socket)).toBe('socket');
     });
 
     it('reports a teardown that throws', async () => {
@@ -223,7 +223,7 @@ describe('task', () => {
         }),
       );
 
-      effects.run($socket);
+      effects.use($socket);
       const released = effects.release($socket);
 
       await expect(released).rejects.toBeInstanceOf(TeardownError);
@@ -237,7 +237,7 @@ describe('task', () => {
         withTeardown('socket', () => Promise.reject(error)),
       );
 
-      await effects.run($socket);
+      await effects.use($socket);
       const released = effects.release($socket);
 
       await expect(released).rejects.toHaveProperty('cause', error);
@@ -250,9 +250,9 @@ describe('task', () => {
       );
       const $socket = task(connect);
 
-      await effects.run($socket);
+      await effects.use($socket);
       const released = effects.release($socket);
-      const again = effects.run($socket);
+      const again = effects.use($socket);
       await expect(released).rejects.toBeInstanceOf(TeardownError);
 
       await expect(again).resolves.toBe('socket');
@@ -288,7 +288,7 @@ describe('task', () => {
       const $one = task(() => 1);
 
       expectTypeOf($one).toExtend<Plan<void, number, 'sync'>>();
-      expectTypeOf(effects.run($one)).toEqualTypeOf<number>();
+      expectTypeOf(effects.use($one)).toEqualTypeOf<number>();
     });
 
     it('is async when the work returns a promise', () => {
@@ -297,7 +297,7 @@ describe('task', () => {
 
       expectTypeOf($one).toExtend<Plan<void, number, 'async'>>();
       expectTypeOf($one).not.toExtend<Plan<void, number, 'sync'>>();
-      expectTypeOf(effects.run($one)).toEqualTypeOf<Promise<number>>();
+      expectTypeOf(effects.use($one)).toEqualTypeOf<Promise<number>>();
     });
 
     it('produces the value it paired with a teardown', () => {
@@ -305,7 +305,7 @@ describe('task', () => {
       const $socket = task(() => withTeardown('socket', () => {}));
 
       expectTypeOf($socket).toExtend<Plan<void, string, 'sync'>>();
-      expectTypeOf(effects.run($socket)).toEqualTypeOf<string>();
+      expectTypeOf(effects.use($socket)).toEqualTypeOf<string>();
     });
 
     it('is either when its teardown takes time', () => {
@@ -314,7 +314,7 @@ describe('task', () => {
 
       expectTypeOf($socket).not.toExtend<Plan<void, string, 'sync'>>();
       expectTypeOf($socket).not.toExtend<Plan<void, string, 'async'>>();
-      expectTypeOf(effects.run($socket)).toEqualTypeOf<
+      expectTypeOf(effects.use($socket)).toEqualTypeOf<
         string | Promise<string>
       >();
     });
@@ -324,7 +324,7 @@ describe('task', () => {
       const $one = task((): number | Promise<number> => 1);
 
       expectTypeOf($one).not.toExtend<Plan<void, number, 'sync'>>();
-      expectTypeOf(effects.run($one)).toEqualTypeOf<number | Promise<number>>();
+      expectTypeOf(effects.use($one)).toEqualTypeOf<number | Promise<number>>();
     });
   });
 });

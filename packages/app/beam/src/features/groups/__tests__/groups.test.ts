@@ -15,7 +15,7 @@ import {
 describe('$groups', () => {
   it('starts out unknown, which is not the same as empty', async () => {
     await using effects = createTestController();
-    const groups = effects.run($groups);
+    const groups = effects.use($groups);
 
     expect(groups).toEqual({ loaded: false, list: [] });
   });
@@ -24,9 +24,9 @@ describe('$groups', () => {
 describe('$followGroups', () => {
   it('replaces the list whole', async () => {
     await using effects = createTestController();
-    const groups = effects.run($groups);
-    effects.run($followGroups);
-    const groupsChanged = effects.run($groupsChanged);
+    const groups = effects.use($groups);
+    effects.use($followGroups);
+    const groupsChanged = effects.use($groupsChanged);
 
     groupsChanged([{ id: 'a', name: 'Home', member: true, deviceName: '' }]);
     groupsChanged([{ id: 'b', name: 'Work', member: true, deviceName: '' }]);
@@ -40,9 +40,9 @@ describe('$followGroups', () => {
 
   it('marks an empty answer as an answer', async () => {
     await using effects = createTestController();
-    const groups = effects.run($groups);
-    effects.run($followGroups);
-    const groupsChanged = effects.run($groupsChanged);
+    const groups = effects.use($groups);
+    effects.use($followGroups);
+    const groupsChanged = effects.use($groupsChanged);
 
     groupsChanged([]);
 

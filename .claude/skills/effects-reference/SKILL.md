@@ -40,7 +40,7 @@ description: Reference docs for `@lib/effects` — plans composed from plain-fun
 ## Testing
 
 - `createTestController()`: A fresh, isolated cache. Bind it with `await using` to release everything it held.
-- `effects.run($plan)`: Hold the plan and return what it yields: the value of a `sync` plan, a promise for any other.
-- `await using hold = effects.use($plan)`: Hold a plan for the enclosing scope. `hold()` returns what it yields, as `run` does. Work still in flight when the scope ends is torn down by the time `effects` is disposed.
+- `effects.use($plan)`: Hold the plan and return what it yields: the value of a `sync` plan, a promise for any other.
+- `await using scope = effects.createScope()`: A holder of its own on the same cache. `scope.use($plan)` holds a plan until the enclosing block ends.
 - `effects.createRenderContext()`: A root component to render under in place of `<EffectsRoot>`.
-- `effects.replace($plan, $standIn)`: Put a fake in a plan's place for everything that depends on it. Replace before running.
+- `effects.replace($plan, $standIn)`: Put a fake in a plan's place for everything that depends on it. Replace before using.

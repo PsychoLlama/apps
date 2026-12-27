@@ -20,9 +20,9 @@ describe('topic', () => {
       const first = vi.fn<(count: number, label: string) => void>();
       const second = vi.fn<(count: number, label: string) => void>();
       await using effects = createTestController();
-      const send = effects.run($send);
-      effects.run(seq([gather([$send]), task(subscribe(() => first, none))]));
-      effects.run(seq([gather([$send]), task(subscribe(() => second, none))]));
+      const send = effects.use($send);
+      effects.use(seq([gather([$send]), task(subscribe(() => first, none))]));
+      effects.use(seq([gather([$send]), task(subscribe(() => second, none))]));
 
       send(1, 'one');
 
@@ -34,8 +34,8 @@ describe('topic', () => {
       const $send = defineTopic<[count: number]>();
       const seen = vi.fn<(count: number, label: string) => void>();
       await using effects = createTestController();
-      const send = effects.run($send);
-      effects.run(
+      const send = effects.use($send);
+      effects.use(
         seq([
           gather([$send, constant('label')]),
           task(
@@ -57,9 +57,9 @@ describe('topic', () => {
     it('produces what the subscription selects', async () => {
       const $send = defineTopic<[]>();
       await using effects = createTestController();
-      const send = effects.run($send);
+      const send = effects.use($send);
 
-      const selected = effects.run(
+      const selected = effects.use(
         seq([
           gather([$send]),
           task(
@@ -82,9 +82,9 @@ describe('topic', () => {
         task(subscribe(() => seen, none)),
       ]);
       await using effects = createTestController();
-      const send = effects.run($send);
+      const send = effects.use($send);
 
-      effects.run($subscribed);
+      effects.use($subscribed);
       await effects.release($subscribed);
       send();
 
@@ -94,7 +94,7 @@ describe('topic', () => {
     it('closes the channel once the topic is released', async () => {
       const $send = defineTopic<[]>();
       await using effects = createTestController();
-      const send = effects.run($send);
+      const send = effects.use($send);
 
       await effects.release($send);
 
@@ -116,9 +116,9 @@ describe('topic', () => {
       await using effects = createTestController();
       await using other = createTestController();
 
-      const send = effects.run($send);
-      const again = effects.run($send);
-      const elsewhere = other.run($send);
+      const send = effects.use($send);
+      const again = effects.use($send);
+      const elsewhere = other.use($send);
 
       expect(again).toBe(send);
       expect(elsewhere).not.toBe(send);
@@ -129,8 +129,8 @@ describe('topic', () => {
       const $second = defineTopic<[]>();
       const seen = vi.fn<() => void>();
       await using effects = createTestController();
-      const second = effects.run($second);
-      effects.run(seq([gather([$first]), task(subscribe(() => seen, none))]));
+      const second = effects.use($second);
+      effects.use(seq([gather([$first]), task(subscribe(() => seen, none))]));
 
       second();
 
@@ -142,14 +142,14 @@ describe('topic', () => {
       const [first, setFirst] = createSignal(0);
       const [second, setSecond] = createSignal(0);
       await using effects = createTestController();
-      const send = effects.run($send);
-      effects.run(
+      const send = effects.use($send);
+      effects.use(
         seq([
           gather([$send]),
           task(subscribe(() => (count: number) => void setFirst(count), none)),
         ]),
       );
-      effects.run(
+      effects.use(
         seq([
           gather([$send]),
           task(subscribe(() => (count: number) => void setSecond(count), none)),
@@ -172,8 +172,8 @@ describe('topic', () => {
       const $send = defineTopic<[]>();
       const [count, setCount] = createSignal(0);
       await using effects = createTestController();
-      const send = effects.run($send);
-      effects.run(
+      const send = effects.use($send);
+      effects.use(
         seq([gather([$send]), task(subscribe(() => () => void count(), none))]),
       );
 

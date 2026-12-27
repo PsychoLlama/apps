@@ -24,8 +24,8 @@ describe('$resolveIconParam', () => {
   it('lands the catalog even when the URL names no icon', async () => {
     serveAssets();
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const resolveIconParam = await effects.run($resolveIconParam);
+    const picker = effects.use($picker);
+    const resolveIconParam = await effects.use($resolveIconParam);
 
     await resolveIconParam(undefined);
 
@@ -36,9 +36,9 @@ describe('$resolveIconParam', () => {
   it('pulls the manifest and owning chunk in, then lands the icon', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const resolveIconParam = await effects.run($resolveIconParam);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const resolveIconParam = await effects.use($resolveIconParam);
 
     await resolveIconParam('mdi:home');
 
@@ -53,8 +53,8 @@ describe('$resolveIconParam', () => {
   it('accepts a bare name as an MDI icon', async () => {
     serveAssets();
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const resolveIconParam = await effects.run($resolveIconParam);
+    const editor = effects.use($editor);
+    const resolveIconParam = await effects.use($resolveIconParam);
 
     await resolveIconParam('home');
 
@@ -65,9 +65,9 @@ describe('$resolveIconParam', () => {
   it('leaves the icon alone when the pack or name no longer exists', async () => {
     serveAssets();
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const load = effects.run($loading);
-    const resolveIconParam = await effects.run($resolveIconParam);
+    const editor = effects.use($editor);
+    const load = effects.use($loading);
+    const resolveIconParam = await effects.use($resolveIconParam);
 
     await resolveIconParam('gone:home');
     await resolveIconParam('mdi:gone');
@@ -80,9 +80,9 @@ describe('$resolveIconParam', () => {
   it('skips the lookup when the param matches the icon already held', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const iconPicked = effects.run($iconPicked);
-    const load = effects.run($loading);
-    const resolveIconParam = await effects.run($resolveIconParam);
+    const iconPicked = effects.use($iconPicked);
+    const load = effects.use($loading);
+    const resolveIconParam = await effects.use($resolveIconParam);
 
     iconPicked(homeIcon);
     flush();
@@ -98,9 +98,9 @@ describe('$resolveIconParam', () => {
   it('discards the result when a pick lands mid-resolve', async () => {
     serveAssets();
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const iconPicked = effects.run($iconPicked);
-    const resolveIconParam = await effects.run($resolveIconParam);
+    const editor = effects.use($editor);
+    const iconPicked = effects.use($iconPicked);
+    const resolveIconParam = await effects.use($resolveIconParam);
     const picked = { ...homeIcon, name: 'cog' };
 
     const pending = resolveIconParam('mdi:home');
@@ -116,8 +116,8 @@ describe('$randomizeIcon', () => {
   it('rolls a chunk and then a name within the active pack', async () => {
     const fetch = serveAssets();
     await using effects = createTestController();
-    const editor = effects.run($editor);
-    const randomize = await effects.run($randomizeIcon);
+    const editor = effects.use($editor);
+    const randomize = await effects.use($randomizeIcon);
 
     // Last chunk, then its only name.
     using random = vi.spyOn(Math, 'random').mockReturnValue(0.99);

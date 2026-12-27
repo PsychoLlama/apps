@@ -45,10 +45,10 @@ const pageResult = (packId: string, entries: IconEntry[]): IconPageResult => ({
 describe('$packChosen', () => {
   it('switches the active pack and resets filter/page state, landing on the detail view', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const searchChanged = effects.run($searchChanged);
-    const pageChanged = effects.run($pageChanged);
-    const packChosen = effects.run($packChosen);
+    const picker = effects.use($picker);
+    const searchChanged = effects.use($searchChanged);
+    const pageChanged = effects.use($pageChanged);
+    const packChosen = effects.use($packChosen);
 
     searchChanged('home');
     pageChanged(3);
@@ -65,11 +65,11 @@ describe('$packChosen', () => {
 
   it('drops manifests and bodies that no longer belong to the active pack', async () => {
     await using effects = createTestController();
-    const picker = effects.run($picker);
-    const cache = effects.run($packCache);
-    const manifestLoaded = effects.run($manifestLoaded);
-    const pageIngested = effects.run($pageIngested);
-    const packChosen = effects.run($packChosen);
+    const picker = effects.use($picker);
+    const cache = effects.use($packCache);
+    const manifestLoaded = effects.use($manifestLoaded);
+    const pageIngested = effects.use($pageIngested);
+    const packChosen = effects.use($packChosen);
 
     manifestLoaded(manifest('mdi', ['home']));
     manifestLoaded(manifest('tabler', ['rocket']));
@@ -84,8 +84,8 @@ describe('$packChosen', () => {
 
   it('drops the requests alongside the data, so a revisited pack refetches instead of looking permanently fulfilled', async () => {
     await using effects = createTestController();
-    const cache = effects.run($packCache);
-    const packChosen = effects.run($packChosen);
+    const cache = effects.use($packCache);
+    const packChosen = effects.use($packChosen);
 
     cache().manifestRequests.set('mdi', Promise.resolve(manifest('mdi', [])));
     cache().pageRequests.set('mdi', new Map());
