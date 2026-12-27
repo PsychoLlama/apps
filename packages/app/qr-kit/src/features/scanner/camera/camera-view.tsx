@@ -5,6 +5,8 @@ import { Flex, IconButton, Slider } from '@lib/ui';
 import IconClose from 'virtual:icons/mdi/close';
 import IconFlashlight from 'virtual:icons/mdi/flashlight';
 import IconFlashlightOff from 'virtual:icons/mdi/flashlight-off';
+import IconMinus from 'virtual:icons/mdi/minus';
+import IconPlus from 'virtual:icons/mdi/plus';
 import { $finishScan } from '../finish-scan';
 import * as css from './camera-view.css';
 import { $railUpright } from './control-rail';
@@ -175,19 +177,33 @@ export const CameraView: Component<CameraViewProps> = (props) => {
 
         <Show when={props.zoom}>
           {(zoom) => (
-            <Slider
-              testId="zoom"
-              aria-label="Zoom"
-              size={3}
-              orientation={railUpright() ? 'vertical' : 'horizontal'}
-              min={zoom().min}
-              max={zoom().max}
-              step={zoom().step}
-              value={[zoom().level]}
-              onValueChange={([level]) => {
-                if (level !== undefined) props.onZoom(level);
-              }}
-            />
+            <Flex as="div" class={css.zoom}>
+              <IconMinus
+                class={css.zoomIcon}
+                width="24"
+                height="24"
+                aria-hidden="true"
+              />
+              <Slider
+                testId="zoom"
+                aria-label="Zoom"
+                size={3}
+                orientation={railUpright() ? 'vertical' : 'horizontal'}
+                min={zoom().min}
+                max={zoom().max}
+                step={zoom().step}
+                value={[zoom().level]}
+                onValueChange={([level]) => {
+                  if (level !== undefined) props.onZoom(level);
+                }}
+              />
+              <IconPlus
+                class={css.zoomIcon}
+                width="24"
+                height="24"
+                aria-hidden="true"
+              />
+            </Flex>
           )}
         </Show>
       </Flex>

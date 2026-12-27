@@ -1,5 +1,5 @@
 import { style, styleVariants } from '@vanilla-extract/css';
-import { accent, black, breakpoint, space } from '@lib/design';
+import { accent, black, breakpoint, space, text } from '@lib/design';
 
 /**
  * Full-viewport stage for the live feed. Fixed over the page on an
@@ -167,4 +167,29 @@ export const buttons = style({
       rowGap: space[5],
     },
   },
+});
+
+/**
+ * The zoom slider between its minus and plus icons. Fills the rail's long
+ * axis. Reversed where the rail stands up, since an upright slider has its
+ * maximum at the top.
+ */
+export const zoom = style({
+  alignSelf: 'stretch',
+  alignItems: 'center',
+  gap: space[4],
+  '@media': {
+    [railUpright]: {
+      flexDirection: 'column-reverse',
+    },
+  },
+});
+
+/**
+ * Marks which end of the slider zooms in or out. Sets its own color
+ * because the inherited one was resolved outside the dark stage.
+ */
+export const zoomIcon = style({
+  flexShrink: 0,
+  color: text.highContrast,
 });
