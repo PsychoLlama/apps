@@ -147,7 +147,7 @@ const config: KnipConfig = {
         'src/**/*.css.ts!',
         'vite.config.ts',
       ],
-      project: ['src/**/*.{ts,tsx}!'],
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
       ignoreDependencies: ['@vanilla-extract/dynamic'],
       vite: false,
     },

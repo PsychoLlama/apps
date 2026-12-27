@@ -1,13 +1,10 @@
 import { flush } from 'solid-js';
+import { constant, task, type ValueOf } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
 import type { Navigator } from '@solidjs/router';
-import {
-  createDecoder,
-  requestCompose,
-  requestEncode,
-  type DecoderConnection,
-} from '../../decoder/connection';
-import { recordCode } from '../../history/history-db';
+import { createFakeDecoder } from '../../decoder/__tests__/fake-decoder';
+import { $decoder } from '../../decoder/decoder';
+import { $recordCode } from '../../history/history';
 import {
   $draft,
   $draftFieldChanged,
@@ -15,30 +12,31 @@ import {
   $generateCode,
 } from '../draft';
 
-// Never spawn the real `?worker` module.
-vi.mock('../../decoder/connection', () => ({
-  createDecoder: vi.fn(),
-  terminateDecoder: vi.fn(),
-  requestCompose: vi.fn(),
-  requestEncode: vi.fn(),
-}));
-vi.mock('../../history/history-db');
-
+const decoder = createFakeDecoder();
+const recordCode = vi.fn<ValueOf<typeof $recordCode>>();
 const navigate = vi.fn() as unknown as Navigator;
+
+/** A controller whose decoder and history are fakes. */
+const createEffects = () => {
+  const effects = createTestController();
+  effects.replace(
+    $decoder,
+    task(async () => decoder.connection),
+  );
+  effects.replace($recordCode, constant(recordCode));
+
+  return effects;
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(createDecoder).mockResolvedValue({} as DecoderConnection);
-  vi.mocked(requestCompose).mockResolvedValue('https://example.com');
-  vi.mocked(requestEncode).mockResolvedValue({
-    size: 1,
-    modules: Uint8Array.of(1),
-  });
+  decoder.compose.mockReturnValue('https://example.com');
+  decoder.encode.mockReturnValue({ size: 1, modules: Uint8Array.of(1) });
 });
 
 describe('$generateCode', () => {
   it('goes to the result page for what the worker spelled', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const generate = await effects.use($generateCode);
 
     await generate(navigate);
@@ -50,7 +48,7 @@ describe('$generateCode', () => {
   });
 
   it('spells the content of the form that is showing', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const pickKind = effects.use($draftKindChanged);
     const edit = effects.use($draftFieldChanged);
     const generate = await effects.use($generateCode);
@@ -61,28 +59,25 @@ describe('$generateCode', () => {
 
     await generate(navigate);
 
-    expect(requestCompose).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
-      kind: 'tel',
-      number: '555 0100',
+    expect(decoder.compose).toHaveBeenCalledExactlyOnceWith({
+      content: { kind: 'tel', number: '555 0100' },
     });
   });
 
   it('draws what was spelled, to check that it fits', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const generate = await effects.use($generateCode);
 
     await generate(navigate);
 
     flush();
-    expect(requestEncode).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
-      'https://example.com',
-    );
+    expect(decoder.encode).toHaveBeenCalledExactlyOnceWith({
+      text: 'https://example.com',
+    });
   });
 
   it('records the code in the history as generated', async () => {
-    vi.useFakeTimers({ now: 1_700_000_000_000 });
-    await using effects = createTestController();
+    await using effects = createEffects();
     const generate = await effects.use($generateCode);
 
     await generate(navigate);
@@ -92,14 +87,14 @@ describe('$generateCode', () => {
       origin: 'generated',
       text: 'https://example.com',
       format: 'QR_CODE',
-      createdAt: 1_700_000_000_000,
     });
-    vi.useRealTimers();
   });
 
   it('refuses a code too long to draw, and stays put', async () => {
-    vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
-    await using effects = createTestController();
+    decoder.encode.mockImplementation(() => {
+      throw new Error('too long');
+    });
+    await using effects = createEffects();
     const draft = effects.use($draft);
     const generate = await effects.use($generateCode);
 
@@ -112,8 +107,10 @@ describe('$generateCode', () => {
   });
 
   it('forgets the refusal on the next edit', async () => {
-    vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
-    await using effects = createTestController();
+    decoder.encode.mockImplementation(() => {
+      throw new Error('too long');
+    });
+    await using effects = createEffects();
     const draft = effects.use($draft);
     const edit = effects.use($draftFieldChanged);
     const generate = await effects.use($generateCode);
@@ -126,7 +123,7 @@ describe('$generateCode', () => {
   });
 
   it('keeps each kind its own values', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const draft = effects.use($draft);
     const pickKind = effects.use($draftKindChanged);
     const edit = effects.use($draftFieldChanged);

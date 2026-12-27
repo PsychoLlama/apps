@@ -1,32 +1,32 @@
+import { task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import {
-  createDecoder,
-  requestEncode,
-  requestParse,
-  type DecoderConnection,
-} from '../../decoder/connection';
+import { createFakeDecoder } from '../../decoder/__tests__/fake-decoder';
+import { $decoder } from '../../decoder/decoder';
 import { $loadResult } from '../load-result';
 
-// Never spawn the real `?worker` module.
-vi.mock('../../decoder/connection', () => ({
-  createDecoder: vi.fn(),
-  terminateDecoder: vi.fn(),
-  requestParse: vi.fn(),
-  requestEncode: vi.fn(),
-}));
-
+const decoder = createFakeDecoder();
 const grid = { size: 1, modules: Uint8Array.of(1) };
+
+/** A controller whose decoder is a fake. */
+const createEffects = () => {
+  const effects = createTestController();
+  effects.replace(
+    $decoder,
+    task(async () => decoder.connection),
+  );
+
+  return effects;
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(createDecoder).mockResolvedValue({} as DecoderConnection);
-  vi.mocked(requestParse).mockResolvedValue({ kind: 'text' });
-  vi.mocked(requestEncode).mockResolvedValue(grid);
+  decoder.parse.mockReturnValue({ kind: 'text' });
+  decoder.encode.mockReturnValue(grid);
 });
 
 describe('$loadResult', () => {
   it('attaches what the code carries and its picture', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const load = await effects.use($loadResult);
 
     await expect(load({ text: 'hi', format: 'QR_CODE' })).resolves.toEqual({
@@ -38,18 +38,20 @@ describe('$loadResult', () => {
   });
 
   it('draws nothing for another symbology', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const load = await effects.use($loadResult);
 
     const result = await load({ text: '9780306406157', format: 'EAN_13' });
 
     expect(result.code).toBeNull();
-    expect(requestEncode).not.toHaveBeenCalled();
+    expect(decoder.encode).not.toHaveBeenCalled();
   });
 
   it('still loads when the code cannot be drawn', async () => {
-    vi.mocked(requestEncode).mockRejectedValue(new Error('too long'));
-    await using effects = createTestController();
+    decoder.encode.mockImplementation(() => {
+      throw new Error('too long');
+    });
+    await using effects = createEffects();
     const load = await effects.use($loadResult);
 
     const result = await load({ text: 'hi', format: 'QR_CODE' });
