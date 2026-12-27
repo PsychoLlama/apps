@@ -1,38 +1,30 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { reactive, withTeardown } from '@lib/effects';
+import { constant, reactive, task, type ValueOf } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import { environment, reset, updateConfig } from '@lib/runtime-config';
-import type * as RuntimeConfig from '@lib/runtime-config';
-import { observeOption } from '@lib/runtime-config/effects';
 import { assert } from '@lib/assert';
-import { filter } from '@lib/observability/config';
-import { defaultLogFilter } from '../log-filter';
+import {
+  defaultLogFilter,
+  $logFilter,
+  $resetFilter,
+  $updateFilter,
+} from '../log-filter';
 import { LogFilterSettings } from '../log-filter-settings';
 
-vi.mock('@lib/runtime-config', async (importOriginal) => ({
-  ...(await importOriginal<typeof RuntimeConfig>()),
-  reset: vi.fn(),
-  updateConfig: vi.fn(),
-}));
-
-// Reading the option is `observeOption`'s to test. Here it hands the
-// control a pattern.
-vi.mock('@lib/runtime-config/effects', () => ({
-  observeOption: vi.fn(),
-}));
+const updateFilter = vi.fn<ValueOf<typeof $updateFilter>>();
+const resetFilter = vi.fn<ValueOf<typeof $resetFilter>>();
 
 // Mount the group with the given pattern in effect.
 const mount = (
   effects: ReturnType<typeof createTestController>,
   pattern: string,
 ) => {
-  vi.mocked(observeOption).mockResolvedValue(
-    withTeardown(
-      reactive(() => ({ pattern })),
-      () => {},
-    ),
+  effects.replace(
+    $logFilter,
+    task(async () => reactive(() => ({ pattern }))),
   );
+  effects.replace($updateFilter, constant(updateFilter));
+  effects.replace($resetFilter, constant(resetFilter));
   const Effects = effects.createRenderContext();
 
   return render(() => (
@@ -53,9 +45,7 @@ const field = () => {
 };
 
 beforeEach(() => {
-  vi.mocked(observeOption).mockReset();
-  vi.mocked(reset).mockReset();
-  vi.mocked(updateConfig).mockReset();
+  vi.resetAllMocks();
 });
 
 describe('LogFilterSettings', () => {
@@ -78,9 +68,7 @@ describe('LogFilterSettings', () => {
     await user.tab();
 
     await vi.waitFor(() =>
-      expect(updateConfig).toHaveBeenCalledWith(filter, {
-        [environment]: { pattern: 'net:*' },
-      }),
+      expect(updateFilter).toHaveBeenCalledExactlyOnceWith('net:*'),
     );
     unmount();
   });
@@ -94,7 +82,7 @@ describe('LogFilterSettings', () => {
     await user.click(field());
     await user.tab();
 
-    expect(updateConfig).not.toHaveBeenCalled();
+    expect(updateFilter).not.toHaveBeenCalled();
     unmount();
   });
 
@@ -107,9 +95,7 @@ describe('LogFilterSettings', () => {
 
     await user.click(button);
 
-    await vi.waitFor(() =>
-      expect(reset).toHaveBeenCalledWith(filter, [environment]),
-    );
+    await vi.waitFor(() => expect(resetFilter).toHaveBeenCalledOnce());
     unmount();
   });
 

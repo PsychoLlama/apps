@@ -1,16 +1,15 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
+import { constant, type ValueOf } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
-import { deleteDatabase } from '@lib/holz-idb-backend/database';
-import { LOGS_DATABASE } from '@lib/observability/storage';
+import { $deleteLogs } from '../log-storage';
 import { LogStorageSettings } from '../log-storage-settings';
 
-vi.mock('@lib/holz-idb-backend/database', () => ({
-  deleteDatabase: vi.fn(),
-}));
+const deleteLogs = vi.fn<ValueOf<typeof $deleteLogs>>();
 
 // Mount the group the way a page does, on a graph the test owns.
 const mount = (effects: ReturnType<typeof createTestController>) => {
+  effects.replace($deleteLogs, constant(deleteLogs));
   const Effects = effects.createRenderContext();
 
   return render(() => (
@@ -21,7 +20,7 @@ const mount = (effects: ReturnType<typeof createTestController>) => {
 };
 
 beforeEach(() => {
-  vi.mocked(deleteDatabase).mockReset();
+  deleteLogs.mockReset();
 
   // jsdom's `<dialog>` cannot open as a modal.
   HTMLDialogElement.prototype.showModal = vi.fn();
@@ -39,17 +38,12 @@ describe('LogStorageSettings', () => {
 
   it('deletes the logs', async () => {
     const user = userEvent.setup();
-    vi.mocked(deleteDatabase).mockResolvedValue();
     await using effects = createTestController();
     const { unmount } = mount(effects);
 
     await user.click(screen.getByTestId('advanced-log-delete'));
 
-    await vi.waitFor(() =>
-      expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(
-        LOGS_DATABASE.name,
-      ),
-    );
+    await vi.waitFor(() => expect(deleteLogs).toHaveBeenCalledOnce());
     unmount();
   });
 });
