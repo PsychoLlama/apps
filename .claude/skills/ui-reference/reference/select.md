@@ -4,7 +4,7 @@ Button showing the chosen option, with a list of options that opens over it. Ren
 
 ## Props
 
-Base: `<button>` attributes (except `type`, `role`, `value`, `children`, `color`, `onChange`, `onClick`, `onPointerDown`, `onKeyUp`), margin props.
+Base: `<button>` attributes (except `type`, `role`, `value`, `children`, `color`, `onChange`, `onClick`, `onPointerDown`, `onKeyUp`), margin props, skeleton props.
 
 - `testId` (required): Test identifier rendered as `data-testid` on the button. The list gets `{testId}-list`, and each option `{testId}-list-{value}`.
 - `options` (required): Array of `SelectOption` and `SelectOptionGroup`, in order.

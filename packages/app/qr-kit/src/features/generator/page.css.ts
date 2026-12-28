@@ -1,20 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import { breakpoint, space } from '@lib/design';
 
-/** A kind's card: its icon beside its name. */
-export const kind = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: space[2],
-});
-
-/** The kind's icon, held at a fixed size beside its name. */
-export const kindIcon = style({
-  flex: 'none',
-  width: space[5],
-  height: space[5],
-});
-
 /**
  * The form's fields. One column on a phone, two with room, so a long
  * form such as a contact's doesn't run off the screen.

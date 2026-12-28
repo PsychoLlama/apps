@@ -47,7 +47,13 @@ const TIME_ZONES: ReadonlyArray<SelectEntry> = [
 /** What a cell can vary. */
 interface DemoProps extends Pick<
   SelectProps,
-  'value' | 'disabled' | 'size' | 'variant' | 'listVariant' | 'color'
+  | 'value'
+  | 'disabled'
+  | 'skeleton'
+  | 'size'
+  | 'variant'
+  | 'listVariant'
+  | 'color'
 > {
   /** Which setting it picks. Time zones are grouped, and scroll. */
   setting: 'role' | 'timeZone';
@@ -122,6 +128,7 @@ export default {
       rows: [
         { title: 'Placeholder', props: {} },
         { title: 'Disabled', props: { value: 'editor', disabled: true } },
+        { title: 'Skeleton', props: { value: 'editor', skeleton: true } },
       ],
     },
   ],

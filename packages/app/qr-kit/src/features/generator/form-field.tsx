@@ -1,13 +1,5 @@
-import { For, Match, Show, Switch, type Component } from 'solid-js';
-import {
-  Checkbox,
-  Flex,
-  SegmentedControlItem,
-  SegmentedControlRoot,
-  Text,
-  TextArea,
-  TextField,
-} from '@lib/ui';
+import { Match, Show, Switch, type Component } from 'solid-js';
+import { Checkbox, Flex, Select, Text, TextArea, TextField } from '@lib/ui';
 import type { Field, InputField, InputType } from './forms';
 import * as css from './page.css';
 
@@ -36,7 +28,6 @@ const typed = (field: Field): InputField | false =>
  */
 export const FormField: Component<FormFieldProps> = (props) => {
   const id = () => `generate-${props.field.name}`;
-  const labelId = () => `${id()}-label`;
 
   return (
     <Switch>
@@ -53,10 +44,10 @@ export const FormField: Component<FormFieldProps> = (props) => {
 
       <Match when={props.field.input === 'choice' && props.field}>
         {(field) => (
-          <Flex as="div" direction="column" gap={1} class={css.wide}>
+          <Flex as="div" direction="column" gap={1}>
             <Text
-              as="span"
-              id={labelId()}
+              as="label"
+              for={id()}
               size={2}
               weight="medium"
               selectable={false}
@@ -64,24 +55,13 @@ export const FormField: Component<FormFieldProps> = (props) => {
               {field().label}
             </Text>
 
-            <SegmentedControlRoot
+            <Select
               testId={id()}
-              name={field().name}
+              id={id()}
+              options={field().options}
               value={props.value}
               onValueChange={(next) => props.onChange(next)}
-              aria-labelledby={labelId()}
-            >
-              <For each={field().options}>
-                {(option) => (
-                  <SegmentedControlItem
-                    testId={`${id()}-${option.value}`}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </SegmentedControlItem>
-                )}
-              </For>
-            </SegmentedControlRoot>
+            />
           </Flex>
         )}
       </Match>

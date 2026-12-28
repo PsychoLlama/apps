@@ -56,6 +56,11 @@ import {
   resolveMarginClasses,
   type MarginProps,
 } from '../../props/margin';
+import {
+  skeletonPropKeys,
+  useSkeleton,
+  type SkeletonProps,
+} from '../../props/skeleton';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { FloatingRoot } from '../_internal/floating-ui';
 import { NO_SCROLL, nextTypeaheadMatch } from '../_internal/list-navigation';
@@ -108,6 +113,7 @@ type OwnedAttribute =
 export interface SelectProps<Value extends string = string>
   extends
     MarginProps,
+    SkeletonProps,
     RequiredTestIdProps,
     Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, OwnedAttribute> {
   /**
@@ -190,6 +196,7 @@ const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
   const rest = omit(
     props,
     ...marginPropKeys,
+    ...skeletonPropKeys,
     'size',
     'variant',
     'listVariant',
@@ -210,6 +217,10 @@ const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
     'ref',
     'testId',
   );
+  const [skeletonClass, skeletonProps] = useSkeleton(props, rest);
+
+  // A label can still press an inert button, so loading disables it too.
+  const disabled = () => props.skeleton || props.disabled;
 
   const [root, setRoot] = createSignal<HTMLElement>();
   const [trigger, setTrigger] = createSignal<HTMLButtonElement>();
@@ -376,7 +387,7 @@ const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
       onClick={(event) => event.preventDefault()}
     >
       <button
-        {...rest}
+        {...skeletonProps}
         ref={(element) => {
           setTrigger(element);
           if (typeof props.ref === 'function') props.ref(element);
@@ -389,7 +400,7 @@ const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
         aria-required={props.required ? 'true' : undefined}
         aria-expanded={open() ? 'true' : 'false'}
         aria-controls={open() ? listId : undefined}
-        disabled={props.disabled}
+        disabled={disabled()}
         class={[
           css.trigger,
           css.triggerSize[props.size],
@@ -398,6 +409,7 @@ const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
             : css.triggerBox[props.size],
           css.triggerVariant[props.variant],
           props.radius && css.triggerRadius[props.radius],
+          skeletonClass(),
         ]}
         data-testid={props.testId}
         onPointerDown={onPointerDown}
@@ -423,7 +435,7 @@ const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
           name={props.name}
           form={props.form}
           required={props.required}
-          disabled={props.disabled}
+          disabled={disabled()}
           autocomplete={props.autocomplete}
           options={options()}
           value={props.value}

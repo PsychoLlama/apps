@@ -62,24 +62,3 @@ export const { themes: THEMES } = setThemeVariants({
   },
   variants,
 });
-
-/**
- * Per-theme accent swatch (Radix scale `9`). Drop directly into a
- * Vanilla Extract style value — e.g. `styleVariants(SWATCHES, ...)` to
- * paint a per-theme color into a CSS rule.
- */
-export const SWATCHES: Record<ThemeId, string> = {
-  blue: blue.solid[9],
-  brown: brown.solid[9],
-  cyan: cyan.solid[9],
-  indigo: indigo.solid[9],
-  iris: iris.solid[9],
-  jade: jade.solid[9],
-  orange: orange.solid[9],
-  pink: pink.solid[9],
-  plum: plum.solid[9],
-  purple: purple.solid[9],
-  sky: sky.solid[9],
-  teal: teal.solid[9],
-  violet: violet.solid[9],
-};
