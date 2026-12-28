@@ -205,6 +205,36 @@ export const list = style({
   },
 });
 
+// --- Sections ---
+
+/** A stretch of options. Lays them out as the list does. */
+export const section = style({
+  display: 'flex',
+  flexDirection: 'column',
+});
+
+/** The rule between two sections. */
+export const separator = style({
+  flexShrink: 0,
+  height: '1px',
+  marginBlock: space[2],
+  marginInlineStart: gutter,
+  marginInlineEnd: space[3],
+  backgroundColor: neutral.alpha[6],
+});
+
+/** A heading over a section. Not focusable. */
+export const label = style({
+  display: 'flex',
+  alignItems: 'center',
+  flexShrink: 0,
+  height: space[6],
+  paddingInline: gutter,
+  color: neutral.alpha[10],
+  userSelect: 'none',
+  cursor: 'default',
+});
+
 // --- Option ---
 
 /** One choice. */

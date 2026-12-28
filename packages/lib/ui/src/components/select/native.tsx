@@ -8,7 +8,7 @@
 
 import { For, createEffect, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { type SelectOption } from './list';
+import { type SelectOption } from './options';
 import * as css from './select.css';
 
 /** The native attributes a form reads. */

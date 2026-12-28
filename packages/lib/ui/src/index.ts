@@ -305,6 +305,8 @@ export {
   default as Select,
   type SelectProps,
   type SelectOption,
+  type SelectOptionGroup,
+  type SelectEntry,
 } from './components/select/select';
 export {
   default as Popover,

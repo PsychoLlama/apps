@@ -12,11 +12,12 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createUniqueId,
   untrack,
   type Accessor,
 } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import IconCheck from 'virtual:icons/mdi/check-bold';
 import {
   NO_SCROLL,
   navigationTarget,
@@ -26,20 +27,15 @@ import { createTypeahead } from '../_internal/typeahead';
 import { roundByDevicePixel } from '../_internal/floating-ui/tether/pixel-ratio';
 import { useComputePosition } from '../_internal/floating-ui/tether/use-compute-position';
 import { type SelectLayout } from './layout';
+import {
+  toSections,
+  type SelectEntry,
+  type SelectOption,
+  type SelectSection,
+} from './options';
+import { Option } from './option';
 import { OVERLAY, overlay } from './overlay';
 import * as css from './select.css';
-
-/** One choice in a `Select`. */
-export interface SelectOption<Value extends string = string> {
-  /** What choosing the option reports. Unique within the select. */
-  value: Value;
-
-  /** Text shown for the option, and in the trigger once it's chosen. */
-  label: string;
-
-  /** Shows the option but keeps it from being chosen. @default false */
-  disabled?: boolean;
-}
 
 /** `SelectList` props. */
 interface SelectListProps {
@@ -49,7 +45,12 @@ interface SelectListProps {
   /** Id of the trigger, which names the list. */
   labelledBy: string;
 
+  /** The options as given, groups and all. What the list lays out. */
+  entries: ReadonlyArray<SelectEntry>;
+
+  /** Every option in order. What indexes count through. */
   options: ReadonlyArray<SelectOption>;
+
   value: string | undefined;
 
   /** The trigger, which the list covers. */
@@ -71,6 +72,27 @@ const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 const px = (value: number) => `${roundByDevicePixel(value)}px`;
+
+/** A stretch of options, under its heading if it has one. */
+const Section = (props: { section: SelectSection; children: JSX.Element }) => {
+  const labelId = createUniqueId();
+  const labelled = () => props.section.label !== undefined;
+
+  return (
+    <span
+      class={css.section}
+      role={labelled() ? 'group' : undefined}
+      aria-labelledby={labelled() ? labelId : undefined}
+    >
+      <Show when={labelled()}>
+        <span id={labelId} class={css.label}>
+          {props.section.label}
+        </span>
+      </Show>
+      {props.children}
+    </span>
+  );
+};
 
 /** The options, floating over the trigger. */
 export const SelectList = (props: SelectListProps) => {
@@ -99,6 +121,7 @@ export const SelectList = (props: SelectListProps) => {
     untrack(() => (enabled().includes(anchor) ? anchor : undefined)),
   );
 
+  const sections = createMemo(() => toSections(props.entries));
   const elements: HTMLElement[] = [];
   const [anchorOption, setAnchorOption] = createSignal<HTMLElement>();
   const [anchorText, setAnchorText] = createSignal<HTMLElement>();
@@ -177,6 +200,10 @@ export const SelectList = (props: SelectListProps) => {
 
     setHighlighted(index);
     elements[index].scrollIntoView({ block: 'nearest' });
+
+    // A heading over the first option would otherwise stay out of reach.
+    const element = list();
+    if (index === 0 && element) element.scrollTop = 0;
   };
 
   const search = (key: string) => {
@@ -211,9 +238,14 @@ export const SelectList = (props: SelectListProps) => {
     event.preventDefault();
   };
 
-  // --- Pointer ---
+  // --- Highlight ---
 
-  const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
+  // Only the highlighted option gives it up. Scrolling from the keyboard
+  // slides others out from under a still mouse.
+  const highlight = (index: number, on: boolean) => {
+    if (on) setHighlighted(index);
+    else if (highlighted() === index) setHighlighted(undefined);
+  };
 
   return (
     <span
@@ -230,58 +262,48 @@ export const SelectList = (props: SelectListProps) => {
       // A press on the padding or a disabled option lands here.
       onFocus={() => setHighlighted(undefined)}
     >
-      <For each={props.options} keyed={false}>
-        {(option, index) => {
-          const chosen = () => option().value === props.value;
+      <For each={sections()} keyed={false}>
+        {(section, position) => (
+          <>
+            <Show when={position > 0}>
+              <span class={css.separator} aria-hidden="true" />
+            </Show>
+            <Section section={section()}>
+              <For each={section().options} keyed={false}>
+                {(option, offset) => {
+                  const index = () => section().start + offset;
+                  const isAnchor = untrack(index) === anchor;
+                  const [element, setElement] = createSignal<HTMLElement>();
 
-          return (
-            <span
-              ref={(element) => {
-                elements[index] = element;
-                if (index === anchor) setAnchorOption(element);
-              }}
-              role="option"
-              // A disabled option isn't focusable, so a press on it lands
-              // on the list and nothing highlights.
-              tabindex={option().disabled ? undefined : -1}
-              aria-selected={chosen() ? 'true' : 'false'}
-              aria-disabled={option().disabled ? 'true' : undefined}
-              class={css.option}
-              data-testid={`${props.testId}-${option().value}`}
-              onClick={() => {
-                if (!option().disabled) props.onChoose(index);
-              }}
-              // A tap focuses the option before it chooses it.
-              onFocus={() => setHighlighted(index)}
-              // Move rather than enter, so the highlight comes back to the
-              // option under a still mouse after the keyboard has moved it.
-              onPointerMove={(event) => {
-                if (isMouse(event))
-                  setHighlighted(option().disabled ? undefined : index);
-              }}
-              // Only the highlighted option gives it up. Scrolling from the
-              // keyboard slides others out from under a still mouse.
-              onPointerLeave={(event) => {
-                if (isMouse(event) && highlighted() === index)
-                  setHighlighted(undefined);
-              }}
-            >
-              <Show when={chosen()}>
-                <span class={css.indicator} aria-hidden="true">
-                  <IconCheck class={css.indicatorIcon} />
-                </span>
-              </Show>
-              <span
-                ref={(element) => {
-                  if (index === anchor) setAnchorText(element);
+                  // Options added above move this one along.
+                  createEffect(
+                    () => [element(), index()] as const,
+                    ([current, position]) => {
+                      if (current) elements[position] = current;
+                    },
+                  );
+
+                  return (
+                    <Option
+                      testId={`${props.testId}-${option().value}`}
+                      option={option()}
+                      chosen={option().value === props.value}
+                      ref={(current) => {
+                        setElement(current);
+                        if (isAnchor) setAnchorOption(current);
+                      }}
+                      textRef={(text) => {
+                        if (isAnchor) setAnchorText(text);
+                      }}
+                      onChoose={() => props.onChoose(index())}
+                      onHighlight={(on) => highlight(index(), on)}
+                    />
+                  );
                 }}
-                class={css.optionText}
-              >
-                {option().label}
-              </span>
-            </span>
-          );
-        }}
+              </For>
+            </Section>
+          </>
+        )}
       </For>
     </span>
   );

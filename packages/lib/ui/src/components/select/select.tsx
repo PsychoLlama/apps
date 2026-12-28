@@ -9,6 +9,7 @@
  * - Options are data. Upstream's `Trigger`, `Content`, and `Item` parts
  *   collapse into one component. The trigger can show the chosen label
  *   without the list ever mounting, including in static HTML.
+ * - Groups draw their own separators. Upstream's are placed by hand.
  * - No `popper` position, and none of the props that tune it.
  * - No portal. The list renders next to its trigger, inline. It fits
  *   itself inside the nearest `overflow` ancestor instead of escaping it.
@@ -37,7 +38,7 @@
  * @see https://github.com/radix-ui/primitives/blob/main/packages/react/select/src/select.tsx
  */
 
-import { Show, createSignal, createUniqueId, omit } from 'solid-js';
+import { Show, createMemo, createSignal, createUniqueId, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import IconChevronDown from 'virtual:icons/mdi/chevron-down';
 import { type RequiredTestIdProps } from '../../props/test-id';
@@ -46,11 +47,16 @@ import { NO_SCROLL, nextTypeaheadMatch } from '../_internal/list-navigation';
 import { createTypeahead } from '../_internal/typeahead';
 import { useDismissal } from '../_internal/use-dismissal';
 import { useGlobalListener } from '../_internal/use-global-listener';
-import { SelectList, type SelectOption } from './list';
+import { SelectList } from './list';
 import { NativeSelect, type NativeSelectAttributes } from './native';
+import { flattenEntries, type SelectEntry } from './options';
 import * as css from './select.css';
 
-export { type SelectOption } from './list';
+export {
+  type SelectEntry,
+  type SelectOption,
+  type SelectOptionGroup,
+} from './options';
 
 /** The trigger's own semantics and handlers, which aren't the caller's. */
 type OwnedAttribute =
@@ -76,8 +82,11 @@ export interface SelectProps<Value extends string = string>
   extends
     RequiredTestIdProps,
     Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, OwnedAttribute> {
-  /** The choices, in order. */
-  options: ReadonlyArray<SelectOption<Value>>;
+  /**
+   * The choices, in order. Nest some under `options` to group them, with
+   * a `label` for a heading. A rule sets each group apart.
+   */
+  options: ReadonlyArray<SelectEntry<Value>>;
 
   /** Value of the chosen option. `undefined` shows the placeholder. */
   value: Value | undefined;
@@ -149,12 +158,14 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
   const listId = createUniqueId();
   const triggerId = () => props.id || fallbackId;
 
-  const chosen = () =>
-    props.options.find((option) => option.value === props.value);
+  /** Every option in order, whatever groups they came in. */
+  const options = createMemo(() => flattenEntries(props.options));
+
+  const chosen = () => options().find((option) => option.value === props.value);
 
   /** Open, given something to show. */
   const show = () => {
-    if (props.options.length > 0) setOpen(true);
+    if (options().length > 0) setOpen(true);
   };
 
   /** Close with focus back on the trigger. */
@@ -169,7 +180,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
   };
 
   const choose = (index: number) => {
-    const { value } = props.options[index];
+    const { value } = options()[index];
 
     close();
     if (value !== props.value) props.onValueChange(value);
@@ -232,7 +243,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     if (event.ctrlKey) return;
 
     // With no list to take focus, the trigger gets it as usual.
-    if (props.options.length === 0) return;
+    if (options().length === 0) return;
 
     // Keeps focus off the trigger, so the list takes it unopposed.
     event.preventDefault();
@@ -252,14 +263,14 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
 
   // Typing at a closed select changes its value in place, as natively.
   const search = (key: string) => {
-    const options = props.options.filter((option) => !option.disabled);
+    const enabled = options().filter((option) => !option.disabled);
     const match = nextTypeaheadMatch(
-      options.map((option) => option.label),
+      enabled.map((option) => option.label),
       typeahead.push(key),
-      options.findIndex((option) => option.value === props.value),
+      enabled.findIndex((option) => option.value === props.value),
     );
 
-    if (match !== undefined) props.onValueChange(options[match].value);
+    if (match !== undefined) props.onValueChange(enabled[match].value);
   };
 
   const onKeyDown: JSX.EventHandler<HTMLButtonElement, KeyboardEvent> = (
@@ -338,9 +349,9 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
           required={props.required}
           disabled={props.disabled}
           autocomplete={props.autocomplete}
-          options={props.options}
+          options={options()}
           value={props.value}
-          onFill={(index) => props.onValueChange(props.options[index].value)}
+          onFill={(index) => props.onValueChange(options()[index].value)}
           onFocus={() => trigger()?.focus()}
         />
       </Show>
@@ -350,7 +361,8 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
           id={listId}
           testId={`${props.testId}-list`}
           labelledBy={triggerId()}
-          options={props.options}
+          entries={props.options}
+          options={options()}
           value={props.value}
           trigger={trigger}
           valueText={valueText}

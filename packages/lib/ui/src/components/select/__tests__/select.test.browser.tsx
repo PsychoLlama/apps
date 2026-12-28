@@ -8,7 +8,7 @@ import { createSignal } from 'solid-js';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import { page, userEvent } from 'vitest/browser';
 import Button from '../../button/button';
-import Select, { type SelectOption } from '../select';
+import Select, { type SelectEntry, type SelectOption } from '../select';
 import * as fixture from './select.test.browser.css';
 
 const FRUIT: ReadonlyArray<SelectOption> = [
@@ -23,9 +23,15 @@ const NUMBERS: ReadonlyArray<SelectOption> = Array.from(
   (_item, index) => ({ value: String(index), label: `Number ${index}` }),
 );
 
+const PRODUCE: ReadonlyArray<SelectEntry> = [
+  { value: 'any', label: 'Any' },
+  { label: 'Fruit', options: FRUIT },
+  { options: [{ value: 'leek', label: 'Leek' }] },
+];
+
 /** Options for {@link setup}. */
 interface SetupOptions {
-  options?: ReadonlyArray<SelectOption>;
+  options?: ReadonlyArray<SelectEntry>;
   value?: string;
   disabled?: boolean;
   class?: string;
@@ -172,6 +178,51 @@ describe('Select', () => {
     const from = textBox(trigger, 'Number 30');
     const to = textBox(option('30'), 'Number 30');
     expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
+  });
+
+  // --- Groups ---
+
+  it('names a group by its label, and leaves the rest alone', async () => {
+    const { trigger, option } = setup({ options: PRODUCE, value: 'any' });
+    await openOnto(trigger, 'any');
+
+    const groups = screen.getAllByRole('group');
+    expect(groups).toEqual([screen.getByRole('group', { name: 'Fruit' })]);
+    expect(groups[0]).toContainElement(option('apple'));
+    expect(groups[0]).not.toContainElement(option('any'));
+    expect(groups[0]).not.toContainElement(option('leek'));
+  });
+
+  it('lines up, moves, and chooses across groups', async () => {
+    const { trigger, option, onValueChange } = setup({
+      options: PRODUCE,
+      value: 'orange',
+    });
+    expect(trigger).toHaveTextContent('Orange');
+    await openOnto(trigger, 'orange');
+
+    const from = textBox(trigger, 'Orange');
+    const to = textBox(option('orange'), 'Orange');
+    expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
+
+    await userEvent.keyboard('{ArrowDown}');
+    expect(option('leek')).toHaveFocus();
+
+    await userEvent.keyboard('{Home}{ArrowDown}{Enter}');
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('apple');
+  });
+
+  it('scrolls the first heading into view with its option', async () => {
+    const { trigger, list, option } = setup({
+      options: [{ label: 'Numbers', options: NUMBERS }],
+      value: '30',
+    });
+    await openOnto(trigger, '30');
+
+    await userEvent.keyboard('{Home}');
+
+    expect(option('0')).toHaveFocus();
+    expect(list()!.scrollTop).toBe(0);
   });
 
   // --- Choosing ---
