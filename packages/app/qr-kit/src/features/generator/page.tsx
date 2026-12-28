@@ -16,8 +16,6 @@ import { FormField } from './form-field';
 import * as css from './page.css';
 import { KindPicker } from './kind-picker';
 
-const headingId = 'generate-heading';
-
 /**
  * The generator: pick a kind of code, fill in its form, and get the code
  * on its result page.
@@ -52,21 +50,11 @@ export const GeneratorPage: Component = () => {
               generate(navigate);
             }}
           >
-            <Heading
-              as="h1"
-              id={headingId}
-              size={6}
-              weight="medium"
-              selectable={false}
-            >
+            <Heading as="h1" size={6} weight="medium" selectable={false}>
               Generate
             </Heading>
 
-            <KindPicker
-              value={draft().kind}
-              onChange={pickKind}
-              labelledBy={headingId}
-            />
+            <KindPicker value={draft().kind} onChange={pickKind} />
 
             <Flex as="div" class={css.fields}>
               <For each={fields()}>
