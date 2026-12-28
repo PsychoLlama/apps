@@ -2,27 +2,24 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import { space } from '@lib/design';
 import { hatch } from '#gallery/style';
 
-/** Where in its stage a trigger sits. */
-export type StageSeat = 'top' | 'middle' | 'bottom';
-
 /**
- * A clipped, hatched box for the list to open into, so what it does near
- * an edge is visible.
+ * A clipped, hatched box for the list to open into. The list fits itself
+ * inside, so the box shows the edges it's working with.
  */
-const stage = style([
+const box = style([
   hatch,
   {
     display: 'flex',
+    alignItems: 'center',
     justifyContent: 'center',
-    width: '20rem',
-    height: '24rem',
+    width: '14rem',
     padding: space[3],
     overflow: 'hidden',
   },
 ]);
 
-export const seated = styleVariants({
-  top: [stage, { alignItems: 'flex-start' }],
-  middle: [stage, { alignItems: 'center' }],
-  bottom: [stage, { alignItems: 'flex-end' }],
-} satisfies Record<StageSeat, unknown>);
+/** Sized to what's being picked: all the roles fit, the time zones don't. */
+export const stage = styleVariants({
+  role: [box, { height: '14rem' }],
+  timeZone: [box, { height: '24rem' }],
+});
