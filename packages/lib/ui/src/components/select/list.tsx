@@ -17,7 +17,12 @@ import {
 } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import IconCheck from 'virtual:icons/mdi/check-bold';
-import { NO_SCROLL } from '../_internal/list-navigation';
+import {
+  NO_SCROLL,
+  navigationTarget,
+  nextTypeaheadMatch,
+} from '../_internal/list-navigation';
+import { createTypeahead } from '../_internal/typeahead';
 import { roundByDevicePixel } from '../_internal/floating-ui/tether/pixel-ratio';
 import { useComputePosition } from '../_internal/floating-ui/tether/use-compute-position';
 import { type SelectLayout } from './layout';
@@ -55,6 +60,22 @@ interface SelectListProps<Value extends string> {
 
   onChoose: (value: Value) => void;
 }
+
+/** Keys that move between options. Paging is left to the browser. */
+const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
+  'ArrowDown',
+  'ArrowUp',
+  'Home',
+  'End',
+]);
+
+/** The options that can be chosen, in order. */
+const enabledOptions = (list: HTMLElement) =>
+  Array.from(
+    list.querySelectorAll<HTMLElement>(
+      '[role="option"]:not([aria-disabled="true"])',
+    ),
+  );
 
 const px = (value: number) => `${roundByDevicePixel(value)}px`;
 
@@ -141,6 +162,55 @@ export const SelectList = <Value extends string>(
     );
   };
 
+  // --- Keyboard ---
+
+  const typeahead = createTypeahead();
+
+  const moveTo = (option: HTMLElement | undefined) => {
+    option?.focus(NO_SCROLL);
+    option?.scrollIntoView({ block: 'nearest' });
+  };
+
+  const search = (element: HTMLElement, key: string) => {
+    const options = enabledOptions(element);
+    const labels = props.options
+      .filter((option) => !option.disabled)
+      .map((option) => option.label);
+    const current = options.findIndex(
+      (option) => option === document.activeElement,
+    );
+    const match = nextTypeaheadMatch(labels, typeahead.push(key), current);
+
+    if (match !== undefined) moveTo(options[match]);
+  };
+
+  const onKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLElement; target: Element },
+  ) => {
+    const element = event.currentTarget;
+    const modified = event.ctrlKey || event.altKey || event.metaKey;
+    const choosing =
+      event.key === 'Enter' || (event.key === ' ' && !typeahead.active());
+
+    if (choosing) {
+      // The key that opened the list may still be held down.
+      const option = event.target.closest<HTMLElement>('[role="option"]');
+      if (!event.repeat) option?.click();
+    } else if (event.key.length === 1 && !modified) {
+      search(element, event.key);
+    } else if (NAVIGATION_KEYS.has(event.key)) {
+      const from = event.target === element ? null : event.target;
+      moveTo(navigationTarget(enabledOptions(element), from, event.key));
+    } else if (event.key !== 'Tab') {
+      // Tab is claimed too: the list isn't navigated with it.
+      return;
+    }
+
+    event.preventDefault();
+  };
+
+  // --- Pointer ---
+
   const isMouse = (event: PointerEvent) => event.pointerType === 'mouse';
 
   return (
@@ -154,6 +224,7 @@ export const SelectList = <Value extends string>(
       style={inlineVars()}
       data-edge={layout()?.edge}
       data-testid={props.testId}
+      onKeyDown={onKeyDown}
     >
       <For each={props.options}>
         {(option, index) => {
@@ -186,8 +257,12 @@ export const SelectList = <Value extends string>(
                 else if (document.activeElement !== element)
                   element.focus(NO_SCROLL);
               }}
+              // Only the highlighted option gives it up. Scrolling from the
+              // keyboard slides others out from under a still mouse.
               onPointerLeave={(event) => {
-                if (isMouse(event)) list()?.focus(NO_SCROLL);
+                if (!isMouse(event)) return;
+                if (document.activeElement === event.currentTarget)
+                  list()?.focus(NO_SCROLL);
               }}
             >
               <Show when={chosen()}>

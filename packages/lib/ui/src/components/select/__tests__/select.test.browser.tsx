@@ -252,16 +252,137 @@ describe('Select', () => {
     expect(list()).toHaveFocus();
   });
 
-  // --- Opening and closing ---
+  // --- Keyboard ---
 
-  it('opens from the keyboard', async () => {
+  it('moves between options, skipping disabled ones', async () => {
+    const { trigger, option } = setup({ value: 'banana' });
+    await openOnto(trigger, 'banana');
+
+    await userEvent.keyboard('{ArrowDown}');
+    expect(option('orange')).toHaveFocus();
+
+    // No wrapping.
+    await userEvent.keyboard('{ArrowDown}');
+    expect(option('orange')).toHaveFocus();
+
+    await userEvent.keyboard('{Home}');
+    expect(option('apple')).toHaveFocus();
+
+    await userEvent.keyboard('{End}{ArrowUp}');
+    expect(option('banana')).toHaveFocus();
+  });
+
+  it('scrolls to the option it moves to', async () => {
+    const { trigger, list, option } = setup({ options: NUMBERS, value: '30' });
+    await openOnto(trigger, '30');
+
+    for (const [key, value] of [
+      ['{End}', '59'],
+      ['{Home}', '0'],
+    ]) {
+      await userEvent.keyboard(key);
+
+      const box = option(value).getBoundingClientRect();
+      const within = list()!.getBoundingClientRect();
+      expect(option(value)).toHaveFocus();
+      expect(box.top).toBeGreaterThanOrEqual(within.top);
+      expect(box.bottom).toBeLessThanOrEqual(within.bottom);
+    }
+  });
+
+  it('keeps the highlight when scrolling under a still mouse', async () => {
+    const { trigger, option } = setup({ options: NUMBERS, value: '30' });
+    await openOnto(trigger, '30');
+    await userEvent.hover(option('31'));
+
+    await userEvent.keyboard('{End}');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    expect(option('59')).toHaveFocus();
+  });
+
+  it.each(['{Enter}', ' '])('opens and chooses with "%s"', async (key) => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'apple' });
+
+    trigger.focus();
+    await userEvent.keyboard(key);
+    await waitFor(() => expect(option('apple')).toHaveFocus());
+    await userEvent.keyboard(`{ArrowDown}${key}`);
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('banana');
+    expect(list()).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it.each(['{ArrowDown}', '{ArrowUp}'])('opens with %s', async (key) => {
     const { trigger, option } = setup({ value: 'banana' });
 
     trigger.focus();
-    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(key);
 
     await waitFor(() => expect(option('banana')).toHaveFocus());
   });
+
+  it('does not choose with the key still held from opening', async () => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'apple' });
+    await openOnto(trigger, 'apple');
+
+    option('apple').dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        repeat: true,
+        bubbles: true,
+      }),
+    );
+
+    expect(list()).not.toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps Tab in the list', async () => {
+    const { trigger, list, option } = setup({ value: 'apple' });
+    await openOnto(trigger, 'apple');
+
+    await userEvent.keyboard('{Tab}');
+
+    expect(option('apple')).toHaveFocus();
+    expect(list()).not.toBeNull();
+  });
+
+  it('finds options by typing, spaces included', async () => {
+    const { trigger, list, option } = setup({ options: NUMBERS, value: '0' });
+    await openOnto(trigger, '0');
+
+    await userEvent.keyboard('number 42');
+
+    expect(option('42')).toHaveFocus();
+    expect(list()).not.toBeNull();
+  });
+
+  it('changes the value by typing while closed', async () => {
+    const { trigger, list, onValueChange } = setup({
+      options: NUMBERS,
+      value: '0',
+    });
+
+    trigger.focus();
+    await userEvent.keyboard('number 42');
+
+    expect(onValueChange).toHaveBeenLastCalledWith('42');
+    expect(trigger).toHaveTextContent('Number 42');
+    expect(list()).toBeNull();
+  });
+
+  it('skips disabled options when typing while closed', async () => {
+    const { trigger, onValueChange } = setup({ value: 'apple' });
+
+    trigger.focus();
+    await userEvent.keyboard('g');
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  // --- Opening and closing ---
 
   it('opens again after a drag', async () => {
     const { trigger, list, outside, option } = setup({ value: 'apple' });

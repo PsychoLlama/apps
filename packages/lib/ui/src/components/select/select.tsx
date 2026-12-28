@@ -35,7 +35,8 @@ import type { JSX } from '@solidjs/web';
 import IconChevronDown from 'virtual:icons/mdi/chevron-down';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { FloatingRoot } from '../_internal/floating-ui';
-import { NO_SCROLL } from '../_internal/list-navigation';
+import { NO_SCROLL, nextTypeaheadMatch } from '../_internal/list-navigation';
+import { createTypeahead } from '../_internal/typeahead';
 import { useDismissal } from '../_internal/use-dismissal';
 import { useGlobalListener } from '../_internal/use-global-listener';
 import { SelectList, type SelectOption } from './list';
@@ -53,7 +54,10 @@ type OwnedAttribute =
   | 'onClick'
   | 'onclick'
   | 'onPointerDown'
-  | 'onpointerdown';
+  | 'onpointerdown'
+  | 'onkeydown'
+  | 'onKeyUp'
+  | 'onkeyup';
 
 /**
  * `Select` props. Native attributes land on the trigger, so `id` and
@@ -103,6 +107,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     'disabled',
     'class',
     'id',
+    'onKeyDown',
     'ref',
     'testId',
   );
@@ -196,11 +201,51 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     toggle();
   };
 
-  // Everything that isn't a mouse: taps, Enter and Space, a label, or
-  // assistive tech.
+  // Everything that isn't a mouse or a key: taps, a label, or assistive
+  // tech.
   const onClick = () => {
     if (press()) setPress(undefined);
     else toggle();
+  };
+
+  // --- Keyboard ---
+
+  const typeahead = createTypeahead();
+
+  // Typing at a closed select changes its value in place, as natively.
+  const search = (key: string) => {
+    const options = props.options.filter((option) => !option.disabled);
+    const match = nextTypeaheadMatch(
+      options.map((option) => option.label),
+      typeahead.push(key),
+      options.findIndex((option) => option.value === props.value),
+    );
+
+    if (match !== undefined) props.onValueChange(options[match].value);
+  };
+
+  const onKeyDown: JSX.EventHandler<HTMLButtonElement, KeyboardEvent> = (
+    event,
+  ) => {
+    if (typeof props.onKeyDown === 'function') props.onKeyDown(event);
+    if (event.defaultPrevented) return;
+
+    const modified = event.ctrlKey || event.altKey || event.metaKey;
+    const pressing =
+      event.key === 'Enter' || (event.key === ' ' && !typeahead.active());
+
+    if (pressing) {
+      // The key that chose an option may still be held down.
+      if (!event.repeat) toggle();
+      typeahead.reset();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      setOpen(true);
+      typeahead.reset();
+    } else if (event.key.length === 1 && !modified) {
+      search(event.key);
+    } else return;
+
+    event.preventDefault();
   };
 
   return (
@@ -231,6 +276,12 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
         data-testid={props.testId}
         onPointerDown={onPointerDown}
         onClick={onClick}
+        onKeyDown={onKeyDown}
+        // Space has already done its work on the way down. Firefox would
+        // click on the way up regardless.
+        onKeyUp={(event) => {
+          if (event.key === ' ') event.preventDefault();
+        }}
       >
         <span
           ref={setValueText}
