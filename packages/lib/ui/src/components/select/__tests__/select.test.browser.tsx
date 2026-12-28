@@ -38,6 +38,7 @@ interface SetupOptions {
   options?: ReadonlyArray<SelectEntry>;
   value?: string;
   disabled?: boolean;
+  skeleton?: boolean;
   class?: string;
   size?: SelectProps['size'];
   variant?: SelectProps['variant'];
@@ -536,6 +537,15 @@ describe('Select', () => {
 
     expect(list()).toBeNull();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('is inert while loading, even by its label', () => {
+    const { trigger, list } = setup({ skeleton: true });
+
+    expect(trigger).toHaveAttribute('inert');
+    expect(trigger).toHaveAttribute('aria-hidden', 'true');
+    screen.getByText('Fruit').click();
+    expect(list()).not.toBeInTheDocument();
   });
 
   it('does not open while disabled', async () => {
