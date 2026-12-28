@@ -1,0 +1,260 @@
+/**
+ * Select component.
+ *
+ * Ported from Radix UI Themes Select, in its `item-aligned` position:
+ * the list opens over the trigger, with the chosen option's text on top
+ * of the trigger's.
+ *
+ * Deviations from Radix:
+ * - Options are data. Upstream's `Trigger`, `Content`, and `Item` parts
+ *   collapse into one component. The trigger can show the chosen label
+ *   without the list ever mounting, including in static HTML.
+ * - No `popper` position, and none of the props that tune it.
+ * - No portal. The list renders next to its trigger, inline. It fits
+ *   itself inside the nearest `overflow` ancestor instead of escaping it.
+ * - Non-modal. Nothing outside is made inert, scroll isn't locked, and
+ *   the rest of the page isn't hidden from assistive tech. A press
+ *   outside closes the list and still lands where it was aimed.
+ * - `value` is controlled. No `defaultValue`. Whether the list is open is
+ *   the component's own business: no `open` or `onOpenChange`.
+ * - An empty string is a value like any other. Nothing is chosen when
+ *   `value` matches no option.
+ * - The list is named by its trigger. Upstream leaves it unnamed.
+ * - `aria-selected` marks the chosen option whether or not it has focus.
+ *   Upstream only sets it while focused.
+ * - No scroll buttons, as in Themes.
+ * - No `dir`, so no right-to-left.
+ * - Deferred: `highContrast` styling.
+ *
+ * @see https://www.radix-ui.com/themes/docs/components/select
+ * @see https://github.com/radix-ui/primitives/blob/main/packages/react/select/src/select.tsx
+ */
+
+import { Show, createSignal, createUniqueId, omit } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import IconChevronDown from 'virtual:icons/mdi/chevron-down';
+import { type RequiredTestIdProps } from '../../props/test-id';
+import { FloatingRoot } from '../_internal/floating-ui';
+import { NO_SCROLL } from '../_internal/menu/navigation';
+import { useDismissal } from '../_internal/use-dismissal';
+import { useGlobalListener } from '../_internal/use-global-listener';
+import { SelectList, type SelectOption } from './list';
+import * as css from './select.css';
+
+export { type SelectOption } from './list';
+
+/** The trigger's own semantics and handlers, which aren't the caller's. */
+type OwnedAttribute =
+  | 'role'
+  | 'type'
+  | 'value'
+  | 'children'
+  | 'onChange'
+  | 'onClick'
+  | 'onclick'
+  | 'onPointerDown'
+  | 'onpointerdown';
+
+/**
+ * `Select` props. Native attributes land on the trigger, so `id` and
+ * `aria-label` name the control.
+ */
+export interface SelectProps<Value extends string = string>
+  extends
+    RequiredTestIdProps,
+    Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, OwnedAttribute> {
+  /** The choices, in order. */
+  options: ReadonlyArray<SelectOption<Value>>;
+
+  /** Value of the chosen option. `undefined` shows the placeholder. */
+  value: Value | undefined;
+
+  /** Fires with an option's value when a different one is chosen. */
+  onValueChange: (value: Value) => void;
+
+  /** Text shown while nothing is chosen. */
+  placeholder?: string;
+
+  /** Keeps the list from opening. @default false */
+  disabled?: boolean;
+
+  /**
+   * Class merged onto the box around the trigger. The trigger fills it,
+   * so this is where a width goes.
+   */
+  class?: JSX.ClassValue;
+}
+
+/**
+ * How far the mouse travels, in px, before letting go counts as a
+ * choice. The list opens under the pointer, so without this a plain
+ * click would choose whatever it opened onto.
+ */
+const DRAG_THRESHOLD = 10;
+
+/** Picks one value from a list that opens over its trigger. */
+const Select = <Value extends string>(props: SelectProps<Value>) => {
+  const rest = omit(
+    props,
+    'options',
+    'value',
+    'onValueChange',
+    'placeholder',
+    'disabled',
+    'class',
+    'id',
+    'ref',
+    'testId',
+  );
+
+  const [root, setRoot] = createSignal<HTMLElement>();
+  const [trigger, setTrigger] = createSignal<HTMLButtonElement>();
+  const [valueText, setValueText] = createSignal<HTMLElement>();
+  const [open, setOpen] = createSignal(false);
+
+  const fallbackId = createUniqueId();
+  const listId = createUniqueId();
+  const triggerId = () => props.id || fallbackId;
+
+  const chosen = () =>
+    props.options.find((option) => option.value === props.value);
+
+  /** Close with focus back on the trigger. */
+  const close = () => {
+    setOpen(false);
+    trigger()?.focus(NO_SCROLL);
+  };
+
+  const toggle = () => {
+    if (open()) close();
+    else setOpen(true);
+  };
+
+  const choose = (value: Value) => {
+    close();
+    if (value !== props.value) props.onValueChange(value);
+  };
+
+  useDismissal({
+    open,
+    root,
+    dismiss: (reason) => {
+      // Outside, focus belongs to whatever was pressed.
+      if (reason === 'outside') setOpen(false);
+      else close();
+    },
+  });
+
+  // The list is measured against the window it opened in.
+  const whileOpen = () => (open() ? window : undefined);
+  useGlobalListener(whileOpen, 'resize', {}, close);
+  useGlobalListener(whileOpen, 'blur', {}, close);
+
+  // --- Press, drag, release ---
+
+  // Where the mouse went down on the trigger, until it comes back up.
+  // The press has already done its work by then, so it also marks the
+  // click that follows as spent.
+  const [press, setPress] = createSignal<{ x: number; y: number }>();
+
+  useGlobalListener(
+    () => (press() ? document : undefined),
+    'pointerup',
+    {},
+    (event) => {
+      const from = press();
+      const target = event.target as Element;
+
+      // Released on the trigger, a click follows and clears the press.
+      if (!trigger()?.contains(target)) setPress(undefined);
+      if (!from || !open()) return;
+
+      const dragged =
+        Math.abs(event.clientX - from.x) > DRAG_THRESHOLD ||
+        Math.abs(event.clientY - from.y) > DRAG_THRESHOLD;
+      if (!dragged) return;
+
+      const list = document.getElementById(listId);
+      if (!list?.contains(target)) close();
+      else target.closest<HTMLElement>('[role="option"]')?.click();
+    },
+  );
+
+  const onPointerDown = (event: PointerEvent) => {
+    // Touch and pen wait for the click, since a press may be the start of
+    // a scroll. Disabled buttons still hear pointer events.
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (props.disabled) return;
+
+    setPress({ x: event.clientX, y: event.clientY });
+
+    // A ctrl-click is a right click on macOS.
+    if (event.ctrlKey) return;
+
+    // Keeps focus off the trigger, so the list takes it unopposed.
+    event.preventDefault();
+    toggle();
+  };
+
+  // Everything that isn't a mouse: taps, Enter and Space, a label, or
+  // assistive tech.
+  const onClick = () => {
+    if (press()) setPress(undefined);
+    else toggle();
+  };
+
+  return (
+    <FloatingRoot
+      ref={setRoot}
+      display="inline"
+      class={[css.root, props.class]}
+      // Inside a `<label>`, a click on the list would go on to press the
+      // trigger. So would the click that opened it: the list is under the
+      // pointer by the time the button comes up.
+      onClick={(event) => event.preventDefault()}
+    >
+      <button
+        {...rest}
+        ref={(element) => {
+          setTrigger(element);
+          if (typeof props.ref === 'function') props.ref(element);
+        }}
+        id={triggerId()}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-autocomplete="none"
+        aria-expanded={open() ? 'true' : 'false'}
+        aria-controls={open() ? listId : undefined}
+        disabled={props.disabled}
+        class={css.trigger}
+        data-testid={props.testId}
+        onPointerDown={onPointerDown}
+        onClick={onClick}
+      >
+        <span
+          ref={setValueText}
+          class={[css.value, !chosen() && css.placeholder]}
+        >
+          {chosen()?.label ?? props.placeholder}
+        </span>
+        <IconChevronDown class={css.icon} aria-hidden="true" />
+      </button>
+
+      <Show when={open()}>
+        <SelectList
+          id={listId}
+          testId={`${props.testId}-list`}
+          labelledBy={triggerId()}
+          options={props.options}
+          value={props.value}
+          trigger={trigger}
+          valueText={valueText}
+          onChoose={choose}
+        />
+      </Show>
+    </FloatingRoot>
+  );
+};
+
+export default Select;

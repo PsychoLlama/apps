@@ -302,6 +302,11 @@ export {
   type ContextMenuSeparatorProps,
 } from './components/context-menu/parts';
 export {
+  default as Select,
+  type SelectProps,
+  type SelectOption,
+} from './components/select/select';
+export {
   default as Popover,
   type PopoverProps,
   type PopoverSide,

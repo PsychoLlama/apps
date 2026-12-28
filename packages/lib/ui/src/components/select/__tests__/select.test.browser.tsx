@@ -1,0 +1,338 @@
+/**
+ * Behavior tests for Select: where the list lands, what opens and closes
+ * it, and what choosing does. A real browser, since all of it turns on
+ * layout and real pointers.
+ */
+
+import { createSignal } from 'solid-js';
+import { render, screen, waitFor } from '@solidjs/testing-library';
+import { page, userEvent } from 'vitest/browser';
+import Button from '../../button/button';
+import Select, { type SelectOption } from '../select';
+import * as fixture from './select.test.browser.css';
+
+const FRUIT: ReadonlyArray<SelectOption> = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'banana', label: 'Banana' },
+  { value: 'grape', label: 'Grape', disabled: true },
+  { value: 'orange', label: 'Orange' },
+];
+
+const NUMBERS: ReadonlyArray<SelectOption> = Array.from(
+  { length: 60 },
+  (_item, index) => ({ value: String(index), label: `Number ${index}` }),
+);
+
+/** Options for {@link setup}. */
+interface SetupOptions {
+  options?: ReadonlyArray<SelectOption>;
+  value?: string;
+  disabled?: boolean;
+  class?: string;
+}
+
+/** A labelled select, with a button outside it. */
+const setup = (config: SetupOptions = {}) => {
+  const onValueChange = vi.fn<(value: string) => void>();
+  const [value, setValue] = createSignal(config.value);
+
+  render(() => (
+    <>
+      <div class={config.class ?? fixture.stage}>
+        <label for="fruit">Fruit</label>
+        <Select
+          id="fruit"
+          testId="select"
+          placeholder="Choose one"
+          options={config.options ?? FRUIT}
+          value={value()}
+          onValueChange={(next) => {
+            onValueChange(next);
+            setValue(next);
+          }}
+          disabled={config.disabled}
+        />
+      </div>
+      <Button as="button" testId="outside" class={fixture.outside}>
+        Outside
+      </Button>
+    </>
+  ));
+
+  return {
+    trigger: screen.getByTestId('select'),
+    outside: screen.getByTestId('outside'),
+    list: () => screen.queryByTestId('select-list'),
+    option: (value: string) => screen.getByTestId(`select-list-${value}`),
+    onValueChange,
+  };
+};
+
+/** Click the trigger and wait for an option to take focus. */
+const openOnto = async (trigger: HTMLElement, value: string) => {
+  await userEvent.click(trigger);
+  await waitFor(() =>
+    expect(screen.getByTestId(`select-list-${value}`)).toHaveFocus(),
+  );
+};
+
+/** Box of the text inside an element, rather than of the element. */
+const textBox = (element: HTMLElement, text: string) => {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent !== text) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walker.currentNode);
+    return range.getBoundingClientRect();
+  }
+  throw new Error(`No text "${text}"`);
+};
+
+/** A mouse event at the middle of an element. */
+const mouse = (type: string, element: Element) => {
+  const box = element.getBoundingClientRect();
+  element.dispatchEvent(
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerType: 'mouse',
+      button: 0,
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    }),
+  );
+};
+
+describe('Select', () => {
+  // --- Accessibility ---
+
+  it('starts closed, showing the chosen label', () => {
+    const { trigger, list } = setup({ value: 'banana' });
+
+    expect(list()).toBeNull();
+    expect(trigger).toHaveTextContent('Banana');
+    expect(trigger).toHaveAttribute('role', 'combobox');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).not.toHaveAttribute('aria-controls');
+  });
+
+  it('shows the placeholder when nothing is chosen', () => {
+    expect(setup().trigger).toHaveTextContent('Choose one');
+  });
+
+  it('opens a list named after the control', async () => {
+    const { trigger, list, option } = setup({ value: 'banana' });
+
+    await openOnto(trigger, 'banana');
+
+    expect(screen.getByRole('listbox', { name: 'Fruit' })).toBe(list());
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(trigger).toHaveAttribute('aria-controls', list()?.id);
+    expect(option('banana')).toHaveAttribute('aria-selected', 'true');
+    expect(option('apple')).toHaveAttribute('aria-selected', 'false');
+    expect(option('grape')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  // --- Position ---
+
+  it('puts the chosen text over the trigger text', async () => {
+    const { trigger, option } = setup({ value: 'banana' });
+
+    await openOnto(trigger, 'banana');
+
+    const from = textBox(trigger, 'Banana');
+    const to = textBox(option('banana'), 'Banana');
+    expect(Math.abs(to.left - from.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
+  });
+
+  it('opens on the first option it can when nothing is chosen', async () => {
+    const [apple, ...others] = FRUIT;
+    const { trigger } = setup({
+      options: [{ ...apple, disabled: true }, ...others],
+    });
+
+    await openOnto(trigger, 'banana');
+  });
+
+  it('scrolls a long list to line up inside whatever clips it', async () => {
+    const { trigger, list, option } = setup({
+      options: NUMBERS,
+      value: '30',
+      class: fixture.clip,
+    });
+
+    await openOnto(trigger, '30');
+
+    const clip = trigger.closest(`.${fixture.clip}`)!.getBoundingClientRect();
+    const box = list()!.getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(clip.top);
+    expect(box.bottom).toBeLessThanOrEqual(clip.bottom);
+
+    const from = textBox(trigger, 'Number 30');
+    const to = textBox(option('30'), 'Number 30');
+    expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
+  });
+
+  // --- Choosing ---
+
+  it('stays open after the click that opened it', async () => {
+    const { trigger, list, onValueChange } = setup({ value: 'banana' });
+
+    await openOnto(trigger, 'banana');
+
+    expect(list()).not.toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('chooses on click, returning focus to the trigger', async () => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'apple' });
+
+    await openOnto(trigger, 'apple');
+    await userEvent.click(option('orange'));
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('orange');
+    expect(list()).toBeNull();
+    expect(trigger).toHaveTextContent('Orange');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes without a change when the chosen option is chosen', async () => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'apple' });
+
+    await openOnto(trigger, 'apple');
+    await userEvent.click(option('apple'));
+
+    expect(list()).toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('ignores a disabled option', async () => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'apple' });
+
+    await openOnto(trigger, 'apple');
+    option('grape').click();
+
+    expect(list()).not.toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('chooses where a drag from the trigger lets go', async () => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'apple' });
+
+    mouse('pointerdown', trigger);
+    await waitFor(() => expect(option('apple')).toHaveFocus());
+    mouse('pointerup', option('orange'));
+
+    await waitFor(() => expect(list()).toBeNull());
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('orange');
+  });
+
+  it('closes when a drag lets go outside', async () => {
+    const { trigger, list, outside, option, onValueChange } = setup({
+      value: 'apple',
+    });
+
+    mouse('pointerdown', trigger);
+    await waitFor(() => expect(option('apple')).toHaveFocus());
+    mouse('pointerup', outside);
+
+    await waitFor(() => expect(list()).toBeNull());
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('highlights the option under the mouse', async () => {
+    const { trigger, option, list } = setup({ value: 'apple' });
+
+    await openOnto(trigger, 'apple');
+    await userEvent.hover(option('orange'));
+    expect(option('orange')).toHaveFocus();
+
+    await userEvent.hover(option('grape'));
+    expect(list()).toHaveFocus();
+  });
+
+  // --- Opening and closing ---
+
+  it('opens from the keyboard', async () => {
+    const { trigger, option } = setup({ value: 'banana' });
+
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(option('banana')).toHaveFocus());
+  });
+
+  it('opens again after a drag', async () => {
+    const { trigger, list, outside, option } = setup({ value: 'apple' });
+
+    mouse('pointerdown', trigger);
+    await waitFor(() => expect(option('apple')).toHaveFocus());
+    mouse('pointerup', outside);
+    await waitFor(() => expect(list()).toBeNull());
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(option('apple')).toHaveFocus());
+  });
+
+  it('does not open while disabled', async () => {
+    const { trigger, list } = setup({ disabled: true });
+
+    await userEvent.click(trigger, { force: true });
+
+    expect(trigger).toBeDisabled();
+    expect(list()).toBeNull();
+  });
+
+  it('closes on Escape, returning focus to the trigger', async () => {
+    const { trigger, list } = setup({ value: 'apple' });
+
+    await openOnto(trigger, 'apple');
+    await userEvent.keyboard('{Escape}');
+
+    expect(list()).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes on a press outside, leaving focus there', async () => {
+    const { trigger, outside, list } = setup({ value: 'apple' });
+
+    await openOnto(trigger, 'apple');
+    await userEvent.click(outside);
+
+    expect(list()).toBeNull();
+    expect(outside).toHaveFocus();
+  });
+
+  it('closes when the window resizes', async () => {
+    const { trigger, list } = setup({ value: 'apple' });
+    const { innerWidth, innerHeight } = window;
+
+    await openOnto(trigger, 'apple');
+    await page.viewport(innerWidth - 50, innerHeight);
+
+    await waitFor(() => expect(list()).toBeNull());
+    await page.viewport(innerWidth, innerHeight);
+  });
+
+  it('works inside a label', async () => {
+    const onValueChange = vi.fn<(value: string) => void>();
+    render(() => (
+      <label class={fixture.stage}>
+        Fruit
+        <Select
+          testId="select"
+          options={FRUIT}
+          value="apple"
+          onValueChange={onValueChange}
+        />
+      </label>
+    ));
+
+    await openOnto(screen.getByTestId('select'), 'apple');
+    await userEvent.click(screen.getByTestId('select-list-orange'));
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('orange');
+    expect(screen.queryByTestId('select-list')).toBeNull();
+  });
+});
