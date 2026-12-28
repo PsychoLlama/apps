@@ -13,8 +13,11 @@ export interface MenuContextValue {
   /** The menu's surface, which holds focus when no item does. */
   surface: Accessor<HTMLElement | undefined>;
 
-  /** Whether a typeahead search is in progress, which claims Space. */
-  typingAhead: Accessor<boolean>;
+  /**
+   * Whether a typeahead search is in progress, which claims Space. Not
+   * reactive: ask from a key handler.
+   */
+  typingAhead: () => boolean;
 
   /**
    * Each item's props, keyed by its element, for the `textValue`

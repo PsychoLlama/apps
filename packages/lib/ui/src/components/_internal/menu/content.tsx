@@ -9,7 +9,7 @@
  * @see https://github.com/radix-ui/primitives/blob/main/packages/react/menu/src/menu.tsx
  */
 
-import { Show, createSignal, onCleanup, createEffect, omit } from 'solid-js';
+import { Show, createSignal, createEffect, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { flip, limitShift, shift } from '@floating-ui/dom';
 import type { RadiusScale, SpaceScale } from '@lib/design';
@@ -23,16 +23,17 @@ import {
   type FloatingSide,
   type FloatingTether,
 } from '../floating-ui';
-import { createPresence } from '../presence';
-import * as motion from '../window-motion.css';
-import { MenuContext } from './context';
 import {
   NAVIGATION_KEYS,
   NO_SCROLL,
-  enabledItems,
   navigationTarget,
   nextTypeaheadMatch,
-} from './navigation';
+} from '../list-navigation';
+import { createPresence } from '../presence';
+import { createTypeahead } from '../typeahead';
+import * as motion from '../window-motion.css';
+import { MenuContext } from './context';
+import { enabledItems } from './items';
 import { type MenuColor } from './parts';
 import * as css from './menu.css';
 
@@ -105,9 +106,6 @@ const TETHER: FloatingTether = {
   ],
 };
 
-/** How long a typeahead search waits for the next key, in ms. */
-const TYPEAHEAD_TIMEOUT = 1000;
-
 /**
  * The open menu, floating against the nearest `FloatingRoot`. Mounts
  * while open and through its exit.
@@ -161,27 +159,14 @@ export const MenuContent = (props: MenuContentProps) => {
 
   // --- Typeahead ---
 
-  const [search, setSearch] = createSignal('');
-  let searchTimer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(searchTimer));
-
-  // Forgets the search a second after the last key.
-  const updateSearch = (value: string) => {
-    setSearch(value);
-    clearTimeout(searchTimer);
-    if (value !== '') {
-      searchTimer = setTimeout(() => updateSearch(''), TYPEAHEAD_TIMEOUT);
-    }
-  };
+  const typeahead = createTypeahead();
 
   const textValues = new WeakMap<Element, { readonly textValue?: string }>();
   const textOf = (item: HTMLElement) =>
     textValues.get(item)?.textValue ?? item.textContent.trim();
 
-  const typeahead = (element: HTMLElement, key: string) => {
-    const query = search() + key;
-    updateSearch(query);
-
+  const search = (element: HTMLElement, key: string) => {
+    const query = typeahead.push(key);
     const items = enabledItems(element);
     const current = items.findIndex((item) => item === document.activeElement);
     const match = nextTypeaheadMatch(items.map(textOf), query, current);
@@ -202,7 +187,7 @@ export const MenuContent = (props: MenuContentProps) => {
 
     const modified = event.ctrlKey || event.altKey || event.metaKey;
     if (!modified && event.key.length === 1) {
-      typeahead(element, event.key);
+      search(element, event.key);
       if (event.key === ' ') event.preventDefault();
       return;
     }
@@ -210,7 +195,8 @@ export const MenuContent = (props: MenuContentProps) => {
     if (!NAVIGATION_KEYS.has(event.key)) return;
 
     event.preventDefault();
-    const from = event.target === element ? null : (event.target as Element);
+    const from =
+      event.target === element ? undefined : (event.target as HTMLElement);
     navigationTarget(enabledItems(element), from, event.key)?.focus(NO_SCROLL);
   };
 
@@ -218,7 +204,7 @@ export const MenuContent = (props: MenuContentProps) => {
   const onFocusOut = (event: FocusEvent) => {
     const element = event.currentTarget as HTMLElement;
     if (!element.contains(event.relatedTarget as Node | null)) {
-      updateSearch('');
+      typeahead.reset();
     }
   };
 
@@ -241,7 +227,7 @@ export const MenuContent = (props: MenuContentProps) => {
           value={{
             close: () => props.onClose(),
             surface: surfaceElement,
-            typingAhead: () => search() !== '',
+            typingAhead: typeahead.active,
             textValues,
           }}
         >

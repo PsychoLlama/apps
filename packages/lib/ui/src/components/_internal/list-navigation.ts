@@ -1,15 +1,11 @@
-/** Focus without scrolling: the menu floats, so there's nothing to reveal. */
+/**
+ * Keyboard movement through a floating list: which item a key lands on,
+ * and which one a typeahead search finds. Shared by the menus and
+ * `Select`.
+ */
+
+/** Focus without scrolling: the list floats, so there's nothing to reveal. */
 export const NO_SCROLL: FocusOptions = { preventScroll: true };
-
-/** Every kind of item the keyboard and typeahead visit. */
-const ITEM_SELECTOR =
-  '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
-
-/** The menu's enabled items, in document order. */
-export const enabledItems = (surface: HTMLElement): HTMLElement[] =>
-  Array.from(surface.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(
-    (item) => item.getAttribute('aria-disabled') !== 'true',
-  );
 
 /** Keys that land on the first item when the surface holds focus. */
 const FIRST_KEYS = ['ArrowDown', 'PageUp', 'Home'];
@@ -29,12 +25,12 @@ export const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
  * the arrows enter at either end; from an item they step without
  * wrapping, and Home/End (or PageUp/PageDown) jump to the ends.
  */
-export const navigationTarget = (
-  items: readonly HTMLElement[],
-  current: Element | null,
+export const navigationTarget = <Item>(
+  items: readonly Item[],
+  current: Item | undefined,
   key: string,
-): HTMLElement | undefined => {
-  const index = current ? items.indexOf(current as HTMLElement) : -1;
+): Item | undefined => {
+  const index = current === undefined ? -1 : items.indexOf(current);
 
   if (index === -1) {
     if (FIRST_KEYS.includes(key)) return items.at(0);
