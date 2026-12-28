@@ -140,3 +140,34 @@ export const layoutList = (geometry: SelectGeometry): SelectLayout => {
     scrollTop,
   };
 };
+
+/** How far an open list has scrolled. */
+export interface SelectScroll {
+  /** Height of the list as it stands. */
+  height: number;
+
+  /** Height of everything in it. */
+  scrollHeight: number;
+
+  scrollTop: number;
+}
+
+/**
+ * How much taller the list should get after a scroll.
+ *
+ * A list short of full height opens with one end of its options in
+ * view. Whatever scrolling hides past that end, growing brings back.
+ */
+export const growthAfterScroll = (
+  { edge, maxHeight }: Pick<SelectLayout, 'edge' | 'maxHeight'>,
+  { height, scrollHeight, scrollTop }: SelectScroll,
+): number => {
+  // Safari scrolls past the ends as it bounces.
+  const above = Math.max(scrollTop, 0);
+  const hidden = edge === 'top' ? scrollHeight - height - above : above;
+
+  // The browser rounds `scrollHeight`, so less than a pixel is noise.
+  if (hidden < 1) return 0;
+
+  return clamp(hidden, 0, Math.min(maxHeight, scrollHeight) - height);
+};

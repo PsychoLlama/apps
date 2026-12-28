@@ -164,5 +164,12 @@ export default {
         { title: 'Long', props: { options: HOURS, value: '12:00' } },
       ],
     },
+    {
+      title: 'Grow on scroll',
+      columns: [
+        { title: 'Up', props: { options: HOURS, value: '00:00' } },
+        { title: 'Down', props: { options: HOURS, value: '23:00' } },
+      ],
+    },
   ],
 } satisfies Listing<DemoProps>;

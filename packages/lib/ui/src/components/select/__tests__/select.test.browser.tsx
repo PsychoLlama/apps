@@ -201,6 +201,51 @@ describe('Select', () => {
     expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
   });
 
+  it.each([
+    { way: 'up', value: '0', by: 40 },
+    { way: 'down', value: '59', by: -40 },
+  ])('grows $way as it scrolls', async ({ value, by }) => {
+    const { trigger, list, option } = setup({ options: NUMBERS, value });
+    await openOnto(trigger, value);
+    const before = list()!.getBoundingClientRect();
+    const row = option(value).getBoundingClientRect();
+
+    list()!.scrollBy(0, by);
+
+    // The options move as far as they were scrolled, no further.
+    await waitFor(() =>
+      expect(list()!.offsetHeight).toBeCloseTo(before.height + 40, 0),
+    );
+    const after = list()!.getBoundingClientRect();
+    const moved = option(value).getBoundingClientRect().top - row.top;
+    expect(moved).toBeCloseTo(-by, 0);
+
+    const [still, was] =
+      by > 0 ? [after.bottom, before.bottom] : [after.top, before.top];
+    expect(still).toBeCloseTo(was, 0);
+  });
+
+  it('stops growing at the edge, and scrolls from there', async () => {
+    const { trigger, list, option } = setup({
+      options: NUMBERS,
+      value: '0',
+      class: fixture.clip,
+    });
+    await openOnto(trigger, '0');
+
+    await userEvent.keyboard('{End}');
+
+    const clip = trigger.closest(`.${fixture.clip}`)!.getBoundingClientRect();
+    await waitFor(() =>
+      expect(list()!.getBoundingClientRect().top).toBeCloseTo(clip.top + 10, 0),
+    );
+    const within = list()!.getBoundingClientRect();
+    const box = option('59').getBoundingClientRect();
+    expect(within.bottom).toBeCloseTo(clip.bottom - 10, 0);
+    expect(box.top).toBeGreaterThanOrEqual(within.top);
+    expect(box.bottom).toBeLessThanOrEqual(within.bottom);
+  });
+
   // --- Groups ---
 
   it('names a group by its label, and leaves the rest alone', async () => {

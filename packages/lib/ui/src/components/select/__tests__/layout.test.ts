@@ -1,4 +1,4 @@
-import { layoutList, type SelectGeometry } from '../layout';
+import { growthAfterScroll, layoutList, type SelectGeometry } from '../layout';
 
 /** Height of a row, and the padding at either end of the list. */
 const ROW = 32;
@@ -147,5 +147,48 @@ describe('layoutList', () => {
     expect(layout({ rows: 50, chosen: 49, room: { top: 100 } }).edge).toBe(
       'top',
     );
+  });
+});
+
+describe('growthAfterScroll', () => {
+  it('has nothing to grow by as the list opens', () => {
+    for (const chosen of [0, 1, 25, 48, 49]) {
+      for (const bottom of [0, 100, 500]) {
+        const opened = layout({ rows: 50, chosen, room: { top: 200, bottom } });
+        const scroll = { ...opened, scrollHeight: 50 * ROW + 2 * PADDING };
+
+        expect(growthAfterScroll(opened, scroll)).toBe(0);
+      }
+    }
+  });
+
+  it('grows by what was scrolled, whichever edge is pinned', () => {
+    const list = { height: 200, scrollHeight: 1000 };
+    const bottom = { edge: 'bottom', maxHeight: 500 } as const;
+    const top = { edge: 'top', maxHeight: 500 } as const;
+
+    expect(growthAfterScroll(bottom, { ...list, scrollTop: 30 })).toBe(30);
+    expect(growthAfterScroll(top, { ...list, scrollTop: 770 })).toBe(30);
+  });
+
+  it('stops at the most the list may take, or needs', () => {
+    const list = { height: 200, scrollTop: 400 };
+    const pinned = { edge: 'bottom', maxHeight: 500 } as const;
+
+    expect(growthAfterScroll(pinned, { ...list, scrollHeight: 1000 })).toBe(
+      300,
+    );
+    expect(growthAfterScroll(pinned, { ...list, scrollHeight: 300 })).toBe(100);
+  });
+
+  it('ignores a bounce past the end', () => {
+    const list = { height: 200, scrollHeight: 1000 };
+
+    expect(
+      growthAfterScroll(
+        { edge: 'bottom', maxHeight: 500 },
+        { ...list, scrollTop: -40 },
+      ),
+    ).toBe(0);
   });
 });

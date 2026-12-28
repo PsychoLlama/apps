@@ -26,7 +26,7 @@ import {
 import { createTypeahead } from '../_internal/typeahead';
 import { roundByDevicePixel } from '../_internal/floating-ui/tether/pixel-ratio';
 import { useComputePosition } from '../_internal/floating-ui/tether/use-compute-position';
-import { type SelectLayout } from './layout';
+import { growthAfterScroll, type SelectLayout } from './layout';
 import {
   toSections,
   type SelectEntry,
@@ -166,6 +166,31 @@ export const SelectList = (props: SelectListProps) => {
     },
   );
 
+  // How much taller than its layout the list has grown.
+  const [growth, setGrowth] = createSignal(0);
+
+  /** Grow into the room that's left, rather than scroll. */
+  const onScroll = () => {
+    const element = list();
+    const measured = layout();
+    if (!element || !measured) return;
+
+    const { scrollHeight, scrollTop } = element;
+    const height = measured.height + growth();
+    const more = growthAfterScroll(measured, {
+      height,
+      scrollHeight,
+      scrollTop,
+    });
+
+    if (more === 0) return;
+    setGrowth(growth() + more);
+
+    // Pinned at the bottom, growing moves the options up by itself. Take
+    // that much back from the scroll, or they'd move twice as far.
+    if (measured.edge === 'bottom') element.scrollTop = scrollTop - more;
+  };
+
   createEffect(
     () => [list(), layout()] as const,
     ([element, measured]) => {
@@ -193,7 +218,7 @@ export const SelectList = (props: SelectListProps) => {
         [css.listLeft]: px(measured.left),
         [css.listInset]: px(measured.inset),
         [css.listMinWidth]: px(measured.minWidth),
-        [css.listHeight]: px(measured.height),
+        [css.listHeight]: px(measured.height + growth()),
         [css.listMaxHeight]: px(measured.maxHeight),
       })
     );
@@ -272,6 +297,7 @@ export const SelectList = (props: SelectListProps) => {
       data-edge={layout()?.edge}
       data-testid={props.testId}
       onKeyDown={onKeyDown}
+      onScroll={onScroll}
       // A press on the padding or a disabled option lands here.
       onFocus={() => setHighlighted(undefined)}
     >
