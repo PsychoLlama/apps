@@ -3,87 +3,81 @@ import type { Listing } from '#gallery';
 import Select, { type SelectEntry, type SelectProps } from './select';
 import * as css from './select.gallery.css';
 
-const FRUIT: ReadonlyArray<SelectEntry> = [
-  { value: 'apple', label: 'Apple' },
-  { value: 'apricot', label: 'Apricot' },
-  { value: 'banana', label: 'Banana' },
-  { value: 'grape', label: 'Grape', disabled: true },
-  { value: 'orange', label: 'Orange' },
+const ROLES: ReadonlyArray<SelectEntry> = [
+  { value: 'owner', label: 'Owner', disabled: true },
+  { value: 'admin', label: 'Admin' },
+  { value: 'editor', label: 'Editor' },
+  { value: 'viewer', label: 'Viewer' },
 ];
 
-const GROUPED: ReadonlyArray<SelectEntry> = [
-  { value: 'any', label: 'Any' },
+/** Grouped, and more than a stage can hold, so the list has to scroll. */
+const TIME_ZONES: ReadonlyArray<SelectEntry> = [
+  { value: 'UTC', label: 'UTC' },
   {
-    label: 'Fruit',
+    label: 'Americas',
     options: [
-      { value: 'apple', label: 'Apple' },
-      { value: 'orange', label: 'Orange' },
+      { value: 'America/Los_Angeles', label: 'Los Angeles' },
+      { value: 'America/Denver', label: 'Denver' },
+      { value: 'America/Chicago', label: 'Chicago' },
+      { value: 'America/New_York', label: 'New York' },
+      { value: 'America/Sao_Paulo', label: 'São Paulo' },
     ],
   },
   {
-    label: 'Vegetables',
+    label: 'Europe',
     options: [
-      { value: 'carrot', label: 'Carrot' },
-      { value: 'leek', label: 'Leek' },
+      { value: 'Europe/London', label: 'London' },
+      { value: 'Europe/Paris', label: 'Paris' },
+      { value: 'Europe/Berlin', label: 'Berlin' },
+      { value: 'Europe/Athens', label: 'Athens' },
     ],
   },
-];
-
-const DIVIDED: ReadonlyArray<SelectEntry> = [
-  { value: 'any', label: 'Any' },
   {
+    label: 'Asia Pacific',
     options: [
-      { value: 'apple', label: 'Apple' },
-      { value: 'orange', label: 'Orange' },
+      { value: 'Asia/Kolkata', label: 'Kolkata' },
+      { value: 'Asia/Singapore', label: 'Singapore' },
+      { value: 'Asia/Tokyo', label: 'Tokyo' },
+      { value: 'Australia/Sydney', label: 'Sydney' },
+      { value: 'Pacific/Auckland', label: 'Auckland' },
     ],
   },
 ];
-
-/** More than any stage can hold, so the list has to scroll. */
-const HOURS: ReadonlyArray<SelectEntry> = Array.from(
-  { length: 24 },
-  (_item, hour) => {
-    const time = `${String(hour).padStart(2, '0')}:00`;
-    return { value: time, label: time };
-  },
-);
 
 /** What a cell can vary. */
 interface DemoProps extends Pick<
   SelectProps,
-  | 'options'
-  | 'value'
-  | 'disabled'
-  | 'size'
-  | 'variant'
-  | 'listVariant'
-  | 'color'
-  | 'radius'
+  'value' | 'disabled' | 'size' | 'variant' | 'listVariant' | 'color'
 > {
-  seat: css.StageSeat;
+  /** Which setting it picks. Time zones are grouped, and scroll. */
+  setting: 'role' | 'timeZone';
 }
 
-/** One select with its own state, seated in a box that clips it. */
+/** One select with its own state, in a box with room for its list. */
 const Demo = (props: Partial<DemoProps>) => {
   const [value, setValue] = createSignal(untrack(() => props.value));
 
   // Spread, since naming an unset prop would override its default.
-  const rest = omit(props, 'seat', 'options', 'value');
+  const rest = omit(props, 'setting', 'value');
+  const zoned = () => props.setting === 'timeZone';
 
   return (
-    <div class={css.seated[props.seat ?? 'middle']}>
+    <div class={css.stage[props.setting ?? 'role']}>
       <Select
         {...rest}
-        aria-label="Choice"
+        aria-label={zoned() ? 'Time zone' : 'Role'}
         testId="select"
-        placeholder="Choose one"
-        options={props.options ?? FRUIT}
+        placeholder={zoned() ? 'Choose a time zone' : 'Choose a role'}
+        options={zoned() ? TIME_ZONES : ROLES}
         value={value()}
         onValueChange={setValue}
       />
     </div>
   );
 };
+
+// Near the start of the list, so it opens short and grows as it scrolls.
+const DENVER = { setting: 'timeZone', value: 'America/Denver' } as const;
 
 /** Gallery listing for `Select`. Every cell is a trigger. */
 export default {
@@ -94,81 +88,40 @@ export default {
     {
       title: 'Variant',
       columns: [
-        { title: 'Surface', props: { variant: 'surface', value: 'banana' } },
-        { title: 'Soft', props: { variant: 'soft', value: 'banana' } },
-        { title: 'Ghost', props: { variant: 'ghost', value: 'banana' } },
+        { title: 'Surface', props: { variant: 'surface', value: 'editor' } },
+        { title: 'Soft', props: { variant: 'soft', value: 'editor' } },
+        { title: 'Ghost', props: { variant: 'ghost', value: 'editor' } },
       ],
-    },
-    {
-      title: 'List variant',
-      columns: [
-        { title: 'Solid', props: { listVariant: 'solid', value: 'banana' } },
-        { title: 'Soft', props: { listVariant: 'soft', value: 'banana' } },
-      ],
-    },
-    {
-      title: 'Color',
-      columns: [
-        {
-          title: 'Accent',
-          props: { color: 'accent', variant: 'soft', value: 'banana' },
-        },
-        {
-          title: 'Neutral',
-          props: { color: 'neutral', variant: 'soft', value: 'banana' },
-        },
+      rows: [
+        { title: 'Accent', props: { color: 'accent' } },
+        { title: 'Neutral', props: { color: 'neutral' } },
       ],
     },
     {
       title: 'Size',
       columns: [
-        { title: '1', props: { size: 1, options: GROUPED, value: 'orange' } },
-        { title: '2', props: { size: 2, options: GROUPED, value: 'orange' } },
-        { title: '3', props: { size: 3, options: GROUPED, value: 'orange' } },
+        { title: '1', props: { ...DENVER, size: 1 } },
+        { title: '2', props: { ...DENVER, size: 2 } },
+        { title: '3', props: { ...DENVER, size: 3 } },
       ],
     },
     {
-      title: 'Radius',
+      title: 'List',
       columns: [
-        { title: 'None', props: { radius: 'none', value: 'banana' } },
-        { title: 'Small', props: { radius: 'small', value: 'banana' } },
-        { title: 'Medium', props: { radius: 'medium', value: 'banana' } },
-        { title: 'Large', props: { radius: 'large', value: 'banana' } },
-        { title: 'Full', props: { radius: 'full', value: 'banana' } },
+        { title: 'Solid', props: { ...DENVER, listVariant: 'solid' } },
+        { title: 'Soft', props: { ...DENVER, listVariant: 'soft' } },
       ],
     },
     {
       title: 'State',
       columns: [
-        { title: 'Chosen', props: { value: 'banana' } },
-        { title: 'Placeholder', props: {} },
-        { title: 'Disabled', props: { value: 'banana', disabled: true } },
-      ],
-    },
-    {
-      title: 'Groups',
-      columns: [
-        { title: 'Labelled', props: { options: GROUPED, value: 'orange' } },
-        { title: 'Unlabelled', props: { options: DIVIDED, value: 'apple' } },
-      ],
-    },
-    {
-      title: 'Position',
-      columns: [
-        { title: 'Top', props: { seat: 'top' } },
-        { title: 'Middle', props: { seat: 'middle' } },
-        { title: 'Bottom', props: { seat: 'bottom' } },
+        { title: 'Surface', props: { variant: 'surface' } },
+        { title: 'Soft', props: { variant: 'soft' } },
+        { title: 'Ghost', props: { variant: 'ghost' } },
       ],
       rows: [
-        { title: 'Short', props: { options: FRUIT, value: 'banana' } },
-        { title: 'Long', props: { options: HOURS, value: '12:00' } },
-      ],
-    },
-    {
-      title: 'Grow on scroll',
-      columns: [
-        { title: 'Up', props: { options: HOURS, value: '00:00' } },
-        { title: 'Down', props: { options: HOURS, value: '23:00' } },
+        { title: 'Placeholder', props: {} },
+        { title: 'Disabled', props: { value: 'editor', disabled: true } },
       ],
     },
   ],
