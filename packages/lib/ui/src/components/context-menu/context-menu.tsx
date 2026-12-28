@@ -58,7 +58,7 @@ import {
   type MenuSize,
   type MenuVariant,
 } from '../_internal/menu/content';
-import { NO_SCROLL } from '../_internal/menu/navigation';
+import { NO_SCROLL } from '../_internal/list-navigation';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { useDismissal, type DismissalReason } from '../_internal/use-dismissal';
 import { type ContextMenuColor } from './parts';

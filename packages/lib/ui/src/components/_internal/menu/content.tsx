@@ -23,16 +23,16 @@ import {
   type FloatingSide,
   type FloatingTether,
 } from '../floating-ui';
-import { createPresence } from '../presence';
-import * as motion from '../window-motion.css';
-import { MenuContext } from './context';
 import {
   NAVIGATION_KEYS,
   NO_SCROLL,
-  enabledItems,
   navigationTarget,
   nextTypeaheadMatch,
-} from './navigation';
+} from '../list-navigation';
+import { createPresence } from '../presence';
+import * as motion from '../window-motion.css';
+import { MenuContext } from './context';
+import { enabledItems } from './items';
 import { type MenuColor } from './parts';
 import * as css from './menu.css';
 

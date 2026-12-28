@@ -1,4 +1,4 @@
-import { navigationTarget, nextTypeaheadMatch } from '../navigation';
+import { navigationTarget, nextTypeaheadMatch } from '../list-navigation';
 
 describe('navigationTarget', () => {
   const items = ['a', 'b', 'c'].map((id) => {

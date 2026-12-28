@@ -17,7 +17,7 @@ import {
 } from 'solid-js';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import IconCheck from 'virtual:icons/mdi/check-bold';
-import { NO_SCROLL } from '../_internal/menu/navigation';
+import { NO_SCROLL } from '../_internal/list-navigation';
 import { roundByDevicePixel } from '../_internal/floating-ui/tether/pixel-ratio';
 import { useComputePosition } from '../_internal/floating-ui/tether/use-compute-position';
 import { type SelectLayout } from './layout';

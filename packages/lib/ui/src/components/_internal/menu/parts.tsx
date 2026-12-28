@@ -17,8 +17,8 @@ import {
   type RequiredTestIdProps,
   type TestIdProps,
 } from '../../../props/test-id';
+import { NO_SCROLL } from '../list-navigation';
 import { MenuRadioContext, MenuContext } from './context';
-import { NO_SCROLL } from './navigation';
 import * as css from './menu.css';
 
 /** Palette a menu highlights its items in. */

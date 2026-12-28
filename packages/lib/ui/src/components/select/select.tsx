@@ -35,7 +35,7 @@ import type { JSX } from '@solidjs/web';
 import IconChevronDown from 'virtual:icons/mdi/chevron-down';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { FloatingRoot } from '../_internal/floating-ui';
-import { NO_SCROLL } from '../_internal/menu/navigation';
+import { NO_SCROLL } from '../_internal/list-navigation';
 import { useDismissal } from '../_internal/use-dismissal';
 import { useGlobalListener } from '../_internal/use-global-listener';
 import { SelectList, type SelectOption } from './list';
