@@ -24,6 +24,7 @@ const layout = (scene: Scene = {}) => {
     list: {
       width: scene.listWidth ?? 80,
       height: rows * ROW + 2 * PADDING,
+      padding: 2 * PADDING,
     },
     option: {
       middle: PADDING + ((scene.chosen ?? 0) + 0.5) * ROW,
@@ -107,7 +108,7 @@ describe('layoutList', () => {
   it('keeps five rows showing at the bottom edge', () => {
     const result = layout({ rows: 50, chosen: 0, room: { bottom: 0 } });
 
-    expect(result.height).toBe(5 * ROW);
+    expect(result.height).toBe(5 * ROW + 2 * PADDING);
     expect(topOf(result) + result.height).toBe(ROW);
     expect(result.scrollTop).toBe(0);
   });
@@ -115,9 +116,16 @@ describe('layoutList', () => {
   it('keeps five rows showing at the top edge', () => {
     const result = layout({ rows: 50, chosen: 49, room: { top: 0 } });
 
-    expect(result.height).toBe(5 * ROW);
+    expect(result.height).toBe(5 * ROW + 2 * PADDING);
     expect(topOf(result)).toBe(0);
-    expect(result.scrollTop).toBe(50 * ROW + 2 * PADDING - 5 * ROW);
+    expect(result.scrollTop).toBe(45 * ROW);
+  });
+
+  it('shows all of a five-option list at an edge', () => {
+    const result = layout({ rows: 5, chosen: 2, room: { bottom: 0 } });
+
+    expect(result.height).toBe(5 * ROW + 2 * PADDING);
+    expect(result.scrollTop).toBe(0);
   });
 
   it('gives up the five rows when the boundary is shorter', () => {

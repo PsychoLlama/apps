@@ -22,6 +22,8 @@
  * - The list is named by its trigger. Upstream leaves it unnamed.
  * - `aria-selected` marks the chosen option whether or not it has focus.
  *   Upstream only sets it while focused.
+ * - Near an edge, the list keeps five rows and its own padding in view.
+ *   Upstream leaves the padding out, so a five-option list scrolls.
  * - No scroll buttons, as in Themes.
  * - No `dir`, so no right-to-left.
  * - Deferred: `highContrast` styling.

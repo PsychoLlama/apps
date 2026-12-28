@@ -31,6 +31,9 @@ export interface SelectGeometry {
   list: {
     width: number;
     height: number;
+
+    /** Padding above and below the options, combined. */
+    padding: number;
   };
 
   /** The option that lands on the trigger, measured inside the list. */
@@ -112,7 +115,11 @@ export const layoutList = (geometry: SelectGeometry): SelectLayout => {
 
   const above = Math.min(option.middle, line);
   const below = Math.min(list.height - option.middle, maxHeight - line);
-  const minHeight = Math.min(MIN_ROWS * option.height, list.height, maxHeight);
+  const minHeight = Math.min(
+    MIN_ROWS * option.height + list.padding,
+    list.height,
+    maxHeight,
+  );
   const height = Math.max(above + below, minHeight);
 
   // Both clamps only bite when the minimum height made the list taller

@@ -41,6 +41,7 @@ export const overlay = (elements: OverlayElements): Middleware => ({
       padding: COLLISION_PADDING,
     });
 
+    const { paddingTop, paddingBottom } = getComputedStyle(list);
     const triggerBox = state.elements.reference.getBoundingClientRect();
     const listBox = list.getBoundingClientRect();
     const optionBox = elements.option.getBoundingClientRect();
@@ -58,7 +59,11 @@ export const overlay = (elements: OverlayElements): Middleware => ({
         height: rects.reference.height,
         textX: textX(elements.value, triggerBox),
       },
-      list: { width: rects.floating.width, height: list.scrollHeight },
+      list: {
+        width: rects.floating.width,
+        height: list.scrollHeight,
+        padding: parseFloat(paddingTop) + parseFloat(paddingBottom),
+      },
       option: {
         middle:
           (optionBox.top + optionBox.height / 2 - listBox.top) / scaleY +
