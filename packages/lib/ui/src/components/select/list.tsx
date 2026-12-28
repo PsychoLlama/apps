@@ -42,15 +42,15 @@ export interface SelectOption<Value extends string = string> {
 }
 
 /** `SelectList` props. */
-interface SelectListProps<Value extends string> {
+interface SelectListProps {
   id: string;
   testId: string;
 
   /** Id of the trigger, which names the list. */
   labelledBy: string;
 
-  options: ReadonlyArray<SelectOption<Value>>;
-  value: Value | undefined;
+  options: ReadonlyArray<SelectOption>;
+  value: string | undefined;
 
   /** The trigger, which the list covers. */
   trigger: Accessor<HTMLElement | undefined>;
@@ -58,7 +58,8 @@ interface SelectListProps<Value extends string> {
   /** The trigger's text, which the chosen option's text lands on. */
   valueText: Accessor<HTMLElement | undefined>;
 
-  onChoose: (value: Value) => void;
+  /** Fires with the index of the option that was chosen. */
+  onChoose: (index: number) => void;
 }
 
 /** Keys that move between options. Paging is left to the browser. */
@@ -69,38 +70,36 @@ const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
   'End',
 ]);
 
-/** The options that can be chosen, in order. */
-const enabledOptions = (list: HTMLElement) =>
-  Array.from(
-    list.querySelectorAll<HTMLElement>(
-      '[role="option"]:not([aria-disabled="true"])',
-    ),
-  );
-
 const px = (value: number) => `${roundByDevicePixel(value)}px`;
 
 /** The options, floating over the trigger. */
-export const SelectList = <Value extends string>(
-  props: SelectListProps<Value>,
-) => {
+export const SelectList = (props: SelectListProps) => {
   const [list, setList] = createSignal<HTMLElement>();
+
+  /** Indexes of the options that can be chosen. */
+  const enabled = () =>
+    Array.from(props.options.keys()).filter(
+      (index) => !props.options[index].disabled,
+    );
 
   // The option that opens over the trigger: the chosen one, or else the
   // first that could be. Settled as the list opens, so it holds still
   // from then on.
-  const anchorIndex = untrack(() => {
+  const anchor = untrack(() => {
     const chosen = props.options.findIndex(
       (option) => option.value === props.value,
     );
 
-    return chosen === -1
-      ? Math.max(
-          props.options.findIndex((option) => !option.disabled),
-          0,
-        )
-      : chosen;
+    return chosen === -1 ? (enabled().at(0) ?? 0) : chosen;
   });
 
+  // Index of the option with focus. The keyboard and mouse move this, and
+  // focus follows. With nothing highlighted, the list holds focus itself.
+  const [highlighted, setHighlighted] = createSignal(
+    untrack(() => (enabled().includes(anchor) ? anchor : undefined)),
+  );
+
+  const elements: HTMLElement[] = [];
   const [anchorOption, setAnchorOption] = createSignal<HTMLElement>();
   const [anchorText, setAnchorText] = createSignal<HTMLElement>();
 
@@ -135,15 +134,21 @@ export const SelectList = <Value extends string>(
     },
   );
 
+  createEffect(
+    () => [list(), layout()] as const,
+    ([element, measured]) => {
+      if (element && measured) element.scrollTop = measured.scrollTop;
+    },
+  );
+
   // Focus waits for the layout: a hidden list can't take it.
   createEffect(
-    () => [list(), anchorOption(), layout()] as const,
-    ([element, option, measured]) => {
-      if (!element || !measured) return;
+    () => [list(), layout(), highlighted()] as const,
+    ([element, measured, index]) => {
+      if (!measured) return;
 
-      element.scrollTop = measured.scrollTop;
-      const focusable = option?.getAttribute('aria-disabled') !== 'true';
-      (focusable && option ? option : element).focus(NO_SCROLL);
+      const focused = index === undefined ? element : elements[index];
+      focused?.focus(NO_SCROLL);
     },
   );
 
@@ -166,41 +171,38 @@ export const SelectList = <Value extends string>(
 
   const typeahead = createTypeahead();
 
-  const moveTo = (option: HTMLElement | undefined) => {
-    option?.focus(NO_SCROLL);
-    option?.scrollIntoView({ block: 'nearest' });
+  /** Highlight from the keyboard, which can reach past what's in view. */
+  const moveTo = (index: number | undefined) => {
+    if (index === undefined) return;
+
+    setHighlighted(index);
+    elements[index].scrollIntoView({ block: 'nearest' });
   };
 
-  const search = (element: HTMLElement, key: string) => {
-    const options = enabledOptions(element);
-    const labels = props.options
-      .filter((option) => !option.disabled)
-      .map((option) => option.label);
-    const current = options.findIndex(
-      (option) => option === document.activeElement,
+  const search = (key: string) => {
+    const indexes = enabled();
+    const match = nextTypeaheadMatch(
+      indexes.map((index) => props.options[index].label),
+      typeahead.push(key),
+      indexes.findIndex((index) => index === highlighted()),
     );
-    const match = nextTypeaheadMatch(labels, typeahead.push(key), current);
 
-    if (match !== undefined) moveTo(options[match]);
+    if (match !== undefined) moveTo(indexes[match]);
   };
 
-  const onKeyDown = (
-    event: KeyboardEvent & { currentTarget: HTMLElement; target: Element },
-  ) => {
-    const element = event.currentTarget;
+  const onKeyDown = (event: KeyboardEvent) => {
     const modified = event.ctrlKey || event.altKey || event.metaKey;
     const choosing =
       event.key === 'Enter' || (event.key === ' ' && !typeahead.active());
 
     if (choosing) {
       // The key that opened the list may still be held down.
-      const option = event.target.closest<HTMLElement>('[role="option"]');
-      if (!event.repeat) option?.click();
+      const index = highlighted();
+      if (!event.repeat && index !== undefined) props.onChoose(index);
     } else if (event.key.length === 1 && !modified) {
-      search(element, event.key);
+      search(event.key);
     } else if (NAVIGATION_KEYS.has(event.key)) {
-      const from = event.target === element ? null : event.target;
-      moveTo(navigationTarget(enabledOptions(element), from, event.key));
+      moveTo(navigationTarget(enabled(), highlighted(), event.key));
     } else if (event.key !== 'Tab') {
       // Tab is claimed too: the list isn't navigated with it.
       return;
@@ -225,44 +227,43 @@ export const SelectList = <Value extends string>(
       data-edge={layout()?.edge}
       data-testid={props.testId}
       onKeyDown={onKeyDown}
+      // A press on the padding or a disabled option lands here.
+      onFocus={() => setHighlighted(undefined)}
     >
-      <For each={props.options}>
+      <For each={props.options} keyed={false}>
         {(option, index) => {
-          const isAnchor = untrack(index) === anchorIndex;
-          const chosen = () => option.value === props.value;
+          const chosen = () => option().value === props.value;
 
           return (
             <span
               ref={(element) => {
-                if (isAnchor) setAnchorOption(element);
+                elements[index] = element;
+                if (index === anchor) setAnchorOption(element);
               }}
               role="option"
               // A disabled option isn't focusable, so a press on it lands
               // on the list and nothing highlights.
-              tabindex={option.disabled ? undefined : -1}
+              tabindex={option().disabled ? undefined : -1}
               aria-selected={chosen() ? 'true' : 'false'}
-              aria-disabled={option.disabled ? 'true' : undefined}
+              aria-disabled={option().disabled ? 'true' : undefined}
               class={css.option}
-              data-testid={`${props.testId}-${option.value}`}
+              data-testid={`${props.testId}-${option().value}`}
               onClick={() => {
-                if (!option.disabled) props.onChoose(option.value);
+                if (!option().disabled) props.onChoose(index);
               }}
-              // Move rather than enter, so focus comes back to the option
-              // under a still mouse after the keyboard has moved it.
+              // A tap focuses the option before it chooses it.
+              onFocus={() => setHighlighted(index)}
+              // Move rather than enter, so the highlight comes back to the
+              // option under a still mouse after the keyboard has moved it.
               onPointerMove={(event) => {
-                if (!isMouse(event)) return;
-
-                const element = event.currentTarget;
-                if (option.disabled) list()?.focus(NO_SCROLL);
-                else if (document.activeElement !== element)
-                  element.focus(NO_SCROLL);
+                if (isMouse(event))
+                  setHighlighted(option().disabled ? undefined : index);
               }}
               // Only the highlighted option gives it up. Scrolling from the
               // keyboard slides others out from under a still mouse.
               onPointerLeave={(event) => {
-                if (!isMouse(event)) return;
-                if (document.activeElement === event.currentTarget)
-                  list()?.focus(NO_SCROLL);
+                if (isMouse(event) && highlighted() === index)
+                  setHighlighted(undefined);
               }}
             >
               <Show when={chosen()}>
@@ -272,11 +273,11 @@ export const SelectList = <Value extends string>(
               </Show>
               <span
                 ref={(element) => {
-                  if (isAnchor) setAnchorText(element);
+                  if (index === anchor) setAnchorText(element);
                 }}
                 class={css.optionText}
               >
-                {option.label}
+                {option().label}
               </span>
             </span>
           );

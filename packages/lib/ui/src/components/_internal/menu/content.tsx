@@ -195,7 +195,8 @@ export const MenuContent = (props: MenuContentProps) => {
     if (!NAVIGATION_KEYS.has(event.key)) return;
 
     event.preventDefault();
-    const from = event.target === element ? null : (event.target as Element);
+    const from =
+      event.target === element ? undefined : (event.target as HTMLElement);
     navigationTarget(enabledItems(element), from, event.key)?.focus(NO_SCROLL);
   };
 

@@ -339,6 +339,20 @@ describe('Select', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('has nothing to choose once focus leaves the options', async () => {
+    const { trigger, list, option, onValueChange } = setup({ value: 'banana' });
+    await openOnto(trigger, 'banana');
+
+    // As a press on the padding or a disabled option does.
+    list()!.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(list()).not.toBeNull();
+
+    await userEvent.keyboard('{ArrowDown}');
+    expect(option('apple')).toHaveFocus();
+  });
+
   it('keeps Tab in the list', async () => {
     const { trigger, list, option } = setup({ value: 'apple' });
     await openOnto(trigger, 'apple');

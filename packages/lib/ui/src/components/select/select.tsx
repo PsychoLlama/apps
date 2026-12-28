@@ -137,7 +137,9 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     else setOpen(true);
   };
 
-  const choose = (value: Value) => {
+  const choose = (index: number) => {
+    const { value } = props.options[index];
+
     close();
     if (value !== props.value) props.onValueChange(value);
   };

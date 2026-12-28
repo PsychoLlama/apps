@@ -25,12 +25,12 @@ export const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
  * the arrows enter at either end; from an item they step without
  * wrapping, and Home/End (or PageUp/PageDown) jump to the ends.
  */
-export const navigationTarget = (
-  items: readonly HTMLElement[],
-  current: Element | null,
+export const navigationTarget = <Item>(
+  items: readonly Item[],
+  current: Item | undefined,
   key: string,
-): HTMLElement | undefined => {
-  const index = current ? items.indexOf(current as HTMLElement) : -1;
+): Item | undefined => {
+  const index = current === undefined ? -1 : items.indexOf(current);
 
   if (index === -1) {
     if (FIRST_KEYS.includes(key)) return items.at(0);

@@ -9,10 +9,10 @@ describe('navigationTarget', () => {
   const [first, second, third] = items;
 
   it('enters at either end from the surface', () => {
-    expect(navigationTarget(items, null, 'ArrowDown')).toBe(first);
-    expect(navigationTarget(items, null, 'Home')).toBe(first);
-    expect(navigationTarget(items, null, 'ArrowUp')).toBe(third);
-    expect(navigationTarget(items, null, 'End')).toBe(third);
+    expect(navigationTarget(items, undefined, 'ArrowDown')).toBe(first);
+    expect(navigationTarget(items, undefined, 'Home')).toBe(first);
+    expect(navigationTarget(items, undefined, 'ArrowUp')).toBe(third);
+    expect(navigationTarget(items, undefined, 'End')).toBe(third);
   });
 
   it('steps between items without wrapping', () => {
@@ -31,7 +31,7 @@ describe('navigationTarget', () => {
 
   it('ignores keys that do not navigate', () => {
     expect(navigationTarget(items, first, 'Enter')).toBeUndefined();
-    expect(navigationTarget(items, null, 'x')).toBeUndefined();
+    expect(navigationTarget(items, undefined, 'x')).toBeUndefined();
   });
 });
 
