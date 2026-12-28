@@ -24,6 +24,11 @@
  *   Upstream only sets it while focused.
  * - Near an edge, the list keeps five rows and its own padding in view.
  *   Upstream leaves the padding out, so a five-option list scrolls.
+ * - The hidden `<select>` behind form support renders when there's a
+ *   `name` or `required`, rather than whenever there's a form around it.
+ *   It hands focus to the trigger, so a field that fails validation is
+ *   one you can see.
+ * - Resetting a form keeps the value, which belongs to the caller.
  * - No scroll buttons, as in Themes.
  * - No `dir`, so no right-to-left.
  * - Deferred: `highContrast` styling.
@@ -42,6 +47,7 @@ import { createTypeahead } from '../_internal/typeahead';
 import { useDismissal } from '../_internal/use-dismissal';
 import { useGlobalListener } from '../_internal/use-global-listener';
 import { SelectList, type SelectOption } from './list';
+import { NativeSelect, type NativeSelectAttributes } from './native';
 import * as css from './select.css';
 
 export { type SelectOption } from './list';
@@ -51,6 +57,7 @@ type OwnedAttribute =
   | 'role'
   | 'type'
   | 'value'
+  | keyof NativeSelectAttributes
   | 'children'
   | 'onChange'
   | 'onClick'
@@ -81,8 +88,23 @@ export interface SelectProps<Value extends string = string>
   /** Text shown while nothing is chosen. */
   placeholder?: string;
 
-  /** Keeps the list from opening. @default false */
+  /**
+   * Keeps the list from opening, and the value out of a form.
+   * @default false
+   */
   disabled?: boolean;
+
+  /** Name the value is submitted under. Without one, it isn't. */
+  name?: string;
+
+  /** Id of the form it belongs to, when that isn't an ancestor. */
+  form?: string;
+
+  /** Stops the form from submitting until something is chosen. */
+  required?: boolean;
+
+  /** What the browser may fill it in with, as on a native field. */
+  autocomplete?: NativeSelectAttributes['autocomplete'];
 
   /**
    * Class merged onto the box around the trigger. The trigger fills it,
@@ -107,6 +129,10 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     'onValueChange',
     'placeholder',
     'disabled',
+    'name',
+    'form',
+    'required',
+    'autocomplete',
     'class',
     'id',
     'onKeyDown',
@@ -193,7 +219,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     // Touch and pen wait for the click, since a press may be the start of
     // a scroll. Disabled buttons still hear pointer events.
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    if (props.disabled) return;
+    if (trigger()?.matches(':disabled')) return;
 
     setPress({ x: event.clientX, y: event.clientY });
 
@@ -273,6 +299,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
         role="combobox"
         aria-haspopup="listbox"
         aria-autocomplete="none"
+        aria-required={props.required ? 'true' : undefined}
         aria-expanded={open() ? 'true' : 'false'}
         aria-controls={open() ? listId : undefined}
         disabled={props.disabled}
@@ -295,6 +322,20 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
         </span>
         <IconChevronDown class={css.icon} aria-hidden="true" />
       </button>
+
+      <Show when={props.name !== undefined || props.required}>
+        <NativeSelect
+          name={props.name}
+          form={props.form}
+          required={props.required}
+          disabled={props.disabled}
+          autocomplete={props.autocomplete}
+          options={props.options}
+          value={props.value}
+          onFill={(index) => props.onValueChange(props.options[index].value)}
+          onFocus={() => trigger()?.focus()}
+        />
+      </Show>
 
       <Show when={open()}>
         <SelectList

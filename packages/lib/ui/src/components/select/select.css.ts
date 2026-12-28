@@ -123,6 +123,22 @@ export const icon = style({
   opacity: 0.9,
 });
 
+// --- Native select ---
+
+/**
+ * The form's `<select>`. Unseen rather than undisplayed, which would
+ * take it out of autofill, and over the trigger, which is where the
+ * browser points when it fails validation.
+ */
+export const native = style({
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  opacity: 0,
+  pointerEvents: 'none',
+});
+
 // --- List ---
 
 /**
