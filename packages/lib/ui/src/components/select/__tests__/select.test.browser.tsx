@@ -410,6 +410,17 @@ describe('Select', () => {
     await waitFor(() => expect(option('apple')).toHaveFocus());
   });
 
+  it('does not open without options', async () => {
+    const { trigger, list } = setup({ options: [] });
+
+    await userEvent.click(trigger);
+    expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}{ArrowDown}');
+
+    expect(list()).toBeNull();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('does not open while disabled', async () => {
     const { trigger, list } = setup({ disabled: true });
 

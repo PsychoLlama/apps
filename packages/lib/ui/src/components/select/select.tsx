@@ -152,6 +152,11 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
   const chosen = () =>
     props.options.find((option) => option.value === props.value);
 
+  /** Open, given something to show. */
+  const show = () => {
+    if (props.options.length > 0) setOpen(true);
+  };
+
   /** Close with focus back on the trigger. */
   const close = () => {
     setOpen(false);
@@ -160,7 +165,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
 
   const toggle = () => {
     if (open()) close();
-    else setOpen(true);
+    else show();
   };
 
   const choose = (index: number) => {
@@ -226,6 +231,9 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     // A ctrl-click is a right click on macOS.
     if (event.ctrlKey) return;
 
+    // With no list to take focus, the trigger gets it as usual.
+    if (props.options.length === 0) return;
+
     // Keeps focus off the trigger, so the list takes it unopposed.
     event.preventDefault();
     toggle();
@@ -269,7 +277,7 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
       if (!event.repeat) toggle();
       typeahead.reset();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      setOpen(true);
+      show();
       typeahead.reset();
     } else if (event.key.length === 1 && !modified) {
       search(event.key);
