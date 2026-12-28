@@ -37,6 +37,12 @@ import { Option } from './option';
 import { OVERLAY, overlay } from './overlay';
 import * as css from './select.css';
 
+/** Metrics and type on a 1–3 scale. */
+export type SelectSize = 1 | 2 | 3;
+
+/** How the highlighted option is painted. */
+export type SelectListVariant = 'solid' | 'soft';
+
 /** `SelectList` props. */
 interface SelectListProps {
   id: string;
@@ -52,6 +58,9 @@ interface SelectListProps {
   options: ReadonlyArray<SelectOption>;
 
   value: string | undefined;
+
+  size: SelectSize;
+  variant: SelectListVariant;
 
   /** The trigger, which the list covers. */
   trigger: Accessor<HTMLElement | undefined>;
@@ -254,7 +263,11 @@ export const SelectList = (props: SelectListProps) => {
       role="listbox"
       aria-labelledby={props.labelledBy}
       tabindex={-1}
-      class={css.list}
+      class={[
+        css.list,
+        css.listSize[props.size],
+        css.listVariant[props.variant],
+      ]}
       style={inlineVars()}
       data-edge={layout()?.edge}
       data-testid={props.testId}

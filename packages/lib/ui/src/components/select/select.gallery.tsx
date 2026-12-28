@@ -1,6 +1,6 @@
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, omit, untrack } from 'solid-js';
 import type { Listing } from '#gallery';
-import Select, { type SelectEntry } from './select';
+import Select, { type SelectEntry, type SelectProps } from './select';
 import * as css from './select.gallery.css';
 
 const FRUIT: ReadonlyArray<SelectEntry> = [
@@ -49,10 +49,17 @@ const HOURS: ReadonlyArray<SelectEntry> = Array.from(
 );
 
 /** What a cell can vary. */
-interface DemoProps {
-  options: ReadonlyArray<SelectEntry>;
-  value: string | undefined;
-  disabled: boolean;
+interface DemoProps extends Pick<
+  SelectProps,
+  | 'options'
+  | 'value'
+  | 'disabled'
+  | 'size'
+  | 'variant'
+  | 'listVariant'
+  | 'color'
+  | 'radius'
+> {
   seat: css.StageSeat;
 }
 
@@ -60,16 +67,19 @@ interface DemoProps {
 const Demo = (props: Partial<DemoProps>) => {
   const [value, setValue] = createSignal(untrack(() => props.value));
 
+  // Spread, since naming an unset prop would override its default.
+  const rest = omit(props, 'seat', 'options', 'value');
+
   return (
     <div class={css.seated[props.seat ?? 'middle']}>
       <Select
+        {...rest}
         aria-label="Choice"
         testId="select"
         placeholder="Choose one"
         options={props.options ?? FRUIT}
         value={value()}
         onValueChange={setValue}
-        disabled={props.disabled}
       />
     </div>
   );
@@ -81,6 +91,52 @@ export default {
   group: 'form',
   render: (props) => <Demo {...props} />,
   sections: [
+    {
+      title: 'Variant',
+      columns: [
+        { title: 'Surface', props: { variant: 'surface', value: 'banana' } },
+        { title: 'Soft', props: { variant: 'soft', value: 'banana' } },
+        { title: 'Ghost', props: { variant: 'ghost', value: 'banana' } },
+      ],
+    },
+    {
+      title: 'List variant',
+      columns: [
+        { title: 'Solid', props: { listVariant: 'solid', value: 'banana' } },
+        { title: 'Soft', props: { listVariant: 'soft', value: 'banana' } },
+      ],
+    },
+    {
+      title: 'Color',
+      columns: [
+        {
+          title: 'Accent',
+          props: { color: 'accent', variant: 'soft', value: 'banana' },
+        },
+        {
+          title: 'Neutral',
+          props: { color: 'neutral', variant: 'soft', value: 'banana' },
+        },
+      ],
+    },
+    {
+      title: 'Size',
+      columns: [
+        { title: '1', props: { size: 1, options: GROUPED, value: 'orange' } },
+        { title: '2', props: { size: 2, options: GROUPED, value: 'orange' } },
+        { title: '3', props: { size: 3, options: GROUPED, value: 'orange' } },
+      ],
+    },
+    {
+      title: 'Radius',
+      columns: [
+        { title: 'None', props: { radius: 'none', value: 'banana' } },
+        { title: 'Small', props: { radius: 'small', value: 'banana' } },
+        { title: 'Medium', props: { radius: 'medium', value: 'banana' } },
+        { title: 'Large', props: { radius: 'large', value: 'banana' } },
+        { title: 'Full', props: { radius: 'full', value: 'banana' } },
+      ],
+    },
     {
       title: 'State',
       columns: [

@@ -30,6 +30,9 @@
  *   It hands focus to the trigger, so a field that fails validation is
  *   one you can see.
  * - Resetting a form keeps the value, which belongs to the caller.
+ * - One `color` for the trigger and the list, limited to `accent` or
+ *   `neutral` as in the menus. The list's variant is `listVariant`.
+ * - No `classic` or `ghost-offset` variant.
  * - No scroll buttons, as in Themes.
  * - No `dir`, so no right-to-left.
  * - Deferred: `highContrast` styling.
@@ -38,16 +41,28 @@
  * @see https://github.com/radix-ui/primitives/blob/main/packages/react/select/src/select.tsx
  */
 
-import { Show, createMemo, createSignal, createUniqueId, omit } from 'solid-js';
+import {
+  Show,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  merge,
+  omit,
+} from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import IconChevronDown from 'virtual:icons/mdi/chevron-down';
+import {
+  marginPropKeys,
+  resolveMarginClasses,
+  type MarginProps,
+} from '../../props/margin';
 import { type RequiredTestIdProps } from '../../props/test-id';
 import { FloatingRoot } from '../_internal/floating-ui';
 import { NO_SCROLL, nextTypeaheadMatch } from '../_internal/list-navigation';
 import { createTypeahead } from '../_internal/typeahead';
 import { useDismissal } from '../_internal/use-dismissal';
 import { useGlobalListener } from '../_internal/use-global-listener';
-import { SelectList } from './list';
+import { SelectList, type SelectListVariant, type SelectSize } from './list';
 import { NativeSelect, type NativeSelectAttributes } from './native';
 import { flattenEntries, type SelectEntry } from './options';
 import * as css from './select.css';
@@ -58,6 +73,17 @@ export {
   type SelectOptionGroup,
 } from './options';
 
+export { type SelectListVariant, type SelectSize } from './list';
+
+/** Visual treatment of the trigger. */
+export type SelectVariant = 'surface' | 'soft' | 'ghost';
+
+/** Palette of a tinted trigger, and of the highlighted option. */
+export type SelectColor = 'accent' | 'neutral';
+
+/** Corner rounding of the trigger. */
+export type SelectRadius = 'none' | 'small' | 'medium' | 'large' | 'full';
+
 /** The trigger's own semantics and handlers, which aren't the caller's. */
 type OwnedAttribute =
   | 'role'
@@ -65,6 +91,7 @@ type OwnedAttribute =
   | 'value'
   | keyof NativeSelectAttributes
   | 'children'
+  | 'color'
   | 'onChange'
   | 'onClick'
   | 'onclick'
@@ -80,6 +107,7 @@ type OwnedAttribute =
  */
 export interface SelectProps<Value extends string = string>
   extends
+    MarginProps,
     RequiredTestIdProps,
     Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, OwnedAttribute> {
   /**
@@ -115,6 +143,25 @@ export interface SelectProps<Value extends string = string>
   /** What the browser may fill it in with, as on a native field. */
   autocomplete?: NativeSelectAttributes['autocomplete'];
 
+  /** Metrics and type on a 1–3 scale. @default 2 */
+  size?: SelectSize;
+
+  /** Visual treatment of the trigger. @default 'surface' */
+  variant?: SelectVariant;
+
+  /** How the highlighted option is painted. @default 'solid' */
+  listVariant?: SelectListVariant;
+
+  /**
+   * Palette of the highlighted option, and of a `soft` or `ghost`
+   * trigger. A `surface` trigger is always neutral.
+   * @default 'accent'
+   */
+  color?: SelectColor;
+
+  /** Corner rounding of the trigger. Defaults to one that suits its size. */
+  radius?: SelectRadius;
+
   /**
    * Class merged onto the box around the trigger. The trigger fills it,
    * so this is where a width goes.
@@ -129,10 +176,25 @@ export interface SelectProps<Value extends string = string>
  */
 const DRAG_THRESHOLD = 10;
 
+/** What `Select` fills in unless told otherwise. */
+const DEFAULTS = {
+  size: 2,
+  variant: 'surface',
+  listVariant: 'solid',
+  color: 'accent',
+} satisfies Partial<SelectProps>;
+
 /** Picks one value from a list that opens over its trigger. */
-const Select = <Value extends string>(props: SelectProps<Value>) => {
+const Select = <Value extends string>(rawProps: SelectProps<Value>) => {
+  const props = merge(DEFAULTS, rawProps);
   const rest = omit(
     props,
+    ...marginPropKeys,
+    'size',
+    'variant',
+    'listVariant',
+    'color',
+    'radius',
     'options',
     'value',
     'onValueChange',
@@ -301,7 +363,13 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
     <FloatingRoot
       ref={setRoot}
       display="inline"
-      class={[css.root, props.class]}
+      class={[
+        resolveMarginClasses(props),
+        css.root,
+        css.color[props.color],
+        props.variant === 'ghost' && css.ghostOffset[props.size],
+        props.class,
+      ]}
       // Inside a `<label>`, a click on the list would go on to press the
       // trigger. So would the click that opened it: the list is under the
       // pointer by the time the button comes up.
@@ -322,7 +390,15 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
         aria-expanded={open() ? 'true' : 'false'}
         aria-controls={open() ? listId : undefined}
         disabled={props.disabled}
-        class={css.trigger}
+        class={[
+          css.trigger,
+          css.triggerSize[props.size],
+          props.variant === 'ghost'
+            ? css.triggerGhostBox[props.size]
+            : css.triggerBox[props.size],
+          css.triggerVariant[props.variant],
+          props.radius && css.triggerRadius[props.radius],
+        ]}
         data-testid={props.testId}
         onPointerDown={onPointerDown}
         onClick={onClick}
@@ -364,6 +440,8 @@ const Select = <Value extends string>(props: SelectProps<Value>) => {
           entries={props.options}
           options={options()}
           value={props.value}
+          size={props.size}
+          variant={props.listVariant}
           trigger={trigger}
           valueText={valueText}
           onChoose={choose}

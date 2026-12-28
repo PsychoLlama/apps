@@ -307,6 +307,11 @@ export {
   type SelectOption,
   type SelectOptionGroup,
   type SelectEntry,
+  type SelectSize,
+  type SelectVariant,
+  type SelectListVariant,
+  type SelectColor,
+  type SelectRadius,
 } from './components/select/select';
 export {
   default as Popover,

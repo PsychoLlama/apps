@@ -8,7 +8,11 @@ import { createSignal } from 'solid-js';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import { page, userEvent } from 'vitest/browser';
 import Button from '../../button/button';
-import Select, { type SelectEntry, type SelectOption } from '../select';
+import Select, {
+  type SelectEntry,
+  type SelectOption,
+  type SelectProps,
+} from '../select';
 import * as fixture from './select.test.browser.css';
 
 const FRUIT: ReadonlyArray<SelectOption> = [
@@ -35,28 +39,35 @@ interface SetupOptions {
   value?: string;
   disabled?: boolean;
   class?: string;
+  size?: SelectProps['size'];
+  variant?: SelectProps['variant'];
 }
 
 /** A labelled select, with a button outside it. */
-const setup = (config: SetupOptions = {}) => {
+const setup = ({
+  options = FRUIT,
+  value: initial,
+  class: className = fixture.stage,
+  ...rest
+}: SetupOptions = {}) => {
   const onValueChange = vi.fn<(value: string) => void>();
-  const [value, setValue] = createSignal(config.value);
+  const [value, setValue] = createSignal(initial);
 
   render(() => (
     <>
-      <div class={config.class ?? fixture.stage}>
+      <div class={className}>
         <label for="fruit">Fruit</label>
         <Select
+          {...rest}
           id="fruit"
           testId="select"
           placeholder="Choose one"
-          options={config.options ?? FRUIT}
+          options={options}
           value={value()}
           onValueChange={(next) => {
             onValueChange(next);
             setValue(next);
           }}
-          disabled={config.disabled}
         />
       </div>
       <Button as="button" testId="outside" class={fixture.outside}>
@@ -141,16 +152,26 @@ describe('Select', () => {
 
   // --- Position ---
 
-  it('puts the chosen text over the trigger text', async () => {
-    const { trigger, option } = setup({ value: 'banana' });
+  it.each([
+    { size: 1, variant: 'surface' },
+    { size: 2, variant: 'soft' },
+    { size: 3, variant: 'surface' },
+    { size: 1, variant: 'ghost' },
+    { size: 3, variant: 'ghost' },
+  ] as const)(
+    'puts the chosen text over the trigger text: $variant, size $size',
+    async (look) => {
+      const { trigger, option } = setup({ value: 'banana', ...look });
 
-    await openOnto(trigger, 'banana');
+      await openOnto(trigger, 'banana');
 
-    const from = textBox(trigger, 'Banana');
-    const to = textBox(option('banana'), 'Banana');
-    expect(Math.abs(to.left - from.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
-  });
+      const from = textBox(trigger, 'Banana');
+      const to = textBox(option('banana'), 'Banana');
+      expect(to.width).toBeCloseTo(from.width, 0);
+      expect(Math.abs(to.left - from.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(to.top - from.top)).toBeLessThanOrEqual(1);
+    },
+  );
 
   it('opens on the first option it can when nothing is chosen', async () => {
     const [apple, ...others] = FRUIT;
