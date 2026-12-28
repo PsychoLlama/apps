@@ -6,7 +6,7 @@
 // Build-time / styling-only API. The runtime plans live at
 // `@lib/theme/behavior` so `.css.ts` consumers don't drag `@lib/state`
 // and `@lib/effects` through Vanilla Extract's child compiler.
-export { SWATCHES, THEMES } from './bundles.css';
+export { THEMES } from './bundles.css';
 export {
   COLOR_SCHEME_ATTRIBUTE,
   COLOR_SCHEME_IDS,

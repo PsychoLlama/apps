@@ -1,7 +1,6 @@
-import { For } from 'solid-js';
 import { useAction, useClientValue } from '@lib/effects/solid';
-import { RadioCardsItem, RadioCardsRoot } from '@lib/ui';
-import { DEFAULT_THEME_ID, THEMES, type ThemeId } from '@lib/theme';
+import { Select } from '@lib/ui';
+import { DEFAULT_THEME_ID, THEMES } from '@lib/theme';
 import { $setTheme, $theme } from '@lib/theme/behavior';
 import { ResetButton } from '../reset-button';
 import { SettingsSection } from '../settings-section';
@@ -9,9 +8,11 @@ import * as css from './theme-settings.css';
 
 const headingId = 'settings-theme-heading';
 
+const OPTIONS = THEMES.map(({ id, label }) => ({ value: id, label }));
+
 /**
  * The Theme section: sets the app's primary color. Reads/writes the
- * active theme through `@lib/theme` — selecting a card flips
+ * active theme through `@lib/theme` — choosing one flips
  * `<html data-theme>` and persists the choice to localStorage.
  */
 export const ThemeSettings = () => (
@@ -25,36 +26,22 @@ export const ThemeSettings = () => (
   </SettingsSection>
 );
 
-// One `RadioCards` card per built-in theme.
 const ThemePicker = () => {
-  const theme = useClientValue($theme, null);
+  const theme = useClientValue($theme);
   const [setTheme] = useAction($setTheme);
 
   // The server can't know the persisted preference. A skeleton beats
   // flashing the wrong selection.
   return (
-    <RadioCardsRoot
+    <Select
       testId="theme-picker"
-      name="theme"
+      options={OPTIONS}
       value={theme()}
-      skeleton={theme() === null}
-      onValueChange={(next) => setTheme(next as ThemeId)}
-      gap={3}
-      class={css.root}
+      skeleton={theme() === undefined}
+      onValueChange={(next) => setTheme(next)}
+      class={css.picker}
       aria-labelledby={headingId}
-    >
-      <For each={THEMES}>
-        {(entry) => (
-          <RadioCardsItem
-            testId={`theme-picker-${entry.id}`}
-            value={entry.id}
-            class={[css.swatchBase, css.swatchTint[entry.id]]}
-          >
-            {entry.label}
-          </RadioCardsItem>
-        )}
-      </For>
-    </RadioCardsRoot>
+    />
   );
 };
 

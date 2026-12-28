@@ -1,7 +1,7 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createTestController } from '@lib/effects/testing';
-import { DEFAULT_THEME_ID, THEME_STORAGE_KEY } from '@lib/theme';
+import { DEFAULT_THEME_ID, THEMES, THEME_STORAGE_KEY } from '@lib/theme';
 import { ThemeSettings } from '../theme-settings';
 
 // Mount the section the way a page does, on a graph the test owns.
@@ -15,8 +15,9 @@ const mount = (effects: ReturnType<typeof createTestController>) => {
   ));
 };
 
-const card = (id: string) =>
-  screen.getByTestId<HTMLInputElement>(`theme-picker-${id}`);
+const picker = () => screen.getByTestId('theme-picker');
+
+const labelOf = (id: string) => THEMES.find((theme) => theme.id === id)!.label;
 
 beforeEach(() => {
   localStorage.clear();
@@ -27,7 +28,9 @@ describe('ThemeSettings', () => {
     await using effects = createTestController();
     const { unmount } = mount(effects);
 
-    await vi.waitFor(() => expect(card(DEFAULT_THEME_ID)).toBeChecked());
+    await vi.waitFor(() =>
+      expect(picker()).toHaveTextContent(labelOf(DEFAULT_THEME_ID)),
+    );
     unmount();
   });
 
@@ -36,7 +39,7 @@ describe('ThemeSettings', () => {
     await using effects = createTestController();
     const { unmount } = mount(effects);
 
-    await vi.waitFor(() => expect(card('jade')).toBeChecked());
+    await vi.waitFor(() => expect(picker()).toHaveTextContent(labelOf('jade')));
     unmount();
   });
 
@@ -44,11 +47,14 @@ describe('ThemeSettings', () => {
     const user = userEvent.setup();
     await using effects = createTestController();
     const { unmount } = mount(effects);
-    await vi.waitFor(() => expect(card(DEFAULT_THEME_ID)).toBeChecked());
+    await vi.waitFor(() =>
+      expect(picker()).toHaveTextContent(labelOf(DEFAULT_THEME_ID)),
+    );
 
-    await user.click(card('jade'));
+    await user.click(picker());
+    await user.click(screen.getByTestId('theme-picker-list-jade'));
 
-    await vi.waitFor(() => expect(card('jade')).toBeChecked());
+    await vi.waitFor(() => expect(picker()).toHaveTextContent(labelOf('jade')));
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('jade');
     unmount();
   });
@@ -63,7 +69,9 @@ describe('ThemeSettings', () => {
 
     await user.click(reset);
 
-    await vi.waitFor(() => expect(card(DEFAULT_THEME_ID)).toBeChecked());
+    await vi.waitFor(() =>
+      expect(picker()).toHaveTextContent(labelOf(DEFAULT_THEME_ID)),
+    );
     expect(reset).toBeDisabled();
     unmount();
   });
