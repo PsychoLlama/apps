@@ -1,11 +1,12 @@
 import { type Component } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
-import { Flex, IconButton } from '@lib/ui';
+import { Flex } from '@lib/ui';
 import IconHint from 'virtual:icons/mdi/lightbulb';
 import IconNotes from 'virtual:icons/mdi/pencil';
 import IconReset from 'virtual:icons/mdi/refresh';
 import IconUndo from 'virtual:icons/mdi/undo';
 import { $notesMode, $notesModeToggled } from './notes-mode';
+import { Tool } from './tool';
 import * as css from './toolbar.css';
 
 /**
@@ -18,59 +19,26 @@ export const Toolbar: Component = () => {
 
   return (
     <Flex as="div" role="toolbar" aria-label="Game" class={css.toolbar}>
-      <IconButton
-        testId="reset"
-        aria-label="Reset"
-        size={3}
-        m={2}
-        variant="ghost"
-        color="neutral"
-        radius="full"
-        class={css.tool}
-      >
+      <Tool testId="reset" label="Reset">
         <IconReset width="20" height="20" aria-hidden="true" />
-      </IconButton>
+      </Tool>
 
-      <IconButton
-        testId="hint"
-        aria-label="Hint"
-        size={3}
-        m={2}
-        variant="ghost"
-        color="neutral"
-        radius="full"
-        class={css.tool}
-      >
+      <Tool testId="hint" label="Hint">
         <IconHint width="20" height="20" aria-hidden="true" />
-      </IconButton>
+      </Tool>
 
-      <IconButton
+      <Tool
         testId="notes"
-        aria-label="Notes"
-        aria-pressed={notesMode() ? 'true' : 'false'}
-        size={3}
-        m={2}
-        variant="ghost"
-        color="neutral"
-        radius="full"
-        class={[css.tool, { [css.active]: notesMode() }]}
-        onClick={() => toggleNotesMode()}
+        label="Notes"
+        active={notesMode()}
+        onPress={() => toggleNotesMode()}
       >
         <IconNotes width="20" height="20" aria-hidden="true" />
-      </IconButton>
+      </Tool>
 
-      <IconButton
-        testId="undo"
-        aria-label="Undo"
-        size={3}
-        m={2}
-        variant="ghost"
-        color="neutral"
-        radius="full"
-        class={css.tool}
-      >
+      <Tool testId="undo" label="Undo">
         <IconUndo width="20" height="20" aria-hidden="true" />
-      </IconButton>
+      </Tool>
     </Flex>
   );
 };

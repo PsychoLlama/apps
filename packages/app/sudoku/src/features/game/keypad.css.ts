@@ -31,7 +31,7 @@ export const digit = style({
 export const selected = style({
   selectors: {
     // Outranks the button's own hover and press colors.
-    '&&&': { color: accent.solid[11], backgroundColor: accent.solid[5] },
+    '&&&&&': { color: accent.solid[11], backgroundColor: accent.solid[5] },
   },
 });
 
