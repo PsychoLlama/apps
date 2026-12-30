@@ -1,27 +1,22 @@
-import { deleteDB } from 'idb';
+import { deleteDB, openDB } from 'idb';
 import { generatePuzzle, type Difficulty } from '../../engine';
-import { squaresOf } from '../../game/game';
 import {
+  countStock,
   deleteUnfinished,
   findUnfinished,
+  openGame,
   readUnfinishedDifficulties,
   saveProgress,
   startGame,
-  type Progress,
+  stockPuzzle,
 } from '../games-db';
+import { freshProgress, type Progress } from '../progress';
 
 const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'one' });
 const OTHER = generatePuzzle({ difficulty: 'beginner', seed: 'two' });
 const EASY = generatePuzzle({ difficulty: 'easy', seed: 'one' });
 
-const progressOn = (puzzle: typeof PUZZLE): Progress => ({
-  squares: squaresOf(puzzle),
-  moves: [],
-  hints: [],
-  elapsed: 0,
-});
-
-const start = (puzzle = PUZZLE) => startGame(puzzle, progressOn(puzzle));
+const start = (puzzle = PUZZLE) => startGame(puzzle);
 
 beforeEach(async () => {
   await deleteDB('sudoku');
@@ -66,11 +61,99 @@ describe('findUnfinished', () => {
   });
 });
 
+describe('openGame', () => {
+  it('has nothing without a game or a puzzle in stock', async () => {
+    await stockPuzzle(EASY);
+
+    expect(await openGame('beginner')).toBe(undefined);
+  });
+
+  it('picks up the unfinished game and leaves the stock alone', async () => {
+    const game = await start(PUZZLE);
+    await stockPuzzle(OTHER);
+
+    expect(await openGame('beginner')).toEqual(game);
+    expect((await countStock()).get('beginner')).toBe(1);
+  });
+
+  it('starts the oldest puzzle in stock and takes it out', async () => {
+    await stockPuzzle(PUZZLE);
+    await stockPuzzle(OTHER);
+
+    const game = await openGame('beginner');
+
+    expect(game).toMatchObject({
+      status: 'playing',
+      puzzle: PUZZLE,
+      ...freshProgress(PUZZLE),
+    });
+    expect(await findUnfinished('beginner')).toEqual(game);
+    expect((await countStock()).get('beginner')).toBe(1);
+  });
+
+  it('settles on one game when two open at once', async () => {
+    await stockPuzzle(PUZZLE);
+    await stockPuzzle(OTHER);
+
+    const [left, right] = await Promise.all([
+      openGame('beginner'),
+      openGame('beginner'),
+    ]);
+
+    expect(left).toEqual(right);
+    expect((await countStock()).get('beginner')).toBe(1);
+  });
+});
+
+describe('countStock', () => {
+  it('counts each difficulty', async () => {
+    await stockPuzzle(PUZZLE);
+    await stockPuzzle(OTHER);
+    await stockPuzzle(EASY);
+
+    expect(Object.fromEntries(await countStock())).toEqual({
+      beginner: 2,
+      easy: 1,
+      medium: 0,
+      hard: 0,
+      extreme: 0,
+    });
+  });
+});
+
+describe('migrations', () => {
+  it('keeps games saved before there was a stock', async () => {
+    const database = await openDB('sudoku', 1, {
+      upgrade: (upgrading) => {
+        upgrading
+          .createObjectStore('games', { keyPath: 'id', autoIncrement: true })
+          .createIndex('progress', [
+            'status',
+            'puzzle.difficulty',
+            'updatedAt',
+          ]);
+      },
+    });
+    await database.add('games', {
+      ...freshProgress(PUZZLE),
+      status: 'playing',
+      puzzle: PUZZLE,
+      startedAt: 1,
+      updatedAt: 1,
+    });
+    database.close();
+
+    expect(await openGame('beginner')).toMatchObject({ puzzle: PUZZLE });
+    await stockPuzzle(EASY);
+    expect((await countStock()).get('easy')).toBe(1);
+  });
+});
+
 describe('saveProgress', () => {
   it('updates how far along the game is', async () => {
     const { id } = await start();
     const progress: Progress = {
-      ...progressOn(PUZZLE),
+      ...freshProgress(PUZZLE),
       moves: [[{ index: 0, digit: undefined, notes: [3] }]],
       hints: [{ kind: 'single', elapsed: 1000 }],
       elapsed: 1500,
@@ -84,7 +167,7 @@ describe('saveProgress', () => {
   it('makes room for a new game once solved', async () => {
     const { id } = await start(PUZZLE);
 
-    await saveProgress(id, progressOn(PUZZLE), true);
+    await saveProgress(id, freshProgress(PUZZLE), true);
 
     expect(await findUnfinished('beginner')).toBe(undefined);
     expect(await readUnfinishedDifficulties()).toEqual(new Set());
@@ -93,9 +176,9 @@ describe('saveProgress', () => {
 
   it("doesn't reopen a solved game", async () => {
     const { id } = await start();
-    await saveProgress(id, progressOn(PUZZLE), true);
+    await saveProgress(id, freshProgress(PUZZLE), true);
 
-    await saveProgress(id, progressOn(PUZZLE), false);
+    await saveProgress(id, freshProgress(PUZZLE), false);
 
     expect(await findUnfinished('beginner')).toBe(undefined);
   });
@@ -104,7 +187,7 @@ describe('saveProgress', () => {
     const { id } = await start();
     await deleteUnfinished('beginner');
 
-    await saveProgress(id, progressOn(PUZZLE), false);
+    await saveProgress(id, freshProgress(PUZZLE), false);
 
     expect(await findUnfinished('beginner')).toBe(undefined);
   });

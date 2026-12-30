@@ -1,43 +1,19 @@
 import { gather, seq, task, type ValueOf } from '@lib/effects';
 import { createLogger, toError } from '@lib/observability';
-import {
-  createSeed,
-  generatePuzzle,
-  type Difficulty,
-  type Puzzle,
-  type PuzzleRecipe,
-} from '../engine';
-import { findUnfinished, startGame } from '../saves/games-db';
+import { createSeed, type Difficulty, type Puzzle } from '../engine';
+import { $generator } from '../puzzles/generator';
+import { $stock } from '../puzzles/stock';
+import { openGame, startGame } from '../saves/games-db';
+import { freshProgress } from '../saves/progress';
 import { $clock, type Clock } from './clock';
-import { $gameOpened, squaresOf } from './game';
+import { $gameOpened } from './game';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
-
-/** Resolves once the browser has drawn what's on the page. */
-const nextPaint = () =>
-  new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      setTimeout(resolve);
-    });
-  });
-
-/**
- * Generates puzzles. Asynchronous so it can move to a worker, which it
- * should: for now a hard puzzle holds up the page while it's made, so
- * this lets the page draw first.
- */
-export const $generator = task(
-  () =>
-    async (recipe: PuzzleRecipe): Promise<Puzzle> => {
-      await nextPaint();
-      return generatePuzzle(recipe);
-    },
-);
 
 // Trouble reading a save shouldn't keep anyone from a new game.
 const loadGame = async (difficulty: Difficulty) => {
   try {
-    return await findUnfinished(difficulty);
+    return await openGame(difficulty);
   } catch (error) {
     logger.error('Failed to load the saved game.', { error: toError(error) });
     return undefined;
@@ -46,34 +22,29 @@ const loadGame = async (difficulty: Difficulty) => {
 
 /** Record a new game. If that fails, it can be played but not saved. */
 const createGame = async (puzzle: Puzzle) => {
-  const progress = {
-    squares: squaresOf(puzzle),
-    moves: [],
-    hints: [],
-    elapsed: 0,
-  };
-
   try {
-    return await startGame(puzzle, progress);
+    return await startGame(puzzle);
   } catch (error) {
     logger.error('Failed to record a new game.', { error: toError(error) });
-    return { ...progress, id: undefined, puzzle };
+    return { ...freshProgress(puzzle), id: undefined, puzzle };
   }
 };
 
 type OpenGameDeps = readonly [
   ValueOf<typeof $generator>,
+  ValueOf<typeof $stock>,
   Clock,
   ValueOf<typeof $gameOpened>,
 ];
 
 /**
- * Picks up the unfinished game at a difficulty, or starts one. If another
- * is asked for in the meantime, only the last one opens.
+ * Picks up the unfinished game at a difficulty, or starts one. Generates
+ * a puzzle on the spot if none are in stock. If another game is asked for
+ * in the meantime, only the last one opens.
  */
 export const $openGame = seq([
-  gather([$generator, $clock, $gameOpened]),
-  task(([generate, clock, gameOpened]: OpenGameDeps) => {
+  gather([$generator, $stock, $clock, $gameOpened]),
+  task(([generate, stock, clock, gameOpened]: OpenGameDeps) => {
     let latest = 0;
 
     return async (difficulty: Difficulty) => {
@@ -94,6 +65,9 @@ export const $openGame = seq([
 
       clock.restart(game.elapsed);
       gameOpened(game);
+
+      // It may have come out of the stock.
+      void stock.restock();
     };
   }),
 ]);

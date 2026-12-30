@@ -2,14 +2,17 @@ import { flush } from 'solid-js';
 import { task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
 import { generatePuzzle, type Puzzle, type PuzzleRecipe } from '../../engine';
+import { $generator } from '../../puzzles/generator';
+import { $stock } from '../../puzzles/stock';
 import {
-  findUnfinished,
+  openGame as openSavedGame,
   startGame,
   type SavedGame,
 } from '../../saves/games-db';
+import { freshProgress } from '../../saves/progress';
 import { $clock } from '../clock';
 import { $game } from '../game';
-import { $generator, $openGame } from '../open-game';
+import { $openGame } from '../open-game';
 import { freshGame } from './fixtures';
 
 vi.mock('../../saves/games-db');
@@ -45,10 +48,27 @@ const createGenerator = () => {
   };
 };
 
+const restock = vi.fn(async () => {});
+
+/** A controller with no worker behind it. */
+const createEffects = (
+  $standIn: typeof $generator = task(
+    () => async (recipe: PuzzleRecipe) => generatePuzzle(recipe),
+  ),
+) => {
+  const effects = createTestController();
+  effects.replace($generator, $standIn);
+  effects.replace(
+    $stock,
+    task(() => ({ restock })),
+  );
+  return effects;
+};
+
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.mocked(startGame).mockImplementation(async (puzzle, progress) => ({
-    ...progress,
+  vi.mocked(startGame).mockImplementation(async (puzzle) => ({
+    ...freshProgress(puzzle),
     id: 1,
     status: 'playing',
     puzzle,
@@ -59,7 +79,7 @@ beforeEach(() => {
 
 describe('$openGame', () => {
   it('starts a game when there is nothing to pick up', async () => {
-    await using effects = createTestController();
+    await using effects = createEffects();
     const game = effects.use($game);
 
     await effects.use($openGame)('beginner');
@@ -71,8 +91,8 @@ describe('$openGame', () => {
   });
 
   it('picks up the unfinished game, time played included', async () => {
-    vi.mocked(findUnfinished).mockResolvedValue(SAVED);
-    await using effects = createTestController();
+    vi.mocked(openSavedGame).mockResolvedValue(SAVED);
+    await using effects = createEffects();
     const game = effects.use($game);
     const clock = effects.use($clock);
 
@@ -81,13 +101,14 @@ describe('$openGame', () => {
 
     expect(startGame).not.toHaveBeenCalled();
     expect(game).toMatchObject({ id: 7, hints: SAVED.hints });
+    expect(restock).toHaveBeenCalledOnce();
     expect(clock.read()).toBeGreaterThanOrEqual(60_000);
   });
 
   it('plays without saving when storage fails', async () => {
-    vi.mocked(findUnfinished).mockRejectedValue(new Error('blocked'));
+    vi.mocked(openSavedGame).mockRejectedValue(new Error('blocked'));
     vi.mocked(startGame).mockRejectedValue(new Error('blocked'));
-    await using effects = createTestController();
+    await using effects = createEffects();
     const game = effects.use($game);
 
     await effects.use($openGame)('beginner');
@@ -99,14 +120,13 @@ describe('$openGame', () => {
 
   it('drops a puzzle that finishes after a newer request', async () => {
     const { $standIn, finish } = createGenerator();
-    await using effects = createTestController();
-    effects.replace($generator, $standIn);
+    await using effects = createEffects($standIn);
     const game = effects.use($game);
     const openGame = effects.use($openGame);
 
     // Let the first get as far as generating.
     const slow = openGame('easy');
-    await vi.waitFor(() => expect(findUnfinished).toHaveBeenCalled());
+    await vi.waitFor(() => expect(openSavedGame).toHaveBeenCalled());
     await Promise.resolve();
     const quick = openGame('beginner');
     await finish('beginner');
