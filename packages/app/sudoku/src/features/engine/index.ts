@@ -3,7 +3,8 @@
  * so it runs anywhere, a worker included.
  */
 
+export { findMismatches, findMistakes, listCandidates } from './check';
 export { DIFFICULTIES, type Difficulty } from './difficulty';
 export { generatePuzzle, type Puzzle } from './generate';
-export { findHint, type Hint } from './hint';
+export { findHint } from './hint';
 export { createSeed, type PuzzleRecipe } from './puzzle-id';

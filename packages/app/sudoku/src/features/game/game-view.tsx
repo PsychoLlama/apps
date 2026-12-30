@@ -3,6 +3,7 @@ import { useAction, useValue } from '@lib/effects/solid';
 import { Flex } from '@lib/ui';
 import type { Difficulty } from '../engine';
 import { Board } from './board/board';
+import { CheckStatus } from './check-status';
 import {
   $digitEntered,
   $game,
@@ -88,12 +89,15 @@ export const GameView: Component<GameViewProps> = (props) => {
         <Show
           when={ready() && isSolved(game())}
           fallback={
-            <Keypad
-              squares={squares()}
-              selectedDigit={selectedDigit()}
-              onPress={pressDigit}
-              onErase={pressErase}
-            />
+            <>
+              <CheckStatus />
+              <Keypad
+                squares={squares()}
+                selectedDigit={selectedDigit()}
+                onPress={pressDigit}
+                onErase={pressErase}
+              />
+            </>
           }
         >
           <Solved />

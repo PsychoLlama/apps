@@ -1,5 +1,5 @@
 import { type ParentComponent } from 'solid-js';
-import { IconButton, Tooltip } from '@lib/ui';
+import { IconButton, Tooltip, type DropdownMenuTriggerProps } from '@lib/ui';
 import * as css from './tool.css';
 
 interface ToolProps {
@@ -11,6 +11,9 @@ interface ToolProps {
 
   /** Whether its mode is on. Leave out when it isn't a mode. */
   active?: boolean;
+
+  /** Wires it to the menu it opens. Leave out when it doesn't. */
+  menu?: DropdownMenuTriggerProps;
 
   /** Fires when it's pressed. */
   onPress?: () => void;
@@ -32,6 +35,7 @@ export const Tool: ParentComponent<ToolProps> = (props) => {
       {(trigger) => (
         <IconButton
           {...trigger}
+          {...props.menu}
           testId={props.testId}
           aria-label={props.label}
           aria-pressed={pressed()}

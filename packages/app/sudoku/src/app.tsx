@@ -13,6 +13,7 @@ import { AppProvider, type AppConfig } from '@kit/shell/context';
 import { installServiceWorker } from '@lib/service-worker/client';
 import { name } from './constants';
 import { pruneStaleOverrides } from './features/preferences/prune-overrides';
+import { PuzzleStock } from './features/puzzles/puzzle-stock';
 
 // Sources:
 // - Favicon: https://icon-editor.psychollama.io/?icon=mdi%3Adots-grid&pad=0
@@ -39,6 +40,7 @@ export default function App() {
             <Branding svg={brandmarkSvg} touchIcon={touchIcon} />
             <ThemeMeta />
             <PwaMeta />
+            <PuzzleStock />
 
             <ErrorBoundary
               fallback={(error, reset) => (

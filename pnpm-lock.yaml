@@ -779,6 +779,9 @@ importers:
       '@lib/effects':
         specifier: workspace:*
         version: link:../../lib/effects
+      '@lib/messaging':
+        specifier: workspace:*
+        version: link:../../lib/messaging
       '@lib/observability':
         specifier: workspace:*
         version: link:../../lib/observability

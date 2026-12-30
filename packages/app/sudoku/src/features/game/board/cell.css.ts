@@ -2,6 +2,7 @@ import { style, styleVariants } from '@vanilla-extract/css';
 import {
   accent,
   breakpoint,
+  danger,
   fontWeight,
   neutral,
   radius,
@@ -104,6 +105,18 @@ export const highlight = styleVariants({
 
   /** The square itself is selected. */
   selected: { color: accent.contrast, backgroundColor: accent.solid[9] },
+});
+
+const flaggedDisc = {
+  color: danger.solid[11],
+  backgroundColor: danger.solid[5],
+};
+
+/** Marked as wrong. Red, whatever else the square would be. */
+export const flagged = styleVariants({
+  none: flaggedDisc,
+  match: flaggedDisc,
+  selected: { color: danger.contrast, backgroundColor: danger.solid[9] },
 });
 
 /** Penciled candidates, in three rows that follow the circle's shape. */
