@@ -8,23 +8,29 @@ interface BoardProps {
   /** All 81 squares, row by row. */
   cells: readonly BoardCell[];
 
-  /** Position of the selected square. */
-  selected: number;
+  /** Position of the selected square, if one is. */
+  selectedSquare: number | undefined;
+
+  /** The digit to highlight wherever it appears. */
+  selectedDigit: number | undefined;
+
+  /** Fires with a square's position when it's picked. */
+  onSelect: (index: number) => void;
 }
 
 const rowOf = (index: number) => Math.floor(index / 9);
 const columnOf = (index: number) => index % 9;
 
 /**
- * The Sudoku board. Rings the selected square, and colors every other copy
- * of its digit.
+ * The Sudoku board. Fills in the selected square, and every copy of the
+ * selected digit.
  */
 export const Board: Component<BoardProps> = (props) => {
   const highlight = (cell: BoardCell, index: number) => {
-    if (index === props.selected) return 'selected';
+    if (index === props.selectedSquare) return 'selected';
+    if (cell.digit === undefined) return 'none';
 
-    const digit = props.cells[props.selected]?.digit;
-    return digit !== undefined && cell.digit === digit ? 'match' : 'none';
+    return cell.digit === props.selectedDigit ? 'match' : 'none';
   };
 
   return (
@@ -36,6 +42,7 @@ export const Board: Component<BoardProps> = (props) => {
             row={rowOf(index()) + 1}
             column={columnOf(index()) + 1}
             highlight={highlight(cell, index())}
+            onSelect={() => props.onSelect(index())}
           />
         )}
       </For>

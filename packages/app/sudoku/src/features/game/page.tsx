@@ -1,22 +1,50 @@
 import { type Component } from 'solid-js';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@kit/shell';
 import { Flex } from '@lib/ui';
 import { SudokuHeader } from '../../layout/sudoku-header';
 import { Board } from './board/board';
-import { SAMPLE_CELLS, SAMPLE_SELECTED } from './board/sample';
+import { SAMPLE_CELLS } from './board/sample';
 import { Keypad } from './keypad';
+import {
+  $digitSelected,
+  $selection,
+  $squareSelected,
+  selectedDigitOf,
+} from './selection';
 import * as css from './page.css';
 
 /** The puzzle being played. Shows a sample game until games are real. */
-export const GamePage: Component = () => (
-  <Frame>
-    <SudokuHeader trail={[{ label: 'Easy' }]} />
+export const GamePage: Component = () => {
+  const selection = useValue($selection);
+  const [selectSquare] = useAction($squareSelected);
+  const [selectDigit] = useAction($digitSelected);
 
-    <FrameBody>
-      <Flex as="div" direction="column" class={css.game}>
-        <Board cells={SAMPLE_CELLS} selected={SAMPLE_SELECTED} />
-        <Keypad cells={SAMPLE_CELLS} />
-      </Flex>
-    </FrameBody>
-  </Frame>
-);
+  const selectedDigit = () => selectedDigitOf(selection(), SAMPLE_CELLS);
+  const selectedSquare = () => {
+    const current = selection();
+    return current.kind === 'square' ? current.index : undefined;
+  };
+
+  return (
+    <Frame>
+      <SudokuHeader trail={[{ label: 'Easy' }]} />
+
+      <FrameBody>
+        <Flex as="div" direction="column" class={css.game}>
+          <Board
+            cells={SAMPLE_CELLS}
+            selectedSquare={selectedSquare()}
+            selectedDigit={selectedDigit()}
+            onSelect={selectSquare}
+          />
+          <Keypad
+            cells={SAMPLE_CELLS}
+            selectedDigit={selectedDigit()}
+            onSelect={selectDigit}
+          />
+        </Flex>
+      </FrameBody>
+    </Frame>
+  );
+};

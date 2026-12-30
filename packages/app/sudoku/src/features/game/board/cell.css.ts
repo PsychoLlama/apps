@@ -66,19 +66,20 @@ export const cell = style({
   },
 });
 
-/** The circle a digit sits in, just clear of the lines. */
+/** The circle a digit sits in, clear of the lines. */
 export const disc = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   flex: '1 1 0',
   minWidth: 0,
-  margin: `calc(${space[1]} / 2)`,
+  margin: `calc(${space[1]} * 0.75)`,
   borderRadius: radius.full,
   fontSize: typeScale[5].fontSize,
   lineHeight: typeScale[5].headingLineHeight,
   '@media': {
     [breakpoint.sm]: {
+      margin: space[1],
       fontSize: typeScale[6].fontSize,
       lineHeight: typeScale[6].headingLineHeight,
     },
@@ -94,12 +95,15 @@ export const digit = styleVariants({
   entered: { color: text.highContrast, fontWeight: fontWeight.medium },
 });
 
+/** Fills the same circle whether or not the digit was given. */
 export const highlight = styleVariants({
   none: {},
 
-  /** Holds the same digit as the selected square. */
+  /** Holds the selected digit. */
   match: { color: accent.solid[11], backgroundColor: accent.solid[5] },
-  selected: { boxShadow: `inset 0 0 0 2px ${accent.solid[9]}` },
+
+  /** The square itself is selected. */
+  selected: { color: accent.contrast, backgroundColor: accent.solid[9] },
 });
 
 /** Penciled candidates, each in its own ninth of the square. */
@@ -108,9 +112,12 @@ export const notes = style({
   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
   placeItems: 'center',
-  width: '100%',
-  height: '100%',
+
+  // The largest square that fits in the circle, so no corner spills out.
+  width: '71%',
+  height: '71%',
   color: text.lowContrast,
+  selectors: { [`${highlight.selected} &`]: { color: 'inherit' } },
 
   // The smallest step doesn't fit three to a side in a phone's squares.
   fontSize: `calc(${typeScale[1].fontSize} * 0.75)`,

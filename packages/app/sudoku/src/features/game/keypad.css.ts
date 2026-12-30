@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css';
-import { fontWeight, space, text, typeScale } from '@lib/design';
+import { accent, fontWeight, space, text, typeScale } from '@lib/design';
 
 /** Centered under the board, as wide as its keys. */
 export const keypad = style({ alignSelf: 'center' });
@@ -24,6 +24,12 @@ export const digit = style({
 
   // Digits sit low in their line. This lifts them to the middle.
   paddingBottom: `calc(${space[1]} / 2)`,
+});
+
+/** The digit highlighted on the board, in the same colors. */
+export const selected = style({
+  color: accent.solid[11],
+  backgroundColor: accent.solid[5],
 });
 
 /** How many of the digit are left, midway between it and the key's edge. */

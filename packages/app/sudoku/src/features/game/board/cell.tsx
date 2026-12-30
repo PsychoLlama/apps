@@ -14,6 +14,9 @@ interface CellProps {
 
   /** How it stands out, given what's selected. */
   highlight: keyof typeof css.highlight;
+
+  /** Fires when the square is picked. */
+  onSelect: () => void;
 }
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
@@ -41,6 +44,7 @@ export const Cell: Component<CellProps> = (props) => {
       aria-label={label()}
       aria-pressed={props.highlight === 'selected' ? 'true' : 'false'}
       class={css.cell}
+      onClick={() => props.onSelect()}
     >
       {/* Bare spans: `Text` can't fill a square, and stops short of the
           notes' size. */}

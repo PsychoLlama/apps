@@ -11,13 +11,19 @@ const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 interface KeypadProps {
   /** The board's squares, to count how many of each digit are left. */
   cells: readonly BoardCell[];
+
+  /** The digit highlighted on the board, if any. */
+  selectedDigit: number | undefined;
+
+  /** Fires with a digit when its key is pressed. */
+  onSelect: (digit: number) => void;
 }
 
 /** How many more of a digit the board needs. Negative if it has extras. */
 const countRemaining = (cells: readonly BoardCell[], digit: number) =>
   9 - cells.filter((cell) => cell.digit === digit).length;
 
-/** Fills in the selected square, and takes things back out of it. */
+/** Picks a digit to highlight. Will fill in squares once games are real. */
 export const Keypad: Component<KeypadProps> = (props) => (
   <Flex
     as="section"
@@ -30,6 +36,7 @@ export const Keypad: Component<KeypadProps> = (props) => (
       <For each={DIGITS}>
         {(digit) => {
           const remaining = () => countRemaining(props.cells, digit);
+          const selected = () => props.selectedDigit === digit;
 
           return (
             <IconButton
@@ -43,7 +50,9 @@ export const Keypad: Component<KeypadProps> = (props) => (
               variant="outline"
               color="neutral"
               radius="full"
-              class={[css.key, css.digit]}
+              class={[css.key, css.digit, { [css.selected]: selected() }]}
+              aria-pressed={selected() ? 'true' : 'false'}
+              onClick={() => props.onSelect(digit)}
             >
               {digit}
 
