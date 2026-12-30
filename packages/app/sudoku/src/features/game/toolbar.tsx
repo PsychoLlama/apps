@@ -28,7 +28,7 @@ export const Toolbar: Component = () => {
         radius="full"
         class={css.tool}
       >
-        <IconReset width="24" height="24" aria-hidden="true" />
+        <IconReset width="20" height="20" aria-hidden="true" />
       </IconButton>
 
       <IconButton
@@ -41,7 +41,7 @@ export const Toolbar: Component = () => {
         radius="full"
         class={css.tool}
       >
-        <IconHint width="24" height="24" aria-hidden="true" />
+        <IconHint width="20" height="20" aria-hidden="true" />
       </IconButton>
 
       <IconButton
@@ -56,7 +56,7 @@ export const Toolbar: Component = () => {
         class={[css.tool, { [css.active]: notesMode() }]}
         onClick={() => toggleNotesMode()}
       >
-        <IconNotes width="24" height="24" aria-hidden="true" />
+        <IconNotes width="20" height="20" aria-hidden="true" />
       </IconButton>
 
       <IconButton
@@ -69,7 +69,7 @@ export const Toolbar: Component = () => {
         radius="full"
         class={css.tool}
       >
-        <IconUndo width="24" height="24" aria-hidden="true" />
+        <IconUndo width="20" height="20" aria-hidden="true" />
       </IconButton>
     </Flex>
   );
