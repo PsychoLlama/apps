@@ -8,6 +8,7 @@ import IconUndo from 'virtual:icons/mdi/undo';
 import { $game, $gameReset, $moveUndone, hintFor } from './game';
 import { $notesMode, $notesModeToggled } from './notes-mode';
 import { $squareSelected } from './selection';
+import { $takeHint } from './take-hint';
 import { Tool } from './tool';
 import * as css from './toolbar.css';
 
@@ -18,6 +19,7 @@ export const Toolbar: Component = () => {
   const [toggleNotesMode] = useAction($notesModeToggled);
   const [reset] = useAction($gameReset);
   const [undo] = useAction($moveUndone);
+  const [takeHint] = useAction($takeHint);
   const [selectSquare] = useAction($squareSelected);
 
   /**
@@ -28,6 +30,7 @@ export const Toolbar: Component = () => {
     const hint = hintFor(game());
     if (!hint) return;
 
+    takeHint(hint.kind === 'mistakes' ? 'validate' : 'single');
     selectSquare(
       hint.kind === 'mistakes' ? hint.squares[0] : hint.placement.square,
     );

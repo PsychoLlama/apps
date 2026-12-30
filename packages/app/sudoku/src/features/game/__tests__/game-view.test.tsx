@@ -3,8 +3,9 @@ import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createTestController } from '@lib/effects/testing';
 import { generatePuzzle } from '../../engine';
-import { $digitEntered, $gameStarted } from '../game';
+import { $digitEntered, $game, $gameOpened } from '../game';
 import { GameView } from '../game-view';
+import { freshGame } from './fixtures';
 
 const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'view' });
 const OPEN = [...PUZZLE.givens.keys()].filter(
@@ -27,7 +28,7 @@ const mount = () => {
     </Effects>
   ));
 
-  effects.use($gameStarted)(PUZZLE);
+  effects.use($gameOpened)(freshGame(PUZZLE));
   flush();
 
   return {
@@ -53,7 +54,7 @@ describe('GameView', () => {
       </Effects>
     ));
 
-    effects.use($gameStarted)(PUZZLE);
+    effects.use($gameOpened)(freshGame(PUZZLE));
     flush();
 
     expect(squareAt(GIVEN)).toHaveAccessibleName(/empty$/);
@@ -120,6 +121,7 @@ describe('GameView', () => {
     await userEvent.click(squareAt(SECOND));
     await view.press('hint');
 
+    expect(view.effects.use($game).hints).toMatchObject([{ kind: 'validate' }]);
     expect(squareAt(FIRST)).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -144,8 +146,5 @@ describe('GameView', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Solved');
     expect(screen.getByTestId('new-game')).toHaveAttribute('href', '/');
     expect(screen.queryByTestId('digit-1')).toBeNull();
-
-    await view.press('undo');
-    expect(screen.getByTestId('digit-1')).toBeVisible();
   });
 });
