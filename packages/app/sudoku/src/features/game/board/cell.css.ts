@@ -106,20 +106,18 @@ export const highlight = styleVariants({
   selected: { color: accent.contrast, backgroundColor: accent.solid[9] },
 });
 
-/** Penciled candidates, each in its own ninth of the square. */
+/** Penciled candidates, in three rows that follow the circle's shape. */
 export const notes = style({
   display: 'grid',
-  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   gridTemplateRows: 'repeat(3, minmax(0, 1fr))',
-  placeItems: 'center',
-
-  // The largest square that fits in the circle, so no corner spills out.
-  width: '71%',
-  height: '71%',
+  width: '100%',
+  height: '90%',
   color: text.lowContrast,
-  selectors: { [`${highlight.selected} &`]: { color: 'inherit' } },
+  selectors: {
+    [`${highlight.match} &, ${highlight.selected} &`]: { color: 'inherit' },
+  },
 
-  // The smallest step doesn't fit three to a side in a phone's squares.
+  // The smallest step doesn't fit four to a row in a phone's squares.
   fontSize: `calc(${typeScale[1].fontSize} * 0.75)`,
   lineHeight: typeScale[1].bodyLineHeight,
   '@media': {
@@ -127,11 +125,11 @@ export const notes = style({
   },
 });
 
-/** Puts a candidate where its digit goes, so gaps stay open. */
-export const note = styleVariants(
-  { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8 },
-  (place) => ({
-    gridColumn: (place % 3) + 1,
-    gridRow: Math.floor(place / 3) + 1,
-  }),
-);
+/** One row of notes. Keeps its place when empty. */
+export const noteRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: `calc(${space[1]} / 2)`,
+  minHeight: 0,
+});

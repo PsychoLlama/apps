@@ -1,4 +1,5 @@
 import { For, Show, type Component } from 'solid-js';
+import { noteRowsOf } from './note-rows';
 import type { BoardCell } from './sample';
 import * as css from './cell.css';
 
@@ -18,8 +19,6 @@ interface CellProps {
   /** Fires when the square is picked. */
   onSelect: () => void;
 }
-
-const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 /** One square of the board: a digit, or the notes penciled into it. */
 export const Cell: Component<CellProps> = (props) => {
@@ -54,10 +53,12 @@ export const Cell: Component<CellProps> = (props) => {
       >
         <Show when={props.cell.digit === undefined} fallback={props.cell.digit}>
           <span class={css.notes}>
-            <For
-              each={DIGITS.filter((digit) => props.cell.notes.includes(digit))}
-            >
-              {(digit) => <span class={css.note[digit]}>{digit}</span>}
+            <For each={noteRowsOf(props.cell.notes)}>
+              {(row) => (
+                <span class={css.noteRow}>
+                  <For each={row}>{(note) => <span>{note}</span>}</For>
+                </span>
+              )}
             </For>
           </span>
         </Show>

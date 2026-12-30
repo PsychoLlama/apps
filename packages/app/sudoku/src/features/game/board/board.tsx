@@ -23,14 +23,18 @@ const columnOf = (index: number) => index % 9;
 
 /**
  * The Sudoku board. Fills in the selected square, and every copy of the
- * selected digit.
+ * selected digit, penciled ones included.
  */
 export const Board: Component<BoardProps> = (props) => {
   const highlight = (cell: BoardCell, index: number) => {
     if (index === props.selectedSquare) return 'selected';
-    if (cell.digit === undefined) return 'none';
 
-    return cell.digit === props.selectedDigit ? 'match' : 'none';
+    const digit = props.selectedDigit;
+    if (digit === undefined) return 'none';
+
+    return cell.digit === digit || cell.notes.includes(digit)
+      ? 'match'
+      : 'none';
   };
 
   return (

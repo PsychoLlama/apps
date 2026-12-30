@@ -6,7 +6,7 @@ export interface BoardCell {
   /** Whether the digit came with the puzzle, so it can't be changed. */
   given: boolean;
 
-  /** Candidates penciled into an empty square. */
+  /** Candidates penciled into an empty square. Eight at most. */
   notes: readonly number[];
 }
 
@@ -26,8 +26,9 @@ const ENTRIES: Readonly<Record<number, number>> = {
 };
 
 const NOTES: Readonly<Record<number, readonly number[]>> = {
-  10: [2, 7],
+  10: [2],
   11: [2, 7],
+  42: [1, 2, 3, 4, 5, 7, 8, 9],
   56: [1, 3, 5, 7, 9],
   64: [2, 7, 8],
 };
