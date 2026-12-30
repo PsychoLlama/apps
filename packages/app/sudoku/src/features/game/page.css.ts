@@ -17,5 +17,5 @@ export const game = style({
   // Not `auto` on the sides, which wouldn't center what overflows.
   alignSelf: 'center',
   marginBlock: 'auto',
-  gap: space[6],
+  gap: space[5],
 });

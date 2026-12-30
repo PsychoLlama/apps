@@ -1,9 +1,8 @@
 import { For, Show, type Component } from 'solid-js';
 import { Flex, IconButton, Text } from '@lib/ui';
 import IconEraser from 'virtual:icons/mdi/eraser';
-import IconPencil from 'virtual:icons/mdi/pencil';
-import IconUndo from 'virtual:icons/mdi/undo';
 import type { BoardCell } from './board/sample';
+import { Toolbar } from './toolbar';
 import * as css from './keypad.css';
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -87,24 +86,6 @@ export const Keypad: Component<KeypadProps> = (props) => (
       </IconButton>
     </Flex>
 
-    <Flex as="div" justify="center" gap={8}>
-      <IconButton
-        testId="notes"
-        aria-label="Notes"
-        variant="ghost"
-        color="neutral"
-      >
-        <IconPencil width="24" height="24" aria-hidden="true" />
-      </IconButton>
-
-      <IconButton
-        testId="undo"
-        aria-label="Undo"
-        variant="ghost"
-        color="neutral"
-      >
-        <IconUndo width="24" height="24" aria-hidden="true" />
-      </IconButton>
-    </Flex>
+    <Toolbar />
   </Flex>
 );

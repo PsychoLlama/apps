@@ -28,8 +28,10 @@ export const digit = style({
 
 /** The digit highlighted on the board, in the same colors. */
 export const selected = style({
-  color: accent.solid[11],
-  backgroundColor: accent.solid[5],
+  selectors: {
+    // Outranks the button's own hover and press colors.
+    '&&&': { color: accent.solid[11], backgroundColor: accent.solid[5] },
+  },
 });
 
 /** How many of the digit are left, midway between it and the key's edge. */
