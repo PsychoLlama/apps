@@ -175,6 +175,22 @@ const config: KnipConfig = {
       ignoreDependencies: ['@vanilla-extract/dynamic'],
       vite: false,
     },
+    'packages/app/sudoku': {
+      // Same shape as the gallery: file routes, entries, and the service
+      // worker.
+      entry: [
+        'src/routes/**/*.tsx!',
+        'src/app.tsx!',
+        'src/document.tsx!',
+        'src/client-setup.ts!',
+
+        // Its own bundle, built and registered separately from the app.
+        'src/service-worker/index.ts!',
+        'vite.config.ts',
+      ],
+      project: ['src/**/*.{ts,tsx}!'],
+      vite: false,
+    },
     'packages/lib/ui': {
       entry: [
         // `_internal/*` primitives (e.g. floating-ui and its behavior
