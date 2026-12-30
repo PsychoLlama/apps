@@ -819,6 +819,12 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+      '@solidjs/testing-library':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.2(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.15(@testing-library/dom@10.4.2)
       filesystem-routing:
         specifier: 'catalog:'
         version: 0.5.0(vite@8.4.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))

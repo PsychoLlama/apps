@@ -1,0 +1,151 @@
+import { flush } from 'solid-js';
+import { render, screen } from '@solidjs/testing-library';
+import userEvent from '@testing-library/user-event';
+import { createTestController } from '@lib/effects/testing';
+import { generatePuzzle } from '../../engine';
+import { $digitEntered, $gameStarted } from '../game';
+import { GameView } from '../game-view';
+
+const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'view' });
+const OPEN = [...PUZZLE.givens.keys()].filter(
+  (index) => PUZZLE.givens[index] === 0,
+);
+const GIVEN = PUZZLE.givens.findIndex((digit) => digit !== 0);
+const [FIRST, SECOND] = OPEN;
+const ANSWER = PUZZLE.solution[FIRST];
+
+const squareAt = (index: number) =>
+  screen.getByTestId(`cell-${Math.floor(index / 9) + 1}-${(index % 9) + 1}`);
+
+/** Render the view with the puzzle in play. */
+const mount = () => {
+  const effects = createTestController();
+  const Effects = effects.createRenderContext();
+  const { unmount } = render(() => (
+    <Effects>
+      <GameView difficulty="beginner" />
+    </Effects>
+  ));
+
+  effects.use($gameStarted)(PUZZLE);
+  flush();
+
+  return {
+    effects,
+
+    /** Click a button by its test ID. */
+    press: (testId: string) => userEvent.click(screen.getByTestId(testId)),
+
+    [Symbol.asyncDispose]: async () => {
+      unmount();
+      await effects[Symbol.asyncDispose]();
+    },
+  };
+};
+
+describe('GameView', () => {
+  it('stays blank while a different game is in play', async () => {
+    await using effects = createTestController();
+    const Effects = effects.createRenderContext();
+    const { unmount } = render(() => (
+      <Effects>
+        <GameView difficulty="hard" />
+      </Effects>
+    ));
+
+    effects.use($gameStarted)(PUZZLE);
+    flush();
+
+    expect(squareAt(GIVEN)).toHaveAccessibleName(/empty$/);
+    unmount();
+  });
+
+  it('fills in the selected square', async () => {
+    await using view = mount();
+
+    await userEvent.click(squareAt(FIRST));
+    await view.press(`digit-${ANSWER}`);
+
+    expect(squareAt(FIRST)).toHaveAccessibleName(new RegExp(`: ${ANSWER}$`));
+  });
+
+  it('pencils in notes when notes are on', async () => {
+    await using view = mount();
+
+    await userEvent.click(squareAt(FIRST));
+    await view.press('notes');
+    await view.press('digit-3');
+    await view.press('digit-1');
+
+    expect(squareAt(FIRST)).toHaveAccessibleName(/: notes 1, 3$/);
+  });
+
+  it('highlights the digit when the selected square is a given', async () => {
+    await using view = mount();
+    const digit = (PUZZLE.givens[GIVEN] % 9) + 1;
+
+    await userEvent.click(squareAt(GIVEN));
+    await view.press(`digit-${digit}`);
+
+    expect(squareAt(GIVEN)).toHaveAccessibleName(
+      new RegExp(`: ${PUZZLE.givens[GIVEN]}$`),
+    );
+    expect(screen.getByTestId(`digit-${digit}`)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('erases, undoes, and resets', async () => {
+    await using view = mount();
+    const filled = new RegExp(`: ${ANSWER}$`);
+
+    await userEvent.click(squareAt(FIRST));
+    await view.press(`digit-${ANSWER}`);
+    await view.press('erase');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/empty$/);
+
+    await view.press('undo');
+    expect(squareAt(FIRST)).toHaveAccessibleName(filled);
+
+    await view.press('reset');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/empty$/);
+  });
+
+  it('hints at a mistake by selecting it', async () => {
+    await using view = mount();
+
+    await userEvent.click(squareAt(FIRST));
+    await view.press(`digit-${(ANSWER % 9) + 1}`);
+    await userEvent.click(squareAt(SECOND));
+    await view.press('hint');
+
+    expect(squareAt(FIRST)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('hints at an empty square when there are no mistakes', async () => {
+    await using view = mount();
+
+    await view.press('hint');
+
+    const [selected] = screen
+      .getAllByTestId(/^cell-/)
+      .filter((square) => square.getAttribute('aria-pressed') === 'true');
+    expect(selected).toHaveAccessibleName(/empty$/);
+  });
+
+  it('swaps the keypad for a way to a new game once solved', async () => {
+    await using view = mount();
+    const enterDigit = view.effects.use($digitEntered);
+
+    for (const index of OPEN) enterDigit(index, PUZZLE.solution[index]);
+    flush();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Solved');
+    expect(screen.getByTestId('new-game')).toHaveAttribute('href', '/');
+    expect(screen.queryByTestId('digit-1')).toBeNull();
+
+    await view.press('undo');
+    expect(screen.getByTestId('digit-1')).toBeVisible();
+  });
+});

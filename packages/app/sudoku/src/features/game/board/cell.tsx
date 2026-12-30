@@ -1,11 +1,11 @@
 import { For, Show, type Component } from 'solid-js';
+import type { SquareView } from '../game';
 import { noteRowsOf } from './note-rows';
-import type { BoardCell } from './sample';
 import * as css from './cell.css';
 
 interface CellProps {
   /** What the square holds. */
-  cell: BoardCell;
+  square: SquareView;
 
   /** Its row, from 1. */
   row: number;
@@ -22,11 +22,11 @@ interface CellProps {
 
 /** One square of the board: a digit, or the notes penciled into it. */
 export const Cell: Component<CellProps> = (props) => {
-  const kind = () => (props.cell.given ? 'given' : 'entered');
+  const kind = () => (props.square.given ? 'given' : 'entered');
 
   const label = () => {
     const place = `Row ${props.row}, column ${props.column}`;
-    const { digit, notes } = props.cell;
+    const { digit, notes } = props.square;
     if (digit !== undefined) return `${place}: ${digit}`;
 
     return notes.length > 0
@@ -51,9 +51,12 @@ export const Cell: Component<CellProps> = (props) => {
       <span
         class={[css.disc, css.digit[kind()], css.highlight[props.highlight]]}
       >
-        <Show when={props.cell.digit === undefined} fallback={props.cell.digit}>
+        <Show
+          when={props.square.digit === undefined}
+          fallback={props.square.digit}
+        >
           <span class={css.notes}>
-            <For each={noteRowsOf(props.cell.notes)}>
+            <For each={noteRowsOf(props.square.notes)}>
               {(row) => (
                 <span class={css.noteRow}>
                   <For each={row}>{(note) => <span>{note}</span>}</For>

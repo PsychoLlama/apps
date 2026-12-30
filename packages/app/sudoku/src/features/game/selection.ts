@@ -1,5 +1,5 @@
 import { defineCell, defineCommand } from '@lib/state';
-import { SAMPLE_SELECTED, type BoardCell } from './board/sample';
+import type { SquareView } from './game';
 
 /**
  * What the player last picked: a square on the board, by position, or a
@@ -8,11 +8,8 @@ import { SAMPLE_SELECTED, type BoardCell } from './board/sample';
 export type Selection =
   { kind: 'square'; index: number } | { kind: 'digit'; digit: number };
 
-/** The current selection. Starts on the sample game's square. */
-export const $selection = defineCell<Selection>(() => ({
-  kind: 'square',
-  index: SAMPLE_SELECTED,
-}));
+/** The current selection. `undefined` until the player picks something. */
+export const $selection = defineCell<Selection | undefined>(() => undefined);
 
 /** The player picked a square, by position. */
 export const $squareSelected = defineCommand(
@@ -34,10 +31,15 @@ export const $digitSelected = defineCommand(
 
 /**
  * The digit to highlight everywhere: the one picked, or the one in the
- * square picked. `undefined` when that square is empty.
+ * square picked. `undefined` when that square is empty, or nothing is
+ * picked.
  */
 export const selectedDigitOf = (
-  selection: Selection,
-  cells: readonly BoardCell[],
-): number | undefined =>
-  selection.kind === 'digit' ? selection.digit : cells[selection.index]?.digit;
+  selection: Selection | undefined,
+  squares: readonly SquareView[],
+): number | undefined => {
+  if (!selection) return undefined;
+  return selection.kind === 'digit'
+    ? selection.digit
+    : squares[selection.index].digit;
+};

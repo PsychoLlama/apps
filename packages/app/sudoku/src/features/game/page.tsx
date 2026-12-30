@@ -1,52 +1,40 @@
-import { type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { createEffect, type Component } from 'solid-js';
+import { useNavigate, useParams } from '@solidjs/router';
+import { useAction } from '@lib/effects/solid';
 import { Frame, FrameBody } from '@kit/shell';
-import { Flex } from '@lib/ui';
 import { SudokuHeader } from '../../layout/sudoku-header';
-import { Board } from './board/board';
-import { SAMPLE_CELLS } from './board/sample';
-import { Keypad } from './keypad';
-import { Toolbar } from './toolbar';
-import {
-  $digitSelected,
-  $selection,
-  $squareSelected,
-  selectedDigitOf,
-} from './selection';
-import * as css from './page.css';
+import { DIFFICULTIES } from '../engine';
+import { GameView } from './game-view';
+import { $openGame } from './open-game';
 
-/** The puzzle being played. Shows a sample game until games are real. */
+/**
+ * A game at `/play/:difficulty`. Starts a new one each time it opens,
+ * until games are saved.
+ *
+ * Served from one prerendered shell for every difficulty, so the first
+ * paint is a blank board. See `docs/dynamic-prerendered-shells.md`.
+ */
 export const GamePage: Component = () => {
-  const selection = useValue($selection);
-  const [selectSquare] = useAction($squareSelected);
-  const [selectDigit] = useAction($digitSelected);
+  const params = useParams<{ difficulty: string }>();
+  const navigate = useNavigate();
+  const [openGame] = useAction($openGame);
 
-  const selectedDigit = () => selectedDigitOf(selection(), SAMPLE_CELLS);
-  const selectedSquare = () => {
-    const current = selection();
-    return current.kind === 'square' ? current.index : undefined;
-  };
+  /** The difficulty in the URL, if it's a real one. */
+  const difficulty = () =>
+    DIFFICULTIES.find((known) => known === params.difficulty);
+
+  // Effects don't run while prerendering, when there's no difficulty yet.
+  createEffect(difficulty, (known) => {
+    if (known) openGame(known);
+    else navigate('/', { replace: true });
+  });
 
   return (
     <Frame>
       <SudokuHeader trail={[{ label: 'Game' }]} />
 
       <FrameBody>
-        <Flex as="div" direction="column" class={css.game}>
-          <Board
-            cells={SAMPLE_CELLS}
-            selectedSquare={selectedSquare()}
-            selectedDigit={selectedDigit()}
-            onSelect={selectSquare}
-          />
-          <Keypad
-            cells={SAMPLE_CELLS}
-            selectedDigit={selectedDigit()}
-            onSelect={selectDigit}
-          />
-        </Flex>
-
-        <Toolbar />
+        <GameView difficulty={difficulty()} />
       </FrameBody>
     </Frame>
   );

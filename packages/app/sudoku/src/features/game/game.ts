@@ -13,6 +13,11 @@ export interface Square {
   notes: number[];
 }
 
+/** A square to read from. */
+export type SquareView = Readonly<Omit<Square, 'notes'>> & {
+  readonly notes: readonly number[];
+};
+
 /** What a square held before a move. */
 interface Before {
   /** The square's position. */

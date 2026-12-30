@@ -1,6 +1,6 @@
 import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
-import type { BoardCell } from '../board/sample';
+import type { SquareView } from '../game';
 import {
   $digitSelected,
   $selection,
@@ -8,7 +8,7 @@ import {
   selectedDigitOf,
 } from '../selection';
 
-const square = (digit?: number): BoardCell => ({
+const square = (digit?: number): SquareView => ({
   digit,
   given: false,
   notes: [],
@@ -36,6 +36,10 @@ describe('selectedDigitOf', () => {
 
   it('reads the digit in the picked square', () => {
     expect(selectedDigitOf({ kind: 'square', index: 0 }, cells)).toBe(7);
+  });
+
+  it('is undefined before anything is picked', () => {
+    expect(selectedDigitOf(undefined, cells)).toBe(undefined);
   });
 
   it('is undefined for an empty square', () => {

@@ -1,4 +1,4 @@
-import { DIFFICULTIES, type Difficulty } from './difficulty';
+import type { Difficulty } from './difficulty';
 
 /** What it takes to generate a puzzle. The same recipe gives the same one. */
 export interface PuzzleRecipe {
@@ -11,29 +11,14 @@ export interface PuzzleRecipe {
 
 /**
  * Names what the generator makes of a seed. Raise it with any change that
- * gives a different puzzle for the same recipe, so that old IDs stop
- * working instead of quietly leading somewhere else.
+ * gives a different puzzle for the same recipe, so that no two puzzles
+ * share an ID.
  */
 const VERSION = 'v1';
 
 /** Write a recipe as a short ID, such as `v1:hard:k3f9x2`. */
 export const formatPuzzleId = ({ difficulty, seed }: PuzzleRecipe): string =>
   `${VERSION}:${difficulty}:${seed}`;
-
-/**
- * Read a recipe back from an ID. Gives `undefined` if it's malformed, or
- * from another version of the generator.
- */
-export const parsePuzzleId = (id: string): PuzzleRecipe | undefined => {
-  const [version, name, ...rest] = id.split(':');
-  const difficulty = DIFFICULTIES.find((known) => known === name);
-
-  // The seed can have colons of its own.
-  const seed = rest.join(':');
-
-  if (version !== VERSION || !difficulty || seed === '') return undefined;
-  return { difficulty, seed };
-};
 
 /** Pick a seed at random, for a puzzle nobody asked for by name. */
 export const createSeed = (): string =>

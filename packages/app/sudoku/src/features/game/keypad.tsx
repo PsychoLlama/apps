@@ -1,32 +1,35 @@
 import { For, Show, type Component } from 'solid-js';
 import { Flex, IconButton, Text } from '@lib/ui';
 import IconEraser from 'virtual:icons/mdi/eraser';
-import type { BoardCell } from './board/sample';
+import type { SquareView } from './game';
 import * as css from './keypad.css';
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface KeypadProps {
   /** The board's squares, to count how many of each digit are left. */
-  cells: readonly BoardCell[];
+  squares: readonly SquareView[];
 
   /** The digit highlighted on the board, if any. */
   selectedDigit: number | undefined;
 
   /** Fires with a digit when its key is pressed. */
-  onSelect: (digit: number) => void;
+  onPress: (digit: number) => void;
+
+  /** Fires when the eraser is pressed. */
+  onErase: () => void;
 }
 
 /** How many more of a digit the board needs. Negative if it has extras. */
-const countRemaining = (cells: readonly BoardCell[], digit: number) =>
-  9 - cells.filter((cell) => cell.digit === digit).length;
+const countRemaining = (squares: readonly SquareView[], digit: number) =>
+  9 - squares.filter((square) => square.digit === digit).length;
 
-/** Picks a digit to highlight. Will fill in squares once games are real. */
+/** The digits, with how many of each are left, and an eraser. */
 export const Keypad: Component<KeypadProps> = (props) => (
   <Flex as="section" aria-label="Keypad" class={css.keypad}>
     <For each={DIGITS}>
       {(digit) => {
-        const remaining = () => countRemaining(props.cells, digit);
+        const remaining = () => countRemaining(props.squares, digit);
         const selected = () => props.selectedDigit === digit;
 
         return (
@@ -43,7 +46,7 @@ export const Keypad: Component<KeypadProps> = (props) => (
             radius="full"
             class={[css.key, css.digit, { [css.selected]: selected() }]}
             aria-pressed={selected() ? 'true' : 'false'}
-            onClick={() => props.onSelect(digit)}
+            onClick={() => props.onPress(digit)}
           >
             {digit}
 
@@ -73,6 +76,7 @@ export const Keypad: Component<KeypadProps> = (props) => (
       color="neutral"
       radius="full"
       class={css.key}
+      onClick={() => props.onErase()}
     >
       <IconEraser aria-hidden="true" />
     </IconButton>
