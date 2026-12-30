@@ -186,10 +186,16 @@ const config: KnipConfig = {
 
         // Its own bundle, built and registered separately from the app.
         'src/service-worker/index.ts!',
+
+        // The game's logic, ahead of the UI that will use it. Drop these
+        // once it does.
+        'src/features/engine/index.ts!',
         'src/**/*.css.ts!',
         'vite.config.ts',
       ],
-      project: ['src/**/*.{ts,tsx}!'],
+
+      // Shared fixtures beside the tests, as in `@lib/effects`.
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
       ignoreDependencies: ['@vanilla-extract/dynamic'],
       vite: false,
     },
