@@ -1,8 +1,8 @@
 import { type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { Flex, Select, Text } from '@lib/ui';
 import { DIFFICULTIES, type Difficulty } from '../engine';
-import { $difficulty, $difficultyPicked } from './difficulty';
+import { $difficulty, $pickDifficulty, DEFAULT_DIFFICULTY } from './difficulty';
 import * as css from './difficulty-picker.css';
 
 const LABELS: Readonly<Record<Difficulty, string>> = {
@@ -17,8 +17,8 @@ const OPTIONS = DIFFICULTIES.map((value) => ({ value, label: LABELS[value] }));
 
 /** Picks how hard the next puzzle is. */
 export const DifficultyPicker: Component = () => {
-  const difficulty = useValue($difficulty);
-  const [pickDifficulty] = useAction($difficultyPicked);
+  const difficulty = useClientValue($difficulty, DEFAULT_DIFFICULTY);
+  const [pickDifficulty] = useAction($pickDifficulty);
 
   return (
     <Flex as="div" direction="column" gap={2}>

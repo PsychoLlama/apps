@@ -1,41 +1,65 @@
 import { Show, type Component } from 'solid-js';
-import { useValue } from '@lib/effects/solid';
-import { Button, Flex, LinkButton } from '@lib/ui';
-import { $difficulty } from './difficulty';
+import { useNavigate } from '@solidjs/router';
+import { useAction, useClientValue, useValue } from '@lib/effects/solid';
+import { AlertDialog, Button, Flex, LinkButton } from '@lib/ui';
+import { $difficulty, DEFAULT_DIFFICULTY } from './difficulty';
+import {
+  $newGame,
+  $replaceAsked,
+  $replaceAskedChanged,
+  $replaceGame,
+  $unfinished,
+} from './new-game';
 
-interface ActionsProps {
-  /** Whether there's an unfinished game to go back to. */
-  resumable: boolean;
-}
+/** The ways into a game: a new one, or the one left unfinished. */
+export const Actions: Component = () => {
+  const navigate = useNavigate();
+  const difficulty = useClientValue($difficulty, DEFAULT_DIFFICULTY);
+  const unfinished = useClientValue($unfinished);
+  const asked = useValue($replaceAsked);
+  const [ask] = useAction($replaceAskedChanged);
+  const [newGame] = useAction($newGame);
+  const [replaceGame] = useAction($replaceGame);
 
-/** The ways into a game. */
-export const Actions: Component<ActionsProps> = (props) => {
-  const difficulty = useValue($difficulty);
+  const gamePath = () => `/play/${difficulty()}`;
+  const replace = () => replaceGame(difficulty(), () => navigate(gamePath()));
 
   return (
     <Flex as="div" direction="column" gap={3}>
-      <LinkButton
+      <Button
         testId="new-game"
-        href={`/play/${difficulty()}`}
         size={3}
         variant="outline"
         color="neutral"
         radius="full"
+        onClick={() => newGame(difficulty(), replace)}
       >
         New game
-      </LinkButton>
+      </Button>
 
-      <Show when={props.resumable}>
-        <Button
+      <Show when={unfinished()?.has(difficulty())}>
+        <LinkButton
           testId="resume"
+          href={gamePath()}
           size={3}
           variant="outline"
           color="neutral"
           radius="full"
         >
           Resume
-        </Button>
+        </LinkButton>
       </Show>
+
+      <AlertDialog
+        testId="replace-game"
+        open={asked()}
+        onOpenChange={() => ask(false)}
+        title="Start a new game?"
+        description="Your unfinished game at this difficulty will be deleted."
+        actionText="New game"
+        color="danger"
+        onAction={replace}
+      />
     </Flex>
   );
 };

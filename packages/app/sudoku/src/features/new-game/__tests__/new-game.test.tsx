@@ -1,30 +1,135 @@
-import { flush } from 'solid-js';
+import { createRouter, memoryHistory, useParams } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
+import userEvent from '@testing-library/user-event';
 import { createTestController } from '@lib/effects/testing';
+import { Text } from '@lib/ui';
+import { generatePuzzle, type Difficulty } from '../../engine';
+import { squaresOf } from '../../game/game';
+import {
+  deleteUnfinished,
+  findUnfinished,
+  readUnfinishedDifficulties,
+  type SavedGame,
+} from '../../saves/games-db';
 import { Actions } from '../actions';
-import { $difficultyPicked } from '../difficulty';
+import { $pickDifficulty } from '../difficulty';
+
+vi.mock('../../saves/games-db');
+
+const PUZZLE = generatePuzzle({ difficulty: 'hard', seed: 'saved' });
+
+/** An unfinished hard game, with or without a move in it. */
+const savedGame = (moved: boolean): SavedGame => ({
+  id: 1,
+  status: 'playing',
+  puzzle: PUZZLE,
+  squares: squaresOf(PUZZLE),
+  moves: moved ? [[{ index: 0, digit: undefined, notes: [] }]] : [],
+  hints: [],
+  elapsed: 0,
+  startedAt: 0,
+  updatedAt: 0,
+});
+
+/** Stands in for the game page. */
+const PlayedDifficulty = () => {
+  const params = useParams<{ difficulty: string }>();
+  return (
+    <Text as="p" selectable={false}>
+      Playing {params.difficulty}
+    </Text>
+  );
+};
+
+const mount = (difficulty: Difficulty) => {
+  localStorage.setItem('sudoku-difficulty', difficulty);
+  const effects = createTestController();
+  const Effects = effects.createRenderContext();
+  const Router = createRouter({
+    routes: [
+      { path: '/', component: Actions },
+      {
+        path: '/play/:difficulty',
+        component: PlayedDifficulty,
+      },
+    ],
+    history: memoryHistory('/'),
+  });
+
+  const { unmount } = render(() => (
+    <Router>{(page) => <Effects>{page.children}</Effects>}</Router>
+  ));
+
+  return {
+    effects,
+    [Symbol.asyncDispose]: async () => {
+      unmount();
+      await effects[Symbol.asyncDispose]();
+    },
+  };
+};
+
+const press = (testId: string) => userEvent.click(screen.getByTestId(testId));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  localStorage.clear();
+
+  // jsdom's `<dialog>` cannot open as a modal.
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  HTMLDialogElement.prototype.close = vi.fn();
+  vi.mocked(readUnfinishedDifficulties).mockResolvedValue(new Set());
+});
 
 describe('new game', () => {
-  it('links to a game at the difficulty picked', async () => {
-    await using effects = createTestController();
-    const Effects = effects.createRenderContext();
-    const { unmount } = render(() => (
-      <Effects>
-        <Actions resumable={false} />
-      </Effects>
-    ));
-    expect(screen.getByTestId('new-game')).toHaveAttribute(
+  it('goes straight to a game when there is none to lose', async () => {
+    await using view = mount('hard');
+    view.effects.use($pickDifficulty);
+
+    await press('new-game');
+
+    expect(await screen.findByText('Playing hard')).toBeVisible();
+  });
+
+  it('replaces a game without moves unasked', async () => {
+    vi.mocked(findUnfinished).mockResolvedValue(savedGame(false));
+    await using view = mount('hard');
+    view.effects.use($pickDifficulty);
+
+    await press('new-game');
+
+    expect(await screen.findByText('Playing hard')).toBeVisible();
+    expect(deleteUnfinished).toHaveBeenCalledWith('hard');
+  });
+
+  it('asks before replacing a game with moves', async () => {
+    vi.mocked(findUnfinished).mockResolvedValue(savedGame(true));
+    await using view = mount('hard');
+    view.effects.use($pickDifficulty);
+
+    await press('new-game');
+    const confirm = await screen.findByTestId('replace-game-action');
+    expect(deleteUnfinished).not.toHaveBeenCalled();
+
+    await userEvent.click(confirm);
+    expect(await screen.findByText('Playing hard')).toBeVisible();
+    expect(deleteUnfinished).toHaveBeenCalledWith('hard');
+  });
+});
+
+describe('resume', () => {
+  it('shows for difficulties with an unfinished game', async () => {
+    vi.mocked(readUnfinishedDifficulties).mockResolvedValue(new Set(['hard']));
+    await using view = mount('hard');
+    const pick = view.effects.use($pickDifficulty);
+
+    expect(await screen.findByTestId('resume')).toHaveAttribute(
       'href',
-      '/play/easy',
+      '/play/hard',
     );
 
-    effects.use($difficultyPicked)('extreme');
-    flush();
-
-    expect(screen.getByTestId('new-game')).toHaveAttribute(
-      'href',
-      '/play/extreme',
-    );
-    unmount();
+    pick('easy');
+    await vi.waitFor(() => expect(screen.queryByTestId('resume')).toBeNull());
+    expect(localStorage.getItem('sudoku-difficulty')).toBe('easy');
   });
 });
