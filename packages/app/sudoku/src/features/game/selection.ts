@@ -39,6 +39,21 @@ export const $selectionCleared = defineCommand(
 );
 
 /**
+ * The square that last had focus, by position. It's where the keyboard
+ * comes back to the board.
+ */
+export const $cursor = defineCell(() => 0);
+
+/** Focus landed on a square. */
+export const $cursorMoved = defineCommand(
+  [$cursor],
+  ([, write]) =>
+    (index: number) => {
+      write(index);
+    },
+);
+
+/**
  * The digit to highlight everywhere: the one picked, or the one in the
  * square picked. `undefined` when that square is empty, or nothing is
  * picked.

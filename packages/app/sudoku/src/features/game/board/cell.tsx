@@ -16,6 +16,12 @@ interface CellProps {
   /** How it stands out, given what's selected. */
   highlight: keyof typeof css.highlight;
 
+  /** Whether Tab stops here. Arrow keys reach the rest. */
+  tabStop: boolean;
+
+  /** Fires when the square gets focus. */
+  onFocus: () => void;
+
   /** Fires when the square is picked. */
   onSelect: () => void;
 }
@@ -44,7 +50,9 @@ export const Cell: Component<CellProps> = (props) => {
       data-testid={`cell-${props.row}-${props.column}`}
       aria-label={label()}
       aria-pressed={props.highlight === 'selected' ? 'true' : 'false'}
+      tabindex={props.tabStop ? 0 : -1}
       class={css.cell}
+      onFocus={() => props.onFocus()}
       onClick={() => props.onSelect()}
     >
       {/* Bare spans: `Text` can't fill a square, and stops short of the

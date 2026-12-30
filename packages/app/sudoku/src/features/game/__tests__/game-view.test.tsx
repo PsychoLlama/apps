@@ -126,6 +126,54 @@ describe('GameView', () => {
     expect(squareAt(FIRST)).toHaveAccessibleName(/: notes 1, 3$/);
   });
 
+  it('moves the selection with the arrow keys, up to the edges', async () => {
+    await using view = mount();
+
+    await userEvent.click(squareAt(0));
+    await userEvent.keyboard('{ArrowUp}{ArrowLeft}');
+    expect(squareAt(0)).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}{ArrowRight}{ArrowRight}');
+    expect(squareAt(11)).toHaveFocus();
+    expect(squareAt(11)).toHaveAttribute('aria-pressed', 'true');
+    expect(view.effects.use($game).moves).toHaveLength(0);
+  });
+
+  it('keeps the picked digit while moving, and places it', async () => {
+    await using view = mount();
+    const key = screen.getByTestId('digit-5');
+
+    await userEvent.click(key);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(squareAt(0)).toHaveFocus();
+
+    const down = '{ArrowDown}'.repeat(Math.floor(FIRST / 9));
+    const right = '{ArrowRight}'.repeat(FIRST % 9);
+    await userEvent.keyboard(`${down}${right}{Enter}`);
+
+    expect(squareAt(FIRST)).toHaveAccessibleName(/: 5$/);
+    expect(key).toHaveAttribute('aria-pressed', 'true');
+    expect(view.effects.use($game).moves).toHaveLength(1);
+  });
+
+  it('is a single stop for Tab', async () => {
+    await using view = mount();
+    const stops = () =>
+      screen.getAllByTestId(/^cell-/).filter((cell) => cell.tabIndex === 0);
+    expect(stops()).toEqual([squareAt(0)]);
+
+    await userEvent.click(squareAt(SECOND));
+    expect(stops()).toEqual([squareAt(SECOND)]);
+
+    // Typing goes to the square Tab lands on, selected or not.
+    await userEvent.click(squareAt(SECOND));
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await userEvent.keyboard('5');
+    expect(squareAt(SECOND)).toHaveAccessibleName(/: 5$/);
+    expect(view.effects.use($game).moves).toHaveLength(1);
+  });
+
   it('leaves keyboard shortcuts and open dialogs alone', async () => {
     await using view = mount();
 

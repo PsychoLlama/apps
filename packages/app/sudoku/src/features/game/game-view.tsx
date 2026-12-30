@@ -16,6 +16,8 @@ import { useGameKeys } from './game-keys';
 import { Keypad } from './keypad';
 import { $notesMode } from './notes-mode';
 import {
+  $cursor,
+  $cursorMoved,
   $digitSelected,
   $selection,
   $selectionCleared,
@@ -33,6 +35,9 @@ const BLANK_SQUARES: readonly SquareView[] = Array.from({ length: 81 }, () => ({
   notes: [],
 }));
 
+/** Keeps a row or column on the board. */
+const clamp = (place: number) => Math.min(8, Math.max(0, place));
+
 interface GameViewProps {
   /** Which game to show. The board is blank until it's the one in play. */
   difficulty: Difficulty | undefined;
@@ -42,13 +47,17 @@ interface GameViewProps {
 export const GameView: Component<GameViewProps> = (props) => {
   const game = useValue($game);
   const selection = useValue($selection);
+  const cursor = useValue($cursor);
   const notesMode = useValue($notesMode);
+  const [moveCursor] = useAction($cursorMoved);
   const [selectSquare] = useAction($squareSelected);
   const [selectDigit] = useAction($digitSelected);
   const [clearSelection] = useAction($selectionCleared);
   const [enterDigit] = useAction($digitEntered);
   const [toggleNote] = useAction($noteToggled);
   const [eraseSquare] = useAction($squareErased);
+
+  let board!: HTMLElement;
 
   const ready = () => {
     const { puzzle } = game();
@@ -62,11 +71,27 @@ export const GameView: Component<GameViewProps> = (props) => {
     return current?.kind === 'square' ? current.index : undefined;
   };
 
+  /** Where the keyboard is on the board, focused or not. */
+  const currentSquare = () => selectedSquare() ?? cursor();
+
+  /** Whether the player can change a square. */
+  const isOpen = (index: number) => ready() && !squares()[index].given;
+
   /** The selected square, if the player can change it. */
   const openSquare = () => {
     const index = selectedSquare();
-    const usable = ready() && index !== undefined && !squares()[index].given;
-    return usable ? index : undefined;
+    return index !== undefined && isOpen(index) ? index : undefined;
+  };
+
+  /**
+   * The square that typing goes to: the one with a focus ring, or else the
+   * selected one. A square that was only clicked has no ring.
+   */
+  const typingSquare = () => {
+    const index = [...board.children].findIndex((square) =>
+      square.matches(':focus-visible'),
+    );
+    return index === -1 ? selectedSquare() : index;
   };
 
   /** Puts a digit in a square, or a note when those are on. */
@@ -105,11 +130,38 @@ export const GameView: Component<GameViewProps> = (props) => {
     } else selectDigit(digit);
   };
 
-  /** As `pressDigit`, but typing the same digit twice changes nothing. */
+  /**
+   * Fills in the square being typed on, or picks the digit if there's
+   * none. Typing the same digit twice changes nothing.
+   */
   const typeDigit = (digit: number) => {
-    const index = openSquare();
+    const index = typingSquare();
     if (index === undefined) selectDigit(digit);
-    else writeDigit(index, digit);
+    else if (isOpen(index)) writeDigit(index, digit);
+  };
+
+  const typeErase = () => {
+    const index = typingSquare();
+    if (index !== undefined && isOpen(index)) eraseSquare(index);
+  };
+
+  /**
+   * Moves focus around the board, stopping at its edges. The selection
+   * comes along, unless it's a digit, which stays picked.
+   */
+  const moveFocus = (rows: number, columns: number) => {
+    const from = currentSquare();
+    const onBoard =
+      selectedSquare() !== undefined || board.contains(document.activeElement);
+
+    // Coming from elsewhere, the first press only shows where it is.
+    const row = Math.floor(from / 9) + (onBoard ? rows : 0);
+    const column = (from % 9) + (onBoard ? columns : 0);
+    const next = clamp(row) * 9 + clamp(column);
+
+    if (selection()?.kind !== 'digit') selectSquare(next);
+    const square = board.children[next];
+    if (square instanceof HTMLElement) square.focus();
   };
 
   const pressErase = () => {
@@ -117,7 +169,7 @@ export const GameView: Component<GameViewProps> = (props) => {
     if (index !== undefined) eraseSquare(index);
   };
 
-  useGameKeys({ onDigit: typeDigit, onErase: pressErase });
+  useGameKeys({ onDigit: typeDigit, onErase: typeErase, onMove: moveFocus });
 
   return (
     <>
@@ -126,6 +178,11 @@ export const GameView: Component<GameViewProps> = (props) => {
           squares={squares()}
           selectedSquare={selectedSquare()}
           selectedDigit={selectedDigit()}
+          tabStop={currentSquare()}
+          ref={(element) => {
+            board = element;
+          }}
+          onFocus={moveCursor}
           onSelect={pressSquare}
         />
 
