@@ -20,6 +20,7 @@
     "build": "vite build ${BUILD_MODE:+--mode $BUILD_MODE}",
     "preview": "wrangler dev --ip ${npm_package_config_localhost:?}",
     "typecheck": "tsc && tsc -p src/service-worker/tsconfig.json",
+    "test:browser": "chromium-lock vitest run --config vitest.browser.config.ts",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "deploy": "wrangler deploy",
     "deploy:preview": "rm -f .wrangler/deploy/preview.ndjson && WRANGLER_OUTPUT_FILE_PATH=.wrangler/deploy/preview.ndjson wrangler versions upload --preview-alias \"pr-${PR_NUMBER:?}\""
@@ -39,6 +40,7 @@
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "@vanilla-extract/css": "catalog:",
+    "idb": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

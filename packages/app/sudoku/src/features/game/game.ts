@@ -19,7 +19,7 @@ export type SquareView = Readonly<Omit<Square, 'notes'>> & {
 };
 
 /** What a square held before a move. */
-interface Before {
+export interface Before {
   /** The square's position. */
   index: number;
 
@@ -30,17 +30,44 @@ interface Before {
   notes: number[];
 }
 
+/**
+ * A kind of help. `validate` points out mistakes, and `single` gives one
+ * square.
+ */
+export type HintKind = 'validate' | 'single';
+
+/** One time the player took a hint. */
+export interface HintUse {
+  /** The help they got. */
+  kind: HintKind;
+
+  /** How long they'd been playing, in milliseconds. */
+  elapsed: number;
+}
+
 /** The puzzle being played, and how far along it is. */
 export interface GameState {
-  /** The puzzle. `undefined` until one is started. */
+  /**
+   * Which saved game this is. `undefined` until one is opened, or when
+   * it couldn't be saved.
+   */
+  id: number | undefined;
+
+  /** The puzzle. `undefined` until a game is opened. */
   puzzle: Puzzle | undefined;
 
-  /** All 81 squares, row by row. Empty until a puzzle is started. */
+  /** All 81 squares, row by row. Empty until a game is opened. */
   squares: Square[];
 
   /** Every move since the start, oldest first, by what it wrote over. */
   moves: Before[][];
+
+  /** Every hint taken, oldest first. */
+  hints: HintUse[];
 }
+
+/** A game to play, new or picked up again. */
+export type OpenedGame = GameState & { puzzle: Puzzle };
 
 /** A game to read from. */
 type Game = {
@@ -53,17 +80,29 @@ const MAX_NOTES = 8;
 
 /** The game being played. Lasts as long as something holds it. */
 export const $game = defineStore<GameState>(() => ({
+  id: undefined,
   puzzle: undefined,
   squares: [],
   moves: [],
+  hints: [],
 }));
 
-/** Change squares as one move, for undo to take back together. */
+/** Whether every square has the right digit. */
+export const isSolved = ({ puzzle, squares }: Game): boolean =>
+  puzzle !== undefined &&
+  squares.every(({ digit }, index) => digit === puzzle.solution[index]);
+
+/**
+ * Change squares as one move, for undo to take back together. A solved
+ * game stays as it is.
+ */
 const move = (
   state: GameState,
   indexes: readonly number[],
   change: (square: Square) => void,
 ): void => {
+  if (isSolved(state)) return;
+
   state.moves.push(
     indexes.map((index) => {
       const { digit, notes } = state.squares[index];
@@ -83,19 +122,32 @@ const clear = (square: Square) => {
 const isMarked = (square: Square) =>
   !square.given && (square.digit !== undefined || square.notes.length > 0);
 
-/** The player started a puzzle. Replaces the one they were on. */
-export const $gameStarted = defineCommand(
+/** A puzzle's squares before anyone has played it. */
+export const squaresOf = ({ givens }: Puzzle): Square[] =>
+  givens.map((digit) => ({
+    digit: digit === 0 ? undefined : digit,
+    given: digit !== 0,
+    notes: [],
+  }));
+
+/** A game was opened. Replaces the one before it. */
+export const $gameOpened = defineCommand(
   [$game],
   ([, write]) =>
-    (puzzle: Puzzle) => {
+    ({ id, puzzle, squares, moves, hints }: OpenedGame) => {
       write((state) => {
-        state.puzzle = puzzle;
-        state.moves = [];
-        state.squares = puzzle.givens.map((digit) => ({
-          digit: digit === 0 ? undefined : digit,
-          given: digit !== 0,
-          notes: [],
-        }));
+        Object.assign(state, { id, puzzle, squares, moves, hints });
+      });
+    },
+);
+
+/** The player took a hint. */
+export const $hintTaken = defineCommand(
+  [$game],
+  ([, write]) =>
+    (hint: HintUse) => {
+      write((state) => {
+        state.hints.push(hint);
       });
     },
 );
@@ -164,17 +216,14 @@ export const $gameReset = defineCommand([$game], ([, write]) => () => {
 /** The player took back their last move. */
 export const $moveUndone = defineCommand([$game], ([, write]) => () => {
   write((state) => {
+    if (isSolved(state)) return;
+
     for (const { index, digit, notes } of state.moves.pop() ?? []) {
       state.squares[index].digit = digit;
       state.squares[index].notes = [...notes];
     }
   });
 });
-
-/** Whether every square has the right digit. */
-export const isSolved = ({ puzzle, squares }: Game): boolean =>
-  puzzle !== undefined &&
-  squares.every(({ digit }, index) => digit === puzzle.solution[index]);
 
 /** Help with the game as it stands. Notes don't count for anything. */
 export const hintFor = ({ puzzle, squares }: Game): Hint | undefined =>

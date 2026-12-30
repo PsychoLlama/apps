@@ -4,14 +4,16 @@ import { generatePuzzle } from '../../engine';
 import {
   $digitEntered,
   $game,
+  $gameOpened,
   $gameReset,
-  $gameStarted,
+  $hintTaken,
   $moveUndone,
   $noteToggled,
   $squareErased,
   hintFor,
   isSolved,
 } from '../game';
+import { freshGame } from './fixtures';
 
 const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'game' });
 
@@ -35,7 +37,8 @@ const startGame = () => {
     };
 
   const actions = {
-    start: settled(effects.use($gameStarted)),
+    open: settled(effects.use($gameOpened)),
+    takeHint: settled(effects.use($hintTaken)),
     enter: settled(effects.use($digitEntered)),
     note: settled(effects.use($noteToggled)),
     erase: settled(effects.use($squareErased)),
@@ -43,7 +46,7 @@ const startGame = () => {
     undo: settled(effects.use($moveUndone)),
   };
 
-  actions.start(PUZZLE);
+  actions.open(freshGame(PUZZLE));
 
   return {
     game,
@@ -53,7 +56,7 @@ const startGame = () => {
 };
 
 describe('$game', () => {
-  it('has no puzzle until one starts', async () => {
+  it('has no puzzle until a game opens', async () => {
     await using effects = createTestController();
     const game = effects.use($game);
 
@@ -72,15 +75,27 @@ describe('$game', () => {
     expect(play.game.squares[FIRST].given).toBe(false);
   });
 
-  it('drops the last game when another starts', async () => {
+  it('drops the last game when another opens', async () => {
     await using play = startGame();
 
     play.enter(FIRST, 1);
-    play.start(PUZZLE);
+    play.open(freshGame(PUZZLE));
     expect(play.game.squares[FIRST].digit).toBe(undefined);
 
     play.undo();
     expect(play.game.squares[FIRST].digit).toBe(undefined);
+  });
+
+  it('keeps every hint', async () => {
+    await using play = startGame();
+
+    play.takeHint({ kind: 'validate', elapsed: 1000 });
+    play.takeHint({ kind: 'single', elapsed: 2000 });
+
+    expect(play.game.hints).toEqual([
+      { kind: 'validate', elapsed: 1000 },
+      { kind: 'single', elapsed: 2000 },
+    ]);
   });
 });
 
@@ -170,10 +185,10 @@ describe('moves', () => {
   it('keeps every move sent in one event', async () => {
     await using effects = createTestController();
     const game = effects.use($game);
-    const start = effects.use($gameStarted);
+    const open = effects.use($gameOpened);
     const toggleNote = effects.use($noteToggled);
 
-    start(PUZZLE);
+    open(freshGame(PUZZLE));
     toggleNote(FIRST, 1);
     toggleNote(FIRST, 2);
     flush();
@@ -221,6 +236,21 @@ describe('isSolved', () => {
 
     play.enter(last, answer);
     expect(isSolved(play.game)).toBe(true);
+  });
+});
+
+describe('a solved game', () => {
+  it('stays as it is', async () => {
+    await using play = startGame();
+    for (const index of OPEN) play.enter(index, PUZZLE.solution[index]);
+
+    play.undo();
+    play.erase(FIRST);
+    play.reset();
+    play.enter(FIRST, (PUZZLE.solution[FIRST] % 9) + 1);
+
+    expect(isSolved(play.game)).toBe(true);
+    expect(play.game.moves).toHaveLength(OPEN.length);
   });
 });
 
