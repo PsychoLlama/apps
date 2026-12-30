@@ -15,8 +15,8 @@ import { name } from './constants';
 import { pruneStaleOverrides } from './features/preferences/prune-overrides';
 
 // Sources:
-// - Favicon: https://icon-editor.psychollama.io/?icon=mdi%3Agrid&pad=5
-// - Maskable: https://icon-editor.psychollama.io/?icon=mdi%3Agrid&shape=square&pad=15
+// - Favicon: https://icon-editor.psychollama.io/?icon=mdi%3Adots-grid&pad=0
+// - Maskable: https://icon-editor.psychollama.io/?icon=mdi%3Adots-grid&shape=square&pad=10
 import brandmarkSvg from './branding/brandmark.svg?url';
 import touchIcon from './branding/brandmark.svg?to-png=180';
 
