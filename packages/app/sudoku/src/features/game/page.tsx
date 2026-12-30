@@ -6,6 +6,7 @@ import { SudokuHeader } from '../../layout/sudoku-header';
 import { Board } from './board/board';
 import { SAMPLE_CELLS } from './board/sample';
 import { Keypad } from './keypad';
+import { Toolbar } from './toolbar';
 import {
   $digitSelected,
   $selection,
@@ -44,6 +45,8 @@ export const GamePage: Component = () => {
             onSelect={selectDigit}
           />
         </Flex>
+
+        <Toolbar />
       </FrameBody>
     </Frame>
   );

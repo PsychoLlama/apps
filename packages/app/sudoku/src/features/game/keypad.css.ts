@@ -1,11 +1,12 @@
 import { style } from '@vanilla-extract/css';
 import { accent, fontWeight, space, text, typeScale } from '@lib/design';
 
-/** Centered under the board, as wide as its keys. */
-export const keypad = style({ alignSelf: 'center' });
-
-/** Two rows of round keys. Just fits the board at its narrowest. */
-export const keys = style({
+/**
+ * Two rows of round keys, centered under the board. Just fits the board at
+ * its narrowest.
+ */
+export const keypad = style({
+  alignSelf: 'center',
   display: 'grid',
   gridTemplateColumns: 'repeat(5, auto)',
   gap: space[2],

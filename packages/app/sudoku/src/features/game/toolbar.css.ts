@@ -1,10 +1,18 @@
 import { style } from '@vanilla-extract/css';
 import { accent, space, text } from '@lib/design';
+import { inset } from '@kit/shell/frame.css';
 
-/** Four equal columns, as wide as the keys above. */
+/** Four equal columns, as wide as the keypad, along the page's bottom. */
 export const toolbar = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  alignSelf: 'center',
+  width: `calc(${space[9]} * 4.25)`,
+  marginTop: space[5],
+
+  // Sits closer to the edge than the page's inset, but always clear of the
+  // home indicator.
+  marginBottom: `calc(${space[3]} + env(safe-area-inset-bottom) - ${inset})`,
 });
 
 /** One tool. As bright as the keys, but a good deal shorter. */
