@@ -28,7 +28,7 @@ export const GamePage: Component = () => {
 
   return (
     <Frame>
-      <SudokuHeader trail={[{ label: 'Easy' }]} />
+      <SudokuHeader trail={[{ label: 'Game' }]} />
 
       <FrameBody>
         <Flex as="div" direction="column" class={css.game}>
