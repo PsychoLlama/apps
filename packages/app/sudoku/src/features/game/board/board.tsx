@@ -14,6 +14,15 @@ interface BoardProps {
   /** The digit to highlight wherever it appears. */
   selectedDigit: number | undefined;
 
+  /** Position of the one square that Tab stops at. */
+  tabStop: number;
+
+  /** Receives the board's element. Its children are the squares. */
+  ref: (element: HTMLElement) => void;
+
+  /** Fires with a square's position when it gets focus. */
+  onFocus: (index: number) => void;
+
   /** Fires with a square's position when it's picked. */
   onSelect: (index: number) => void;
 }
@@ -38,7 +47,7 @@ export const Board: Component<BoardProps> = (props) => {
   };
 
   return (
-    <Flex as="section" aria-label="Board" class={css.board}>
+    <Flex as="section" aria-label="Board" class={css.board} ref={props.ref}>
       <For each={props.squares}>
         {(square, index) => (
           <Cell
@@ -46,6 +55,8 @@ export const Board: Component<BoardProps> = (props) => {
             row={rowOf(index()) + 1}
             column={columnOf(index()) + 1}
             highlight={highlight(square, index())}
+            tabStop={index() === props.tabStop}
+            onFocus={() => props.onFocus(index())}
             onSelect={() => props.onSelect(index())}
           />
         )}

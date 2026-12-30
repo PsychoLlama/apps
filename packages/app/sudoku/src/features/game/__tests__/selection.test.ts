@@ -4,6 +4,7 @@ import type { SquareView } from '../game';
 import {
   $digitSelected,
   $selection,
+  $selectionCleared,
   $squareSelected,
   selectedDigitOf,
 } from '../selection';
@@ -20,6 +21,7 @@ describe('selection', () => {
     const selection = effects.use($selection);
     const selectSquare = effects.use($squareSelected);
     const selectDigit = effects.use($digitSelected);
+    const clearSelection = effects.use($selectionCleared);
 
     selectSquare(12);
     flush();
@@ -28,6 +30,10 @@ describe('selection', () => {
     selectDigit(4);
     flush();
     expect(selection()).toEqual({ kind: 'digit', digit: 4 });
+
+    clearSelection();
+    flush();
+    expect(selection()).toBe(undefined);
   });
 });
 

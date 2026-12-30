@@ -30,7 +30,6 @@ export const HintMenu: Component = () => {
       display="block"
       side="top"
       align="center"
-      color="neutral"
       open={open()}
       onOpenChange={setOpen}
       content={
