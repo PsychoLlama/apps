@@ -2,4 +2,4 @@
 export const name = 'Sudoku';
 
 /** One-line summary for the web app manifest. */
-export const description = 'Play Sudoku, online or off.';
+export const description = 'Play Sudoku.';
