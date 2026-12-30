@@ -190,6 +190,7 @@ const config: KnipConfig = {
         // The game's logic, ahead of the UI that will use it. Drop these
         // once it does.
         'src/features/engine/index.ts!',
+        'src/features/game/game.ts!',
         'src/**/*.css.ts!',
         'vite.config.ts',
       ],

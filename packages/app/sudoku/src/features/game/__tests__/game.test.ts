@@ -1,0 +1,235 @@
+import { flush } from 'solid-js';
+import { createTestController } from '@lib/effects/testing';
+import { generatePuzzle } from '../../engine';
+import {
+  $digitEntered,
+  $game,
+  $gameReset,
+  $gameStarted,
+  $moveUndone,
+  $noteToggled,
+  $squareErased,
+  hintFor,
+  isSolved,
+} from '../game';
+
+const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'game' });
+
+/** Positions of the squares the player fills in. */
+const OPEN = [...PUZZLE.givens.keys()].filter(
+  (index) => PUZZLE.givens[index] === 0,
+);
+const GIVEN = PUZZLE.givens.findIndex((digit) => digit !== 0);
+const [FIRST, SECOND] = OPEN;
+
+const startGame = () => {
+  const effects = createTestController();
+  const game = effects.use($game);
+
+  /** Wraps a command so its writes land right away. */
+  const settled =
+    <Args extends readonly unknown[]>(publish: (...args: Args) => void) =>
+    (...args: Args) => {
+      publish(...args);
+      flush();
+    };
+
+  const actions = {
+    start: settled(effects.use($gameStarted)),
+    enter: settled(effects.use($digitEntered)),
+    note: settled(effects.use($noteToggled)),
+    erase: settled(effects.use($squareErased)),
+    reset: settled(effects.use($gameReset)),
+    undo: settled(effects.use($moveUndone)),
+  };
+
+  actions.start(PUZZLE);
+
+  return {
+    game,
+    ...actions,
+    [Symbol.asyncDispose]: () => effects[Symbol.asyncDispose](),
+  };
+};
+
+describe('$game', () => {
+  it('has no puzzle until one starts', async () => {
+    await using effects = createTestController();
+    const game = effects.use($game);
+
+    expect(game.puzzle).toBe(undefined);
+    expect(isSolved(game)).toBe(false);
+    expect(hintFor(game)).toBe(undefined);
+  });
+
+  it('starts from the givens', async () => {
+    await using play = startGame();
+
+    expect(play.game.squares.map(({ digit }) => digit ?? 0)).toEqual(
+      PUZZLE.givens,
+    );
+    expect(play.game.squares[GIVEN].given).toBe(true);
+    expect(play.game.squares[FIRST].given).toBe(false);
+  });
+
+  it('drops the last game when another starts', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 1);
+    play.start(PUZZLE);
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+
+    play.undo();
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+  });
+});
+
+describe('moves', () => {
+  it('replaces notes with a digit, and undoes both together', async () => {
+    await using play = startGame();
+
+    play.note(FIRST, 4);
+    play.note(FIRST, 2);
+    expect(play.game.squares[FIRST].notes).toEqual([2, 4]);
+
+    play.enter(FIRST, 7);
+    expect(play.game.squares[FIRST]).toMatchObject({ digit: 7, notes: [] });
+
+    play.undo();
+    expect(play.game.squares[FIRST]).toMatchObject({
+      digit: undefined,
+      notes: [2, 4],
+    });
+  });
+
+  it('rubs out a note entered twice', async () => {
+    await using play = startGame();
+
+    play.note(FIRST, 4);
+    play.note(FIRST, 4);
+
+    expect(play.game.squares[FIRST].notes).toEqual([]);
+  });
+
+  it('stops at eight notes', async () => {
+    await using play = startGame();
+
+    for (let digit = 1; digit <= 9; digit += 1) play.note(FIRST, digit);
+
+    expect(play.game.squares[FIRST].notes).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it('leaves a filled square without notes', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 7);
+    play.note(FIRST, 4);
+
+    expect(play.game.squares[FIRST]).toMatchObject({ digit: 7, notes: [] });
+  });
+
+  it('erases digits and notes', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 7);
+    play.note(SECOND, 4);
+    play.erase(FIRST);
+    play.erase(SECOND);
+
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+    expect(play.game.squares[SECOND].notes).toEqual([]);
+  });
+
+  it('never changes a given', async () => {
+    await using play = startGame();
+    const before = PUZZLE.givens[GIVEN];
+
+    play.enter(GIVEN, (before % 9) + 1);
+    play.note(GIVEN, 1);
+    play.erase(GIVEN);
+    play.reset();
+
+    expect(play.game.squares[GIVEN]).toEqual({
+      digit: before,
+      given: true,
+      notes: [],
+    });
+  });
+
+  it('only counts moves that change something', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 7);
+    play.enter(FIRST, 7);
+    play.erase(SECOND);
+    play.undo();
+
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+  });
+
+  it('keeps every move sent in one event', async () => {
+    await using effects = createTestController();
+    const game = effects.use($game);
+    const start = effects.use($gameStarted);
+    const toggleNote = effects.use($noteToggled);
+
+    start(PUZZLE);
+    toggleNote(FIRST, 1);
+    toggleNote(FIRST, 2);
+    flush();
+
+    expect(game.squares[FIRST].notes).toEqual([1, 2]);
+    expect(game.moves).toHaveLength(2);
+  });
+
+  it('undoes a reset in one go', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 7);
+    play.note(SECOND, 4);
+    play.reset();
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+    expect(play.game.squares[SECOND].notes).toEqual([]);
+
+    play.undo();
+    expect(play.game.squares[FIRST].digit).toBe(7);
+    expect(play.game.squares[SECOND].notes).toEqual([4]);
+  });
+
+  it('has nothing to undo at the start', async () => {
+    await using play = startGame();
+
+    play.undo();
+
+    expect(play.game.squares.map(({ digit }) => digit ?? 0)).toEqual(
+      PUZZLE.givens,
+    );
+  });
+});
+
+describe('isSolved', () => {
+  it('needs every square right', async () => {
+    await using play = startGame();
+    const [last, ...rest] = OPEN;
+    const answer = PUZZLE.solution[last];
+
+    for (const index of rest) play.enter(index, PUZZLE.solution[index]);
+    expect(isSolved(play.game)).toBe(false);
+
+    play.enter(last, (answer % 9) + 1);
+    expect(isSolved(play.game)).toBe(false);
+
+    play.enter(last, answer);
+    expect(isSolved(play.game)).toBe(true);
+  });
+});
+
+describe('hintFor', () => {
+  it('follows what the player has entered', async () => {
+    await using play = startGame();
+    expect(hintFor(play.game)).toMatchObject({ kind: 'next' });
+
+    play.enter(FIRST, (PUZZLE.solution[FIRST] % 9) + 1);
+    expect(hintFor(play.game)).toEqual({ kind: 'mistakes', squares: [FIRST] });
+  });
+});
