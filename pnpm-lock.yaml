@@ -767,9 +767,15 @@ importers:
 
   packages/app/sudoku:
     dependencies:
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../../kit/settings
       '@kit/shell':
         specifier: workspace:*
         version: link:../../kit/shell
+      '@lib/design':
+        specifier: workspace:*
+        version: link:../../lib/design
       '@lib/effects':
         specifier: workspace:*
         version: link:../../lib/effects
@@ -797,6 +803,9 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.6)
+      '@vanilla-extract/css':
+        specifier: 'catalog:'
+        version: 1.21.3
       solid-js:
         specifier: 'catalog:'
         version: 2.0.6
