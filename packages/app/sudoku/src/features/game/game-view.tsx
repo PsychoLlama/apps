@@ -12,11 +12,13 @@ import {
   isSolved,
   type SquareView,
 } from './game';
+import { useGameKeys } from './game-keys';
 import { Keypad } from './keypad';
 import { $notesMode } from './notes-mode';
 import {
   $digitSelected,
   $selection,
+  $selectionCleared,
   $squareSelected,
   selectedDigitOf,
 } from './selection';
@@ -43,6 +45,7 @@ export const GameView: Component<GameViewProps> = (props) => {
   const notesMode = useValue($notesMode);
   const [selectSquare] = useAction($squareSelected);
   const [selectDigit] = useAction($digitSelected);
+  const [clearSelection] = useAction($selectionCleared);
   const [enterDigit] = useAction($digitEntered);
   const [toggleNote] = useAction($noteToggled);
   const [eraseSquare] = useAction($squareErased);
@@ -59,22 +62,62 @@ export const GameView: Component<GameViewProps> = (props) => {
     return current?.kind === 'square' ? current.index : undefined;
   };
 
-  /** Fills in the selected square. With none to fill, picks the digit. */
-  const pressDigit = (digit: number) => {
+  /** The selected square, if the player can change it. */
+  const openSquare = () => {
     const index = selectedSquare();
-    if (!ready() || index === undefined || squares()[index].given) {
-      selectDigit(digit);
-    } else if (notesMode()) {
-      toggleNote(index, digit);
+    const usable = ready() && index !== undefined && !squares()[index].given;
+    return usable ? index : undefined;
+  };
+
+  /** Puts a digit in a square, or a note when those are on. */
+  const writeDigit = (index: number, digit: number) => {
+    if (notesMode()) toggleNote(index, digit);
+    else enterDigit(index, digit);
+  };
+
+  /** As `writeDigit`, but takes the digit out if it's already there. */
+  const toggleDigit = (index: number, digit: number) => {
+    if (squares()[index].digit === digit) eraseSquare(index);
+    else writeDigit(index, digit);
+  };
+
+  /** Puts the picked digit in a square. With none picked, picks the square. */
+  const pressSquare = (index: number) => {
+    const current = selection();
+
+    if (current?.kind === 'digit') {
+      if (ready() && !squares()[index].given) toggleDigit(index, current.digit);
+    } else if (current?.index === index) {
+      clearSelection();
     } else {
-      enterDigit(index, digit);
+      selectSquare(index);
     }
   };
 
-  const pressErase = () => {
-    const index = selectedSquare();
-    if (ready() && index !== undefined) eraseSquare(index);
+  /** Fills in the selected square. With none to fill, picks the digit. */
+  const pressDigit = (digit: number) => {
+    const index = openSquare();
+    const current = selection();
+
+    if (index !== undefined) toggleDigit(index, digit);
+    else if (current?.kind === 'digit' && current.digit === digit) {
+      clearSelection();
+    } else selectDigit(digit);
   };
+
+  /** As `pressDigit`, but typing the same digit twice changes nothing. */
+  const typeDigit = (digit: number) => {
+    const index = openSquare();
+    if (index === undefined) selectDigit(digit);
+    else writeDigit(index, digit);
+  };
+
+  const pressErase = () => {
+    const index = openSquare();
+    if (index !== undefined) eraseSquare(index);
+  };
+
+  useGameKeys({ onDigit: typeDigit, onErase: pressErase });
 
   return (
     <>
@@ -83,7 +126,7 @@ export const GameView: Component<GameViewProps> = (props) => {
           squares={squares()}
           selectedSquare={selectedSquare()}
           selectedDigit={selectedDigit()}
-          onSelect={selectSquare}
+          onSelect={pressSquare}
         />
 
         <Show

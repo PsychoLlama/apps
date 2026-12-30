@@ -133,7 +133,7 @@ const clear = (square: Square) => {
 };
 
 /** Whether the player has put anything in a square. */
-const isMarked = (square: Square) =>
+export const isMarked = (square: SquareView): boolean =>
   !square.given && (square.digit !== undefined || square.notes.length > 0);
 
 /** A puzzle's squares before anyone has played it. */

@@ -2,8 +2,8 @@ import { defineCell, defineCommand } from '@lib/state';
 import type { SquareView } from './game';
 
 /**
- * What the player last picked: a square on the board, by position, or a
- * digit on the keypad.
+ * What the player picked: a square on the board, by position, to put
+ * digits in, or a digit on the keypad to put in squares.
  */
 export type Selection =
   { kind: 'square'; index: number } | { kind: 'digit'; digit: number };
@@ -26,6 +26,15 @@ export const $digitSelected = defineCommand(
   ([, write]) =>
     (digit: number) => {
       write({ kind: 'digit', digit });
+    },
+);
+
+/** The player put down what they'd picked. */
+export const $selectionCleared = defineCommand(
+  [$selection],
+  ([, write]) =>
+    () => {
+      write(undefined);
     },
 );
 
