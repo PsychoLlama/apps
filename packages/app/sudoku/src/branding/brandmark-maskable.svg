@@ -1,0 +1,46 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 512 512"
+  width="512"
+  height="512"
+>
+  <metadata>
+    <rdf:RDF
+      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+      xmlns:dc="http://purl.org/dc/elements/1.1/"
+      xmlns:cc="http://creativecommons.org/ns#"
+      ><cc:Work rdf:about=""
+        ><dc:title>mdi:dots-grid</dc:title
+        ><dc:identifier>mdi:dots-grid</dc:identifier
+        ><dc:creator
+          ><cc:Agent rdf:about="https://github.com/Templarian/MaterialDesign"
+            ><dc:title>Pictogrammers</dc:title></cc:Agent
+          ></dc:creator
+        ><dc:source
+          rdf:resource="https://github.com/Templarian/MaterialDesign"
+        /><dc:rights
+          ><cc:Agent><dc:title>Apache 2.0</dc:title></cc:Agent></dc:rights
+        ><cc:license
+          rdf:resource="https://github.com/Templarian/MaterialDesign/blob/master/LICENSE"
+        /><dc:rightsHolder>SPDX:Apache-2.0</dc:rightsHolder></cc:Work
+      ></rdf:RDF
+    >
+  </metadata>
+  <defs>
+    <clipPath id="icon-clip-icon">
+      <rect width="512" height="512" rx="0" ry="0" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#icon-clip-icon)">
+    <rect width="512" height="512" fill="#0090ff" />
+    <g
+      transform="translate(51.2 51.2) scale(17.066666666666666)"
+      style="color: #ffffff"
+    >
+      <path
+        fill="currentColor"
+        d="M12 16c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m0-6c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m0-6c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2M6 16c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m0-6c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m0-6c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m12 12c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m0-6c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2m0-6c1.1 0 2 .9 2 2s-.9 2-2 2s-2-.9-2-2s.9-2 2-2"
+      />
+    </g>
+  </g>
+</svg>
