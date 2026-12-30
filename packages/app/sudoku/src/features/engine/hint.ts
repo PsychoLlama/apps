@@ -1,6 +1,7 @@
 import { applyStep, createBoard } from './board';
+import { findMistakes } from './check';
 import { TECHNIQUES } from './difficulty';
-import { SQUARES, type Grid } from './grid';
+import type { Grid } from './grid';
 import { findStep } from './solver';
 import type { Elimination, Placement } from './step';
 
@@ -33,9 +34,7 @@ export type Hint =
  * guessing. Puzzles from `generatePuzzle` never do.
  */
 export const findHint = (grid: Grid, solution: Grid): Hint | undefined => {
-  const mistakes = SQUARES.filter(
-    (square) => grid[square] !== 0 && grid[square] !== solution[square],
-  );
+  const mistakes = findMistakes(grid, solution);
   if (mistakes.length > 0) return { kind: 'mistakes', squares: mistakes };
 
   const board = createBoard(grid);

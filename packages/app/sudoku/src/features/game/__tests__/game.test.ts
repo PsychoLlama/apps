@@ -6,11 +6,9 @@ import {
   $game,
   $gameOpened,
   $gameReset,
-  $hintTaken,
   $moveUndone,
   $noteToggled,
   $squareErased,
-  hintFor,
   isSolved,
 } from '../game';
 import { freshGame } from './fixtures';
@@ -38,7 +36,6 @@ const startGame = () => {
 
   const actions = {
     open: settled(effects.use($gameOpened)),
-    takeHint: settled(effects.use($hintTaken)),
     enter: settled(effects.use($digitEntered)),
     note: settled(effects.use($noteToggled)),
     erase: settled(effects.use($squareErased)),
@@ -62,7 +59,6 @@ describe('$game', () => {
 
     expect(game.puzzle).toBe(undefined);
     expect(isSolved(game)).toBe(false);
-    expect(hintFor(game)).toBe(undefined);
   });
 
   it('starts from the givens', async () => {
@@ -84,18 +80,6 @@ describe('$game', () => {
 
     play.undo();
     expect(play.game.squares[FIRST].digit).toBe(undefined);
-  });
-
-  it('keeps every hint', async () => {
-    await using play = startGame();
-
-    play.takeHint({ kind: 'validate', elapsed: 1000 });
-    play.takeHint({ kind: 'single', elapsed: 2000 });
-
-    expect(play.game.hints).toEqual([
-      { kind: 'validate', elapsed: 1000 },
-      { kind: 'single', elapsed: 2000 },
-    ]);
   });
 });
 
@@ -251,15 +235,5 @@ describe('a solved game', () => {
 
     expect(isSolved(play.game)).toBe(true);
     expect(play.game.moves).toHaveLength(OPEN.length);
-  });
-});
-
-describe('hintFor', () => {
-  it('follows what the player has entered', async () => {
-    await using play = startGame();
-    expect(hintFor(play.game)).toMatchObject({ kind: 'next' });
-
-    play.enter(FIRST, (PUZZLE.solution[FIRST] % 9) + 1);
-    expect(hintFor(play.game)).toEqual({ kind: 'mistakes', squares: [FIRST] });
   });
 });

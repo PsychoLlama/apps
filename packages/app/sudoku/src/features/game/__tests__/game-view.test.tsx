@@ -12,7 +12,7 @@ const OPEN = [...PUZZLE.givens.keys()].filter(
   (index) => PUZZLE.givens[index] === 0,
 );
 const GIVEN = PUZZLE.givens.findIndex((digit) => digit !== 0);
-const [FIRST, SECOND] = OPEN;
+const [FIRST] = OPEN;
 const ANSWER = PUZZLE.solution[FIRST];
 
 const squareAt = (index: number) =>
@@ -113,27 +113,41 @@ describe('GameView', () => {
     expect(squareAt(FIRST)).toHaveAccessibleName(/empty$/);
   });
 
-  it('hints at a mistake by selecting it', async () => {
-    await using view = mount();
-
-    await userEvent.click(squareAt(FIRST));
-    await view.press(`digit-${(ANSWER % 9) + 1}`);
-    await userEvent.click(squareAt(SECOND));
-    await view.press('hint');
-
-    expect(view.effects.use($game).hints).toMatchObject([{ kind: 'validate' }]);
-    expect(squareAt(FIRST)).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('hints at an empty square when there are no mistakes', async () => {
+  it('fills in and selects a square when asked for a hint', async () => {
     await using view = mount();
 
     await view.press('hint');
+    await view.press('hint-single');
 
     const [selected] = screen
       .getAllByTestId(/^cell-/)
       .filter((square) => square.getAttribute('aria-pressed') === 'true');
-    expect(selected).toHaveAccessibleName(/empty$/);
+    expect(selected).toHaveAccessibleName(/: \d$/);
+    expect(view.effects.use($game).hints).toMatchObject([{ kind: 'single' }]);
+  });
+
+  it('flags mistakes until they change', async () => {
+    await using view = mount();
+
+    await userEvent.click(squareAt(FIRST));
+    await view.press(`digit-${(ANSWER % 9) + 1}`);
+    await view.press('hint');
+    await view.press('hint-validate');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/flagged$/);
+    expect(screen.getByRole('status')).toHaveTextContent('1 mistake');
+
+    await view.press('erase');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/empty$/);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('says so when a check finds nothing', async () => {
+    await using view = mount();
+
+    await view.press('hint');
+    await view.press('hint-mismatches');
+
+    expect(screen.getByRole('status')).toHaveTextContent('No mismatches');
   });
 
   it('swaps the keypad for a way to a new game once solved', async () => {

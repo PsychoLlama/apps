@@ -27,7 +27,9 @@ export const Cell: Component<CellProps> = (props) => {
   const label = () => {
     const place = `Row ${props.row}, column ${props.column}`;
     const { digit, notes } = props.square;
-    if (digit !== undefined) return `${place}: ${digit}`;
+    if (digit !== undefined) {
+      return `${place}: ${digit}${props.square.flagged ? ', flagged' : ''}`;
+    }
 
     return notes.length > 0
       ? `${place}: notes ${notes.join(', ')}`
@@ -49,17 +51,22 @@ export const Cell: Component<CellProps> = (props) => {
           notes' size. */}
       {/* eslint-disable custom/require-ui-primitives */}
       <span
-        class={[css.disc, css.digit[kind()], css.highlight[props.highlight]]}
+        class={[
+          css.disc,
+          css.digit[kind()],
+          css.highlight[props.highlight],
+          { [css.flagged[props.highlight]]: props.square.flagged === true },
+        ]}
       >
         <Show
           when={props.square.digit === undefined}
           fallback={props.square.digit}
         >
           <span class={css.notes}>
-            <For each={noteRowsOf(props.square.notes)}>
+            <For each={noteRowsOf(props.square.notes)} keyed={false}>
               {(row) => (
                 <span class={css.noteRow}>
-                  <For each={row}>{(note) => <span>{note}</span>}</For>
+                  <For each={row()}>{(note) => <span>{note}</span>}</For>
                 </span>
               )}
             </For>

@@ -1,5 +1,5 @@
 import { defineCommand, defineStore } from '@lib/state';
-import { findHint, type Hint, type Puzzle } from '../engine';
+import type { Puzzle } from '../engine';
 
 /** What one square of the board holds. */
 export interface Square {
@@ -11,6 +11,12 @@ export interface Square {
 
   /** Candidates penciled into it, smallest first. Eight at most. */
   notes: number[];
+
+  /**
+   * Whether a check marked it as wrong. Lasts until the square changes or
+   * the board is checked again.
+   */
+  flagged?: boolean;
 }
 
 /** A square to read from. */
@@ -31,10 +37,14 @@ export interface Before {
 }
 
 /**
- * A kind of help. `validate` points out mistakes, and `single` gives one
- * square.
+ * A kind of help.
+ *
+ * - `single` fills in a square.
+ * - `validate` flags digits that don't match the solution.
+ * - `mismatches` flags digits that break the rules.
+ * - `auto-notes` pencils in every candidate.
  */
-export type HintKind = 'validate' | 'single';
+export type HintKind = 'single' | 'validate' | 'mismatches' | 'auto-notes';
 
 /** One time the player took a hint. */
 export interface HintUse {
@@ -76,7 +86,7 @@ type Game = {
 };
 
 /** Nine notes say as much as none, and the board has no room for them. */
-const MAX_NOTES = 8;
+export const MAX_NOTES = 8;
 
 /** The game being played. Lasts as long as something holds it. */
 export const $game = defineStore<GameState>(() => ({
@@ -96,10 +106,10 @@ export const isSolved = ({ puzzle, squares }: Game): boolean =>
  * Change squares as one move, for undo to take back together. A solved
  * game stays as it is.
  */
-const move = (
+export const move = (
   state: GameState,
   indexes: readonly number[],
-  change: (square: Square) => void,
+  change: (square: Square, index: number) => void,
 ): void => {
   if (isSolved(state)) return;
 
@@ -110,7 +120,11 @@ const move = (
     }),
   );
 
-  for (const index of indexes) change(state.squares[index]);
+  for (const index of indexes) {
+    const square = state.squares[index];
+    square.flagged = false;
+    change(square, index);
+  }
 };
 
 const clear = (square: Square) => {
@@ -137,17 +151,6 @@ export const $gameOpened = defineCommand(
     ({ id, puzzle, squares, moves, hints }: OpenedGame) => {
       write((state) => {
         Object.assign(state, { id, puzzle, squares, moves, hints });
-      });
-    },
-);
-
-/** The player took a hint. */
-export const $hintTaken = defineCommand(
-  [$game],
-  ([, write]) =>
-    (hint: HintUse) => {
-      write((state) => {
-        state.hints.push(hint);
       });
     },
 );
@@ -221,14 +224,7 @@ export const $moveUndone = defineCommand([$game], ([, write]) => () => {
     for (const { index, digit, notes } of state.moves.pop() ?? []) {
       state.squares[index].digit = digit;
       state.squares[index].notes = [...notes];
+      state.squares[index].flagged = false;
     }
   });
 });
-
-/** Help with the game as it stands. Notes don't count for anything. */
-export const hintFor = ({ puzzle, squares }: Game): Hint | undefined =>
-  puzzle &&
-  findHint(
-    squares.map(({ digit }) => digit ?? 0),
-    puzzle.solution,
-  );
