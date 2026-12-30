@@ -1,39 +1,48 @@
 import { type Component } from 'solid-js';
+import { useAction, useValue } from '@lib/effects/solid';
 import { Flex, Select, Text } from '@lib/ui';
+import { DIFFICULTIES, type Difficulty } from '../engine';
+import { $difficulty, $difficultyPicked } from './difficulty';
 import * as css from './difficulty-picker.css';
 
-/** Every difficulty, easiest first. */
-const DIFFICULTIES = [
-  { value: 'beginner', label: 'Beginner' },
-  { value: 'easy', label: 'Easy' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'hard', label: 'Hard' },
-  { value: 'extreme', label: 'Extreme' },
-];
+const LABELS: Readonly<Record<Difficulty, string>> = {
+  beginner: 'Beginner',
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+  extreme: 'Extreme',
+};
 
-/** Picks how hard the next puzzle is. The choice isn't kept anywhere yet. */
-export const DifficultyPicker: Component = () => (
-  <Flex as="div" direction="column" gap={2}>
-    <Text
-      as="label"
-      for="difficulty"
-      size={2}
-      weight="medium"
-      selectable={false}
-    >
-      Difficulty
-    </Text>
+const OPTIONS = DIFFICULTIES.map((value) => ({ value, label: LABELS[value] }));
 
-    <Select
-      id="difficulty"
-      testId="difficulty"
-      size={3}
-      color="neutral"
-      radius="full"
-      class={css.select}
-      options={DIFFICULTIES}
-      value="easy"
-      onValueChange={() => {}}
-    />
-  </Flex>
-);
+/** Picks how hard the next puzzle is. */
+export const DifficultyPicker: Component = () => {
+  const difficulty = useValue($difficulty);
+  const [pickDifficulty] = useAction($difficultyPicked);
+
+  return (
+    <Flex as="div" direction="column" gap={2}>
+      <Text
+        as="label"
+        for="difficulty"
+        size={2}
+        weight="medium"
+        selectable={false}
+      >
+        Difficulty
+      </Text>
+
+      <Select
+        id="difficulty"
+        testId="difficulty"
+        size={3}
+        color="neutral"
+        radius="full"
+        class={css.select}
+        options={OPTIONS}
+        value={difficulty()}
+        onValueChange={pickDifficulty}
+      />
+    </Flex>
+  );
+};

@@ -19,8 +19,8 @@ export const NewGamePage: Component = () => (
 
         <DifficultyPicker />
 
-        {/* Always on until games are saved, to show both buttons. */}
-        <Actions resumable />
+        {/* Off until games are saved. */}
+        <Actions resumable={false} />
       </Flex>
     </FrameBody>
   </Frame>

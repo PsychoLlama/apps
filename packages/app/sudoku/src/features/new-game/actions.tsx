@@ -1,5 +1,7 @@
 import { Show, type Component } from 'solid-js';
-import { Button, Flex } from '@lib/ui';
+import { useValue } from '@lib/effects/solid';
+import { Button, Flex, LinkButton } from '@lib/ui';
+import { $difficulty } from './difficulty';
 
 interface ActionsProps {
   /** Whether there's an unfinished game to go back to. */
@@ -7,28 +9,33 @@ interface ActionsProps {
 }
 
 /** The ways into a game. */
-export const Actions: Component<ActionsProps> = (props) => (
-  <Flex as="div" direction="column" gap={3}>
-    <Button
-      testId="new-game"
-      size={3}
-      variant="outline"
-      color="neutral"
-      radius="full"
-    >
-      New game
-    </Button>
+export const Actions: Component<ActionsProps> = (props) => {
+  const difficulty = useValue($difficulty);
 
-    <Show when={props.resumable}>
-      <Button
-        testId="resume"
+  return (
+    <Flex as="div" direction="column" gap={3}>
+      <LinkButton
+        testId="new-game"
+        href={`/play/${difficulty()}`}
         size={3}
         variant="outline"
         color="neutral"
         radius="full"
       >
-        Resume
-      </Button>
-    </Show>
-  </Flex>
-);
+        New game
+      </LinkButton>
+
+      <Show when={props.resumable}>
+        <Button
+          testId="resume"
+          size={3}
+          variant="outline"
+          color="neutral"
+          radius="full"
+        >
+          Resume
+        </Button>
+      </Show>
+    </Flex>
+  );
+};

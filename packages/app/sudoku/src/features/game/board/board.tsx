@@ -1,12 +1,12 @@
 import { For, type Component } from 'solid-js';
 import { Flex } from '@lib/ui';
+import type { SquareView } from '../game';
 import { Cell } from './cell';
-import type { BoardCell } from './sample';
 import * as css from './board.css';
 
 interface BoardProps {
   /** All 81 squares, row by row. */
-  cells: readonly BoardCell[];
+  squares: readonly SquareView[];
 
   /** Position of the selected square, if one is. */
   selectedSquare: number | undefined;
@@ -26,26 +26,26 @@ const columnOf = (index: number) => index % 9;
  * selected digit, penciled ones included.
  */
 export const Board: Component<BoardProps> = (props) => {
-  const highlight = (cell: BoardCell, index: number) => {
+  const highlight = (square: SquareView, index: number) => {
     if (index === props.selectedSquare) return 'selected';
 
     const digit = props.selectedDigit;
     if (digit === undefined) return 'none';
 
-    return cell.digit === digit || cell.notes.includes(digit)
+    return square.digit === digit || square.notes.includes(digit)
       ? 'match'
       : 'none';
   };
 
   return (
     <Flex as="section" aria-label="Board" class={css.board}>
-      <For each={props.cells}>
-        {(cell, index) => (
+      <For each={props.squares}>
+        {(square, index) => (
           <Cell
-            cell={cell}
+            square={square}
             row={rowOf(index()) + 1}
             column={columnOf(index()) + 1}
-            highlight={highlight(cell, index())}
+            highlight={highlight(square, index())}
             onSelect={() => props.onSelect(index())}
           />
         )}
