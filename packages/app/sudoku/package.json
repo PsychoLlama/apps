@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@kit/shell": "workspace:*",
+    "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/observability": "workspace:*",
     "@lib/runtime-config": "workspace:*",
@@ -34,6 +35,7 @@
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
+    "@vanilla-extract/css": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

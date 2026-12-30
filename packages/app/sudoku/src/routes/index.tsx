@@ -1,4 +1,4 @@
-import { GamePage } from '../features/game/page';
+import { NewGamePage } from '../features/new-game/page';
 
-/** Home: the game. */
-export default GamePage;
+/** Home: start a game, or pick up the last one. */
+export default NewGamePage;
