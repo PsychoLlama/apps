@@ -767,6 +767,9 @@ importers:
 
   packages/app/sudoku:
     dependencies:
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../../kit/settings
       '@kit/shell':
         specifier: workspace:*
         version: link:../../kit/shell
