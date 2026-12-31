@@ -55,13 +55,11 @@
       "persistent": true,
       "dependsOn": ["build"]
     },
-    // Deploys are cached like any other task. The hash follows the build
-    // hash, so `turbo run deploy` only ships apps whose build inputs
-    // changed. An evicted cache just means a harmless redeploy; a manual
-    // `wrangler rollback` sticks until the app's next real change.
+    // Never cached. CI usually ships by promoting a PR's version, which turbo
+    // can't see, so a cache hit wouldn't mean the build is still live.
     "deploy": {
-      "dependsOn": ["build"],
-      "outputs": []
+      "cache": false,
+      "dependsOn": ["build"]
     },
     // Uploads a preview version aliased to the PR. `PR_NUMBER` is hashed:
     // a different PR is a different deploy target. The output keeps
