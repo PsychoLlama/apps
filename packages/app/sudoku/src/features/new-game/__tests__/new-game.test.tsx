@@ -13,6 +13,7 @@ import {
 } from '../../saves/games-db';
 import { Actions } from '../actions';
 import { $pickDifficulty } from '../difficulty';
+import * as css from '../actions.css';
 
 vi.mock('../../saves/games-db');
 
@@ -123,13 +124,13 @@ describe('resume', () => {
     await using view = mount('hard');
     const pick = view.effects.use($pickDifficulty);
 
-    expect(await screen.findByTestId('resume')).toHaveAttribute(
-      'href',
-      '/play/hard',
-    );
+    const resume = screen.getByTestId('resume');
+    expect(resume).not.toHaveClass(css.resumable);
+    await vi.waitFor(() => expect(resume).toHaveClass(css.resumable));
+    expect(resume).toHaveAttribute('href', '/play/hard');
 
     pick('easy');
-    await vi.waitFor(() => expect(screen.queryByTestId('resume')).toBeNull());
+    await vi.waitFor(() => expect(resume).not.toHaveClass(css.resumable));
     expect(localStorage.getItem('sudoku-difficulty')).toBe('easy');
   });
 });

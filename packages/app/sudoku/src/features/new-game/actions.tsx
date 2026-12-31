@@ -1,4 +1,4 @@
-import { Show, type Component } from 'solid-js';
+import { type Component } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import { AlertDialog, Button, Flex, LinkButton } from '@lib/ui';
@@ -10,6 +10,7 @@ import {
   $replaceGame,
   $unfinished,
 } from './new-game';
+import * as css from './actions.css';
 
 /** The ways into a game: a new one, or the one left unfinished. */
 export const Actions: Component = () => {
@@ -37,18 +38,20 @@ export const Actions: Component = () => {
         New game
       </Button>
 
-      <Show when={unfinished()?.has(difficulty())}>
-        <LinkButton
-          testId="resume"
-          href={gamePath()}
-          size={3}
-          variant="outline"
-          color="neutral"
-          radius="full"
-        >
-          Resume
-        </LinkButton>
-      </Show>
+      <LinkButton
+        testId="resume"
+        href={gamePath()}
+        size={3}
+        variant="outline"
+        color="neutral"
+        radius="full"
+        class={[
+          css.resume,
+          { [css.resumable]: unfinished()?.has(difficulty()) === true },
+        ]}
+      >
+        Resume
+      </LinkButton>
 
       <AlertDialog
         testId="replace-game"
