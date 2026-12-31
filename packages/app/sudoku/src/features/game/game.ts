@@ -72,12 +72,26 @@ export interface GameState {
   /** Every move since the start, oldest first, by what it wrote over. */
   moves: Before[][];
 
+  /**
+   * Moves taken back since the last new one, latest last, by what undoing
+   * them wrote over. Not saved with the game.
+   */
+  undone: Before[][];
+
+  /**
+   * How many times the board has changed, undo and redo included. Only
+   * goes up, so an equal count means the same board. Not saved either.
+   */
+  changes: number;
+
   /** Every hint taken, oldest first. */
   hints: HintUse[];
 }
 
 /** A game to play, new or picked up again. */
-export type OpenedGame = GameState & { puzzle: Puzzle };
+export type OpenedGame = Omit<GameState, 'undone' | 'changes'> & {
+  puzzle: Puzzle;
+};
 
 /** A game to read from. */
 type Game = {
@@ -94,6 +108,8 @@ export const $game = defineStore<GameState>(() => ({
   puzzle: undefined,
   squares: [],
   moves: [],
+  undone: [],
+  changes: 0,
   hints: [],
 }));
 
@@ -101,6 +117,13 @@ export const $game = defineStore<GameState>(() => ({
 export const isSolved = ({ puzzle, squares }: Game): boolean =>
   puzzle !== undefined &&
   squares.every(({ digit }, index) => digit === puzzle.solution[index]);
+
+/** What squares hold right now, to put back later. */
+const record = (state: GameState, indexes: readonly number[]): Before[] =>
+  indexes.map((index) => {
+    const { digit, notes } = state.squares[index];
+    return { index, digit, notes: [...notes] };
+  });
 
 /**
  * Change squares as one move, for undo to take back together. A solved
@@ -113,12 +136,9 @@ export const move = (
 ): void => {
   if (isSolved(state)) return;
 
-  state.moves.push(
-    indexes.map((index) => {
-      const { digit, notes } = state.squares[index];
-      return { index, digit, notes: [...notes] };
-    }),
-  );
+  state.moves.push(record(state, indexes));
+  state.undone = [];
+  state.changes += 1;
 
   for (const index of indexes) {
     const square = state.squares[index];
@@ -174,6 +194,8 @@ export const $gameOpened = defineCommand(
     ({ id, puzzle, squares, moves, hints }: OpenedGame) => {
       write((state) => {
         Object.assign(state, { id, puzzle, squares, moves, hints });
+        state.undone = [];
+        state.changes += 1;
       });
     },
 );
@@ -236,15 +258,42 @@ export const $gameReset = defineCommand([$game], ([, write]) => () => {
   });
 });
 
+/**
+ * Put back what the last entry of one history wrote over, and add the way
+ * back to the other.
+ */
+const step = (
+  state: GameState,
+  from: 'moves' | 'undone',
+  to: 'moves' | 'undone',
+): void => {
+  if (isSolved(state)) return;
+
+  const last = state[from].pop();
+  if (!last) return;
+
+  state[to].push(
+    record(
+      state,
+      last.map(({ index }) => index),
+    ),
+  );
+  state.changes += 1;
+
+  for (const { index, digit, notes } of last) {
+    const square = state.squares[index];
+    square.digit = digit;
+    square.notes = [...notes];
+    square.flagged = false;
+  }
+};
+
 /** The player took back their last move. */
 export const $moveUndone = defineCommand([$game], ([, write]) => () => {
-  write((state) => {
-    if (isSolved(state)) return;
+  write((state) => step(state, 'moves', 'undone'));
+});
 
-    for (const { index, digit, notes } of state.moves.pop() ?? []) {
-      state.squares[index].digit = digit;
-      state.squares[index].notes = [...notes];
-      state.squares[index].flagged = false;
-    }
-  });
+/** The player brought back the last move they undid. */
+export const $moveRedone = defineCommand([$game], ([, write]) => () => {
+  write((state) => step(state, 'undone', 'moves'));
 });

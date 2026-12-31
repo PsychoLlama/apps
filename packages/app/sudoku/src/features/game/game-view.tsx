@@ -7,6 +7,8 @@ import { CheckStatus } from './check-status';
 import {
   $digitEntered,
   $game,
+  $moveRedone,
+  $moveUndone,
   $noteToggled,
   $squareErased,
   isSolved,
@@ -56,6 +58,8 @@ export const GameView: Component<GameViewProps> = (props) => {
   const [enterDigit] = useAction($digitEntered);
   const [toggleNote] = useAction($noteToggled);
   const [eraseSquare] = useAction($squareErased);
+  const [undo] = useAction($moveUndone);
+  const [redo] = useAction($moveRedone);
 
   let board!: HTMLElement;
 
@@ -169,7 +173,17 @@ export const GameView: Component<GameViewProps> = (props) => {
     if (index !== undefined) eraseSquare(index);
   };
 
-  useGameKeys({ onDigit: typeDigit, onErase: typeErase, onMove: moveFocus });
+  useGameKeys({
+    onDigit: typeDigit,
+    onErase: typeErase,
+    onMove: moveFocus,
+    onUndo: () => {
+      if (ready()) undo();
+    },
+    onRedo: () => {
+      if (ready()) redo();
+    },
+  });
 
   return (
     <>

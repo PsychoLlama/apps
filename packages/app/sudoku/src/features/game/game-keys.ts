@@ -9,6 +9,12 @@ interface GameKeys {
 
   /** Fires on Backspace or Delete. */
   onErase: () => void;
+
+  /** Fires on Ctrl+Z, or Cmd+Z. */
+  onUndo: () => void;
+
+  /** Fires on Ctrl+Shift+Z or Ctrl+Y, or the same with Cmd. */
+  onRedo: () => void;
 }
 
 const ARROWS: ReadonlyMap<string, readonly [rows: number, columns: number]> =
@@ -25,15 +31,35 @@ const OVERLAYS = '[role="menu"], dialog';
 /** Where arrow keys move around the board: on it, and on the keypad. */
 const ARROW_AREAS = 'section';
 
+/** What a key does along with Ctrl or Cmd, if anything. */
+const shortcutOf = ({
+  key,
+  shiftKey,
+}: KeyboardEvent): 'onUndo' | 'onRedo' | undefined => {
+  // Shift and Caps Lock both change the case.
+  const letter = key.toLowerCase();
+  if (letter === 'z') return shiftKey ? 'onRedo' : 'onUndo';
+  return letter === 'y' && !shiftKey ? 'onRedo' : undefined;
+};
+
 /**
  * Plays from the keyboard while mounted, wherever focus is on the page.
- * Stays out of the way of shortcuts, menus, and dialogs.
+ * Stays out of the way of other shortcuts, menus, and dialogs.
  */
 export const useGameKeys = (keys: GameKeys): void => {
   onSettled(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.altKey) return;
       if (event.target instanceof Element && event.target.closest(OVERLAYS)) {
+        return;
+      }
+
+      if (event.ctrlKey || event.metaKey) {
+        const shortcut = shortcutOf(event);
+        if (shortcut) {
+          event.preventDefault();
+          keys[shortcut]();
+        }
         return;
       }
 

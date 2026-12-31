@@ -186,6 +186,42 @@ describe('GameView', () => {
     expect(squareAt(FIRST)).toHaveAccessibleName(/: 5$/);
   });
 
+  it('undoes and redoes from the keyboard', async () => {
+    await using view = mount();
+    await userEvent.click(squareAt(FIRST));
+    await userEvent.keyboard('5');
+
+    await userEvent.keyboard('{Control>}z{/Control}');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/empty$/);
+    await userEvent.keyboard('{Control>}{Shift>}Z{/Shift}{/Control}');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/: 5$/);
+
+    await userEvent.keyboard('{Meta>}z{/Meta}');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/empty$/);
+    await userEvent.keyboard('{Control>}y{/Control}');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/: 5$/);
+
+    await view.press('reset');
+    screen.getByTestId('reset-game-cancel').focus();
+    await userEvent.keyboard('{Control>}z{/Control}');
+    expect(squareAt(FIRST)).toHaveAccessibleName(/: 5$/);
+  });
+
+  it('drops what a check found once its square is undone', async () => {
+    await using view = mount();
+    await userEvent.click(squareAt(FIRST));
+    await userEvent.keyboard(`${(ANSWER % 9) + 1}`);
+    await view.press('hint');
+    await view.press('hint-validate');
+    expect(screen.getByRole('status')).toHaveTextContent('1 mistake');
+
+    await view.press('undo');
+    await userEvent.keyboard('{Control>}y{/Control}');
+
+    expect(squareAt(FIRST)).not.toHaveAccessibleName(/flagged$/);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
   it('pencils in notes when notes are on', async () => {
     await using view = mount();
 

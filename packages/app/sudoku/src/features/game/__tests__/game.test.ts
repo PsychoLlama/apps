@@ -1,4 +1,4 @@
-import { flush } from 'solid-js';
+import { flush, snapshot } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
 import { generatePuzzle } from '../../engine';
 import {
@@ -6,6 +6,7 @@ import {
   $game,
   $gameOpened,
   $gameReset,
+  $moveRedone,
   $moveUndone,
   $noteToggled,
   $squareErased,
@@ -41,6 +42,7 @@ const startGame = () => {
     erase: settled(effects.use($squareErased)),
     reset: settled(effects.use($gameReset)),
     undo: settled(effects.use($moveUndone)),
+    redo: settled(effects.use($moveRedone)),
   };
 
   actions.open(freshGame(PUZZLE));
@@ -233,6 +235,55 @@ describe('moves', () => {
     expect(play.game.squares.map(({ digit }) => digit ?? 0)).toEqual(
       PUZZLE.givens,
     );
+  });
+});
+
+describe('redo', () => {
+  it('brings back undone moves in order, notes and all', async () => {
+    await using play = startGame();
+
+    play.note(SECOND, 7);
+    play.enter(FIRST, 7);
+    play.enter(FIRST, 3);
+    const after = structuredClone(snapshot(play.game.squares));
+
+    play.undo();
+    play.undo();
+    play.undo();
+    expect(play.game.squares[SECOND].notes).toEqual([]);
+
+    play.redo();
+    expect(play.game.squares[SECOND].notes).toEqual([7]);
+    play.redo();
+    expect(play.game.squares[FIRST].digit).toBe(7);
+    play.redo();
+    expect(play.game.squares).toMatchObject(after);
+
+    play.undo();
+    expect(play.game.squares[FIRST].digit).toBe(7);
+  });
+
+  it('has nothing left after a new move', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 7);
+    play.undo();
+    play.enter(SECOND, 4);
+    play.redo();
+
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+    expect(play.game.moves).toHaveLength(1);
+  });
+
+  it('has nothing left after another game opens', async () => {
+    await using play = startGame();
+
+    play.enter(FIRST, 7);
+    play.undo();
+    play.open(freshGame(PUZZLE));
+    play.redo();
+
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
   });
 });
 
