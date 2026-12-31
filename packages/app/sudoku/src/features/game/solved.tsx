@@ -8,6 +8,7 @@ import {
   $ranking,
   $showRanking,
 } from '../best-times/show-ranking';
+import { controls } from './game-view.css';
 import * as css from './solved.css';
 
 /**
@@ -31,7 +32,7 @@ export const Solved: Component = () => {
       direction="column"
       align="center"
       justify="center"
-      class={css.solved}
+      class={[css.solved, controls]}
     >
       <LinkButton
         testId="new-game"

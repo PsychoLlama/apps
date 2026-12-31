@@ -2,6 +2,7 @@ import { For, Show, type Component } from 'solid-js';
 import { Flex, IconButton, Text } from '@lib/ui';
 import IconErase from 'virtual:icons/mdi/close';
 import type { SquareView } from './game';
+import { controls } from './game-view.css';
 import * as css from './keypad.css';
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -29,7 +30,7 @@ const countRemaining = (squares: readonly SquareView[], digit: number) =>
 
 /** The digits, with how many of each are left, and a key to erase. */
 export const Keypad: Component<KeypadProps> = (props) => (
-  <Flex as="section" aria-label="Keypad" class={css.keypad}>
+  <Flex as="section" aria-label="Keypad" class={[css.keypad, controls]}>
     <For each={DIGITS}>
       {(digit) => {
         const remaining = () =>

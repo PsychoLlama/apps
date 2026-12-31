@@ -8,6 +8,9 @@ export const board = style({
   width: '100%',
   aspectRatio: '1',
 
+  // Takes its share of the spare height. See `game`.
+  marginTop: 'auto',
+
   // Stays square even when a phone's squares are too small for their notes.
   minHeight: 0,
 });
