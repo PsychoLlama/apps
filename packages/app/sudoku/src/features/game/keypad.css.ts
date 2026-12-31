@@ -1,21 +1,21 @@
 import { style } from '@vanilla-extract/css';
-import { accent, fontWeight, space, text, typeScale } from '@lib/design';
+import { accent, fontWeight, space, text } from '@lib/design';
+import { KEY_SIZE } from './key-size';
 
-/**
- * Two rows of round keys, centered under the board. Just fits the board at
- * its narrowest.
- */
+/** Two rows of round keys, spread across the space they're given. */
 export const keypad = style({
-  alignSelf: 'center',
   display: 'grid',
   gridTemplateColumns: 'repeat(5, auto)',
-  gap: space[2],
+  justifyContent: 'space-between',
+  rowGap: space[2],
 });
 
 /** One key, its digit or icon half the size of the circle. */
 export const key = style({
+  width: KEY_SIZE,
+  height: KEY_SIZE,
   color: text.highContrast,
-  fontSize: typeScale[6].fontSize,
+  fontSize: `calc(${KEY_SIZE} / 2)`,
   fontWeight: fontWeight.bold,
 });
 
@@ -24,7 +24,7 @@ export const digit = style({
   position: 'relative',
 
   // Digits sit low in their line. This lifts them to the middle.
-  paddingBottom: `calc(${space[1]} / 2)`,
+  paddingBottom: `calc(${KEY_SIZE} / 24)`,
 });
 
 /** The digit highlighted on the board, in the same colors. */
@@ -35,10 +35,18 @@ export const selected = style({
   },
 });
 
-/** How many of the digit are left, midway between it and the key's edge. */
+/**
+ * How many of the digit are left, midway between it and the key's edge. The
+ * digit's bottom is about two thirds of the way down.
+ */
 export const remaining = style({
   position: 'absolute',
   insetInline: 0,
-  bottom: 0,
-  fontSize: `calc(${typeScale[1].fontSize} * 0.75)`,
+  top: '83%',
+
+  // Centers the digit itself. The space around it in its line is uneven,
+  // by a different amount at each size.
+  textBox: 'trim-both cap alphabetic',
+  transform: 'translateY(-50%)',
+  fontSize: `calc(${KEY_SIZE} * 0.1875)`,
 });

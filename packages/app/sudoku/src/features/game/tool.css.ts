@@ -2,9 +2,8 @@ import { style } from '@vanilla-extract/css';
 import { accent, space, text } from '@lib/design';
 
 /**
- * One tool. As bright as the keys, but a good deal shorter. Four are as
- * wide as the keypad. The width is spelled out because the tooltip around
- * it shrinks to fit.
+ * One tool. As bright as the keys, but a good deal shorter. The width is
+ * spelled out because the tooltip around it shrinks to fit.
  */
 export const tool = style({
   position: 'relative',
