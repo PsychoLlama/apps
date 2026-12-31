@@ -375,9 +375,6 @@ describe('GameView', () => {
 
     await view.press('best-times-close');
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-
-    await view.press('show-best-times');
-    expect(screen.getByRole('dialog')).toHaveTextContent('Best times');
   });
 
   it('leaves nothing selected once solved', async () => {

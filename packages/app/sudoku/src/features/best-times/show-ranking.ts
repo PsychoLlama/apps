@@ -14,12 +14,12 @@ export const $ranking = defineCell<Ranking | undefined>(() => undefined);
 /** Whether the best times are showing. */
 export const $bestTimesOpen = defineCell(() => false);
 
-/** The best times were brought up, or put away. */
-export const $bestTimesToggled = defineCommand(
+/** The player put the best times away. */
+export const $bestTimesClosed = defineCommand(
   [$bestTimesOpen],
   ([, write]) =>
-    (open: boolean) => {
-      write(open);
+    () => {
+      write(false);
     },
 );
 

@@ -1,10 +1,10 @@
 import { onSettled, Show, type Component } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
-import { Button, Flex, Heading, LinkButton } from '@lib/ui';
+import { Flex, Heading, LinkButton } from '@lib/ui';
 import { BestTimes } from '../best-times/best-times';
 import {
   $bestTimesOpen,
-  $bestTimesToggled,
+  $bestTimesClosed,
   $ranking,
   $showRanking,
 } from '../best-times/show-ranking';
@@ -12,12 +12,12 @@ import * as css from './solved.css';
 
 /**
  * Takes the keypad's place once the puzzle is solved. Brings up the best
- * times by itself, and again when asked.
+ * times by itself.
  */
 export const Solved: Component = () => {
   const ranking = useValue($ranking);
   const open = useValue($bestTimesOpen);
-  const [toggle] = useAction($bestTimesToggled);
+  const [close] = useAction($bestTimesClosed);
   const [showRanking] = useAction($showRanking);
 
   onSettled(() => {
@@ -38,41 +38,22 @@ export const Solved: Component = () => {
         Solved
       </Heading>
 
-      <Flex as="div" justify="center" gap={3}>
-        <LinkButton
-          testId="new-game"
-          href="/"
-          size={3}
-          variant="outline"
-          color="neutral"
-          radius="full"
-        >
-          New game
-        </LinkButton>
+      <LinkButton
+        testId="new-game"
+        href="/"
+        size={3}
+        variant="outline"
+        color="neutral"
+        radius="full"
+      >
+        New game
+      </LinkButton>
 
-        <Show when={ranking()}>
-          {(shown) => (
-            <>
-              <Button
-                testId="show-best-times"
-                size={3}
-                variant="outline"
-                color="neutral"
-                radius="full"
-                onClick={() => toggle(true)}
-              >
-                Best times
-              </Button>
-
-              <BestTimes
-                ranking={shown()}
-                open={open()}
-                onClose={() => toggle(false)}
-              />
-            </>
-          )}
-        </Show>
-      </Flex>
+      <Show when={ranking()}>
+        {(shown) => (
+          <BestTimes ranking={shown()} open={open()} onClose={() => close()} />
+        )}
+      </Show>
     </Flex>
   );
 };
