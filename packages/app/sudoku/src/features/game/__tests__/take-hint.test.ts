@@ -149,6 +149,30 @@ describe('mismatches', () => {
   });
 });
 
+describe('a solved board', () => {
+  it('has no flags left, even on right digits that clashed', async () => {
+    await using play = startGame();
+
+    // A right digit, and a wrong copy of it elsewhere in its row.
+    const pair = OPEN.flatMap((right) =>
+      OPEN.filter(
+        (other) =>
+          other !== right && Math.floor(other / 9) === Math.floor(right / 9),
+      ).map((other) => [right, other] as const),
+    )[0];
+    const [right, other] = pair;
+    play.enter(right, solution[right]);
+    play.enter(other, solution[right]);
+    play.take('mismatches');
+    expect(play.flagged()).toContain(right);
+
+    for (const index of OPEN) play.enter(index, solution[index]);
+
+    expect(isSolved(play.game)).toBe(true);
+    expect(play.flagged()).toEqual([]);
+  });
+});
+
 describe('auto-notes', () => {
   it('pencils in the candidates over old notes, as one move', async () => {
     await using play = startGame();
