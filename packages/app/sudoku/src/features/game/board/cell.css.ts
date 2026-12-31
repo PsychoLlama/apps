@@ -40,8 +40,6 @@ export const cell = style({
     },
     '&:nth-child(9n + 4)::before, &:nth-child(9n + 7)::before': {
       insetBlock: 0,
-      left: '-1px',
-      width: '2px',
       backgroundColor: accent.solid[8],
     },
 
@@ -55,8 +53,6 @@ export const cell = style({
     '&:nth-child(n + 28):nth-child(-n + 36)::after, &:nth-child(n + 55):nth-child(-n + 63)::after':
       {
         insetInline: 0,
-        top: '-1px',
-        height: '2px',
         backgroundColor: accent.solid[8],
       },
 
