@@ -24,7 +24,7 @@ export const digit = style({
   position: 'relative',
 
   // Digits sit low in their line. This lifts them to the middle.
-  paddingBottom: `calc(${space[1]} / 2)`,
+  paddingBottom: `calc(${KEY_SIZE} / 24)`,
 });
 
 /** The digit highlighted on the board, in the same colors. */
@@ -35,10 +35,18 @@ export const selected = style({
   },
 });
 
-/** How many of the digit are left, midway between it and the key's edge. */
+/**
+ * How many of the digit are left, midway between it and the key's edge. The
+ * digit's bottom is about two thirds of the way down.
+ */
 export const remaining = style({
   position: 'absolute',
   insetInline: 0,
-  bottom: 0,
+  top: '83%',
+
+  // Centers the digit itself. The space around it in its line is uneven,
+  // by a different amount at each size.
+  textBox: 'trim-both cap alphabetic',
+  transform: 'translateY(-50%)',
   fontSize: `calc(${KEY_SIZE} * 0.1875)`,
 });
