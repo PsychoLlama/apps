@@ -1,10 +1,11 @@
 /**
  * The deploy environments an option can carry distinct defaults for. Named
- * to match Vite's build modes one-to-one (`development`, `staging`,
- * `production`) so {@link resolveEnvironment} maps a mode to an environment
- * without translation.
+ * to match Vite's default modes one-to-one so {@link resolveEnvironment} maps
+ * a mode to an environment without translation.
+ *
+ * PR previews are `production`: they run the same build that ships.
  */
-export const ENVIRONMENTS = ['development', 'staging', 'production'] as const;
+export const ENVIRONMENTS = ['development', 'production'] as const;
 
 /** One of the known deploy environments. */
 export type Environment = (typeof ENVIRONMENTS)[number];
@@ -52,7 +53,6 @@ export interface Option<Value extends JsonValue = { enabled: boolean }> {
  * @example
  * const myFeature = defineConfig('@app/beta', {
  *   development: { enabled: true },
- *   staging: { enabled: true },
  *   production: { enabled: false },
  * });
  */

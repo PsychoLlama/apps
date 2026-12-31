@@ -6,7 +6,7 @@ description: Reference for `@lib/runtime-config` — per-environment feature fla
 
 - Single entry point: `@lib/runtime-config`.
 - An **option** is a stable ID plus a default value per environment. An **override** is a persisted change layered on top, stored in OPFS.
-- Environments are `development | staging | production`, matching Vite's build modes.
+- Environments are `development | production`, matching Vite's default modes.
 - Reads are async and client-only. Pre-rendered pages resolve with defaults.
 
 ## Defining
@@ -19,7 +19,6 @@ description: Reference for `@lib/runtime-config` — per-environment feature fla
 // Defaults to `{ enabled: boolean }`.
 export const enabled = defineConfig('@app/example', {
   development: { enabled: true },
-  staging: { enabled: true },
   production: { enabled: false },
 });
 
@@ -28,7 +27,6 @@ export const filter = defineConfig<{ pattern: string }>(
   '@lib/observability:filter',
   {
     development: { pattern: '*' },
-    staging: { pattern: '*' },
     production: { pattern: '' },
   },
 );

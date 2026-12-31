@@ -13,7 +13,6 @@ vi.mock(import('../../config'), async (importOriginal) => ({
 
 const filter = defineConfig<{ pattern: string }>('observe-option', {
   development: { pattern: '' },
-  staging: { pattern: '' },
   production: { pattern: '' },
 });
 

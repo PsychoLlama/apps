@@ -6,10 +6,9 @@ const DEFAULT_ENVIRONMENT: Environment = 'development';
 /**
  * Resolve a deploy {@link Environment} from a Vite mode. Our environments
  * are named to match Vite's modes one-to-one (`vite build` → `production`,
- * `--mode staging` → `staging`, the dev server → `development`), so this is
- * an identity for deployed builds. Any unrecognized mode — notably vitest's
- * `test` — falls back to `development`, so non-deployed contexts behave like
- * local development.
+ * the dev server → `development`), so this is an identity for deployed
+ * builds. Any unrecognized mode — notably vitest's `test` — falls back to
+ * `development`, so non-deployed contexts behave like local development.
  */
 export const resolveEnvironment = (mode: string): Environment =>
   (ENVIRONMENTS as readonly string[]).includes(mode)

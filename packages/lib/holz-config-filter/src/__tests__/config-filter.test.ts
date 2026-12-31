@@ -19,7 +19,6 @@ import { createConfigFilter } from '../config-filter';
 const patternOption = (id: string, pattern: string) =>
   defineConfig<{ pattern: string }>(id, {
     development: { pattern },
-    staging: { pattern: '' },
     production: { pattern: '' },
   });
 

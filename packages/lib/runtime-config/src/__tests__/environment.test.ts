@@ -9,10 +9,6 @@ describe('resolveEnvironment', () => {
     expect(resolveEnvironment('development')).toBe('development');
   });
 
-  it('maps the preview build mode to staging', () => {
-    expect(resolveEnvironment('staging')).toBe('staging');
-  });
-
   it('falls back to development for unrecognized modes (e.g. vitest test)', () => {
     expect(resolveEnvironment('test')).toBe('development');
     expect(resolveEnvironment('')).toBe('development');
