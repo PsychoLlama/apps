@@ -5,7 +5,12 @@ import {
   type Option,
 } from '@lib/runtime-config';
 import { filter as consoleLogFilter } from '@lib/observability/config';
-import { lastDifficulty } from '../../config';
+import {
+  lastDifficulty,
+  matchingDigits,
+  noteCleanup,
+  remainingCounts,
+} from '../../config';
 
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
@@ -19,6 +24,9 @@ const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 const KNOWN_OPTIONS: readonly Option<JsonValue>[] = [
   consoleLogFilter,
   lastDifficulty,
+  matchingDigits,
+  remainingCounts,
+  noteCleanup,
 ];
 
 /**

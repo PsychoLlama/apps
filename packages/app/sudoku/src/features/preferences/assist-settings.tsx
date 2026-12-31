@@ -1,23 +1,23 @@
 import { type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useClientValue } from '@lib/effects/solid';
 import { Flex, Heading, Switch, Text } from '@lib/ui';
 import {
   $matchingDigits,
-  $matchingDigitsChanged,
+  $setMatchingDigits,
   $noteCleanup,
-  $noteCleanupChanged,
+  $setNoteCleanup,
   $remainingCounts,
-  $remainingCountsChanged,
+  $setRemainingCounts,
 } from './assists';
 
 /** The Assists section: help the game gives while you play. */
 export const AssistSettings: Component = () => {
-  const matchingDigits = useValue($matchingDigits);
-  const [changeMatchingDigits] = useAction($matchingDigitsChanged);
-  const remainingCounts = useValue($remainingCounts);
-  const [changeRemainingCounts] = useAction($remainingCountsChanged);
-  const noteCleanup = useValue($noteCleanup);
-  const [changeNoteCleanup] = useAction($noteCleanupChanged);
+  const matchingDigits = useClientValue($matchingDigits);
+  const [setMatchingDigits] = useAction($setMatchingDigits);
+  const remainingCounts = useClientValue($remainingCounts);
+  const [setRemainingCounts] = useAction($setRemainingCounts);
+  const noteCleanup = useClientValue($noteCleanup);
+  const [setNoteCleanup] = useAction($setNoteCleanup);
 
   return (
     <Flex as="section" direction="column" gap={4}>
@@ -29,22 +29,22 @@ export const AssistSettings: Component = () => {
         id="assist-matching-digits"
         label="Highlight matching digits"
         description="Select a digit to see everywhere it appears."
-        checked={matchingDigits()}
-        onCheckedChange={changeMatchingDigits}
+        checked={matchingDigits()?.enabled}
+        onCheckedChange={setMatchingDigits}
       />
       <AssistToggle
         id="assist-remaining-counts"
         label="Show remaining counts"
         description="See how many of each digit are left on the keypad."
-        checked={remainingCounts()}
-        onCheckedChange={changeRemainingCounts}
+        checked={remainingCounts()?.enabled}
+        onCheckedChange={setRemainingCounts}
       />
       <AssistToggle
         id="assist-note-cleanup"
         label="Clear notes automatically"
         description="Placing a digit removes it from notes in the same row, column, and box."
-        checked={noteCleanup()}
-        onCheckedChange={changeNoteCleanup}
+        checked={noteCleanup()?.enabled}
+        onCheckedChange={setNoteCleanup}
       />
     </Flex>
   );
@@ -60,8 +60,8 @@ interface AssistToggleProps {
   /** One line on how it helps. */
   description: string;
 
-  /** Whether the assist is on. */
-  checked: boolean;
+  /** Whether the assist is on. `undefined` until the saved choice is read. */
+  checked: boolean | undefined;
 
   /** Fires with the next state when it's switched. */
   onCheckedChange: (checked: boolean) => void;
@@ -95,7 +95,10 @@ const AssistToggle: Component<AssistToggleProps> = (props) => (
       testId={props.id}
       id={props.id}
       aria-describedby={`${props.id}-description`}
-      checked={props.checked}
+      checked={props.checked ?? false}
+      // The prerender can't know the saved choice. A skeleton beats
+      // flashing the wrong one.
+      skeleton={props.checked === undefined}
       onCheckedChange={(checked) => props.onCheckedChange(checked)}
     />
   </Flex>

@@ -1,40 +1,33 @@
-import { defineCell, defineCommand } from '@lib/state';
+/**
+ * The assists, saved on this device. Each reads as a live accessor that
+ * follows changes from any tab. Saving one echoes back through it.
+ * Client-only.
+ * @module
+ */
+import { task } from '@lib/effects';
+import { environment, updateConfig, type Option } from '@lib/runtime-config';
+import { observeOption } from '@lib/runtime-config/effects';
+import { matchingDigits, noteCleanup, remainingCounts } from '../../config';
 
-// Placeholders while the settings are designed. Nothing reads them but
-// the settings page, and they reset when it closes.
+const save =
+  (option: Option) =>
+  (enabled: boolean): Promise<void> =>
+    updateConfig(option, { [environment]: { enabled } });
 
 /** Whether selecting a digit highlights every copy of it on the board. */
-export const $matchingDigits = defineCell(() => true);
+export const $matchingDigits = task(() => observeOption(matchingDigits));
 
-/** The player switched matching digits on or off. */
-export const $matchingDigitsChanged = defineCommand(
-  [$matchingDigits],
-  ([, write]) =>
-    (on: boolean) => {
-      write(on);
-    },
-);
+/** Save whether matching digits are highlighted. */
+export const $setMatchingDigits = task(() => save(matchingDigits));
 
 /** Whether the keypad counts how many of each digit are left. */
-export const $remainingCounts = defineCell(() => true);
+export const $remainingCounts = task(() => observeOption(remainingCounts));
 
-/** The player switched remaining counts on or off. */
-export const $remainingCountsChanged = defineCommand(
-  [$remainingCounts],
-  ([, write]) =>
-    (on: boolean) => {
-      write(on);
-    },
-);
+/** Save whether the keypad shows counts. */
+export const $setRemainingCounts = task(() => save(remainingCounts));
 
 /** Whether placing a digit clears it from the notes it rules out. */
-export const $noteCleanup = defineCell(() => true);
+export const $noteCleanup = task(() => observeOption(noteCleanup));
 
-/** The player switched note cleanup on or off. */
-export const $noteCleanupChanged = defineCommand(
-  [$noteCleanup],
-  ([, write]) =>
-    (on: boolean) => {
-      write(on);
-    },
-);
+/** Save whether notes are cleared automatically. */
+export const $setNoteCleanup = task(() => save(noteCleanup));
