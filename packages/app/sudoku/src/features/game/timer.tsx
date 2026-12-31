@@ -3,19 +3,9 @@ import { useClientValue, useValue } from '@lib/effects/solid';
 import { Text } from '@lib/ui';
 import type { Difficulty } from '../engine';
 import { $clock, $secondsPlayed } from './clock';
+import { formatTime } from './format-time';
 import { $game, isSolved } from './game';
 import * as css from './timer.css';
-
-/** Writes out a time: `0:07`, `12:34`, or `1:02:03`. */
-export const formatTime = (totalSeconds: number): string => {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor(totalSeconds / 60) % 60;
-  const seconds = String(totalSeconds % 60).padStart(2, '0');
-
-  return hours > 0
-    ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
-    : `${minutes}:${seconds}`;
-};
 
 interface TimerProps {
   /** Which game to time. Shows nothing until it's the one in play. */

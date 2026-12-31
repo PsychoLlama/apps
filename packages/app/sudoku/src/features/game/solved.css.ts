@@ -5,3 +5,8 @@ import { space } from '@lib/design';
 export const solved = style({
   minHeight: `calc(${space[8]} * 2 + ${space[2]})`,
 });
+
+/** As wide as the keypad's rows of five. */
+export const newGame = style({
+  width: `calc(${space[8]} * 5 + ${space[2]} * 4)`,
+});

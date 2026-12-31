@@ -42,6 +42,7 @@
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
     "@vanilla-extract/css": "catalog:",
+    "@vanilla-extract/dynamic": "catalog:",
     "idb": "catalog:",
     "solid-js": "catalog:"
   },

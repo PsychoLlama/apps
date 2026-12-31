@@ -145,6 +145,13 @@ export const move = (
     square.flagged = false;
     change(square, index);
   }
+
+  // A check can flag a right digit for clashing with a wrong one.
+  if (isSolved(state)) {
+    for (const square of state.squares) {
+      if (square.flagged) square.flagged = false;
+    }
+  }
 };
 
 /**

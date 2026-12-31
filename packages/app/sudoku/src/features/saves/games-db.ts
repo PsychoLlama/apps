@@ -278,6 +278,19 @@ export const saveProgress = (
     await transaction.done;
   });
 
+/** Every solved game at a difficulty, the last one solved at the end. */
+export const listSolved = (difficulty: Difficulty): Promise<SavedGame[]> =>
+  withDatabase((database) =>
+    database.getAllFromIndex(
+      GAMES_STORE,
+      PROGRESS_INDEX,
+      IDBKeyRange.bound(
+        ['solved', difficulty, -Infinity],
+        ['solved', difficulty, Infinity],
+      ),
+    ),
+  );
+
 /** Delete whatever is unfinished at a difficulty. Solved games stay. */
 export const deleteUnfinished = (difficulty: Difficulty): Promise<void> =>
   withDatabase(async (database) => {

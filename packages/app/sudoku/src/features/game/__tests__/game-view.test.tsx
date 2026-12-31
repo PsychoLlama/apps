@@ -1,11 +1,15 @@
 import { flush } from 'solid-js';
-import { render, screen } from '@solidjs/testing-library';
+import { render, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createTestController } from '@lib/effects/testing';
 import { generatePuzzle } from '../../engine';
 import { $digitEntered, $game, $gameOpened } from '../game';
+import { listSolved, type SavedGame } from '../../saves/games-db';
+import { freshProgress } from '../../saves/progress';
 import { GameView } from '../game-view';
 import { freshGame } from './fixtures';
+
+vi.mock('../../saves/games-db');
 
 // jsdom has no modal dialogs.
 HTMLDialogElement.prototype.showModal = function showModal() {
@@ -14,6 +18,16 @@ HTMLDialogElement.prototype.showModal = function showModal() {
 HTMLDialogElement.prototype.close = function close() {
   this.open = false;
 };
+
+// Nor does it lay anything out, so there's nothing to observe.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'view' });
 const OPEN = [...PUZZLE.givens.keys()].filter(
@@ -52,6 +66,10 @@ const mount = () => {
   };
 };
 
+beforeEach(() => {
+  vi.mocked(listSolved).mockResolvedValue([]);
+});
+
 describe('GameView', () => {
   it('stays blank while a different game is in play', async () => {
     await using effects = createTestController();
@@ -66,6 +84,8 @@ describe('GameView', () => {
     flush();
 
     expect(squareAt(GIVEN)).toHaveAccessibleName(/empty$/);
+    expect(screen.getByTestId('digit-1')).toHaveAccessibleName('1');
+    expect(screen.getByTestId('digit-1').textContent).toBe('1');
     unmount();
   });
 
@@ -326,8 +346,50 @@ describe('GameView', () => {
     for (const index of OPEN) enterDigit(index, PUZZLE.solution[index]);
     flush();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Solved');
+    expect(screen.getByRole('region', { name: 'Solved' })).toBeVisible();
     expect(screen.getByTestId('new-game')).toHaveAttribute('href', '/');
     expect(screen.queryByTestId('digit-1')).toBeNull();
+  });
+
+  it('brings up the best times once solved, until dismissed', async () => {
+    const saved = (id: number, elapsed: number): SavedGame => ({
+      ...freshProgress(PUZZLE),
+      id,
+      elapsed,
+      status: 'solved',
+      puzzle: PUZZLE,
+      startedAt: 0,
+      updatedAt: 0,
+    });
+    vi.mocked(listSolved).mockResolvedValue([saved(1, 65_000), saved(2, 7000)]);
+    await using view = mount();
+
+    const enterDigit = view.effects.use($digitEntered);
+    for (const index of OPEN) enterDigit(index, PUZZLE.solution[index]);
+    flush();
+
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('row', { current: true }),
+    ).toHaveTextContent('1:05');
+
+    await view.press('best-times-close');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('leaves nothing selected once solved', async () => {
+    await using view = mount();
+    const [last, ...rest] = OPEN;
+    const enterDigit = view.effects.use($digitEntered);
+    for (const index of rest) enterDigit(index, PUZZLE.solution[index]);
+    flush();
+
+    await userEvent.click(squareAt(last));
+    expect(squareAt(last)).toHaveAttribute('aria-pressed', 'true');
+    await view.press(`digit-${PUZZLE.solution[last]}`);
+    expect(squareAt(last)).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(squareAt(GIVEN));
+    expect(squareAt(GIVEN)).toHaveAttribute('aria-pressed', 'false');
   });
 });

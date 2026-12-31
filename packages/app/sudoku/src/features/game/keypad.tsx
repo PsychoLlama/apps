@@ -1,14 +1,17 @@
 import { For, Show, type Component } from 'solid-js';
 import { Flex, IconButton, Text } from '@lib/ui';
-import IconEraser from 'virtual:icons/mdi/eraser';
+import IconErase from 'virtual:icons/mdi/close';
 import type { SquareView } from './game';
 import * as css from './keypad.css';
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface KeypadProps {
-  /** The board's squares, to count how many of each digit are left. */
-  squares: readonly SquareView[];
+  /**
+   * The board's squares, to count how many of each digit are left.
+   * `undefined` until there's a puzzle, which hides the counts.
+   */
+  squares: readonly SquareView[] | undefined;
 
   /** The digit highlighted on the board, if any. */
   selectedDigit: number | undefined;
@@ -16,7 +19,7 @@ interface KeypadProps {
   /** Fires with a digit when its key is pressed. */
   onPress: (digit: number) => void;
 
-  /** Fires when the eraser is pressed. */
+  /** Fires when the erase key is pressed. */
   onErase: () => void;
 }
 
@@ -24,12 +27,13 @@ interface KeypadProps {
 const countRemaining = (squares: readonly SquareView[], digit: number) =>
   9 - squares.filter((square) => square.digit === digit).length;
 
-/** The digits, with how many of each are left, and an eraser. */
+/** The digits, with how many of each are left, and a key to erase. */
 export const Keypad: Component<KeypadProps> = (props) => (
   <Flex as="section" aria-label="Keypad" class={css.keypad}>
     <For each={DIGITS}>
       {(digit) => {
-        const remaining = () => countRemaining(props.squares, digit);
+        const remaining = () =>
+          props.squares ? countRemaining(props.squares, digit) : 0;
         const selected = () => props.selectedDigit === digit;
 
         return (
@@ -78,7 +82,7 @@ export const Keypad: Component<KeypadProps> = (props) => (
       class={css.key}
       onClick={() => props.onErase()}
     >
-      <IconEraser aria-hidden="true" />
+      <IconErase aria-hidden="true" />
     </IconButton>
   </Flex>
 );
