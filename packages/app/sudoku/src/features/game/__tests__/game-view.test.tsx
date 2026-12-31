@@ -346,7 +346,7 @@ describe('GameView', () => {
     for (const index of OPEN) enterDigit(index, PUZZLE.solution[index]);
     flush();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Solved');
+    expect(screen.getByRole('region', { name: 'Solved' })).toBeVisible();
     expect(screen.getByTestId('new-game')).toHaveAttribute('href', '/');
     expect(screen.queryByTestId('digit-1')).toBeNull();
   });

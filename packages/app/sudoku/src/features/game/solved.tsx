@@ -1,6 +1,6 @@
 import { onSettled, Show, type Component } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
-import { Flex, Heading, LinkButton } from '@lib/ui';
+import { Flex, LinkButton } from '@lib/ui';
 import { BestTimes } from '../best-times/best-times';
 import {
   $bestTimesOpen,
@@ -31,13 +31,8 @@ export const Solved: Component = () => {
       direction="column"
       align="center"
       justify="center"
-      gap={4}
       class={css.solved}
     >
-      <Heading as="h2" size={6} role="status" selectable={false}>
-        Solved
-      </Heading>
-
       <LinkButton
         testId="new-game"
         href="/"
@@ -45,6 +40,7 @@ export const Solved: Component = () => {
         variant="outline"
         color="neutral"
         radius="full"
+        class={css.newGame}
       >
         New game
       </LinkButton>
