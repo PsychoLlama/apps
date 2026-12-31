@@ -1,10 +1,6 @@
 import { Container, Flex, Heading, Text } from '@lib/ui';
-import {
-  LogFilterSettings,
-  LogStorageSettings,
-  MotionSettings,
-  ThemeSettings,
-} from '@kit/settings';
+import { MotionSettings, ThemeSettings } from '@kit/settings';
+import { LogFilterSettings, LogStorageSettings } from '@kit/devtools';
 import { GalleryView } from '../../layout/gallery-view';
 
 /** The gallery's settings page. */

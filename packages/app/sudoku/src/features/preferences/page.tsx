@@ -1,11 +1,10 @@
 import { type Component } from 'solid-js';
 import {
   AppearanceSettings,
-  LogFilterSettings,
-  LogStorageSettings,
   MotionSettings,
   ThemeSettings,
 } from '@kit/settings';
+import { LogFilterSettings, LogStorageSettings } from '@kit/devtools';
 import { Frame, FrameBody } from '@kit/shell';
 import { Callout, Container, Flex, Heading, NoScript, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';

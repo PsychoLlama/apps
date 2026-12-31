@@ -493,6 +493,9 @@ importers:
 
   packages/app/gallery:
     dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
       '@kit/settings':
         specifier: workspace:^0.0.0
         version: link:../../kit/settings
@@ -624,6 +627,9 @@ importers:
 
   packages/app/main:
     dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
       '@kit/logs':
         specifier: workspace:*
         version: link:../../kit/logs
@@ -691,6 +697,9 @@ importers:
       '@crate/qr-code':
         specifier: workspace:*
         version: link:../../../crates/qr-code
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
@@ -767,6 +776,9 @@ importers:
 
   packages/app/sudoku:
     dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
@@ -1087,6 +1099,46 @@ importers:
         specifier: workspace:*
         version: link:../vitest-config
 
+  packages/kit/devtools:
+    dependencies:
+      '@holz/idb-backend':
+        specifier: 'catalog:'
+        version: 0.12.0(@holz/core@0.12.0)
+      '@lib/effects':
+        specifier: workspace:*
+        version: link:../../lib/effects
+      '@lib/observability':
+        specifier: workspace:*
+        version: link:../../lib/observability
+      '@lib/runtime-config':
+        specifier: workspace:*
+        version: link:../../lib/runtime-config
+      '@lib/state':
+        specifier: workspace:*
+        version: link:../../lib/state
+      '@lib/ui':
+        specifier: workspace:*
+        version: link:../../lib/ui
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.6(solid-js@2.0.6)
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.6
+    devDependencies:
+      '@dev/vitest-config':
+        specifier: workspace:*
+        version: link:../../dev/vitest-config
+      '@lib/assert':
+        specifier: workspace:*
+        version: link:../../lib/assert
+      '@solidjs/testing-library':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.2(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.15(@testing-library/dom@10.4.2)
+
   packages/kit/logs:
     dependencies:
       '@holz/idb-backend':
@@ -1165,24 +1217,12 @@ importers:
 
   packages/kit/settings:
     dependencies:
-      '@holz/idb-backend':
-        specifier: 'catalog:'
-        version: 0.12.0(@holz/core@0.12.0)
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
       '@lib/effects':
         specifier: workspace:*
         version: link:../../lib/effects
-      '@lib/observability':
-        specifier: workspace:*
-        version: link:../../lib/observability
-      '@lib/runtime-config':
-        specifier: workspace:*
-        version: link:../../lib/runtime-config
-      '@lib/state':
-        specifier: workspace:*
-        version: link:../../lib/state
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
@@ -1202,9 +1242,6 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
-      '@lib/assert':
-        specifier: workspace:*
-        version: link:../../lib/assert
       '@solidjs/testing-library':
         specifier: 'catalog:'
         version: 1.0.0-rc.2(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)

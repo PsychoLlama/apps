@@ -10,11 +10,10 @@ import {
 import { Frame, FrameBody, SiteHeader } from '@kit/shell';
 import {
   AppearanceSettings,
-  LogFilterSettings,
-  LogStorageSettings,
   MotionSettings,
   ThemeSettings,
 } from '@kit/settings';
+import { LogFilterSettings, LogStorageSettings } from '@kit/devtools';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import IconChevron from 'virtual:icons/mdi/chevron-right';
 import * as css from './page.css';

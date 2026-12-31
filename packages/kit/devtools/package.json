@@ -1,0 +1,36 @@
+{
+  "name": "@kit/devtools",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Developer tools (log filter, log storage).",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test:unit": "vitest run --config vitest.unit.config.ts"
+  },
+  "dependencies": {
+    "@holz/idb-backend": "catalog:",
+    "@lib/effects": "workspace:*",
+    "@lib/observability": "workspace:*",
+    "@lib/runtime-config": "workspace:*",
+    "@lib/state": "workspace:*",
+    "@lib/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@dev/vitest-config": "workspace:*",
+    "@lib/assert": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "@testing-library/user-event": "catalog:"
+  }
+}

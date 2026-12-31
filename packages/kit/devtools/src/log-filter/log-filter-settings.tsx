@@ -1,6 +1,6 @@
+import { Show } from 'solid-js';
 import { useAction, useClientValue } from '@lib/effects/solid';
-import { Code, Flex, Heading, Link, Text, TextField } from '@lib/ui';
-import { ResetButton } from '../reset-button';
+import { Button, Code, Flex, Heading, Link, Text, TextField } from '@lib/ui';
 import {
   defaultLogFilter,
   $logFilter,
@@ -35,13 +35,22 @@ export const LogFilterSettings = () => {
           >
             Log filter
           </Heading>
-          <ResetButton
-            testId="advanced-log-filter-reset"
-            label="Reset log filter"
-            ready={logFilter() !== undefined}
-            disabled={resetting() || logFilter()?.pattern === defaultLogFilter}
-            onReset={resetFilter}
-          />
+          {/* Hidden until the pattern is read: before that, there's no
+              telling whether there's anything to reset. */}
+          <Show when={logFilter()}>
+            {(filter) => (
+              <Button
+                testId="advanced-log-filter-reset"
+                aria-label="Reset log filter"
+                variant="ghost"
+                color="neutral"
+                disabled={resetting() || filter().pattern === defaultLogFilter}
+                onClick={resetFilter}
+              >
+                Reset
+              </Button>
+            )}
+          </Show>
         </Flex>
         <Text as="p" size={2} color="lowContrast" selectable={false}>
           Control what's logged to the console. Use <Code>*</Code> to show all
