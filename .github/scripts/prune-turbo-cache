@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#
+# Deletes every turbo artifact this job didn't create or reuse. Each CI run
+# starts from an earlier run's cache, so without this it only ever grows.
+#
+# Needs `TURBO_RUN_SUMMARY=true` on the job: the summaries list the hash of
+# every task, cache hits included.
+
+set -euo pipefail
+
+# Worktrees share one local cache, so pruning to a single run would wipe it.
+: "${CI:?Only meant for CI}"
+
+shopt -s nullglob
+summaries=(.turbo/runs/*.json)
+
+if [ ${#summaries[@]} -eq 0 ]; then
+  echo 'No run summaries, so nothing says which artifacts to keep.' >&2
+  exit 1
+fi
+
+# Read up front so a bad summary stops the script before it deletes anything.
+hashes=$(jq -er '.tasks[].hash' "${summaries[@]}")
+
+declare -A used
+while read -r hash; do
+  used[$hash]=1
+done <<<"$hashes"
+
+before=$(du -sh .turbo/cache | cut -f1)
+
+# Artifacts are named `<hash>.tar.zst`, `<hash>-meta.json`, and so on.
+stale=()
+for file in .turbo/cache/*; do
+  name=${file##*/}
+  [ -n "${used[${name%%[-.]*}]:-}" ] || stale+=("$file")
+done
+printf '%s\0' "${stale[@]}" | xargs -0 rm -f
+
+# Otherwise the next run would restore these and keep their artifacts too.
+rm "${summaries[@]}"
+
+echo "Turbo cache: $before -> $(du -sh .turbo/cache | cut -f1)"
