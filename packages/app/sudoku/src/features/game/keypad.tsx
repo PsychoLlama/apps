@@ -1,6 +1,6 @@
 import { For, Show, type Component } from 'solid-js';
 import { Flex, IconButton, Text } from '@lib/ui';
-import IconEraser from 'virtual:icons/mdi/eraser';
+import IconErase from 'virtual:icons/mdi/close';
 import type { SquareView } from './game';
 import * as css from './keypad.css';
 
@@ -16,7 +16,7 @@ interface KeypadProps {
   /** Fires with a digit when its key is pressed. */
   onPress: (digit: number) => void;
 
-  /** Fires when the eraser is pressed. */
+  /** Fires when the erase key is pressed. */
   onErase: () => void;
 }
 
@@ -24,7 +24,7 @@ interface KeypadProps {
 const countRemaining = (squares: readonly SquareView[], digit: number) =>
   9 - squares.filter((square) => square.digit === digit).length;
 
-/** The digits, with how many of each are left, and an eraser. */
+/** The digits, with how many of each are left, and a key to erase. */
 export const Keypad: Component<KeypadProps> = (props) => (
   <Flex as="section" aria-label="Keypad" class={css.keypad}>
     <For each={DIGITS}>
@@ -78,7 +78,7 @@ export const Keypad: Component<KeypadProps> = (props) => (
       class={css.key}
       onClick={() => props.onErase()}
     >
-      <IconEraser aria-hidden="true" />
+      <IconErase aria-hidden="true" />
     </IconButton>
   </Flex>
 );
