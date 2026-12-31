@@ -68,7 +68,36 @@
         in
 
         rec {
+          # Just enough to run wrangler (from `node_modules`). CI enters this
+          # to promote a version that's already built and tested, so every
+          # package here delays a deploy. `mkShellNoCC` keeps gcc out.
+          deploy = pkgs.mkShellNoCC {
+            # `SSL_CERT_FILE` points everything that reads OpenSSL-style
+            # trust (curl, git, workerd's BoringSSL, and nixpkgs' Node, which
+            # is built with `--openssl-use-def-ca-store`) at the filtered
+            # bundle above, independent of whether `/etc/ssl/...` is
+            # populated. Exported here because stdenv unsets `SSL_CERT_FILE`
+            # on shell entry, so an mkShell attribute would be wiped.
+            # https://github.com/cloudflare/workers-sdk/issues/3264
+            shellHook = ''
+              export SSL_CERT_FILE="${cacert}/etc/ssl/certs/ca-bundle.crt"
+            '';
+
+            packages = [
+              pkgs.nodejs
+
+              # Source of truth for the pnpm version. package.json's
+              # `packageManager` must match exactly: pnpm (and Renovate) use
+              # it to pick the binary that writes the lockfile. Exported as
+              # `NIX_PNPM_VERSION` in the `default` shellHook, which
+              # `workspace check package-manager` compares against.
+              pkgs.pnpm
+            ];
+          };
+
           default = pkgs.mkShell {
+            inputsFrom = [ deploy ];
+
             # `ring` (pulled in by iroh's TLS backend in `@crate/beam`)
             # compiles crypto C to wasm, which needs a clang targeting
             # wasm32. nix's *wrapped* clang injects host hardening flags
@@ -80,31 +109,14 @@
             # builds rely on. In the shellHook rather than as plain env
             # attrs because only the hook (not arbitrary attrs) propagates
             # to `coding`/`nixos` through `inputsFrom`.
-            #
-            # `SSL_CERT_FILE` points everything that reads OpenSSL-style
-            # trust (curl, git, workerd's BoringSSL, and nixpkgs' Node, which
-            # is built with `--openssl-use-def-ca-store`) at the filtered
-            # bundle above, independent of whether `/etc/ssl/...` is
-            # populated. Exported here because stdenv unsets `SSL_CERT_FILE`
-            # on shell entry, so an mkShell attribute would be wiped.
-            # https://github.com/cloudflare/workers-sdk/issues/3264
             shellHook = ''
               export CC_wasm32_unknown_unknown="${pkgs.llvmPackages.clang-unwrapped}/bin/clang"
               export AR_wasm32_unknown_unknown="${pkgs.llvmPackages.bintools-unwrapped}/bin/llvm-ar"
               export NIX_PNPM_VERSION="${pkgs.pnpm.version}"
-              export SSL_CERT_FILE="${cacert}/etc/ssl/certs/ca-bundle.crt"
             '';
 
             packages = [
-              pkgs.nodejs
               pkgs.treefmt
-
-              # Source of truth for the pnpm version. package.json's
-              # `packageManager` must match exactly: pnpm (and Renovate) use
-              # it to pick the binary that writes the lockfile. Exported as
-              # `NIX_PNPM_VERSION` in the shellHook, which
-              # `workspace check package-manager` compares against.
-              pkgs.pnpm
 
               # Rust toolchain via fenix, assembled with `withComponents` so
               # every piece is cut from one stable channel snapshot — no

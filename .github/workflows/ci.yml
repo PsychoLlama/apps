@@ -1,7 +1,10 @@
+# Tests every change and uploads PR previews. Production is `deploy.yml`.
 on:
+  pull_request:
+  # Pull requests can only restore caches saved by their own branch or main,
+  # so main runs the checks too, even when the PR already passed them.
   push:
     branches: [main]
-  pull_request:
 
 jobs:
   ci:
@@ -23,22 +26,7 @@ jobs:
         shell: nix develop --command bash -eo pipefail {0}
     steps:
       - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
-        with:
-          use-flakehub: false
-      # No-op that absorbs the first `nix develop` evaluation so its
-      # cost shows up here instead of inflating the next real step.
-      - name: Warm devShell
-        run: 'true'
-      - name: Restore pnpm store
-        uses: actions/cache@v6
-        with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       # Needed for the per-package `test:browser` tasks. Local
       # dev uses the nix-provided chromium via `CHROMIUM_PATH`; CI uses
       # playwright's own binary.
@@ -90,28 +78,13 @@ jobs:
       # `pnpm check:all` fans out every workspace check (lint, typecheck,
       # tests, knip, fmt, workspace validators, build) through turbo.
       # Cache hits skip work entirely. The build is part of `check`, so
-      # the deploy tasks below reuse its `.output` from turbo's cache.
+      # the preview uploads below reuse its `.output` from turbo's cache.
       - run: pnpm check:all
 
-      # Each app with a `deploy` script ships to its own worker. Deploys
-      # are cached turbo tasks keyed on the build, so apps whose build
-      # didn't change since the last deploy are skipped.
-      #
-      # Single-step `wrangler deploy` works but bypasses the version
-      # model. Splitting into `wrangler versions upload` +
-      # `wrangler versions deploy` would unlock `wrangler rollback` and
-      # gradual rollouts — worth doing if an app ever needs a safety
-      # net beyond "redeploy the previous commit".
-      - name: Deploy to production
-        if: github.ref == 'refs/heads/main'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-        run: pnpm turbo run deploy
-
       # Uploads a preview version of each app on same-repo pull requests
-      # without promoting to production. The `--preview-alias` pins each
-      # URL to the PR number so reviewers get stable links across pushes.
+      # without promoting to production; `deploy.yml` does that on merge.
+      # The `--preview-alias` pins each URL to the PR number so reviewers
+      # get stable links across pushes.
       # Each app writes wrangler's ND-JSON report under
       # `.wrangler/deploy/`, which turbo restores on a cache hit.
       - name: Upload preview versions
@@ -125,6 +98,10 @@ jobs:
 
       # Records one GitHub Deployment per app so the PR sidebar shows a
       # `preview-<worker>` tile linking to its workers.dev URL.
+      #
+      # The payload identifies the uploaded version and the exact source it
+      # was tested with. `HEAD` is the PR merged into its base, so once the
+      # PR lands on an unmoved base, `main` has the same tree hash.
       - name: Record preview deployments
         if: steps.preview.outcome == 'success'
         env:
@@ -133,10 +110,12 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           shopt -s nullglob
+          tree=$(git rev-parse 'HEAD^{tree}')
           for report in packages/*/*/.wrangler/deploy/preview.ndjson; do
+            package=$(jq -r .name "${report%/.wrangler/*}/package.json")
             jq -r 'select(.type == "version-upload" and .preview_alias_url != null)
-              | [.worker_name, .preview_alias_url] | @tsv' "$report" |
-            while IFS=$'\t' read -r worker url; do
+              | [.worker_name, .preview_alias_url, .version_id] | @tsv' "$report" |
+            while IFS=$'\t' read -r worker url version_id; do
               # `required_contexts[]` (no value) sends an empty JSON
               # array — without it GitHub enforces commit status checks
               # against the PR's still-running CI run and 409s.
@@ -147,6 +126,9 @@ jobs:
                 -f 'required_contexts[]' \
                 -F transient_environment=true \
                 -F production_environment=false \
+                -f "payload[package]=$package" \
+                -f "payload[tree]=$tree" \
+                -f "payload[version_id]=$version_id" \
                 --jq .id)
               gh api "repos/$REPO/deployments/$deployment_id/statuses" \
                 -f state=success \

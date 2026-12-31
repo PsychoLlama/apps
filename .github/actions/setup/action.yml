@@ -1,0 +1,29 @@
+name: Setup
+description: Install Nix and the workspace's dependencies.
+
+inputs:
+  dev-shell:
+    description: The flake devShell to warm and install from.
+    default: default
+
+runs:
+  using: composite
+  steps:
+    - uses: DeterminateSystems/nix-installer-action@v23
+    - uses: DeterminateSystems/magic-nix-cache-action@v15
+      with:
+        use-flakehub: false
+    # No-op that absorbs the first `nix develop` evaluation so its
+    # cost shows up here instead of inflating the next real step.
+    - name: Warm devShell
+      run: 'true'
+      shell: nix develop .#${{ inputs.dev-shell }} --command bash -eo pipefail {0}
+    - name: Restore pnpm store
+      uses: actions/cache@v6
+      with:
+        path: ~/.local/share/pnpm/store
+        key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-pnpm-
+    - run: pnpm install --frozen-lockfile
+      shell: nix develop .#${{ inputs.dev-shell }} --command bash -eo pipefail {0}

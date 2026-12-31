@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#
+# Usage: plan-deploy [commit]
+#
+# Finds the versions a merged PR uploaded for every app, if they were tested
+# with the commit's exact source tree. Prints them as JSON:
+#
+#   [{ "package": "@app/example", "version_id": "…" }]
+#
+# Prints nothing when there's no full set to promote: the base moved after the
+# PR was tested, or the commit didn't come from a PR. `ci.yml` writes the
+# records this reads.
+
+set -euo pipefail
+
+# GitHub picks up `::notice::` from stderr too, which keeps stdout clean.
+notice() {
+  echo "::notice::$1 Building from source." >&2
+}
+
+commit=$(git rev-parse "${1:-HEAD}^{commit}")
+tree=$(git rev-parse "$commit^{tree}")
+
+pr_head=$(
+  gh api "repos/{owner}/{repo}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=50" |
+    jq -r --arg sha "$commit" \
+      'map(select(.merge_commit_sha == $sha and .merged_at != null)) | first | .head.sha // empty'
+)
+
+if [ -z "$pr_head" ]; then
+  notice 'No merged PR for this commit.'
+  exit
+fi
+
+# The newest record per app, if it was tested with this tree.
+versions=$(
+  gh api "repos/{owner}/{repo}/deployments?sha=$pr_head&per_page=100" |
+    jq -c --arg tree "$tree" '
+      map(select(.environment | startswith("preview-")))
+      | group_by(.environment)
+      | map(max_by(.id).payload | objects | select(.tree == $tree))
+      | map({ package, version_id })
+    '
+)
+
+# All or nothing. A partial set would leave some apps behind.
+expected=$(jq -r 'select(.scripts.deploy) | .name' packages/*/*/package.json | sort)
+recorded=$(jq -r '.[].package' <<<"$versions" | sort)
+
+if [ "$expected" != "$recorded" ]; then
+  notice 'The PR was not tested with this source tree.'
+  exit
+fi
+
+echo "$versions"
