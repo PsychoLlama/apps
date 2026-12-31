@@ -19,6 +19,8 @@ jobs:
       # treefmt that follow the BSD convention.
       FORCE_COLOR: '3'
       CLICOLOR_FORCE: '1'
+      # Records which artifacts each turbo run used, for `prune-turbo-cache`.
+      TURBO_RUN_SUMMARY: 'true'
     # Run every shell step inside the flake's devShell so CI stays in
     # sync with local dev (single source of truth in flake.nix).
     defaults:
@@ -136,3 +138,8 @@ jobs:
                 -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             done
           done
+
+      # The cache is saved when the job ends, so this has to follow every
+      # turbo run.
+      - name: Prune turbo cache
+        run: .github/scripts/prune-turbo-cache
