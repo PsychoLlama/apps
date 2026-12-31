@@ -1,4 +1,5 @@
-import { For, Show, type Component } from 'solid-js';
+import { createMemo, For, Show, type Component } from 'solid-js';
+import { assignInlineVars } from '@vanilla-extract/dynamic';
 import type { SquareView } from '../game';
 import { noteRowsOf } from './note-rows';
 import * as css from './cell.css';
@@ -16,6 +17,9 @@ interface CellProps {
   /** How it stands out, given what's selected. */
   highlight: keyof typeof css.highlight;
 
+  /** Whether the short lines beside it glow on and off. */
+  glowing: boolean;
+
   /** Whether Tab stops here. Arrow keys reach the rest. */
   tabStop: boolean;
 
@@ -26,9 +30,24 @@ interface CellProps {
   onSelect: () => void;
 }
 
+/** Between one number and another, at random. */
+const between = (low: number, high: number) =>
+  low + Math.random() * (high - low);
+
+/** When a square's lines glow and how slowly, so that no two match. */
+const createGlow = () =>
+  assignInlineVars({
+    [css.leftPace]: String(between(2, 4)),
+    [css.leftWait]: String(between(0, 4)),
+    [css.topPace]: String(between(2, 4)),
+    [css.topWait]: String(between(0, 4)),
+  });
+
 /** One square of the board: a digit, or the notes penciled into it. */
 export const Cell: Component<CellProps> = (props) => {
   const kind = () => (props.square.given ? 'given' : 'entered');
+
+  const glow = createMemo(() => (props.glowing ? createGlow() : undefined));
 
   const label = () => {
     const place = `Row ${props.row}, column ${props.column}`;
@@ -51,7 +70,8 @@ export const Cell: Component<CellProps> = (props) => {
       aria-label={label()}
       aria-pressed={props.highlight === 'selected' ? 'true' : 'false'}
       tabindex={props.tabStop ? 0 : -1}
-      class={css.cell}
+      class={[css.cell, { [css.glowing]: props.glowing }]}
+      style={glow()}
       onFocus={() => props.onFocus()}
       onClick={() => props.onSelect()}
     >

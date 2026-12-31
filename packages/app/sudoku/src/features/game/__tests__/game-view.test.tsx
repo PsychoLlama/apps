@@ -330,4 +330,20 @@ describe('GameView', () => {
     expect(screen.getByTestId('new-game')).toHaveAttribute('href', '/');
     expect(screen.queryByTestId('digit-1')).toBeNull();
   });
+
+  it('leaves nothing selected once solved', async () => {
+    await using view = mount();
+    const [last, ...rest] = OPEN;
+    const enterDigit = view.effects.use($digitEntered);
+    for (const index of rest) enterDigit(index, PUZZLE.solution[index]);
+    flush();
+
+    await userEvent.click(squareAt(last));
+    expect(squareAt(last)).toHaveAttribute('aria-pressed', 'true');
+    await view.press(`digit-${PUZZLE.solution[last]}`);
+    expect(squareAt(last)).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(squareAt(GIVEN));
+    expect(squareAt(GIVEN)).toHaveAttribute('aria-pressed', 'false');
+  });
 });

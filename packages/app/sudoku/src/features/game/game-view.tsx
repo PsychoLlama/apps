@@ -48,7 +48,7 @@ interface GameViewProps {
 /** The board and everything to play it with. */
 export const GameView: Component<GameViewProps> = (props) => {
   const game = useValue($game);
-  const selection = useValue($selection);
+  const picked = useValue($selection);
   const cursor = useValue($cursor);
   const notesMode = useValue($notesMode);
   const [moveCursor] = useAction($cursorMoved);
@@ -67,6 +67,11 @@ export const GameView: Component<GameViewProps> = (props) => {
     const { puzzle } = game();
     return puzzle !== undefined && puzzle.difficulty === props.difficulty;
   };
+
+  const solved = () => ready() && isSolved(game());
+
+  /** What's picked. Nothing is once the puzzle is solved. */
+  const selection = () => (solved() ? undefined : picked());
 
   const squares = () => (ready() ? game().squares : BLANK_SQUARES);
   const selectedDigit = () => selectedDigitOf(selection(), squares());
@@ -112,6 +117,7 @@ export const GameView: Component<GameViewProps> = (props) => {
 
   /** Puts the picked digit in a square. With none picked, picks the square. */
   const pressSquare = (index: number) => {
+    if (solved()) return;
     const current = selection();
 
     if (current?.kind === 'digit') {
@@ -193,6 +199,7 @@ export const GameView: Component<GameViewProps> = (props) => {
           selectedSquare={selectedSquare()}
           selectedDigit={selectedDigit()}
           tabStop={currentSquare()}
+          solved={solved()}
           ref={(element) => {
             board = element;
           }}
@@ -201,7 +208,7 @@ export const GameView: Component<GameViewProps> = (props) => {
         />
 
         <Show
-          when={ready() && isSolved(game())}
+          when={solved()}
           fallback={
             <>
               <CheckStatus />

@@ -17,6 +17,9 @@ interface BoardProps {
   /** Position of the one square that Tab stops at. */
   tabStop: number;
 
+  /** Whether the puzzle is solved. The lines glow when it is. */
+  solved: boolean;
+
   /** Receives the board's element. Its children are the squares. */
   ref: (element: HTMLElement) => void;
 
@@ -55,6 +58,7 @@ export const Board: Component<BoardProps> = (props) => {
             row={rowOf(index()) + 1}
             column={columnOf(index()) + 1}
             highlight={highlight(square, index())}
+            glowing={props.solved}
             tabStop={index() === props.tabStop}
             onFocus={() => props.onFocus(index())}
             onSelect={() => props.onSelect(index())}

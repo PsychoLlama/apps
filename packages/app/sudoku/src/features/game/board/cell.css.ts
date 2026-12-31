@@ -1,4 +1,10 @@
-import { style, styleVariants } from '@vanilla-extract/css';
+import {
+  createVar,
+  fallbackVar,
+  keyframes,
+  style,
+  styleVariants,
+} from '@vanilla-extract/css';
 import {
   accent,
   breakpoint,
@@ -6,7 +12,9 @@ import {
   fontWeight,
   neutral,
   radius,
+  slow,
   space,
+  standard,
   text,
   typeScale,
 } from '@lib/design';
@@ -60,6 +68,48 @@ export const cell = style({
       outline: `2px solid ${accent.solid[8]}`,
       outlineOffset: '-2px',
     },
+  },
+});
+
+/** How slowly the left line glows. A multiple of the slowest duration. */
+export const leftPace = createVar();
+
+/** How long before the left line first glows, in the same unit. */
+export const leftWait = createVar();
+
+/** As `leftPace`, for the line above. */
+export const topPace = createVar();
+
+/** As `leftWait`, for the line above. */
+export const topWait = createVar();
+
+// Starts from the line's own color.
+const glow = keyframes({
+  to: {
+    backgroundColor: accent.solid[9],
+    boxShadow: `0 0 ${space[2]} ${accent.solid[9]}`,
+  },
+});
+
+const glowAt = (pace: string, wait: string) => ({
+  animationName: glow,
+  animationDuration: `calc(${slow[2]} * ${fallbackVar(pace, '3')})`,
+  animationDelay: `calc(${slow[2]} * ${fallbackVar(wait, '0')})`,
+  animationTimingFunction: standard.expressive,
+  animationIterationCount: 'infinite',
+  animationDirection: 'alternate',
+});
+
+/**
+ * Glows the short lines on and off, each in its own time. The lines
+ * between boxes are lit already, and stay as they are. Reduced motion
+ * leaves them all still.
+ */
+export const glowing = style({
+  selectors: {
+    '&:not(:nth-child(3n + 1))::before': glowAt(leftPace, leftWait),
+    '&:nth-child(n + 10):not(:nth-child(n + 28):nth-child(-n + 36)):not(:nth-child(n + 55):nth-child(-n + 63))::after':
+      glowAt(topPace, topWait),
   },
 });
 
