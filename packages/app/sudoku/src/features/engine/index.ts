@@ -6,5 +6,6 @@
 export { findMismatches, findMistakes, listCandidates } from './check';
 export { DIFFICULTIES, type Difficulty } from './difficulty';
 export { generatePuzzle, type Puzzle } from './generate';
+export { PEERS } from './grid';
 export { findHint } from './hint';
 export { createSeed, type PuzzleRecipe } from './puzzle-id';

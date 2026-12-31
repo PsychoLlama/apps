@@ -165,6 +165,20 @@ describe('auto-notes', () => {
     expect(play.game.squares[SECOND].notes).toEqual([]);
   });
 
+  it('stays up to date as squares are filled in', async () => {
+    await using play = startGame();
+    play.take('auto-notes');
+
+    play.enter(FIRST, solution[FIRST]);
+    play.take('single');
+    play.take('single');
+
+    // Nothing left for it to change.
+    const moves = play.game.moves.length;
+    play.take('auto-notes');
+    expect(play.game.moves).toHaveLength(moves);
+  });
+
   it("doesn't count when it changes nothing", async () => {
     await using play = startGame();
 

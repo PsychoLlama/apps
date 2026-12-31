@@ -1,5 +1,5 @@
 import { defineCommand, defineStore } from '@lib/state';
-import type { Puzzle } from '../engine';
+import { PEERS, type Puzzle } from '../engine';
 
 /** What one square of the board holds. */
 export interface Square {
@@ -127,6 +127,29 @@ export const move = (
   }
 };
 
+/**
+ * Put a digit in a square, over any notes there. Rubs it out of the notes
+ * in the same row, column, and box, as part of the same move.
+ */
+export const placeDigit = (
+  state: GameState,
+  index: number,
+  digit: number,
+): void => {
+  const noted = PEERS[index].filter((peer) =>
+    state.squares[peer].notes.includes(digit),
+  );
+
+  move(state, [index, ...noted], (square, changed) => {
+    if (changed === index) {
+      square.digit = digit;
+      square.notes = [];
+    } else {
+      square.notes = square.notes.filter((note) => note !== digit);
+    }
+  });
+};
+
 const clear = (square: Square) => {
   square.digit = undefined;
   square.notes = [];
@@ -157,7 +180,7 @@ export const $gameOpened = defineCommand(
 
 /**
  * The player put a digit in a square, right or wrong. Takes the place of
- * any notes there.
+ * any notes there, and comes out of the notes it rules out.
  */
 export const $digitEntered = defineCommand(
   [$game],
@@ -167,10 +190,7 @@ export const $digitEntered = defineCommand(
         const square = state.squares[index];
         if (square.given || square.digit === digit) return;
 
-        move(state, [index], (changed) => {
-          changed.digit = digit;
-          changed.notes = [];
-        });
+        placeDigit(state, index, digit);
       });
     },
 );
