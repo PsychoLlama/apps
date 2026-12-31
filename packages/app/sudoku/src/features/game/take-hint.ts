@@ -12,6 +12,7 @@ import {
   isSolved,
   MAX_NOTES,
   move,
+  placeDigit,
   type GameState,
   type HintKind,
 } from './game';
@@ -68,10 +69,7 @@ const fillNext = (
   if (hint?.kind !== 'next') return undefined;
 
   const { square: index, digit } = hint.placement;
-  move(state, [index], (square) => {
-    square.digit = digit;
-    square.notes = [];
-  });
+  placeDigit(state, index, digit);
   return { filled: index };
 };
 

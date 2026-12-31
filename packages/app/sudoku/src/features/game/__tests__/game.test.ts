@@ -101,6 +101,36 @@ describe('moves', () => {
     });
   });
 
+  it('rubs a digit out of the notes it rules out, as one move', async () => {
+    await using play = startGame();
+    const sharesHouse = (left: number, right: number) => {
+      const row = (index: number) => Math.floor(index / 9);
+      const box = (index: number) =>
+        Math.floor(row(index) / 3) * 3 + Math.floor((index % 9) / 3);
+      return (
+        row(left) === row(right) ||
+        left % 9 === right % 9 ||
+        box(left) === box(right)
+      );
+    };
+    const near = OPEN.find(
+      (index) => index !== FIRST && sharesHouse(FIRST, index),
+    )!;
+    const far = OPEN.find((index) => !sharesHouse(FIRST, index))!;
+    for (const index of [near, far]) {
+      play.note(index, 4);
+      play.note(index, 7);
+    }
+
+    play.enter(FIRST, 7);
+    expect(play.game.squares[near].notes).toEqual([4]);
+    expect(play.game.squares[far].notes).toEqual([4, 7]);
+
+    play.undo();
+    expect(play.game.squares[near].notes).toEqual([4, 7]);
+    expect(play.game.squares[FIRST].digit).toBe(undefined);
+  });
+
   it('rubs out a note entered twice', async () => {
     await using play = startGame();
 
