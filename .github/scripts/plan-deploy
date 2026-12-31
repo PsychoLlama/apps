@@ -13,6 +13,9 @@
 
 set -euo pipefail
 
+# CI forces color, which `gh` applies to JSON even when piped. That breaks jq.
+export CLICOLOR_FORCE=0
+
 # GitHub picks up `::notice::` from stderr too, which keeps stdout clean.
 notice() {
   echo "::notice::$1 Building from source." >&2
