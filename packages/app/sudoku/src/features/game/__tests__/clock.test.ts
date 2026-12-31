@@ -1,5 +1,6 @@
+import { flush } from 'solid-js';
 import { createTestController } from '@lib/effects/testing';
-import { $clock } from '../clock';
+import { $clock, $secondsPlayed } from '../clock';
 
 const setHidden = (hidden: boolean) => {
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
@@ -39,5 +40,43 @@ describe('$clock', () => {
     setHidden(false);
     vi.advanceTimersByTime(1000);
     expect(clock.read()).toBe(2000);
+  });
+
+  it('shows whole seconds, and none that pass while hidden', async () => {
+    await using effects = createTestController();
+    const seconds = effects.use($secondsPlayed);
+    const clock = effects.use($clock);
+    const pass = (time: number) => {
+      vi.advanceTimersByTime(time);
+      flush();
+      return seconds();
+    };
+
+    clock.restart(61_400);
+    expect(pass(0)).toBe(61);
+    expect(pass(599)).toBe(61);
+    expect(pass(1)).toBe(62);
+
+    setHidden(true);
+    expect(pass(60_000)).toBe(62);
+    setHidden(false);
+    expect(pass(999)).toBe(62);
+    expect(pass(1)).toBe(63);
+  });
+
+  it('stays stopped until the next restart', async () => {
+    await using effects = createTestController();
+    const clock = effects.use($clock);
+    clock.restart(5000);
+
+    clock.stop();
+    setHidden(true);
+    setHidden(false);
+    vi.advanceTimersByTime(5000);
+    expect(clock.read()).toBe(5000);
+
+    clock.restart(0);
+    vi.advanceTimersByTime(1000);
+    expect(clock.read()).toBe(1000);
   });
 });
