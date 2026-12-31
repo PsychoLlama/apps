@@ -50,7 +50,7 @@ export default defineConfig({
           // pages move to the root (`/gallery/lib-ui` → `/lib-ui`).
           //
           // Prod-only: `_redirects` can't match or rewrite by host, so
-          // previews and staging forward to prod too.
+          // previews forward to prod too.
           //
           // Bare paths need their own rules: a splat doesn't match `/beam`
           // without a trailing slash.

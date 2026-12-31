@@ -16,15 +16,6 @@ jobs:
       # treefmt that follow the BSD convention.
       FORCE_COLOR: '3'
       CLICOLOR_FORCE: '1'
-      # `BUILD_MODE` picks each app's Vite build mode, which
-      # `@lib/runtime-config` reads as the deploy environment. Pull
-      # requests build `staging`; main and local builds fall through to
-      # Vite's default `production`. Vite's mode is a CLI flag resolved
-      # before vite.config loads, so it can't be branched on `GITHUB_REF`
-      # in config — hence selecting it here. It's job-wide because it's
-      # part of the build hash: the deploy steps must see the same value
-      # as `pnpm check:all` to reuse its cached build instead of rebuilding.
-      BUILD_MODE: ${{ github.event_name == 'pull_request' && 'staging' || '' }}
     # Run every shell step inside the flake's devShell so CI stays in
     # sync with local dev (single source of truth in flake.nix).
     defaults:
