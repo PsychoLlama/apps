@@ -5,6 +5,9 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Rebuilds main from source. The way out when a promotion fails because of
+  # the uploaded version itself: a re-run would only try it again.
+  workflow_dispatch:
 
 # One deploy at a time. If several merges queue up, only the newest runs.
 concurrency:
@@ -17,8 +20,10 @@ env:
 jobs:
   # Looks for versions of every app that the merged PR uploaded from this
   # exact source tree. `versions` is empty if the base moved after the PR was
-  # tested, or if the commit didn't come from a PR.
+  # tested, if the commit didn't come from a PR, or if the run is manual.
   plan:
+    # Manual runs can pick any branch. Skipping this job skips the deploy.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -31,6 +36,7 @@ jobs:
       # Only needs what the runner ships with, so it skips Nix.
       - name: Look for tested versions
         id: plan
+        if: github.event_name == 'push'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -67,8 +73,8 @@ jobs:
             echo '::endgroup::'
           done
 
-  # The fallback. Skips the checks: `ci.yml` is already running them on this
-  # commit, and waiting would hold up the deploy.
+  # The fallback. Skips the checks: `ci.yml` runs them on every commit to main,
+  # and waiting would hold up the deploy.
   build:
     needs: plan
     if: needs.plan.outputs.versions == ''
