@@ -1,5 +1,5 @@
-import { type Component } from 'solid-js';
-import { useNavigate } from '@solidjs/router';
+import { onSettled, type Component } from 'solid-js';
+import { useNavigate, usePreloadRoute } from '@solidjs/router';
 import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import { AlertDialog, Button, Flex, LinkButton } from '@lib/ui';
 import { $difficulty, DEFAULT_DIFFICULTY } from './difficulty';
@@ -15,6 +15,7 @@ import * as css from './actions.css';
 /** The ways into a game: a new one, or the one left unfinished. */
 export const Actions: Component = () => {
   const navigate = useNavigate();
+  const preload = usePreloadRoute();
   const difficulty = useClientValue($difficulty, DEFAULT_DIFFICULTY);
   const unfinished = useClientValue($unfinished);
   const asked = useValue($replaceAsked);
@@ -24,6 +25,12 @@ export const Actions: Component = () => {
 
   const gamePath = () => `/play/${difficulty()}`;
   const replace = () => replaceGame(difficulty(), () => navigate(gamePath()));
+
+  // "New game" isn't a link, since it may have to ask first. The router only
+  // preloads links.
+  onSettled(() => {
+    preload(gamePath());
+  });
 
   return (
     <Flex as="div" direction="column" gap={3}>
