@@ -58,9 +58,7 @@ export const Option = (props: OptionProps) => {
           <IconCheck class={css.indicatorIcon} />
         </span>
       </Show>
-      <span ref={(text) => props.textRef(text)} class={css.optionText}>
-        {props.option.label}
-      </span>
+      <span ref={(text) => props.textRef(text)}>{props.option.label}</span>
     </span>
   );
 };

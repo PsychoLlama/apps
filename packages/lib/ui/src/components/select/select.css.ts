@@ -430,13 +430,6 @@ export const option = style({
   },
 });
 
-/** An option's label. */
-export const optionText = style({
-  minWidth: 0,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-});
-
 /** The gutter holding the chosen option's check. */
 export const indicator = style({
   position: 'absolute',
