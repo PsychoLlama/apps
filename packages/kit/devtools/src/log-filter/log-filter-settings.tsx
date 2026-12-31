@@ -40,7 +40,7 @@ export const LogFilterSettings = () => {
           <Show when={logFilter()}>
             {(filter) => (
               <Button
-                testId="advanced-log-filter-reset"
+                testId="devtools-log-filter-reset"
                 aria-label="Reset log filter"
                 variant="ghost"
                 color="neutral"
@@ -66,7 +66,7 @@ export const LogFilterSettings = () => {
         </Text>
       </Flex>
       <TextField
-        testId="advanced-log-filter"
+        testId="devtools-log-filter"
         aria-labelledby={headingId}
         value={logFilter()?.pattern}
         skeleton={logFilter() === undefined}

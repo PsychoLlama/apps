@@ -1,13 +1,9 @@
 import { Show } from 'solid-js';
 import { useAction, useValue } from '@lib/effects/solid';
-import { Button, Dialog, Flex, Heading, LinkButton, Text } from '@lib/ui';
+import { Button, Flex, Heading, LinkButton, Text } from '@lib/ui';
 import IconDelete from 'virtual:icons/mdi/delete-outline';
 import IconDownload from 'virtual:icons/mdi/download-outline';
-import {
-  $closeDeletedNotice,
-  $deletedNoticeOpen,
-  $deleteLogs,
-} from './log-storage';
+import { $deleted, $deleteLogs } from './log-storage';
 import { $serviceWorkerActive } from './service-worker';
 
 const logStorageHeadingId = 'settings-log-storage-heading';
@@ -17,9 +13,8 @@ const logStorageHeadingId = 'settings-log-storage-heading';
  * device. Uses an `h3`, since it sits under an "Advanced" heading.
  */
 export const LogStorageSettings = () => {
-  const deletedNoticeOpen = useValue($deletedNoticeOpen);
+  const deleted = useValue($deleted);
   const [deleteLogs] = useAction($deleteLogs);
-  const [closeNotice] = useAction($closeDeletedNotice);
   const serviceWorkerActive = useValue($serviceWorkerActive);
 
   return (
@@ -39,7 +34,7 @@ export const LogStorageSettings = () => {
         </Text>
       </Flex>
 
-      <Flex as="div" direction="row" gap={3} wrap="wrap">
+      <Flex as="div" direction="row" align="center" gap={3} wrap="wrap">
         {/* The service worker serves the export, so there's nothing to
             link to until it's active. Anchors can't be disabled, so a
             disabled button stands in. */}
@@ -48,7 +43,7 @@ export const LogStorageSettings = () => {
           fallback={
             <Button
               as="button"
-              testId="advanced-log-export"
+              testId="devtools-log-export"
               variant="soft"
               color="neutral"
               disabled
@@ -61,7 +56,7 @@ export const LogStorageSettings = () => {
           {/* `target="_self"` rather than `download`: a `download` anchor
               skips the service worker that serves the export. */}
           <LinkButton
-            testId="advanced-log-export"
+            testId="devtools-log-export"
             variant="soft"
             color="neutral"
             href="/api/local/logs"
@@ -73,7 +68,7 @@ export const LogStorageSettings = () => {
         </Show>
         <Button
           as="button"
-          testId="advanced-log-delete"
+          testId="devtools-log-delete"
           variant="soft"
           color="neutral"
           onClick={deleteLogs}
@@ -81,30 +76,20 @@ export const LogStorageSettings = () => {
           <IconDelete aria-hidden="true" />
           Delete all
         </Button>
-      </Flex>
 
-      {/* No toasts yet, so a small dialog stands in for "it worked". */}
-      <Dialog
-        testId="advanced-log-deleted-notice"
-        open={deletedNoticeOpen()}
-        onOpenChange={closeNotice}
-        title="Logs deleted"
-        description="Every log stored on this device was removed."
-        maxWidth="450px"
-      >
-        <Flex as="div" justify="end">
-          <Button
-            as="button"
-            testId="advanced-log-deleted-notice-close"
-            variant="soft"
-            color="neutral"
-            autofocus
-            onClick={closeNotice}
-          >
-            Done
-          </Button>
-        </Flex>
-      </Dialog>
+        {/* Always mounted: a live region only announces what changes
+            inside it. */}
+        <Text
+          as="span"
+          role="status"
+          testId="devtools-log-deleted"
+          size={2}
+          color="lowContrast"
+          selectable={false}
+        >
+          {deleted() ? 'Logs deleted' : ''}
+        </Text>
+      </Flex>
     </Flex>
   );
 };
