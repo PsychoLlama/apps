@@ -7,8 +7,11 @@ import * as css from './keypad.css';
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface KeypadProps {
-  /** The board's squares, to count how many of each digit are left. */
-  squares: readonly SquareView[];
+  /**
+   * The board's squares, to count how many of each digit are left.
+   * `undefined` until there's a puzzle, which hides the counts.
+   */
+  squares: readonly SquareView[] | undefined;
 
   /** The digit highlighted on the board, if any. */
   selectedDigit: number | undefined;
@@ -29,7 +32,8 @@ export const Keypad: Component<KeypadProps> = (props) => (
   <Flex as="section" aria-label="Keypad" class={css.keypad}>
     <For each={DIGITS}>
       {(digit) => {
-        const remaining = () => countRemaining(props.squares, digit);
+        const remaining = () =>
+          props.squares ? countRemaining(props.squares, digit) : 0;
         const selected = () => props.selectedDigit === digit;
 
         return (

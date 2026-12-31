@@ -66,6 +66,8 @@ describe('GameView', () => {
     flush();
 
     expect(squareAt(GIVEN)).toHaveAccessibleName(/empty$/);
+    expect(screen.getByTestId('digit-1')).toHaveAccessibleName('1');
+    expect(screen.getByTestId('digit-1').textContent).toBe('1');
     unmount();
   });
 

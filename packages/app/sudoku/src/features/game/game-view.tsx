@@ -213,7 +213,7 @@ export const GameView: Component<GameViewProps> = (props) => {
             <>
               <CheckStatus />
               <Keypad
-                squares={squares()}
+                squares={ready() ? game().squares : undefined}
                 selectedDigit={selectedDigit()}
                 onPress={pressDigit}
                 onErase={pressErase}
