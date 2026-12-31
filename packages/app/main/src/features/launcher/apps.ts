@@ -3,6 +3,7 @@ import IconPalette from 'virtual:icons/mdi/palette-outline';
 import IconQrcodeScan from 'virtual:icons/mdi/qrcode-scan';
 import IconTextBox from 'virtual:icons/mdi/text-box-outline';
 import IconGallery from 'virtual:icons/mdi/brush-variant';
+import IconDotsGrid from 'virtual:icons/mdi/dots-grid';
 import IconHammerWrench from 'virtual:icons/mdi/hammer-wrench';
 import IconSwapHorizontal from 'virtual:icons/mdi/swap-horizontal';
 
@@ -38,6 +39,12 @@ export const APPS: ReadonlyArray<AppEntry> = [
     href: 'https://beam.psychollama.io/',
     description: 'Encrypted sharing between devices.',
     Icon: IconSwapHorizontal,
+  },
+  {
+    name: 'Sudoku',
+    href: 'https://sudoku.psychollama.io/',
+    description: 'The classic number puzzle.',
+    Icon: IconDotsGrid,
   },
 ];
 
