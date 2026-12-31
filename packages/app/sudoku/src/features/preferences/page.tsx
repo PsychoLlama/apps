@@ -10,10 +10,11 @@ import { Frame, FrameBody } from '@kit/shell';
 import { Callout, Container, Flex, Heading, NoScript, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import { SudokuHeader } from '../../layout/sudoku-header';
+import { AssistSettings } from './assist-settings';
 
 /**
- * The settings page: the look-and-feel controls shared with the rest of
- * the suite, then diagnostics.
+ * The settings page: the game's assists, the look-and-feel controls
+ * shared with the rest of the suite, then diagnostics.
  */
 export const PreferencesPage: Component = () => (
   <Frame>
@@ -34,6 +35,7 @@ export const PreferencesPage: Component = () => (
             </Callout>
           </NoScript>
 
+          <AssistSettings />
           <AppearanceSettings />
           <MotionSettings />
           <ThemeSettings />

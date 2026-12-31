@@ -1,12 +1,19 @@
 import { flush } from 'solid-js';
 import { render, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
+import { reactive, task } from '@lib/effects';
 import { createTestController } from '@lib/effects/testing';
 import { generatePuzzle } from '../../engine';
+import {
+  $matchingDigits,
+  $noteCleanup,
+  $remainingCounts,
+} from '../../preferences/assists';
 import { $digitEntered, $game, $gameOpened } from '../game';
 import { listSolved, type SavedGame } from '../../saves/games-db';
 import { freshProgress } from '../../saves/progress';
 import { GameView } from '../game-view';
+import * as cellCss from '../board/cell.css';
 import { freshGame } from './fixtures';
 
 vi.mock('../../saves/games-db');
@@ -41,8 +48,14 @@ const squareAt = (index: number) =>
   screen.getByTestId(`cell-${Math.floor(index / 9) + 1}-${(index % 9) + 1}`);
 
 /** Render the view with the puzzle in play. */
-const mount = () => {
+const mount = ({ assists = true } = {}) => {
   const effects = createTestController();
+  for (const $assist of [$matchingDigits, $remainingCounts, $noteCleanup]) {
+    effects.replace(
+      $assist,
+      task(async () => reactive(() => ({ enabled: assists }))),
+    );
+  }
   const Effects = effects.createRenderContext();
   const { unmount } = render(() => (
     <Effects>
@@ -240,6 +253,66 @@ describe('GameView', () => {
 
     expect(squareAt(FIRST)).not.toHaveAccessibleName(/flagged$/);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('highlights copies of the selected digit, if asked to', async () => {
+    const digit = PUZZLE.givens[GIVEN];
+    const copy = PUZZLE.givens.lastIndexOf(digit);
+
+    {
+      await using view = mount();
+      await view.press(`digit-${digit}`);
+      expect(squareAt(copy).firstElementChild).toHaveClass(
+        cellCss.highlight.match,
+      );
+    }
+
+    await using view = mount({ assists: false });
+    await view.press(`digit-${digit}`);
+    await vi.waitFor(() =>
+      expect(squareAt(copy).firstElementChild).not.toHaveClass(
+        cellCss.highlight.match,
+      ),
+    );
+    expect(screen.getByTestId(`digit-${digit}`)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('counts the digits left, if asked to', async () => {
+    {
+      await using view = mount();
+      await view.press('digit-1');
+      expect(screen.getByTestId('digit-1')).toHaveAccessibleName(/remaining$/);
+    }
+
+    await using view = mount({ assists: false });
+    await view.press('digit-1');
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('digit-1')).toHaveAccessibleName('1'),
+    );
+  });
+
+  it('keeps notes a digit rules out with cleanup off', async () => {
+    await using view = mount({ assists: false });
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('digit-1')).toHaveAccessibleName('1'),
+    );
+    const near = OPEN.find(
+      (index) =>
+        index !== FIRST && Math.floor(index / 9) === Math.floor(FIRST / 9),
+    )!;
+
+    await userEvent.click(squareAt(near));
+    await view.press('notes');
+    await view.press('digit-5');
+    await view.press('notes');
+    await userEvent.click(squareAt(FIRST));
+    await view.press('digit-5');
+
+    expect(squareAt(FIRST)).toHaveAccessibleName(/: 5$/);
+    expect(squareAt(near)).toHaveAccessibleName(/: notes 5$/);
   });
 
   it('pencils in notes when notes are on', async () => {

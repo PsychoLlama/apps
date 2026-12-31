@@ -60,8 +60,8 @@ const startGame = () => {
       undo();
       flush();
     },
-    take: (kind: HintKind) => {
-      take(kind, 1000);
+    take: (kind: HintKind, cleanup?: boolean) => {
+      take(kind, 1000, cleanup);
       flush();
     },
     flagged: () =>
@@ -85,6 +85,25 @@ describe('a single hint', () => {
 
     play.undo();
     expect(play.game.squares[index].digit).toBe(undefined);
+  });
+
+  it('only clears the notes it rules out with cleanup on', async () => {
+    /** How many notes a hint clears beyond the square it fills in. */
+    const countCleared = async (cleanup: boolean) => {
+      await using play = startGame();
+      play.take('auto-notes');
+      const before = play.game.squares.map(({ notes }) => notes.length);
+
+      play.take('single', cleanup);
+
+      return play.game.squares.filter(
+        ({ digit, notes }, index) =>
+          digit === undefined && notes.length < before[index],
+      ).length;
+    };
+
+    expect(await countCleared(true)).toBeGreaterThan(0);
+    expect(await countCleared(false)).toBe(0);
   });
 
   it('validates instead when there are mistakes', async () => {
@@ -187,6 +206,28 @@ describe('auto-notes', () => {
     play.undo();
     expect(play.game.squares[FIRST].notes).toEqual(before);
     expect(play.game.squares[SECOND].notes).toEqual([]);
+  });
+
+  // Replacing the list would redraw every note in the square.
+  it('edits the notes in place', async () => {
+    await using play = startGame();
+    play.take('auto-notes');
+    const index = OPEN.find(
+      (open) => play.game.squares[open].notes.length > 2,
+    )!;
+    const { notes } = play.game.squares[index];
+    const before = [...notes];
+
+    play.note(index, before[1]);
+    expect(notes).toEqual(before.toSpliced(1, 1));
+    play.take('auto-notes');
+    expect(notes).toEqual(before);
+    play.undo();
+    expect(notes).toEqual(before.toSpliced(1, 1));
+    play.note(index, before[1]);
+    expect(notes).toEqual(before);
+
+    expect(play.game.squares[index].notes).toBe(notes);
   });
 
   it('stays up to date as squares are filled in', async () => {

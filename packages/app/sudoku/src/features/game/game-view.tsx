@@ -1,7 +1,14 @@
 import { Show, type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects/solid';
+import { getDefaultValue } from '@lib/runtime-config';
 import { Flex } from '@lib/ui';
+import { matchingDigits, noteCleanup, remainingCounts } from '../../config';
 import type { Difficulty } from '../engine';
+import {
+  $matchingDigits,
+  $noteCleanup,
+  $remainingCounts,
+} from '../preferences/assists';
 import { Board } from './board/board';
 import { CheckStatus } from './check-status';
 import {
@@ -61,6 +68,17 @@ export const GameView: Component<GameViewProps> = (props) => {
   const [undo] = useAction($moveUndone);
   const [redo] = useAction($moveRedone);
 
+  // The assists' defaults stand in until the saved choices are read.
+  const matching = useClientValue(
+    $matchingDigits,
+    getDefaultValue(matchingDigits),
+  );
+  const counts = useClientValue(
+    $remainingCounts,
+    getDefaultValue(remainingCounts),
+  );
+  const cleanup = useClientValue($noteCleanup, getDefaultValue(noteCleanup));
+
   let board!: HTMLElement;
 
   const ready = () => {
@@ -106,7 +124,7 @@ export const GameView: Component<GameViewProps> = (props) => {
   /** Puts a digit in a square, or a note when those are on. */
   const writeDigit = (index: number, digit: number) => {
     if (notesMode()) toggleNote(index, digit);
-    else enterDigit(index, digit);
+    else enterDigit(index, digit, cleanup().enabled);
   };
 
   /** As `writeDigit`, but takes the digit out if it's already there. */
@@ -197,7 +215,7 @@ export const GameView: Component<GameViewProps> = (props) => {
         <Board
           squares={squares()}
           selectedSquare={selectedSquare()}
-          selectedDigit={selectedDigit()}
+          matchedDigit={matching().enabled ? selectedDigit() : undefined}
           tabStop={currentSquare()}
           solved={solved()}
           ref={(element) => {
@@ -213,7 +231,9 @@ export const GameView: Component<GameViewProps> = (props) => {
             <>
               <CheckStatus />
               <Keypad
-                squares={ready() ? game().squares : undefined}
+                squares={
+                  ready() && counts().enabled ? game().squares : undefined
+                }
                 selectedDigit={selectedDigit()}
                 onPress={pressDigit}
                 onErase={pressErase}

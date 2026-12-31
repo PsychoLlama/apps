@@ -11,8 +11,8 @@ interface BoardProps {
   /** Position of the selected square, if one is. */
   selectedSquare: number | undefined;
 
-  /** The digit to highlight wherever it appears. */
-  selectedDigit: number | undefined;
+  /** The digit to highlight wherever it appears, if any. */
+  matchedDigit: number | undefined;
 
   /** Position of the one square that Tab stops at. */
   tabStop: number;
@@ -35,13 +35,13 @@ const columnOf = (index: number) => index % 9;
 
 /**
  * The Sudoku board. Fills in the selected square, and every copy of the
- * selected digit, penciled ones included.
+ * matched digit, penciled ones included.
  */
 export const Board: Component<BoardProps> = (props) => {
   const highlight = (square: SquareView, index: number) => {
     if (index === props.selectedSquare) return 'selected';
 
-    const digit = props.selectedDigit;
+    const digit = props.matchedDigit;
     if (digit === undefined) return 'none';
 
     return square.digit === digit || square.notes.includes(digit)

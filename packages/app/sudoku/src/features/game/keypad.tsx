@@ -10,7 +10,8 @@ const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 interface KeypadProps {
   /**
    * The board's squares, to count how many of each digit are left.
-   * `undefined` until there's a puzzle, which hides the counts.
+   * `undefined` hides the counts, for when there's no puzzle yet or the
+   * player turned them off.
    */
   squares: readonly SquareView[] | undefined;
 
@@ -28,7 +29,7 @@ interface KeypadProps {
 const countRemaining = (squares: readonly SquareView[], digit: number) =>
   9 - squares.filter((square) => square.digit === digit).length;
 
-/** The digits, with how many of each are left, and a key to erase. */
+/** The digits, with how many of each may be left, and a key to erase. */
 export const Keypad: Component<KeypadProps> = (props) => (
   <Flex as="section" aria-label="Keypad" class={[css.keypad, controls]}>
     <For each={DIGITS}>

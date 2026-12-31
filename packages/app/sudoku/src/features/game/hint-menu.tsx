@@ -1,8 +1,12 @@
 import { type Component } from 'solid-js';
-import { useAction, useValue } from '@lib/effects/solid';
+import { useAction, useClientValue, useValue } from '@lib/effects/solid';
 import { defineCell, defineCommand } from '@lib/state';
+import { getDefaultValue } from '@lib/runtime-config';
 import { DropdownMenu, DropdownMenuItem } from '@lib/ui';
 import IconHint from 'virtual:icons/mdi/lightbulb';
+import { noteCleanup } from '../../config';
+import { $noteCleanup } from '../preferences/assists';
+import type { HintKind } from './game';
 import { $takeHint } from './take-hint';
 import { Tool } from './tool';
 
@@ -23,6 +27,9 @@ export const HintMenu: Component = () => {
   const open = useValue($menuOpen);
   const [setOpen] = useAction($menuToggled);
   const [takeHint] = useAction($takeHint);
+  const cleanup = useClientValue($noteCleanup, getDefaultValue(noteCleanup));
+
+  const take = (kind: HintKind) => takeHint(kind, cleanup().enabled);
 
   return (
     <DropdownMenu
@@ -36,25 +43,25 @@ export const HintMenu: Component = () => {
         <>
           <DropdownMenuItem
             testId="hint-single"
-            onSelect={() => takeHint('single')}
+            onSelect={() => take('single')}
           >
             Hint
           </DropdownMenuItem>
           <DropdownMenuItem
             testId="hint-validate"
-            onSelect={() => takeHint('validate')}
+            onSelect={() => take('validate')}
           >
             Validate
           </DropdownMenuItem>
           <DropdownMenuItem
             testId="hint-mismatches"
-            onSelect={() => takeHint('mismatches')}
+            onSelect={() => take('mismatches')}
           >
             Mismatches
           </DropdownMenuItem>
           <DropdownMenuItem
             testId="hint-auto-notes"
-            onSelect={() => takeHint('auto-notes')}
+            onSelect={() => take('auto-notes')}
           >
             Auto-notes
           </DropdownMenuItem>

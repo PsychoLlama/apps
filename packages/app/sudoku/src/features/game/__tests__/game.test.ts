@@ -133,6 +133,20 @@ describe('moves', () => {
     expect(play.game.squares[FIRST].digit).toBe(undefined);
   });
 
+  it('leaves the notes alone with cleanup off', async () => {
+    await using play = startGame();
+    const row = Math.floor(FIRST / 9);
+    const near = OPEN.find(
+      (index) => index !== FIRST && Math.floor(index / 9) === row,
+    )!;
+    play.note(near, 7);
+
+    play.enter(FIRST, 7, false);
+
+    expect(play.game.squares[FIRST].digit).toBe(7);
+    expect(play.game.squares[near].notes).toEqual([7]);
+  });
+
   it('rubs out a note entered twice', async () => {
     await using play = startGame();
 
