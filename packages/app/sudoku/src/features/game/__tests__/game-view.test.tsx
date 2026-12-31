@@ -369,8 +369,6 @@ describe('GameView', () => {
     flush();
 
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('Solved in 1:05');
-    expect(dialog).toHaveTextContent('2nd out of 2 beginner games');
     expect(
       within(dialog).getByRole('row', { current: true }),
     ).toHaveTextContent('1:05');
@@ -379,7 +377,7 @@ describe('GameView', () => {
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     await view.press('show-best-times');
-    expect(screen.getByRole('dialog')).toHaveTextContent('Solved in 1:05');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Best times');
   });
 
   it('leaves nothing selected once solved', async () => {

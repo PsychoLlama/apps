@@ -1,4 +1,3 @@
-import type { Difficulty } from '../engine';
 import type { SavedGame } from '../saves/games-db';
 
 /** A solved game, for a list of times. */
@@ -18,20 +17,14 @@ export interface Ranking {
   /** The game itself. */
   game: RankedGame;
 
-  /** How hard its puzzle was. Only games as hard are compared. */
-  difficulty: Difficulty;
-
   /**
-   * Whether it took any hints. Games that did are only compared to each
+   * How many hints it took. Games that took any are only compared to each
    * other.
    */
-  hinted: boolean;
+  hints: number;
 
   /** Its place by time, from 1. */
   place: number;
-
-  /** How many games were compared, this one included. */
-  total: number;
 
   /** The fastest games, fastest first. */
   top: RankedGame[];
@@ -72,10 +65,8 @@ export const rankGame = (
 
   return {
     game: ranked[index],
-    difficulty,
-    hinted,
+    hints: game.hints.length,
     place: index + 1,
-    total: ranked.length,
     top: ranked.slice(0, TOP_COUNT),
   };
 };
