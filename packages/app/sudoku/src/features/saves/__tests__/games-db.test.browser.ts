@@ -4,6 +4,7 @@ import {
   countStock,
   deleteUnfinished,
   findUnfinished,
+  listSolved,
   openGame,
   readUnfinishedDifficulties,
   saveProgress,
@@ -190,6 +191,20 @@ describe('saveProgress', () => {
     await saveProgress(id, freshProgress(PUZZLE), false);
 
     expect(await findUnfinished('beginner')).toBe(undefined);
+  });
+});
+
+describe('listSolved', () => {
+  it('lists the solved games at a difficulty', async () => {
+    const first = await start(PUZZLE);
+    await saveProgress(first.id, freshProgress(PUZZLE), true);
+    const easy = await start(EASY);
+    await saveProgress(easy.id, freshProgress(EASY), true);
+    await start(OTHER);
+
+    expect(await listSolved('beginner')).toMatchObject([
+      { id: first.id, status: 'solved', puzzle: PUZZLE },
+    ]);
   });
 });
 

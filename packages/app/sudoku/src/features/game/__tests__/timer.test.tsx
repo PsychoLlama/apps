@@ -4,7 +4,8 @@ import { createTestController } from '@lib/effects/testing';
 import { generatePuzzle } from '../../engine';
 import { $clock } from '../clock';
 import { $digitEntered, $gameOpened } from '../game';
-import { formatTime, Timer } from '../timer';
+import { formatTime } from '../format-time';
+import { Timer } from '../timer';
 import { freshGame } from './fixtures';
 
 const PUZZLE = generatePuzzle({ difficulty: 'beginner', seed: 'timer' });
