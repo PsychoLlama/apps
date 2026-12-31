@@ -1,29 +1,14 @@
-import {
-  Button,
-  Callout,
-  Container,
-  Flex,
-  Heading,
-  NoScript,
-  Text,
-} from '@lib/ui';
+import { Callout, Container, Flex, NoScript, Text } from '@lib/ui';
 import { Frame, FrameBody, SiteHeader } from '@kit/shell';
 import {
   AppearanceSettings,
-  LogFilterSettings,
-  LogStorageSettings,
   MotionSettings,
+  SettingsHeading,
   ThemeSettings,
 } from '@kit/settings';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
-import IconChevron from 'virtual:icons/mdi/chevron-right';
-import * as css from './page.css';
 
-/**
- * The settings page. Each group reads and writes its own preference.
- * Debugging and preview controls sit in an "Advanced" disclosure that's
- * collapsed by default.
- */
+/** The settings page. Each group reads and writes its own preference. */
 export const SettingsPage = () => (
   <Frame>
     <SiteHeader title="Settings" />
@@ -32,9 +17,7 @@ export const SettingsPage = () => (
       <Container as="div" size={2}>
         <Flex as="div" direction="column" gap={5}>
           <Flex as="header" direction="column" gap={2}>
-            <Heading as="h1" size={6} weight="medium" selectable={false}>
-              Settings
-            </Heading>
+            <SettingsHeading />
             <Text as="p" size={2} color="lowContrast" selectable={false}>
               Tune how the apps look and behave.
             </Text>
@@ -52,33 +35,6 @@ export const SettingsPage = () => (
           <ThemeSettings />
           <AppearanceSettings />
           <MotionSettings />
-
-          <Flex as="details" direction="column" gap={5}>
-            <Button
-              as="summary"
-              variant="ghost"
-              color="neutral"
-              class={css.summary}
-              testId="advanced-disclosure"
-            >
-              <Heading as="h2" size={4} weight="medium" selectable={false}>
-                Advanced
-              </Heading>
-              <IconChevron
-                width="20"
-                height="20"
-                aria-hidden="true"
-                class={css.chevron}
-              />
-            </Button>
-
-            {/* `details` lays out its content as one slotted box, so its
-                own gap never reaches the groups. This column spaces them. */}
-            <Flex as="div" direction="column" gap={5}>
-              <LogFilterSettings />
-              <LogStorageSettings />
-            </Flex>
-          </Flex>
         </Flex>
       </Container>
     </FrameBody>

@@ -37,7 +37,7 @@ const mount = (
 // The test id is on the field's frame, around the input.
 const field = () => {
   const input = screen
-    .getByTestId('advanced-log-filter')
+    .getByTestId('devtools-log-filter')
     .querySelector('input');
   assert(input, 'The log filter has no input.');
 
@@ -90,7 +90,7 @@ describe('LogFilterSettings', () => {
     const user = userEvent.setup();
     await using effects = createTestController();
     const { unmount } = mount(effects, 'app:*');
-    const button = await screen.findByTestId('advanced-log-filter-reset');
+    const button = await screen.findByTestId('devtools-log-filter-reset');
     expect(button).toBeEnabled();
 
     await user.click(button);
@@ -104,7 +104,7 @@ describe('LogFilterSettings', () => {
     const { unmount } = mount(effects, defaultLogFilter);
 
     expect(
-      await screen.findByTestId('advanced-log-filter-reset'),
+      await screen.findByTestId('devtools-log-filter-reset'),
     ).toBeDisabled();
     unmount();
   });

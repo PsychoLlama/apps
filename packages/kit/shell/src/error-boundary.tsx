@@ -1,6 +1,7 @@
 import { Show, untrack, onSettled } from 'solid-js';
 import { isServer } from '@solidjs/web';
 import { useLocation } from '@solidjs/router';
+import { DevtoolsTrigger } from '@kit/devtools';
 import { createLogger, toError } from '@lib/observability';
 import {
   Button,
@@ -90,15 +91,18 @@ export default function ErrorBoundaryFallback(
         <Container as="div" size={2}>
           <Flex as="div" direction="column" align="center" gap={6}>
             <Flex as="div" direction="column" gap={2} align="center">
-              <Heading
-                as="h1"
-                size={7}
-                weight="medium"
-                align="center"
-                selectable={false}
-              >
-                Something went wrong
-              </Heading>
+              {/* A crash is when the logs matter most. */}
+              <DevtoolsTrigger>
+                <Heading
+                  as="h1"
+                  size={7}
+                  weight="medium"
+                  align="center"
+                  selectable={false}
+                >
+                  Something went wrong
+                </Heading>
+              </DevtoolsTrigger>
               <Text
                 as="p"
                 size={3}

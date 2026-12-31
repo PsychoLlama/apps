@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@crate/qr-code": "workspace:*",
+    "@kit/devtools": "workspace:*",
     "@kit/settings": "workspace:*",
     "@kit/shell": "workspace:*",
     "@lib/assert": "workspace:*",

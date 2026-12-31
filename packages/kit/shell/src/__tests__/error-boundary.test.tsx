@@ -2,6 +2,7 @@ import { createRouter, memoryHistory } from '@solidjs/router';
 import { render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
+import { EffectsRoot } from '@lib/effects/solid';
 import { AppProvider } from '../context';
 import ErrorBoundaryFallback from '../error-boundary';
 
@@ -19,15 +20,18 @@ const Host = (props: { children: JSX.Element }) => {
 };
 
 // SiteHeader routes its breadcrumb through `@solidjs/router` and reads
-// the app name from `AppProvider`, so the fallback mounts under both —
-// the same context the host app supplies.
+// the app name from `AppProvider`, so the fallback mounts under both,
+// and under the effects root its developer tools trigger needs: the same
+// context the host app supplies.
 const mount = (error: unknown, reset?: () => void) =>
   render(() => (
-    <AppProvider value={{ name: 'Apps' }}>
-      <Host>
-        <ErrorBoundaryFallback error={error} reset={reset} />
-      </Host>
-    </AppProvider>
+    <EffectsRoot>
+      <AppProvider value={{ name: 'Apps' }}>
+        <Host>
+          <ErrorBoundaryFallback error={error} reset={reset} />
+        </Host>
+      </AppProvider>
+    </EffectsRoot>
   ));
 
 describe('ErrorBoundaryFallback', () => {

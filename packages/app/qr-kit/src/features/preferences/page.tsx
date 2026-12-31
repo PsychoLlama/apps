@@ -1,21 +1,19 @@
 import { type Component } from 'solid-js';
 import {
   AppearanceSettings,
-  LogFilterSettings,
-  LogStorageSettings,
   MotionSettings,
+  SettingsHeading,
   ThemeSettings,
 } from '@kit/settings';
 import { Frame, FrameBody } from '@kit/shell';
-import { Callout, Container, Flex, Heading, NoScript, Text } from '@lib/ui';
+import { Callout, Container, Flex, NoScript, Text } from '@lib/ui';
 import IconAlert from 'virtual:icons/mdi/alert-outline';
 import { ReaderHeader } from '../../layout/reader-header';
 import { ScannerSettings } from './scanner-settings';
 
 /**
  * The settings page. The reader's own settings come first, then the
- * look-and-feel controls it shares with the rest of the suite, then
- * diagnostics.
+ * look-and-feel controls it shares with the rest of the suite.
  */
 export const PreferencesPage: Component = () => (
   <Frame>
@@ -24,9 +22,7 @@ export const PreferencesPage: Component = () => (
     <FrameBody>
       <Container as="div" size={2}>
         <Flex as="div" direction="column" gap={6}>
-          <Heading as="h1" size={6} weight="medium" selectable={false}>
-            Settings
-          </Heading>
+          <SettingsHeading />
 
           <NoScript>
             <Callout color="warning" icon={<IconAlert />}>
@@ -40,15 +36,6 @@ export const PreferencesPage: Component = () => (
           <AppearanceSettings />
           <MotionSettings />
           <ThemeSettings />
-
-          <Flex as="section" direction="column" gap={5}>
-            <Heading as="h2" size={5} weight="medium" selectable={false}>
-              Diagnostics
-            </Heading>
-
-            <LogFilterSettings />
-            <LogStorageSettings />
-          </Flex>
         </Flex>
       </Container>
     </FrameBody>

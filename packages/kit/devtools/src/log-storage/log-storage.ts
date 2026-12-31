@@ -7,31 +7,21 @@ import { defineCell, defineCommand } from '@lib/state';
 const logger = createLogger(import.meta.INSTRUMENTATION_SCOPE);
 
 /**
- * Whether the notice confirming a delete is showing, live while anything
- * holds it.
+ * Whether the logs were deleted from here, live while anything holds it.
  */
-export const $deletedNoticeOpen = defineCell(() => false);
+export const $deleted = defineCell(() => false);
 
-/** Every persisted log was deleted. Shows the notice. */
+/** Every persisted log was deleted. */
 export const $logsDeleted = defineCommand(
-  [$deletedNoticeOpen],
-  ([, setOpen]) =>
+  [$deleted],
+  ([, setDeleted]) =>
     () =>
-      setOpen(true),
-);
-
-/** Dismiss the notice confirming a delete. */
-export const $closeDeletedNotice = defineCommand(
-  [$deletedNoticeOpen],
-  ([, setOpen]) =>
-    () =>
-      setOpen(false),
+      setDeleted(true),
 );
 
 /**
- * Delete every log persisted on this origin, then show the notice. Logs
- * still buffered in a backend land afterward, so the archive is rarely
- * empty for long.
+ * Delete every log persisted on this origin. Logs still buffered in a
+ * backend land afterward, so the archive is rarely empty for long.
  */
 export const $deleteLogs = seq([
   $logsDeleted,
