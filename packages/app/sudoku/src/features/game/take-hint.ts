@@ -26,8 +26,8 @@ export interface CheckResult {
   /** How many of the player's squares were flagged. */
   count: number;
 
-  /** How many moves had been made. It's out of date after another. */
-  moves: number;
+  /** The game's count of changes. It's out of date after another. */
+  changes: number;
 }
 
 /** What the last hint did, for the rest of the page to show. */
@@ -57,7 +57,7 @@ const flag = (
     if (wanted !== (square.flagged ?? false)) square.flagged = wanted;
   }
 
-  return { result: { kind, count: flagged.size, moves: state.moves.length } };
+  return { result: { kind, count: flagged.size, changes: state.changes } };
 };
 
 const fillNext = (

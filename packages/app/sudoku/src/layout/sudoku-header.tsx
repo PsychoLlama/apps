@@ -1,4 +1,4 @@
-import { type Component } from 'solid-js';
+import { type ParentComponent } from 'solid-js';
 import { AppearanceToggle } from '@kit/settings';
 import { SiteHeader, type SiteHeaderCrumb } from '@kit/shell';
 import { LinkButton } from '@lib/ui';
@@ -11,13 +11,14 @@ interface SudokuHeaderProps {
 
 /**
  * The app's header: the breadcrumb, the appearance toggle, and the way
- * into settings.
+ * into settings. Children go before those.
  */
-export const SudokuHeader: Component<SudokuHeaderProps> = (props) => (
+export const SudokuHeader: ParentComponent<SudokuHeaderProps> = (props) => (
   <SiteHeader
     trail={props.trail}
     actions={
       <>
+        {props.children}
         <AppearanceToggle />
         <LinkButton
           testId="settings"

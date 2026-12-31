@@ -11,14 +11,14 @@ const describe = ({ kind, count }: CheckResult): string => {
   return `${count || 'No'} ${noun}${kind === 'validate' ? 's' : 'es'}`;
 };
 
-/** What the last check found, until the next move. */
+/** What the last check found, until the board changes. */
 export const CheckStatus: Component = () => {
   const game = useValue($game);
   const result = useValue($checkResult);
 
   const message = () => {
     const current = result();
-    return current?.moves === game().moves.length ? describe(current) : '';
+    return current?.changes === game().changes ? describe(current) : '';
   };
 
   return (

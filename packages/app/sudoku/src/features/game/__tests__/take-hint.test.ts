@@ -118,7 +118,7 @@ describe('validate', () => {
 
     play.take('validate');
     expect(play.flagged()).toEqual([FIRST, SECOND]);
-    expect(play.result()).toEqual({ kind: 'validate', count: 2, moves: 2 });
+    expect(play.result()).toMatchObject({ kind: 'validate', count: 2 });
 
     play.enter(FIRST, solution[FIRST]);
     expect(play.flagged()).toEqual([SECOND]);

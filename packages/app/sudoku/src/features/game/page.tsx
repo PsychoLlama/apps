@@ -7,6 +7,7 @@ import { DIFFICULTIES } from '../engine';
 import { Autosave } from './autosave';
 import { GameView } from './game-view';
 import { $openGame } from './open-game';
+import { Timer } from './timer';
 
 /**
  * A game at `/play/:difficulty`. Picks up the unfinished one, or
@@ -32,7 +33,9 @@ export const GamePage: Component = () => {
 
   return (
     <Frame>
-      <SudokuHeader trail={[{ label: 'Game' }]} />
+      <SudokuHeader trail={[{ label: 'Game' }]}>
+        <Timer difficulty={difficulty()} />
+      </SudokuHeader>
 
       <FrameBody>
         <Autosave />
