@@ -21,6 +21,7 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
+    "@kit/devtools": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/observability": "workspace:*",
     "@lib/runtime-config": "workspace:*",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@dev/vite-plugin-pwa": "workspace:*",
     "@dev/vitest-config": "workspace:*",
+    "@lib/effects": "workspace:*",
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/testing-library": "catalog:",

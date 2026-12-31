@@ -5,6 +5,7 @@ import { fileRoutes } from '@solidjs/router/fs';
 import { pageRoutes } from 'virtual:file-routes';
 import { Loading, onSettled } from 'solid-js';
 import { EffectsRoot, ErrorBoundary } from '@lib/effects/solid';
+import { Devtools } from '@kit/devtools';
 import { ErrorBoundaryFallback } from '@kit/shell';
 import { Branding } from '@kit/shell/branding';
 import { ThemeMeta } from '@lib/theme/meta';
@@ -55,6 +56,8 @@ export default function App() {
             >
               <Loading>{page.children}</Loading>
             </ErrorBoundary>
+
+            <Devtools />
           </AppProvider>
         </EffectsRoot>
       )}

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Developer tools (log filter, log storage).",
+  "description": "Developer tools window, and the trigger that opens it.",
   "license": "MIT",
   "sideEffects": [
     "**/*.css.ts"
@@ -21,7 +21,8 @@
     "@lib/observability": "workspace:*",
     "@lib/runtime-config": "workspace:*",
     "@lib/state": "workspace:*",
-    "@lib/ui": "workspace:*"
+    "@lib/ui": "workspace:*",
+    "@vanilla-extract/css": "catalog:"
   },
   "peerDependencies": {
     "@solidjs/web": "catalog:",

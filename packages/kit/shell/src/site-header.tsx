@@ -1,6 +1,7 @@
 import { children, For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Title } from '@solidjs/meta';
+import { DevtoolsTrigger } from '@kit/devtools';
 import { Flex, Link, Text } from '@lib/ui';
 import IconChevronRight from 'virtual:icons/mdi/chevron-right';
 import { useAppConfig } from './context';
@@ -24,7 +25,8 @@ export interface SiteHeaderCrumb {
  * breadcrumb rooted at the app's home: pages read `<app> › <page>`
  * with the root linking home, while the home page itself (no `title`
  * or `trail`) shows the root as a static wordmark — never a link to
- * the page you're already on.
+ * the page you're already on. Tapping the wordmark five times opens the
+ * developer tools.
  *
  * The whole bar is uniformly low-contrast at rest — it's chrome, not
  * content. Each signal gets its own channel: weight marks location
@@ -85,16 +87,18 @@ export default function SiteHeader(props: {
         <Show
           when={crumbs().length > 0}
           fallback={
-            <Text
-              as="span"
-              size={2}
-              weight="medium"
-              color="lowContrast"
-              aria-current="page"
-              selectable={false}
-            >
-              {app.name}
-            </Text>
+            <DevtoolsTrigger>
+              <Text
+                as="span"
+                size={2}
+                weight="medium"
+                color="lowContrast"
+                aria-current="page"
+                selectable={false}
+              >
+                {app.name}
+              </Text>
+            </DevtoolsTrigger>
           }
         >
           <Link testId="home" href="/" size={2} color="neutral">

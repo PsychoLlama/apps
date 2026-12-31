@@ -16,6 +16,7 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "dependencies": {
+    "@kit/devtools": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
     "@lib/theme": "workspace:*",

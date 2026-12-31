@@ -9,3 +9,4 @@ export { ThemeSettings } from './theme/theme-settings';
 export { AppearanceSettings } from './appearance/appearance-settings';
 export { MotionSettings } from './motion/motion-settings';
 export { SettingsSection, type SettingsSectionProps } from './settings-section';
+export { SettingsHeading } from './settings-heading';

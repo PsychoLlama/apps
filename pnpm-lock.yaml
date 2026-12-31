@@ -423,6 +423,9 @@ importers:
       '@crate/qr-code':
         specifier: workspace:*
         version: link:../../../crates/qr-code
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
       '@kit/settings':
         specifier: workspace:*
         version: link:../../kit/settings
@@ -563,6 +566,9 @@ importers:
 
   packages/app/icon-editor:
     dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
       '@kit/shell':
         specifier: workspace:*
         version: link:../../kit/shell
@@ -1122,6 +1128,9 @@ importers:
       '@solidjs/web':
         specifier: 'catalog:'
         version: 2.0.6(solid-js@2.0.6)
+      '@vanilla-extract/css':
+        specifier: 'catalog:'
+        version: 1.21.3
       solid-js:
         specifier: 'catalog:'
         version: 2.0.6
@@ -1217,6 +1226,9 @@ importers:
 
   packages/kit/settings:
     dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../devtools
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -1251,6 +1263,9 @@ importers:
 
   packages/kit/shell:
     dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../devtools
       '@lib/design':
         specifier: workspace:*
         version: link:../../lib/design
@@ -1273,6 +1288,9 @@ importers:
       '@dev/vitest-config':
         specifier: workspace:*
         version: link:../../dev/vitest-config
+      '@lib/effects':
+        specifier: workspace:*
+        version: link:../../lib/effects
       '@solidjs/meta':
         specifier: 'catalog:'
         version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
