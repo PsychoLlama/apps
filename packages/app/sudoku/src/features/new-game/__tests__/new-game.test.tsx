@@ -12,7 +12,7 @@ import {
   type SavedGame,
 } from '../../saves/games-db';
 import { Actions } from '../actions';
-import { $pickDifficulty } from '../difficulty';
+import { $difficulty, $pickDifficulty } from '../difficulty';
 import * as css from '../actions.css';
 
 vi.mock('../../saves/games-db');
@@ -42,9 +42,10 @@ const PlayedDifficulty = () => {
   );
 };
 
-const mount = (difficulty: Difficulty) => {
-  localStorage.setItem('sudoku-difficulty', difficulty);
+const mount = async () => {
   const effects = createTestController();
+  const picked = await effects.use($difficulty);
+  const pickDifficulty = effects.use($pickDifficulty);
   const Effects = effects.createRenderContext();
   const Router = createRouter({
     routes: [
@@ -62,7 +63,10 @@ const mount = (difficulty: Difficulty) => {
   ));
 
   return {
-    effects,
+    pick: async (difficulty: Difficulty) => {
+      await pickDifficulty(difficulty);
+      await vi.waitFor(() => expect(picked()).toBe(difficulty));
+    },
     [Symbol.asyncDispose]: async () => {
       unmount();
       await effects[Symbol.asyncDispose]();
@@ -74,7 +78,6 @@ const press = (testId: string) => userEvent.click(screen.getByTestId(testId));
 
 beforeEach(() => {
   vi.resetAllMocks();
-  localStorage.clear();
 
   // jsdom's `<dialog>` cannot open as a modal.
   HTMLDialogElement.prototype.showModal = vi.fn();
@@ -84,8 +87,8 @@ beforeEach(() => {
 
 describe('new game', () => {
   it('goes straight to a game when there is none to lose', async () => {
-    await using view = mount('hard');
-    view.effects.use($pickDifficulty);
+    await using view = await mount();
+    await view.pick('hard');
 
     await press('new-game');
 
@@ -94,8 +97,8 @@ describe('new game', () => {
 
   it('replaces a game without moves unasked', async () => {
     vi.mocked(findUnfinished).mockResolvedValue(savedGame(false));
-    await using view = mount('hard');
-    view.effects.use($pickDifficulty);
+    await using view = await mount();
+    await view.pick('hard');
 
     await press('new-game');
 
@@ -105,8 +108,8 @@ describe('new game', () => {
 
   it('asks before replacing a game with moves', async () => {
     vi.mocked(findUnfinished).mockResolvedValue(savedGame(true));
-    await using view = mount('hard');
-    view.effects.use($pickDifficulty);
+    await using view = await mount();
+    await view.pick('hard');
 
     await press('new-game');
     const confirm = await screen.findByTestId('replace-game-action');
@@ -121,16 +124,17 @@ describe('new game', () => {
 describe('resume', () => {
   it('shows for difficulties with an unfinished game', async () => {
     vi.mocked(readUnfinishedDifficulties).mockResolvedValue(new Set(['hard']));
-    await using view = mount('hard');
-    const pick = view.effects.use($pickDifficulty);
+    await using view = await mount();
 
     const resume = screen.getByTestId('resume');
     expect(resume).not.toHaveClass(css.resumable);
+
+    await view.pick('hard');
     await vi.waitFor(() => expect(resume).toHaveClass(css.resumable));
     expect(resume).toHaveAttribute('href', '/play/hard');
 
-    pick('easy');
+    await view.pick('easy');
     await vi.waitFor(() => expect(resume).not.toHaveClass(css.resumable));
-    expect(localStorage.getItem('sudoku-difficulty')).toBe('easy');
+    expect(resume).toHaveAttribute('href', '/play/easy');
   });
 });
