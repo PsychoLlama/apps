@@ -1,12 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>PsychoLlama/renovate-config"],
+  "extends": [
+    "github>PsychoLlama/renovate-config",
+    "helpers:pinGitHubActionDigests"
+  ],
   "platformAutomerge": true,
   "packageRules": [
     {
       "description": "The upstream preset only automerges devDependencies. This repo trusts CI for everything.",
       "matchPackageNames": ["*"],
       "automerge": true
+    },
+    {
+      "description": "A digest update means an action's tag moved. Force-pushed tags can bypass minimumReleaseAge, so review these by hand.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": false
     },
     {
       "description": "@holz/* packages use a fixed-mode versioning scheme. Update them together.",
