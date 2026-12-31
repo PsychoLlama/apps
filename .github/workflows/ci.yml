@@ -125,6 +125,10 @@ jobs:
 
       # Records one GitHub Deployment per app so the PR sidebar shows a
       # `preview-<worker>` tile linking to its workers.dev URL.
+      #
+      # The payload identifies the uploaded version and the exact source it
+      # was tested with. `HEAD` is the PR merged into its base, so once the
+      # PR lands on an unmoved base, `main` has the same tree hash.
       - name: Record preview deployments
         if: steps.preview.outcome == 'success'
         env:
@@ -133,10 +137,12 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           shopt -s nullglob
+          tree=$(git rev-parse 'HEAD^{tree}')
           for report in packages/*/*/.wrangler/deploy/preview.ndjson; do
+            package=$(jq -r .name "${report%/.wrangler/*}/package.json")
             jq -r 'select(.type == "version-upload" and .preview_alias_url != null)
-              | [.worker_name, .preview_alias_url] | @tsv' "$report" |
-            while IFS=$'\t' read -r worker url; do
+              | [.worker_name, .preview_alias_url, .version_id] | @tsv' "$report" |
+            while IFS=$'\t' read -r worker url version_id; do
               # `required_contexts[]` (no value) sends an empty JSON
               # array — without it GitHub enforces commit status checks
               # against the PR's still-running CI run and 409s.
@@ -147,6 +153,9 @@ jobs:
                 -f 'required_contexts[]' \
                 -F transient_environment=true \
                 -F production_environment=false \
+                -f "payload[package]=$package" \
+                -f "payload[tree]=$tree" \
+                -f "payload[version_id]=$version_id" \
                 --jq .id)
               gh api "repos/$REPO/deployments/$deployment_id/statuses" \
                 -f state=success \
