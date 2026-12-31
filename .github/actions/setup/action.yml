@@ -9,8 +9,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: DeterminateSystems/nix-installer-action@v23
-    - uses: DeterminateSystems/magic-nix-cache-action@v15
+    - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+    - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
       with:
         use-flakehub: false
     # No-op that absorbs the first `nix develop` evaluation so its
@@ -19,7 +19,7 @@ runs:
       run: 'true'
       shell: nix develop .#${{ inputs.dev-shell }} --command bash -eo pipefail {0}
     - name: Restore pnpm store
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.local/share/pnpm/store
         key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
