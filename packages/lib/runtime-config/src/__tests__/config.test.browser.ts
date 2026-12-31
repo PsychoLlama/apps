@@ -18,7 +18,6 @@ afterEach(async () => {
 const flag = (id: string) =>
   defineConfig(id, {
     development: { enabled: true },
-    staging: { enabled: true },
     production: { enabled: false },
   });
 
@@ -30,7 +29,6 @@ describe('updateConfig', () => {
 
     expect(await readAllEnvironments(option)).toEqual({
       development: { enabled: true },
-      staging: { enabled: true },
       production: { enabled: true },
     });
   });
@@ -64,7 +62,6 @@ describe('updateConfig', () => {
 
     expect(await readAllEnvironments(option)).toEqual({
       development: { enabled: true },
-      staging: { enabled: true },
       production: { enabled: false },
     });
   });
@@ -80,7 +77,6 @@ describe('updateConfig', () => {
 
     expect(await readAllEnvironments(option)).toEqual({
       development: { enabled: true },
-      staging: { enabled: true },
       production: { enabled: false },
     });
 
@@ -98,7 +94,6 @@ describe('updateConfig', () => {
 
     expect(await readAllEnvironments(option)).toEqual({
       development: { enabled: false },
-      staging: { enabled: true },
       production: { enabled: true },
     });
   });
@@ -116,7 +111,6 @@ describe('reset', () => {
 
     expect(await readAllEnvironments(option)).toEqual({
       development: { enabled: false },
-      staging: { enabled: true },
       production: { enabled: false },
     });
   });
@@ -132,7 +126,6 @@ describe('reset', () => {
 
     expect(await readAllEnvironments(option)).toEqual({
       development: { enabled: true },
-      staging: { enabled: true },
       production: { enabled: false },
     });
   });

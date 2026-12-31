@@ -80,7 +80,6 @@ const configEntries = async (): Promise<string[]> => {
 describe('pruneOverrides', () => {
   const scratchpad = defineConfig('@app/scratchpad', {
     development: { enabled: true },
-    staging: { enabled: true },
     production: { enabled: false },
   });
 

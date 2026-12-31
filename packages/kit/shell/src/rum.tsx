@@ -24,8 +24,9 @@ export interface RealUserMeasurementsProps {
  * automatic injection for any host that renders this: a page can only
  * run one beacon.
  *
- * Production builds only. Staging previews and dev would report into the
- * same site, or be rejected outside the domain.
+ * Production builds only, so dev stays quiet. PR previews ship the same build
+ * and report too. Cloudflare accepts their requests, so filter by hostname if
+ * preview traffic shows up in the dashboard.
  *
  * @see https://developers.cloudflare.com/web-analytics/get-started/#sites-not-proxied-through-cloudflare
  */

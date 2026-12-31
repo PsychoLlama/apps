@@ -16,11 +16,10 @@ export type Filter = {
  * `@lib/holz-config-filter`), so production logging can be turned on live
  * while troubleshooting — no rebuild, and it reaches workers too.
  *
- * The deployed-but-pre-prod environments show everything; production stays
+ * Development shows everything. Deployed builds, PR previews included, stay
  * silent until explicitly opted in.
  */
 export const filter = defineConfig<Filter>('@lib/observability:filter', {
   development: { pattern: '*' },
-  staging: { pattern: '*' },
   production: { pattern: '' },
 });

@@ -42,8 +42,7 @@
     "build": {
       "dependsOn": ["^typecheck", "^build"],
       "outputs": [".output/**"],
-      "outputLogs": "errors-only",
-      "env": ["BUILD_MODE"]
+      "outputLogs": "errors-only"
     },
     "dev": {
       "cache": false,

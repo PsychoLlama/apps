@@ -7,7 +7,6 @@ import { defineConfig } from '@lib/runtime-config';
  */
 export const autoStart = defineConfig('@app/qr-kit:auto-start', {
   development: { enabled: true },
-  staging: { enabled: true },
   production: { enabled: true },
 });
 
@@ -21,7 +20,6 @@ export const openLinks = defineConfig<{ enabled: boolean | null }>(
   '@app/qr-kit:open-links',
   {
     development: { enabled: null },
-    staging: { enabled: null },
     production: { enabled: null },
   },
 );

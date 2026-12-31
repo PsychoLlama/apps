@@ -12,7 +12,6 @@ import {
 const flag = (id: string) =>
   defineConfig(id, {
     development: { enabled: true },
-    staging: { enabled: true },
     production: { enabled: false },
   });
 
@@ -20,7 +19,6 @@ describe('readAllEnvironments', () => {
   it('resolves to the full per-environment defaults when nothing is stored', async () => {
     expect(await readAllEnvironments(flag('read-defaults'))).toEqual({
       development: { enabled: true },
-      staging: { enabled: true },
       production: { enabled: false },
     });
   });
@@ -77,7 +75,6 @@ describe('OPFS denial', () => {
       try {
         expect(await readAllEnvironments(flag('opfs-denied'))).toEqual({
           development: { enabled: true },
-          staging: { enabled: true },
           production: { enabled: false },
         });
       } finally {

@@ -4,7 +4,6 @@ describe('defineConfig', () => {
   it('returns the id and per-environment defaults verbatim', () => {
     const option = defineConfig('my-feature', {
       development: { enabled: true },
-      staging: { enabled: true },
       production: { enabled: false },
     });
 
@@ -21,7 +20,6 @@ describe('defineConfig', () => {
       'retry-policy',
       {
         development: { attempts: 1, backoff: [100, 200] },
-        staging: { attempts: 3, backoff: [100, 200, 400] },
         production: { attempts: 5, backoff: [100, 200, 400, 800, 1600] },
       },
     );

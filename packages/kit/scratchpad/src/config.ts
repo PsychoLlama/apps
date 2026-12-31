@@ -11,7 +11,6 @@ export const tetherEnabled = defineConfig<{ enabled: boolean }>(
   '@kit/scratchpad:tether-enabled',
   {
     development: { enabled: true },
-    staging: { enabled: true },
     production: { enabled: true },
   },
 );
