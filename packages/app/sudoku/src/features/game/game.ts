@@ -155,17 +155,19 @@ export const move = (
 };
 
 /**
- * Put a digit in a square, over any notes there. Rubs it out of the notes
- * in the same row, column, and box, as part of the same move.
+ * Put a digit in a square, over any notes there. With `cleanup`, rubs it
+ * out of the notes in the same row, column, and box, as part of the same
+ * move.
  */
 export const placeDigit = (
   state: GameState,
   index: number,
   digit: number,
+  cleanup: boolean,
 ): void => {
-  const noted = PEERS[index].filter((peer) =>
-    state.squares[peer].notes.includes(digit),
-  );
+  const noted = cleanup
+    ? PEERS[index].filter((peer) => state.squares[peer].notes.includes(digit))
+    : [];
 
   move(state, [index, ...noted], (square, changed) => {
     if (changed === index) {
@@ -209,17 +211,18 @@ export const $gameOpened = defineCommand(
 
 /**
  * The player put a digit in a square, right or wrong. Takes the place of
- * any notes there, and comes out of the notes it rules out.
+ * any notes there. Comes out of the notes it rules out, unless `cleanup` is
+ * off.
  */
 export const $digitEntered = defineCommand(
   [$game],
   ([, write]) =>
-    (index: number, digit: number) => {
+    (index: number, digit: number, cleanup: boolean = true) => {
       write((state) => {
         const square = state.squares[index];
         if (square.given || square.digit === digit) return;
 
-        placeDigit(state, index, digit);
+        placeDigit(state, index, digit, cleanup);
       });
     },
 );

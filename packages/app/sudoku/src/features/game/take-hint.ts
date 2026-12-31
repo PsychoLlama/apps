@@ -64,12 +64,13 @@ const fillNext = (
   state: GameState,
   grid: readonly number[],
   solution: readonly number[],
+  cleanup: boolean,
 ): Outcome | undefined => {
   const hint = findHint(grid, solution);
   if (hint?.kind !== 'next') return undefined;
 
   const { square: index, digit } = hint.placement;
-  placeDigit(state, index, digit);
+  placeDigit(state, index, digit, cleanup);
   return { filled: index };
 };
 
@@ -99,6 +100,7 @@ const applyHint = (
   state: GameState,
   asked: HintKind,
   elapsed: number,
+  cleanup: boolean,
 ): Outcome | undefined => {
   const { puzzle } = state;
   if (!puzzle || isSolved(state)) return undefined;
@@ -110,7 +112,7 @@ const applyHint = (
   const kind = asked === 'single' && mistakes.length > 0 ? 'validate' : asked;
 
   const help: Record<HintKind, () => Outcome | undefined> = {
-    single: () => fillNext(state, grid, puzzle.solution),
+    single: () => fillNext(state, grid, puzzle.solution, cleanup),
     validate: () => flag(state, 'validate', mistakes),
     mismatches: () => flag(state, 'mismatches', findMismatches(grid)),
     'auto-notes': () => fillNotes(state, grid),
@@ -123,15 +125,16 @@ const applyHint = (
 
 /**
  * The player asked for a hint, this far into the game. A single hint turns
- * into a validation if there are mistakes.
+ * into a validation if there are mistakes. A digit it fills in comes out of
+ * the notes it rules out, unless `cleanup` is off.
  */
 export const $hintTaken = defineCommand(
   [$game, $selection, $checkResult],
   ([, write], [, select], [, report]) =>
-    (asked: HintKind, elapsed: number) => {
+    (asked: HintKind, elapsed: number, cleanup: boolean = true) => {
       let outcome: Outcome | undefined;
       write((state) => {
-        outcome = applyHint(state, asked, elapsed);
+        outcome = applyHint(state, asked, elapsed, cleanup);
       });
 
       if (outcome?.filled !== undefined) {
@@ -141,13 +144,13 @@ export const $hintTaken = defineCommand(
     },
 );
 
-/** Take a hint now. */
+/** Take a hint now, clearing the notes it rules out if `cleanup` is on. */
 export const $takeHint = seq([
   gather([$hintTaken, $clock]),
   task(
     ([hintTaken, clock]: readonly [ValueOf<typeof $hintTaken>, Clock]) =>
-      (kind: HintKind): void => {
-        hintTaken(kind, clock.read());
+      (kind: HintKind, cleanup: boolean): void => {
+        hintTaken(kind, clock.read(), cleanup);
       },
   ),
 ]);

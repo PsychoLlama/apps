@@ -60,8 +60,8 @@ const startGame = () => {
       undo();
       flush();
     },
-    take: (kind: HintKind) => {
-      take(kind, 1000);
+    take: (kind: HintKind, cleanup?: boolean) => {
+      take(kind, 1000, cleanup);
       flush();
     },
     flagged: () =>
@@ -85,6 +85,25 @@ describe('a single hint', () => {
 
     play.undo();
     expect(play.game.squares[index].digit).toBe(undefined);
+  });
+
+  it('only clears the notes it rules out with cleanup on', async () => {
+    /** How many notes a hint clears beyond the square it fills in. */
+    const countCleared = async (cleanup: boolean) => {
+      await using play = startGame();
+      play.take('auto-notes');
+      const before = play.game.squares.map(({ notes }) => notes.length);
+
+      play.take('single', cleanup);
+
+      return play.game.squares.filter(
+        ({ digit, notes }, index) =>
+          digit === undefined && notes.length < before[index],
+      ).length;
+    };
+
+    expect(await countCleared(true)).toBeGreaterThan(0);
+    expect(await countCleared(false)).toBe(0);
   });
 
   it('validates instead when there are mistakes', async () => {
