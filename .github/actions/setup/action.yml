@@ -20,7 +20,5 @@ runs:
       with:
         path: ~/.local/share/pnpm/store
         key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-
     - run: pnpm install --frozen-lockfile
       shell: nix develop .#${{ inputs.dev-shell }} --command bash -eo pipefail {0}
