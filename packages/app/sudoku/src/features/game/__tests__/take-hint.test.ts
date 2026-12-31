@@ -208,6 +208,28 @@ describe('auto-notes', () => {
     expect(play.game.squares[SECOND].notes).toEqual([]);
   });
 
+  // Replacing the list would redraw every note in the square.
+  it('edits the notes in place', async () => {
+    await using play = startGame();
+    play.take('auto-notes');
+    const index = OPEN.find(
+      (open) => play.game.squares[open].notes.length > 2,
+    )!;
+    const { notes } = play.game.squares[index];
+    const before = [...notes];
+
+    play.note(index, before[1]);
+    expect(notes).toEqual(before.toSpliced(1, 1));
+    play.take('auto-notes');
+    expect(notes).toEqual(before);
+    play.undo();
+    expect(notes).toEqual(before.toSpliced(1, 1));
+    play.note(index, before[1]);
+    expect(notes).toEqual(before);
+
+    expect(play.game.squares[index].notes).toBe(notes);
+  });
+
   it('stays up to date as squares are filled in', async () => {
     await using play = startGame();
     play.take('auto-notes');

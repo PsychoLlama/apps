@@ -13,6 +13,7 @@ import {
   MAX_NOTES,
   move,
   placeDigit,
+  writeNotes,
   type GameState,
   type HintKind,
 } from './game';
@@ -90,7 +91,7 @@ const fillNotes = (
   if (changed.length === 0) return undefined;
 
   move(state, changed, (square, index) => {
-    square.notes = notes[index];
+    writeNotes(square, notes[index]);
   });
   return {};
 };
