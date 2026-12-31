@@ -1,11 +1,7 @@
-import { lazy, Loading } from 'solid-js';
 import { ErrorBoundary, useAction, useValue } from '@lib/effects/solid';
 import { Button, Dialog, Flex, Text } from '@lib/ui';
 import { $devtoolsClosed, $devtoolsOpen } from './devtools';
-
-const DevtoolsPanel = lazy(() => import('./devtools-panel'), {
-  export: 'DevtoolsPanel',
-});
+import { DevtoolsPanel } from './devtools-panel';
 
 /**
  * The developer tools window. Mount it once per app, inside
@@ -29,13 +25,11 @@ export const Devtools = () => {
         <ErrorBoundary
           fallback={() => (
             <Text as="p" size={2} color="lowContrast" selectable={false}>
-              The tools failed to load. Reload the page to try again.
+              The tools hit an error. Reload the page to try again.
             </Text>
           )}
         >
-          <Loading>
-            <DevtoolsPanel />
-          </Loading>
+          <DevtoolsPanel />
         </ErrorBoundary>
 
         <Flex as="footer" justify="end">
