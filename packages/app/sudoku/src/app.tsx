@@ -1,6 +1,6 @@
 import '@lib/theme';
 
-import { createRouter } from '@solidjs/router';
+import { createRouter, eagerPreload } from '@solidjs/router';
 import { fileRoutes } from '@solidjs/router/fs';
 import { pageRoutes } from 'virtual:file-routes';
 import { Loading, onSettled } from 'solid-js';
@@ -23,8 +23,14 @@ import touchIcon from './branding/brandmark.svg?to-png=180';
 
 const config: AppConfig = { name };
 
-/** Every page under `src/routes`, each in a chunk of its own. */
-const Router = createRouter({ routes: fileRoutes(pageRoutes) });
+/**
+ * Every page under `src/routes`, each in a chunk of its own. Linked pages
+ * load once the browser is idle, so going to one doesn't wait on its code.
+ */
+const Router = createRouter({
+  routes: fileRoutes(pageRoutes),
+  preloadLinks: eagerPreload({ all: true }),
+});
 
 export default function App() {
   onSettled(() => {
