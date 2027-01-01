@@ -6,7 +6,31 @@
  */
 
 import type { Definition, Nodes, RootContent } from 'mdast';
-import { fromMarkdown } from 'mdast-util-from-markdown';
+import { fromMarkdown, type Options } from 'mdast-util-from-markdown';
+import { gfmAutolinkLiteralFromMarkdown } from 'mdast-util-gfm-autolink-literal';
+import { gfmStrikethroughFromMarkdown } from 'mdast-util-gfm-strikethrough';
+import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
+import { gfmTaskListItemFromMarkdown } from 'mdast-util-gfm-task-list-item';
+import { gfmAutolinkLiteral } from 'micromark-extension-gfm-autolink-literal';
+import { gfmStrikethrough } from 'micromark-extension-gfm-strikethrough';
+import { gfmTable } from 'micromark-extension-gfm-table';
+import { gfmTaskListItem } from 'micromark-extension-gfm-task-list-item';
+
+/** GitHub's additions to CommonMark, except footnotes. */
+const GITHUB_FLAVORED: Options = {
+  extensions: [
+    gfmAutolinkLiteral(),
+    gfmStrikethrough(),
+    gfmTable(),
+    gfmTaskListItem(),
+  ],
+  mdastExtensions: [
+    gfmAutolinkLiteralFromMarkdown(),
+    gfmStrikethroughFromMarkdown(),
+    gfmTableFromMarkdown(),
+    gfmTaskListItemFromMarkdown(),
+  ],
+};
 
 /** A top-level piece of a document: a paragraph, a heading, a list. */
 export interface Block {
@@ -75,7 +99,7 @@ export const parseBlocks = (
 ): Block[] => {
   // The parser skips a byte order mark without counting it in offsets.
   const source = text.replace(/^\uFEFF/, '');
-  const root = fromMarkdown(source);
+  const root = fromMarkdown(source, GITHUB_FLAVORED);
   const definitions = collectDefinitions(root);
 
   // A definition can change how any block reads, even far away.

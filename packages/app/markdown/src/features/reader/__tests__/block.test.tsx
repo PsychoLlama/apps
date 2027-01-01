@@ -3,6 +3,16 @@ import { render, screen, within } from '@solidjs/testing-library';
 import { parseBlocks } from '../../source/blocks';
 import { renderBlock } from '../block';
 
+// What jsdom is missing for a table's scroll area.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
 const show = (markdown: string) =>
   render(() => (
     <For each={parseBlocks(markdown)}>{(block) => renderBlock(block.node)}</For>
@@ -76,5 +86,34 @@ describe('renderBlock', () => {
 
     expect(container.querySelector('img')).toBeNull();
     expect(container).toHaveTextContent(`${html}inline ${html}`);
+  });
+
+  it('renders a table with as many columns as its header', () => {
+    show('| A | **B** |\n| - | - |\n| 1 |\n| 1 | `2` | 3 |');
+
+    expect(
+      screen.getAllByRole('columnheader').map((cell) => cell.textContent),
+    ).toEqual(['A', 'B']);
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(
+      ['1', '', '1', '2'],
+    );
+  });
+
+  it('shows which tasks are done', () => {
+    show('- [x] done\n- [ ] not done\n- neither');
+
+    const [done, open, plain] = screen.getAllByRole('listitem');
+    expect(within(done).getByRole('checkbox')).toBeChecked();
+    expect(within(open).getByRole('checkbox')).not.toBeChecked();
+    expect(within(plain).queryByRole('checkbox')).toBeNull();
+  });
+
+  it('strikes out deleted text and links bare URLs', () => {
+    const container = show('~~gone~~ https://a.dev/b');
+
+    expect(container.querySelector('del')).toHaveTextContent('gone');
+    expect(
+      screen.getByRole('link', { name: 'https://a.dev/b' }),
+    ).toHaveAttribute('href', 'https://a.dev/b');
   });
 });

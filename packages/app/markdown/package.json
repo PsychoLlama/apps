@@ -41,6 +41,14 @@
     "@types/mdast": "catalog:",
     "@vanilla-extract/css": "catalog:",
     "mdast-util-from-markdown": "catalog:",
+    "mdast-util-gfm-autolink-literal": "catalog:",
+    "mdast-util-gfm-strikethrough": "catalog:",
+    "mdast-util-gfm-table": "catalog:",
+    "mdast-util-gfm-task-list-item": "catalog:",
+    "micromark-extension-gfm-autolink-literal": "catalog:",
+    "micromark-extension-gfm-strikethrough": "catalog:",
+    "micromark-extension-gfm-table": "catalog:",
+    "micromark-extension-gfm-task-list-item": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

@@ -30,12 +30,22 @@ export const item = style({
   fontSize: typeScale[3].fontSize,
   lineHeight: typeScale[3].bodyLineHeight,
 
-  // Flex items have no marker. Doubled to win over the primitive's own.
+  // Flex items have no marker, and lists don't count them. Doubled to win
+  // over the primitive's own.
   selectors: {
     '&&': { display: 'list-item' },
   },
   '::marker': { color: neutral.solid[11] },
 });
+
+/** A list item whose checkbox sits where the marker would. */
+export const task = style([
+  item,
+  {
+    listStyleType: 'none',
+    marginInlineStart: `calc(-1 * ${space[5]})`,
+  },
+]);
 
 /** A code block. Long lines scroll within it. */
 export const code = style({

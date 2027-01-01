@@ -22,6 +22,12 @@ export const renderInline = (node: PhrasingContent): JSX.Element => {
           <For each={node.children}>{renderInline}</For>
         </Strong>
       );
+    case 'delete':
+      return (
+        <Text as="del" selectable class={css.deleted}>
+          <For each={node.children}>{renderInline}</For>
+        </Text>
+      );
     case 'inlineCode':
       return <Code color="neutral">{node.value}</Code>;
     case 'break':
@@ -76,8 +82,7 @@ export const renderInline = (node: PhrasingContent): JSX.Element => {
     case 'imageReference':
       return null;
 
-    // GitHub extensions the parser doesn't have enabled.
-    case 'delete':
+    // The parser doesn't have footnotes enabled.
     case 'footnoteReference':
       return null;
   }

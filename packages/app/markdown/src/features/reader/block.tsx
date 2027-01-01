@@ -1,8 +1,9 @@
 import { For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { RootContent } from 'mdast';
-import { Blockquote, Flex, Heading, Separator, Text } from '@lib/ui';
+import { Blockquote, Checkbox, Flex, Heading, Separator, Text } from '@lib/ui';
 import { renderInline } from './inline';
+import { renderTable } from './table';
 import * as css from './block.css';
 
 /** The visual size for each heading depth. */
@@ -44,13 +45,34 @@ export const renderBlock = (node: RootContent): JSX.Element => {
 
       const items = (
         <For each={node.children}>
-          {(item) => (
-            <Flex as="li" class={css.item}>
+          {(item) => {
+            const content = (
               <Flex as="div" direction="column" gap={gap}>
                 <For each={item.children}>{renderBlock}</For>
               </Flex>
-            </Flex>
-          )}
+            );
+
+            // A task's checkbox stands in for its marker.
+            return typeof item.checked === 'boolean' ? (
+              <Flex as="li" class={css.task}>
+                <Flex as="div" gap={2}>
+                  <Checkbox
+                    testId="task"
+                    my={1}
+                    aria-label="Task"
+                    checked={item.checked}
+                    onCheckedChange={() => {}}
+                    disabled
+                  />
+                  {content}
+                </Flex>
+              </Flex>
+            ) : (
+              <Flex as="li" class={css.item}>
+                {content}
+              </Flex>
+            );
+          }}
         </For>
       );
 
@@ -71,6 +93,8 @@ export const renderBlock = (node: RootContent): JSX.Element => {
       );
     }
 
+    case 'table':
+      return renderTable(node);
     case 'code':
       return (
         <Text as="pre" size={2} selectable class={css.code}>
@@ -92,14 +116,13 @@ export const renderBlock = (node: RootContent): JSX.Element => {
     case 'definition':
       return null;
 
-    // Rendered by the list they belong to.
+    // Rendered by the list or table they belong to.
     case 'listItem':
+    case 'tableRow':
+    case 'tableCell':
       return null;
 
     // Extensions the parser doesn't have enabled.
-    case 'table':
-    case 'tableRow':
-    case 'tableCell':
     case 'footnoteDefinition':
     case 'yaml':
       return null;
