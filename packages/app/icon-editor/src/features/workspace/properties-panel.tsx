@@ -7,6 +7,7 @@ import type { IconPackSummary } from '../catalog/icons';
 import { PackCard } from '../catalog/pack-card';
 import type { PaletteName } from '../editor/canvas/palette';
 import type { IconEditorShape, IconEditorState } from '../editor/editor';
+import { PreviewPicker } from '../editor/canvas/preview-picker';
 import { PaddingSlider } from '../editor/style/padding-slider';
 import { PalettePicker } from '../editor/style/palette-picker';
 import { ShapeSelector } from '../editor/style/shape-selector';
@@ -119,6 +120,9 @@ export const PropertiesPanel: Component<PropertiesPanelProps> = (props) => {
               onInput={props.onPadding}
             />
           </InlineField>
+          <Field label="Preview">
+            <PreviewPicker shape={props.state.shape} />
+          </Field>
         </Flex>
 
         <Separator decorative size={4} />

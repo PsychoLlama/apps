@@ -52,6 +52,11 @@ export const canvasStage = style({
   justifyContent: 'center',
 });
 
+// Shrinks to the preview, so the mask overlay lines up with it.
+export const previewFrame = style({
+  position: 'relative',
+});
+
 // Rail is a single bordered slab hosting the editing inspector — the
 // always-on properties panel, or the full-rail icon picker swapped in
 // via the Browse button. Flex column so whichever surface is mounted

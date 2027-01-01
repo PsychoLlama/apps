@@ -1,4 +1,5 @@
 import { gather } from '@lib/effects';
+import { $previewPurpose } from '../editor/canvas/preview-purpose';
 import { $editor, $loading, $rail } from '../editor/editor';
 import { $exportPanel } from '../export/export';
 import {
@@ -17,6 +18,7 @@ export const $editorLifetime = gather([
   $editor,
   $loading,
   $rail,
+  $previewPurpose,
   $picker,
   $packCache,
   $exportPanel,
