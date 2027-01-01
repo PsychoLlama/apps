@@ -698,6 +698,58 @@ importers:
         specifier: 'catalog:'
         version: 4.177.0(@types/node@26.1.2)(vitest@5.1.2)
 
+  packages/app/markdown:
+    dependencies:
+      '@kit/devtools':
+        specifier: workspace:*
+        version: link:../../kit/devtools
+      '@kit/shell':
+        specifier: workspace:*
+        version: link:../../kit/shell
+      '@lib/effects':
+        specifier: workspace:*
+        version: link:../../lib/effects
+      '@lib/observability':
+        specifier: workspace:*
+        version: link:../../lib/observability
+      '@lib/runtime-config':
+        specifier: workspace:*
+        version: link:../../lib/runtime-config
+      '@lib/service-worker':
+        specifier: workspace:*
+        version: link:../../lib/service-worker
+      '@lib/theme':
+        specifier: workspace:*
+        version: link:../../lib/theme
+      '@lib/ui':
+        specifier: workspace:*
+        version: link:../../lib/ui
+      '@solidjs/meta':
+        specifier: 'catalog:'
+        version: 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+      '@solidjs/router':
+        specifier: 'catalog:'
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(filesystem-routing@0.5.0(vite@8.4.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)))(solid-js@2.0.6)
+      '@solidjs/web':
+        specifier: 'catalog:'
+        version: 2.0.6(solid-js@2.0.6)
+      solid-js:
+        specifier: 'catalog:'
+        version: 2.0.6
+    devDependencies:
+      '@dev/vite-plugin-substrate':
+        specifier: workspace:*
+        version: link:../../dev/vite-plugin-substrate
+      filesystem-routing:
+        specifier: 'catalog:'
+        version: 0.5.0(vite@8.4.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1))
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.1.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(yaml@2.9.1)
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.177.0(@types/node@26.1.2)(vitest@5.1.2)
+
   packages/app/qr-kit:
     dependencies:
       '@crate/qr-code':
