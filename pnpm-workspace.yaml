@@ -65,6 +65,7 @@ catalog:
   '@solidjs/web': ^2.0.5
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/user-event': ^14.6.1
+  '@types/mdast': ^4.0.4
   '@types/web-app-manifest': ^1.0.9
   '@typescript-eslint/rule-tester': ^8.76.0
   '@typescript-eslint/utils': ^8.76.0
@@ -85,7 +86,16 @@ catalog:
   itty-router: ^5.0.24
   jsdom: ^31.0.0
   knip: ^6.13.1
+  mdast-util-from-markdown: ^2.1.0
+  mdast-util-gfm-autolink-literal: ^2.1.2
+  mdast-util-gfm-strikethrough: ^2.0.1
+  mdast-util-gfm-table: ^2.0.1
+  mdast-util-gfm-task-list-item: ^2.0.1
   media-devices: ^0.5.0
+  micromark-extension-gfm-autolink-literal: ^2.1.0
+  micromark-extension-gfm-strikethrough: ^2.1.0
+  micromark-extension-gfm-table: ^2.1.2
+  micromark-extension-gfm-task-list-item: ^2.1.0
   playwright: ^1.59.1
   prettier: ^3.8.1
   serialize-error: ^13.1.0

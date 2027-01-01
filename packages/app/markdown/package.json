@@ -1,0 +1,63 @@
+{
+  "name": "@app/markdown",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Markdown previewer. Renders documents streamed from a local editor.",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css.ts",
+    "src/service-worker/index.ts"
+  ],
+  "exports": {
+    "./constants": "./src/constants.ts"
+  },
+  "config": {
+    "localhost": "markdown.localhost"
+  },
+  "scripts": {
+    "dev": "vite dev --host ${npm_package_config_localhost:?}",
+    "build": "vite build",
+    "preview": "wrangler dev --ip ${npm_package_config_localhost:?}",
+    "typecheck": "tsc && tsc -p src/service-worker/tsconfig.json",
+    "deploy": "wrangler deploy",
+    "deploy:preview": "rm -f .wrangler/deploy/preview.ndjson && WRANGLER_OUTPUT_FILE_PATH=.wrangler/deploy/preview.ndjson wrangler versions upload --preview-alias \"pr-${PR_NUMBER:?}\"",
+    "test:unit": "vitest run --config vitest.unit.config.ts"
+  },
+  "dependencies": {
+    "@kit/devtools": "workspace:*",
+    "@kit/settings": "workspace:*",
+    "@kit/shell": "workspace:*",
+    "@lib/design": "workspace:*",
+    "@lib/effects": "workspace:*",
+    "@lib/observability": "workspace:*",
+    "@lib/runtime-config": "workspace:*",
+    "@lib/service-worker": "workspace:*",
+    "@lib/state": "workspace:*",
+    "@lib/theme": "workspace:*",
+    "@lib/ui": "workspace:*",
+    "@solidjs/meta": "catalog:",
+    "@solidjs/router": "catalog:",
+    "@solidjs/web": "catalog:",
+    "@types/mdast": "catalog:",
+    "@vanilla-extract/css": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-gfm-autolink-literal": "catalog:",
+    "mdast-util-gfm-strikethrough": "catalog:",
+    "mdast-util-gfm-table": "catalog:",
+    "mdast-util-gfm-task-list-item": "catalog:",
+    "micromark-extension-gfm-autolink-literal": "catalog:",
+    "micromark-extension-gfm-strikethrough": "catalog:",
+    "micromark-extension-gfm-table": "catalog:",
+    "micromark-extension-gfm-task-list-item": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@dev/vite-plugin-substrate": "workspace:*",
+    "@dev/vitest-config": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
+    "filesystem-routing": "catalog:",
+    "vite": "catalog:",
+    "wrangler": "catalog:"
+  }
+}
