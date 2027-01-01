@@ -210,9 +210,10 @@ const config: KnipConfig = {
 
         // Its own bundle, built and registered separately from the app.
         'src/service-worker/index.ts!',
+        'src/**/*.css.ts!',
         'vite.config.ts',
       ],
-      project: ['src/**/*.{ts,tsx}!'],
+      project: ['src/**/*.{ts,tsx}!', '!src/**/__tests__/**!'],
       vite: false,
     },
     'packages/lib/ui': {

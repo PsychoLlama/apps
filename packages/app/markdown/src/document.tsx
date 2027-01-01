@@ -2,11 +2,14 @@ import type { ParentProps } from 'solid-js';
 import { HydrationScript } from '@solidjs/web';
 import { Flex } from '@lib/ui';
 import { DEFAULT_THEME_ID } from '@lib/theme/meta';
-import { RealUserMeasurements } from '@kit/shell/rum';
 
 /**
  * The page around the app, rendered once on the server. The build adds
  * the app's scripts and styles to `<head>`.
+ *
+ * Leaves out the analytics other apps have. A preview's address holds a
+ * token for a program on the reader's device, and third-party scripts
+ * could read it.
  */
 export default function Document(props: ParentProps) {
   return (
@@ -20,8 +23,6 @@ export default function Document(props: ParentProps) {
         <Flex as="div" id="app" direction="column" grow>
           {props.children}
         </Flex>
-
-        <RealUserMeasurements domain="psychollama.io" />
       </body>
     </html>
   );
