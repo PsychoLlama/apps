@@ -32,6 +32,11 @@ class FakeEventSource extends EventTarget {
 
 const DOCUMENT = { name: 'notes.md', text: '# Notes' };
 
+const nextFrame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+
 const open = (effects: ReturnType<typeof createTestController>) => {
   const preview = effects.use($preview);
   effects.use($previewSession);
@@ -63,11 +68,25 @@ describe('$previewSession', () => {
     expect(read()).toEqual({ status: 'connecting' });
 
     source.send('document', DOCUMENT);
+    await nextFrame();
     expect(read()).toMatchObject({ status: 'live', document: DOCUMENT });
 
     const edited = { ...DOCUMENT, text: '# Edited' };
     source.send('document', edited);
+    await nextFrame();
     expect(read()).toMatchObject({ status: 'live', document: edited });
+  });
+
+  it('skips to the newest of several versions in a frame', async () => {
+    await using effects = createTestController();
+    const { source, read } = open(effects);
+
+    source.send('document', DOCUMENT);
+    source.send('document', { ...DOCUMENT, text: '# Edited' });
+    expect(read()).toEqual({ status: 'connecting' });
+
+    await nextFrame();
+    expect(read()).toMatchObject({ document: { text: '# Edited' } });
   });
 
   it('fails without connecting when the address is incomplete', async () => {
@@ -89,6 +108,7 @@ describe('$previewSession', () => {
     );
 
     source.send('document', DOCUMENT);
+    await nextFrame();
     expect(read()).toMatchObject({ status: 'live', connected: true });
   });
 
@@ -141,6 +161,7 @@ describe('$previewSession', () => {
     source.send('document', DOCUMENT);
 
     source.send('close', {});
+    await nextFrame();
     expect(read()).toEqual({ status: 'ended' });
     expect(source.readyState).toBe(FakeEventSource.CLOSED);
     expect(closeTab).toHaveBeenCalledOnce();

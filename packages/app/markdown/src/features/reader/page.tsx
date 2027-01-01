@@ -1,21 +1,26 @@
-import { type Component } from 'solid-js';
+import { For, createMemo, type Component } from 'solid-js';
 import { useValue } from '@lib/effects/solid';
-import { Text } from '@lib/ui';
+import { Container, Flex } from '@lib/ui';
 import { $preview } from '../preview/preview';
-import * as css from './page.css';
+import { parseBlocks, type Block } from '../source/blocks';
+import { renderBlock } from './block';
 
-/** The default style. Shows the source until there's a renderer. */
+/** The default style: the document in this site's own typography. */
 export const ReaderPage: Component = () => {
   const preview = useValue($preview);
 
-  const text = () => {
+  const blocks = createMemo<Block[]>((previous) => {
     const current = preview();
-    return current.status === 'live' ? current.document.text : '';
-  };
+    return current.status === 'live'
+      ? parseBlocks(current.document.text, previous)
+      : [];
+  });
 
   return (
-    <Text as="pre" testId="source" size={2} selectable class={css.source}>
-      {text()}
-    </Text>
+    <Container as="div" size={3}>
+      <Flex as="div" direction="column" gap={4} testId="document">
+        <For each={blocks()}>{(block) => renderBlock(block.node)}</For>
+      </Flex>
+    </Container>
   );
 };

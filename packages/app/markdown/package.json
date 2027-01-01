@@ -38,12 +38,15 @@
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/web": "catalog:",
+    "@types/mdast": "catalog:",
     "@vanilla-extract/css": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
     "@dev/vite-plugin-substrate": "workspace:*",
     "@dev/vitest-config": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
     "filesystem-routing": "catalog:",
     "vite": "catalog:",
     "wrangler": "catalog:"

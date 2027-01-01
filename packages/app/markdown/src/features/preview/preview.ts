@@ -2,6 +2,7 @@ import { gather, seq, task, withTeardown, type ValueOf } from '@lib/effects';
 import { defineCell, defineCommand } from '@lib/state';
 import { openEventStream, type StreamFailure } from '../engine/event-stream';
 import { readAddress, type SourceDocument } from '../engine/protocol';
+import { throttleToFrame } from './frame-throttle';
 
 /** Why there's nothing to preview. */
 export type PreviewFailure = StreamFailure | 'no-address';
@@ -66,15 +67,24 @@ export const $previewSession = seq([
       return withTeardown(undefined, () => {});
     }
 
+    // A large document can take longer to render than the next edit takes
+    // to arrive.
+    const documents = throttleToFrame(received);
+
     const disconnect = openEventStream(address, {
-      onFailure: failed,
+      onFailure: (failure) => {
+        // It arrived first, and would otherwise read as a reconnection.
+        documents.flush();
+        failed(failure);
+      },
       onEvent: (event) => {
         switch (event.type) {
           case 'document':
-            received(event.data);
+            documents.push(event.data);
             break;
           case 'close':
             disconnect();
+            documents.cancel();
             ended();
 
             // Browsers only allow this while the tab has a single history
@@ -85,6 +95,9 @@ export const $previewSession = seq([
       },
     });
 
-    return withTeardown(undefined, disconnect);
+    return withTeardown(undefined, () => {
+      disconnect();
+      documents.cancel();
+    });
   }),
 ]);
