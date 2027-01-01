@@ -67,7 +67,8 @@ const renderAttributionMetadata = (
   );
 };
 
-const SHAPE_RX_RATIO: Record<IconEditorShape, number> = {
+/** Corner radius of each shape, as a fraction of the canvas. */
+export const SHAPE_RX_RATIO: Record<IconEditorShape, number> = {
   square: 0,
   rounded: 0.18,
   squircle: 0.32,
@@ -190,6 +191,13 @@ export const renderIconSvg = (
     `</svg>`
   );
 };
+
+/** Canvas size for SVG files. They're vector, so any value is fine. */
+const SVG_FILE_SIZE = 512;
+
+/** Render the icon as the contents of a standalone `.svg` file. */
+export const renderSvgFile = (state: IconEditorState): string =>
+  renderIconSvg(state, { size: SVG_FILE_SIZE, metadata: true });
 
 const renderIconBody = (
   frame: CanvasFrame,

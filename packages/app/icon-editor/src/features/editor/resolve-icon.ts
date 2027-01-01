@@ -74,19 +74,39 @@ const resolveWith = seq([
   ),
 ]);
 
-const paramInputs = gather([
-  $packIndex,
-  $editor,
-  $packCache,
-  $loadManifest,
-  $loadPage,
-  resolveWith,
-]);
+const lookupInputs = gather([$packIndex, $packCache, $loadManifest, $loadPage]);
 
 /**
- * Resolve the URL's `icon` param onto the editor. Every fetch lands in
- * state first, so the chunk this drags in also fills the grid tiles
- * around it.
+ * Find an icon in the catalog by pack and name, or `undefined` when it
+ * isn't there. Every fetch lands in state first, so the chunk this drags
+ * in also fills the grid tiles around it.
+ */
+export const $lookupIcon = seq([
+  lookupInputs,
+  task(
+    ([packs, cache, loadManifest, loadPage]: ValueOf<typeof lookupInputs>) =>
+      async (
+        target: Pick<IconRef, 'pack' | 'name'>,
+      ): Promise<IconRef | undefined> => {
+        const pack = packs.find((entry) => entry.id === target.pack);
+        if (!pack) return undefined;
+
+        const manifest = await loadManifest(pack);
+        const position = findIconIndex(manifest, target.name);
+        if (position < 0) return undefined;
+
+        const pageUrl = manifest.pages[pageIndexFor(manifest, position)];
+        await loadPage({ packId: pack.id, pageUrl });
+
+        return buildIconRef(cache().entries, pack, manifest, target.name);
+      },
+  ),
+]);
+
+const paramInputs = gather([$editor, $lookupIcon, resolveWith]);
+
+/**
+ * Resolve the URL's `icon` param onto the editor.
  *
  * Holding it loads the pack catalog, which the properties panel's pack
  * card reads whether or not the URL names an icon.
@@ -94,9 +114,7 @@ const paramInputs = gather([
 export const $resolveIconParam = seq([
   paramInputs,
   task(
-    ([packs, editor, cache, loadManifest, loadPage, resolve]: ValueOf<
-      typeof paramInputs
-    >) =>
+    ([editor, lookupIcon, resolve]: ValueOf<typeof paramInputs>) =>
       async (param: string | undefined): Promise<void> => {
         const target = param ? parseIconRef(param) : undefined;
         if (!target) return;
@@ -109,19 +127,7 @@ export const $resolveIconParam = seq([
           return;
         }
 
-        await resolve(async () => {
-          const pack = packs.find((entry) => entry.id === target.pack);
-          if (!pack) return undefined;
-
-          const manifest = await loadManifest(pack);
-          const position = findIconIndex(manifest, target.name);
-          if (position < 0) return undefined;
-
-          const pageUrl = manifest.pages[pageIndexFor(manifest, position)];
-          await loadPage({ packId: pack.id, pageUrl });
-
-          return buildIconRef(cache().entries, pack, manifest, target.name);
-        });
+        await resolve(() => lookupIcon(target));
       },
   ),
 ]);

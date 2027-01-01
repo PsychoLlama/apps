@@ -1,6 +1,11 @@
 import { gather } from '@lib/effects';
 import { $editor, $loading, $rail } from '../editor/editor';
 import { $exportPanel } from '../export/export';
+import {
+  $fileError,
+  $openFile,
+  $resetClosesFile,
+} from '../local-file/local-file';
 import { $packCache, $picker } from '../picker/picker';
 
 /**
@@ -15,4 +20,7 @@ export const $editorLifetime = gather([
   $picker,
   $packCache,
   $exportPanel,
+  $openFile,
+  $fileError,
+  $resetClosesFile,
 ]);

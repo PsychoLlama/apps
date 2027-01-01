@@ -11,6 +11,7 @@ import { PaddingSlider } from '../editor/style/padding-slider';
 import { PalettePicker } from '../editor/style/palette-picker';
 import { ShapeSelector } from '../editor/style/shape-selector';
 import { ExportActions } from '../export/export-actions';
+import { LocalFilePanel } from '../local-file/local-file-panel';
 import { IconChooser } from './icon-chooser';
 import { InlineField } from './inline-field';
 import * as css from './properties-panel.css';
@@ -130,6 +131,7 @@ export const PropertiesPanel: Component<PropertiesPanelProps> = (props) => {
           aria-label="Export"
         >
           <ExportActions state={props.state} />
+          <LocalFilePanel state={props.state} />
         </Flex>
       </Flex>
     </ScrollArea>

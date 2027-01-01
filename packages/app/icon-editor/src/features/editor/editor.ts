@@ -150,6 +150,26 @@ export const $iconPicked = defineCommand(
     },
 );
 
+/**
+ * A whole icon arrived at once, style included, e.g. from a file.
+ * Supersedes any pending resolution.
+ */
+export const $iconLoaded = defineCommand(
+  [$editor, $loading, $picker, $packCache],
+  (editor, load, picker, [cache]) =>
+    (style: IconEditorStyle, icon: IconRef) => {
+      const [, writeEditor] = editor;
+
+      writeEditor((draft) => {
+        draft.palette = style.palette;
+        draft.shape = style.shape;
+        draft.padding = style.padding;
+      });
+
+      pickIcon(editor, load, picker, cache(), icon);
+    },
+);
+
 /** A palette was picked from the curated set. */
 export const $paletteChanged = defineCommand(
   [$editor],
