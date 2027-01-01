@@ -14,6 +14,13 @@ export const heading = style({
   },
 });
 
+/** Content lined up by its HTML. */
+export const aligned = styleVariants({
+  left: { textAlign: 'left' },
+  center: { textAlign: 'center' },
+  right: { textAlign: 'right' },
+});
+
 const listBase = style({
   paddingInlineStart: space[5],
 });

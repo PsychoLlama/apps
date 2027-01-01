@@ -19,7 +19,9 @@ export const ReaderPage: Component = () => {
   return (
     <Container as="div" size={3}>
       <Flex as="div" direction="column" gap={4} testId="document">
-        <For each={blocks()}>{(block) => renderBlock(block.node)}</For>
+        <For each={blocks()}>
+          {(block) => <For each={block.nodes}>{renderBlock}</For>}
+        </For>
       </Flex>
     </Container>
   );

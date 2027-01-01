@@ -15,6 +15,7 @@ import { gfmAutolinkLiteral } from 'micromark-extension-gfm-autolink-literal';
 import { gfmStrikethrough } from 'micromark-extension-gfm-strikethrough';
 import { gfmTable } from 'micromark-extension-gfm-table';
 import { gfmTaskListItem } from 'micromark-extension-gfm-task-list-item';
+import { groupByTags, interpretBlocks, interpretInline } from './html';
 
 /** GitHub's additions to CommonMark, except footnotes. */
 const GITHUB_FLAVORED: Options = {
@@ -34,8 +35,11 @@ const GITHUB_FLAVORED: Options = {
 
 /** A top-level piece of a document: a paragraph, a heading, a list. */
 export interface Block {
-  /** Its syntax tree. Reference-style links and images are resolved. */
-  node: RootContent;
+  /**
+   * Its syntax trees, usually one. Reference-style links and images are
+   * resolved, and supported HTML is interpreted.
+   */
+  nodes: RootContent[];
 
   /** Equal for two blocks only if they render the same. */
   fingerprint: string;
@@ -89,6 +93,28 @@ const resolveReferences = <Node extends Nodes>(
   };
 };
 
+/** Interpret the HTML throughout a tree. */
+const interpretHtml = (node: RootContent): RootContent => {
+  if (!('children' in node)) return node;
+  const children = node.children.map(interpretHtml);
+
+  switch (node.type) {
+    // Made of parts that can't be HTML.
+    case 'list':
+    case 'table':
+    case 'tableRow':
+      return { ...node, children } as RootContent;
+    case 'blockquote':
+    case 'listItem':
+      return {
+        ...node,
+        children: groupByTags(children).flatMap(interpretBlocks),
+      } as RootContent;
+    default:
+      return { ...node, children: interpretInline(children) } as RootContent;
+  }
+};
+
 /**
  * Parse a document. Pass the last result to get the same object back for
  * every block that hasn't changed, so only edited blocks render again.
@@ -118,16 +144,21 @@ export const parseBlocks = (
     else reusable.set(block.fingerprint, [block]);
   }
 
-  return root.children.map((node) => {
+  return groupByTags(root.children).map((group) => {
     // Indentation is outside the block, but decides how much to strip from
     // the lines within it.
-    const { start, end } = node.position!;
+    const { start } = group[0].position!;
+    const { end } = group.at(-1)!.position!;
     const own = source.slice(start.offset, end.offset);
     const fingerprint = `${start.column}:${shared}:${own}`;
 
     return (
       reusable.get(fingerprint)?.shift() ?? {
-        node: resolveReferences(node, definitions) as RootContent,
+        nodes: interpretBlocks(
+          group.map((node) =>
+            interpretHtml(resolveReferences(node, definitions) as RootContent),
+          ),
+        ),
         fingerprint,
       }
     );

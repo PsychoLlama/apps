@@ -9,6 +9,8 @@ export const deleted = style({
 export const image = style({
   display: 'inline-block',
   maxWidth: '100%',
-  height: 'auto',
   verticalAlign: 'middle',
+  selectors: {
+    '&:not([height])': { height: 'auto' },
+  },
 });

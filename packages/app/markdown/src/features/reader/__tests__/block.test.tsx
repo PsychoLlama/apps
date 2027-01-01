@@ -15,7 +15,9 @@ vi.stubGlobal(
 
 const show = (markdown: string) =>
   render(() => (
-    <For each={parseBlocks(markdown)}>{(block) => renderBlock(block.node)}</For>
+    <For each={parseBlocks(markdown)}>
+      {(block) => <For each={block.nodes}>{renderBlock}</For>}
+    </For>
   )).container;
 
 describe('renderBlock', () => {
@@ -80,12 +82,26 @@ describe('renderBlock', () => {
     expect(container).toHaveTextContent('A diagram');
   });
 
-  it('never turns HTML into elements', () => {
-    const html = '<img src=x onerror=alert(1)>';
-    const container = show(`${html}\n\ninline ${html}`);
+  it('takes nothing from HTML but what it allows', () => {
+    const container = show(
+      '<img src="https://a.dev/b.png" onerror="alert(1)" style="position: fixed">\n\n<a href="javascript:alert(1)" onclick="alert(1)">link</a>\n\n<script>alert(1)</script>',
+    );
 
-    expect(container.querySelector('img')).toBeNull();
-    expect(container).toHaveTextContent(`${html}inline ${html}`);
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('src', 'https://a.dev/b.png');
+    expect(image).not.toHaveAttribute('onerror');
+    expect(image).not.toHaveAttribute('style');
+    expect(container.querySelector('a, script')).toBeNull();
+    expect(container).toHaveTextContent('<script>alert(1)</script>');
+  });
+
+  it('keeps a section open when it renders again', () => {
+    const source = '<details><summary>More</summary>text</details>';
+    const first = show(source).querySelector('details');
+    expect(first).not.toHaveAttribute('open');
+
+    within(first!).getByText('More').click();
+    expect(show(source).querySelector('details')).toHaveAttribute('open');
   });
 
   it('renders a table with as many columns as its header', () => {

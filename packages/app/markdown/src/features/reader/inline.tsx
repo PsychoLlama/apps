@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { PhrasingContent } from 'mdast';
-import { Code, Em, Link, Strong, Text } from '@lib/ui';
+import { Code, Em, Kbd, Link, Strong, Text } from '@lib/ui';
 import { imageSource, linkDestination } from '../source/destination';
 import * as css from './inline.css';
 
@@ -30,6 +30,12 @@ export const renderInline = (node: PhrasingContent): JSX.Element => {
       );
     case 'inlineCode':
       return <Code color="neutral">{node.value}</Code>;
+    case 'kbd':
+      return (
+        <Kbd selectable>
+          <For each={node.children}>{renderInline}</For>
+        </Kbd>
+      );
     case 'break':
       return <br />;
     case 'link': {
@@ -69,11 +75,13 @@ export const renderInline = (node: PhrasingContent): JSX.Element => {
           src={src}
           alt={node.alt ?? ''}
           title={node.title ?? undefined}
+          width={node.data?.width}
+          height={node.data?.width ? undefined : node.data?.height}
         />
       );
     }
 
-    // HTML isn't interpreted. Show what was written.
+    // A tag that isn't supported. Show what was written.
     case 'html':
       return node.value;
 

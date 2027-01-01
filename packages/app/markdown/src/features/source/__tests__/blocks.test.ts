@@ -6,7 +6,7 @@ describe('parseBlocks', () => {
       '- [*a*][x] ![b][Y]\n\n> [x]: https://x.dev "X"\n\n[y]: https://y.dev',
     );
 
-    expect(list?.node).toMatchObject({
+    expect(list?.nodes[0]).toMatchObject({
       children: [
         {
           children: [
@@ -50,7 +50,7 @@ describe('parseBlocks', () => {
     const before = parseBlocks('[a]\n\n[a]: https://old.dev');
     const [link] = parseBlocks('[a]\n\n[a]: https://new.dev', before);
 
-    expect(link?.node).toMatchObject({
+    expect(link?.nodes[0]).toMatchObject({
       children: [{ type: 'link', url: 'https://new.dev' }],
     });
   });
@@ -59,6 +59,6 @@ describe('parseBlocks', () => {
     const before = parseBlocks('\uFEFFabc');
     const [block] = parseBlocks('\uFEFFabd', before);
 
-    expect(block?.node).toMatchObject({ children: [{ value: 'abd' }] });
+    expect(block?.nodes[0]).toMatchObject({ children: [{ value: 'abd' }] });
   });
 });

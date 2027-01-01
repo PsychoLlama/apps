@@ -2,6 +2,7 @@ import { For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { RootContent } from 'mdast';
 import { Blockquote, Checkbox, Flex, Heading, Separator, Text } from '@lib/ui';
+import { renderDetails } from './details';
 import { renderInline } from './inline';
 import { renderTable } from './table';
 import * as css from './block.css';
@@ -23,6 +24,7 @@ export const renderBlock = (node: RootContent): JSX.Element => {
         <Heading
           as={`h${node.depth}`}
           size={HEADING_SIZE[node.depth]}
+          align={node.data?.align}
           selectable
           class={css.heading}
         >
@@ -104,7 +106,21 @@ export const renderBlock = (node: RootContent): JSX.Element => {
     case 'thematicBreak':
       return <Separator decorative={false} size={4} my={2} />;
 
-    // HTML isn't interpreted. Show what was written.
+    case 'details':
+      return renderDetails(node);
+    case 'aligned':
+      return (
+        <Flex
+          as="div"
+          direction="column"
+          gap={4}
+          class={css.aligned[node.align]}
+        >
+          <For each={node.children}>{renderBlock}</For>
+        </Flex>
+      );
+
+    // Tags that aren't supported. Show what was written.
     case 'html':
       return (
         <Text as="pre" size={2} color="lowContrast" selectable class={css.html}>
