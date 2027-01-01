@@ -733,6 +733,9 @@ importers:
       '@kit/devtools':
         specifier: workspace:*
         version: link:../../kit/devtools
+      '@kit/settings':
+        specifier: workspace:*
+        version: link:../../kit/settings
       '@kit/shell':
         specifier: workspace:*
         version: link:../../kit/shell

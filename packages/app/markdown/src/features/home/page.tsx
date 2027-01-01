@@ -1,12 +1,13 @@
 import { type Component } from 'solid-js';
-import { Frame, FrameBody, SiteHeader } from '@kit/shell';
+import { Frame, FrameBody } from '@kit/shell';
 import { Flex, Heading, Text } from '@lib/ui';
 import IconConstruction from 'virtual:icons/noto/construction';
+import { MarkdownHeader } from '../../layout/markdown-header';
 
 /** The landing page. Under construction. */
 export const HomePage: Component = () => (
   <Frame>
-    <SiteHeader />
+    <MarkdownHeader />
 
     <FrameBody as="section">
       <Flex

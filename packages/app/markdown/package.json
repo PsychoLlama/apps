@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@kit/devtools": "workspace:*",
+    "@kit/settings": "workspace:*",
     "@kit/shell": "workspace:*",
     "@lib/design": "workspace:*",
     "@lib/effects": "workspace:*",
