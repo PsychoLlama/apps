@@ -2,7 +2,7 @@ import { seq, task, type ValueOf } from '@lib/effects';
 import { createLogger } from '@lib/observability';
 import { defineCommand, defineStore } from '@lib/state';
 import type { IconRef } from '../catalog/icons';
-import { renderIconSvg } from '../editor/canvas/svg';
+import { renderIconSvg, renderSvgFile } from '../editor/canvas/svg';
 import type { IconEditorState } from '../editor/editor';
 import { downloadPng, downloadSvg } from './download';
 
@@ -80,9 +80,6 @@ export const exportFilenameOf = (panel: ExportPanelState, icon: IconRef) => {
 
 // --- Exporting ---
 
-/** Canonical size for the SVG export — vector, so any value is fine. */
-const SVG_EXPORT_SIZE = 512;
-
 /**
  * Download the icon in the export panel's format: an SVG as-is, or a
  * PNG rasterized at the panel's size. Does nothing without an icon.
@@ -98,10 +95,7 @@ export const $exportIcon = seq([
         const filename = exportFilenameOf(panel, icon);
 
         if (panel.format === 'svg') {
-          downloadSvg(
-            renderIconSvg(state, { size: SVG_EXPORT_SIZE, metadata: true }),
-            filename,
-          );
+          downloadSvg(renderSvgFile(state), filename);
         } else {
           // Render the SVG at the target pixel size so the rasterized
           // intermediate matches the canvas 1:1 — no resample step, no

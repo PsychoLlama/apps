@@ -1,9 +1,19 @@
-import { Match, Switch, createEffect, createMemo, onCleanup } from 'solid-js';
+import {
+  Match,
+  Show,
+  Switch,
+  createEffect,
+  createMemo,
+  onCleanup,
+} from 'solid-js';
 import { useLocation, useSearchParams } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, SiteHeader } from '@kit/shell';
 import { Flex } from '@lib/ui';
+import { Favicon } from '../editor/canvas/favicon';
+import { MaskOverlay } from '../editor/canvas/mask-overlay';
 import { Preview } from '../editor/canvas/preview';
+import { $previewPurpose } from '../editor/canvas/preview-purpose';
 import {
   $editor,
   $editorReset,
@@ -47,6 +57,7 @@ export const WorkspacePage = () => {
   const load = useValue($loading);
   const rail = useValue($rail);
   const picker = useValue($picker);
+  const previewPurpose = useValue($previewPurpose);
 
   const [urlHydrated] = useAction($urlHydrated);
   const [resolveIconParam] = useAction($resolveIconParam);
@@ -122,16 +133,22 @@ export const WorkspacePage = () => {
   return (
     <Frame>
       <SiteHeader />
+      <Favicon state={editor()} />
 
       <Flex as="div" direction="column" class={css.workspace}>
         <Flex as="div" class={css.body}>
           <Flex as="section" class={css.canvas} aria-label="Icon preview">
             <Flex as="div" class={css.canvasStage}>
-              <Preview
-                state={editor()}
-                size={296}
-                loading={load().pending > 0}
-              />
+              <Flex as="div" class={css.previewFrame}>
+                <Preview
+                  state={editor()}
+                  size={296}
+                  loading={load().pending > 0}
+                />
+                <Show when={previewPurpose() === 'maskable'}>
+                  <MaskOverlay />
+                </Show>
+              </Flex>
             </Flex>
           </Flex>
 

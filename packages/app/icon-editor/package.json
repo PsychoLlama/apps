@@ -33,6 +33,7 @@
     "@lib/runtime-config": "workspace:*",
     "@lib/state": "workspace:*",
     "@lib/theme": "workspace:*",
+    "@lib/to-error": "workspace:*",
     "@lib/ui": "workspace:*",
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",

@@ -593,6 +593,9 @@ importers:
       '@lib/theme':
         specifier: workspace:*
         version: link:../../lib/theme
+      '@lib/to-error':
+        specifier: workspace:*
+        version: link:../../lib/to-error
       '@lib/ui':
         specifier: workspace:*
         version: link:../../lib/ui
