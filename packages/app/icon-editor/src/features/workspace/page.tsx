@@ -10,6 +10,7 @@ import { useLocation, useSearchParams } from '@solidjs/router';
 import { useAction, useValue } from '@lib/effects/solid';
 import { Frame, SiteHeader } from '@kit/shell';
 import { Flex } from '@lib/ui';
+import { Favicon } from '../editor/canvas/favicon';
 import { MaskOverlay } from '../editor/canvas/mask-overlay';
 import { Preview } from '../editor/canvas/preview';
 import { $previewPurpose } from '../editor/canvas/preview-purpose';
@@ -132,6 +133,7 @@ export const WorkspacePage = () => {
   return (
     <Frame>
       <SiteHeader />
+      <Favicon state={editor()} />
 
       <Flex as="div" direction="column" class={css.workspace}>
         <Flex as="div" class={css.body}>
