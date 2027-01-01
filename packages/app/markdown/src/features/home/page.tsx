@@ -1,19 +1,31 @@
 import { type Component } from 'solid-js';
 import { Frame, FrameBody, SiteHeader } from '@kit/shell';
 import { Flex, Heading, Text } from '@lib/ui';
+import IconConstruction from 'virtual:icons/noto/construction';
 
-/** The landing page. A placeholder until there's a preview to explain. */
+/** The landing page. Under construction. */
 export const HomePage: Component = () => (
   <Frame>
     <SiteHeader />
 
     <FrameBody as="section">
-      <Flex as="header" direction="column" gap={2}>
-        <Heading as="h1" size={6} weight="medium" selectable={false}>
-          Markdown
-        </Heading>
+      <Flex
+        as="header"
+        direction="column"
+        align="center"
+        justify="center"
+        gap={3}
+        grow
+      >
+        <Flex as="div" align="center" justify="center" gap={3}>
+          <IconConstruction width="32" height="32" aria-hidden="true" />
+          <Heading as="h1" size={7} align="center" selectable={false}>
+            Work in Progress
+          </Heading>
+          <IconConstruction width="32" height="32" aria-hidden="true" />
+        </Flex>
         <Text as="p" size={3} color="lowContrast" selectable={false}>
-          No previews yet.
+          Go away.
         </Text>
       </Flex>
     </FrameBody>
